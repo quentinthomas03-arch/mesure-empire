@@ -51,7 +51,15 @@
       "materiel": "Sonomètres, dosimètres, calibreur",
       "clients": "Industries, mairies, déchetteries, carrières",
       "particularite": "Beaucoup de petites missions, riverains qui râlent",
-      "disponible": false
+      "disponible": false,
+      "techniciensParMission": 1,
+      "vehicule": "voiture_service",
+      "materielMission": {},
+      "kitInclus": "Sonomètre et calibreur (fournis)",
+      "actionPose": "Placer un sonomètre",
+      "bullePose": "Placer",
+      "unitePose": "Points de mesure",
+      "nomVehicule": "Voiture de service"
     },
     {
       "id": "radon",
@@ -61,7 +69,15 @@
       "materiel": "Détecteurs radon",
       "clients": "Hôpitaux, écoles, bâtiments publics",
       "particularite": "Poses de plusieurs semaines, peu d'effort de terrain",
-      "disponible": false
+      "disponible": false,
+      "techniciensParMission": 1,
+      "vehicule": "voiture_service",
+      "materielMission": {},
+      "kitInclus": "Détecteurs radon (fournis)",
+      "actionPose": "Poser un détecteur",
+      "bullePose": "Poser",
+      "unitePose": "Détecteurs posés",
+      "nomVehicule": "Voiture de service"
     },
     {
       "id": "eau",
@@ -81,7 +97,15 @@
       "materiel": "Anémomètre, cône de mesure, fumigène",
       "clients": "Industries, ateliers, bureaux",
       "particularite": "Se vend avec la VLEP",
-      "disponible": false
+      "disponible": false,
+      "techniciensParMission": 1,
+      "vehicule": "voiture_service",
+      "materielMission": {},
+      "kitInclus": "Anémomètre et cône (fournis)",
+      "actionPose": "Mesurer une bouche",
+      "bullePose": "Mesurer",
+      "unitePose": "Bouches mesurées",
+      "nomVehicule": "Voiture de service"
     },
     {
       "id": "ssp",

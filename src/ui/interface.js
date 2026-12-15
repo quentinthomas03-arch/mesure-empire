@@ -119,6 +119,7 @@ export class Interface {
     j.on('resultatsLabo', () => { this.direGerard(G.rapport); this.majBulles(); });
     j.on('redaction', () => this.majBulles());
     j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
+    j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
     j.on('defiFait', (d) => { this.direGerard(remplir(G.defiFait, { texte: d.texte }), 6); this.majBulles(); });
     j.on('bilanJour', () => setTimeout(() => this.montrerBilan(), 400));
     j.on('saison', (m) => { const t = (G.saison || {})[m]; if (t) this.direGerard(t, 7); });
@@ -930,14 +931,14 @@ export class Interface {
     const corps = h('div');
     const pied = this.boutonJaune(this.T.boutons.lancer, () => { j.lancerMission(a.id, choix); this.fermerFeuille(); });
     const maj = () => {
-      const voitures = j.vehiculesLibres(), pompes = j.pompesLibres(), m = j.metierDe(a), rejets = !!(m.materielMission || {}).kitsRejets, kits = j.kitsLibres(), nT = m.techniciensParMission || 1;
-      const matOk = rejets ? kits >= 1 : pompes >= 2;
+      const voitures = j.vehiculesLibres(), pompes = j.pompesLibres(), m = j.metierDe(a), rejets = !!(m.materielMission || {}).kitsRejets, inclus = m.kitInclus, kits = j.kitsLibres(), nT = m.techniciensParMission || 1;
+      const matOk = inclus || (rejets ? kits >= 1 : pompes >= 2);
       const techs = libres.length ? libres.map((t) => `<button class="tech ${t.id === choix ? 'choisi' : ''}" data-t="${t.id}">${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></button>`).join('') : `<i class="non">!</i>`;
       remplacerDoux(corps, `<div class="liste">
         <div class="rangee">${this.img('perso', 'mini')}<div><small>${U.qui}</small><div class="techs">${techs}</div></div></div>
         <div class="rangee">${this.img('voiture', 'mini')}<div><small>${U.vehicule}</small><b>${esc(m.nomVehicule || U.voiture)} · ${voitures} ${voitures > 1 ? this.U.agence.libres : this.U.agence.libre}</b></div><i class="${voitures > 0 ? 'ok' : 'non'}">${voitures > 0 ? '✓' : '!'}</i></div>
-        <div class="rangee">${this.img('labo', 'mini')}<div><small>${U.materiel}</small><b>${rejets ? `${Math.max(0, kits)} ${kits > 1 ? U.kits : U.kit} ${kits > 1 ? this.U.agence.libres : this.U.agence.libre}` : `${Math.max(0, pompes)} ${U.pompes} ${this.U.agence.libres} · 2 ${U.pompes}`}</b></div><i class="${matOk ? 'ok' : 'non'}">${matOk ? '✓' : '!'}</i></div>
-        <div class="rangee">${this.img('piece', 'mini')}<div><small>${U.couts}</small><b>${U.repas} ${formatArgent(couts.deplacement)} € · ${U.labo} ${formatArgent(couts.labo)} €</b></div></div>
+        <div class="rangee">${this.img('labo', 'mini')}<div><small>${U.materiel}</small><b>${inclus ? esc(inclus) : rejets ? `${Math.max(0, kits)} ${kits > 1 ? U.kits : U.kit} ${kits > 1 ? this.U.agence.libres : this.U.agence.libre}` : `${Math.max(0, pompes)} ${U.pompes} ${this.U.agence.libres} · 2 ${U.pompes}`}</b></div><i class="${matOk ? 'ok' : 'non'}">${matOk ? '✓' : '!'}</i></div>
+        <div class="rangee">${this.img('piece', 'mini')}<div><small>${U.couts}</small><b>${U.repas} ${formatArgent(couts.deplacement)} €${couts.labo ? ` · ${U.labo} ${formatArgent(couts.labo)} €` : ''}</b></div></div>
       </div>${nT > 1 ? `<p class="petit">${U.deuxTechs}</p>` : ''}${libres.length < nT ? `<p class="alerte">${U.occupe}</p>` : ''}${voitures < 1 ? `<p class="alerte">${U.manqueVehicule}</p>` : ''}${!matOk ? `<p class="alerte">${rejets ? U.manqueKit : U.manquePompes}</p>` : ''}`);
       corps.querySelectorAll('.tech').forEach((b) => b.onclick = () => { choix = b.dataset.t; maj(); });
       pied.disabled = !!j.manque(a);
@@ -1061,6 +1062,16 @@ export class Interface {
         html += `<div class="rangee">${this.img(id === 'pompe' ? 'labo' : 'voiture', 'mini')}<div class="large"><b>${esc(E.nom)}</b><small>${U.tuAs} ${a}</small><small>${esc(E.texte)}</small></div>
           ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-ach="${id}">${U.confirmer} · ${nb(E.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-ach="${id}" ${e.argent < E.prix ? 'disabled' : ''}>${nb(E.prix)} €</button>`}</div>`;
       }
+      const AC = (R.accreditations || {}).liste || [];
+      if (AC.length && !j.tutoriel) html += `<h4>${U.accreditationsTitre}</h4>`;
+      for (const A of j.tutoriel ? [] : AC) {
+        const met = this.D.metiers.metiers.find((x) => x.id === A.metier); if (!met) continue;
+        const pris = e.metiers.includes(A.metier), manque = j.accreditationManque(A.metier), conf = confirme === 'acc-' + A.metier;
+        const verrou = manque.filter((x) => x !== 'argent');
+        const cond = remplir(U.accreditationCond, { r: String(A.reputationMin).replace('.', ','), m: A.missionsMin });
+        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc(A.texte)}</small><small class="${verrou.length && !pris ? 'rouge' : ''}">${pris ? '' : cond}</small><small class="phrase">${esc(A.drole)}</small></div>
+          ${pris ? `<em class="chrono">${U.accreditationObtenue}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-acc="${A.metier}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-acc="${A.metier}" ${manque.length ? 'disabled' : ''}>${verrou.length ? '🔒' : nb(A.prix) + ' €'}</button>`}</div>`;
+      }
       const AM = (R.ameliorations || {}).liste || [];
       if (AM.length) html += `<h4>${U.ameliorationsTitre}</h4>`;
       for (const A of AM) {
@@ -1111,6 +1122,8 @@ export class Interface {
       on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
       on('[data-non]', () => { confirme = null; });
       on('[data-amel]', (b) => { confirme = 'amel-' + b.dataset.amel; });
+      on('[data-acc]', (b) => { confirme = 'acc-' + b.dataset.acc; });
+      on('[data-oui-acc]', (b) => { const ok = j.acheterAccreditation(b.dataset.ouiAcc); confirme = null; if (ok) { this.confettis(b); } });
       on('[data-oui-amel]', (b) => { if (j.acheterAmelioration(b.dataset.ouiAmel)) this.montrerToast(`${j.amelioration(b.dataset.ouiAmel).nom} ✓`); confirme = null; });
       on('[data-pro]', (b) => { confirme = 'pro-' + b.dataset.pro; });
       on('[data-oui-pro]', (b) => { j.prospecter(b.dataset.ouiPro, b.dataset.sect); confirme = null; });

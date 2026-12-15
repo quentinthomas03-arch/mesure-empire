@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.18.0 — accréditations
+
+- reglages.accreditations : aération (8 000 €, réputation 3, 12 missions), radon (11 000 €, 3,5, 20), bruit (15 000 €, 4, 30). Section en tête de l'onglet Améliorer, cadenas tant que les conditions manquent.
+- metiers.json : aération, radon, bruit jouables (pose, véhicule, matériel fourni « kitInclus »).
+- clients.json : 7 clients inventés sur les bâtiments libres de la ville.
+- couts.labo : radon 35 €/détecteur ; bruit et aération sansLabo (rapport direct).
+
 ## 0.17.0 — défis du jour et bilan
 
 - data/defis.json : 10 défis, 3 tirés par jour de jeu (48 min réelles), types tous différents, prime à récupérer dans Objectifs.

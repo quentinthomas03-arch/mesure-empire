@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.18.0",
+      "points": [
+        "Accréditations : débloque l’Aération, le Radon puis le Bruit dans Agence → Améliorer (réputation et missions nécessaires).",
+        "7 nouveaux clients dans la ville : crèche, résidence seniors, cave coopérative, station de pompage, salle des fêtes, cabinet d’architectes, fromagerie.",
+        "Bruit et aération se lisent sur place : pas de labo, on passe tout de suite au rapport."
+      ]
+    },
+    {
       "version": "0.17.0",
       "points": [
         "Défis du jour : trois petits objectifs par journée de travail (dans Objectifs), avec une prime chacun.",

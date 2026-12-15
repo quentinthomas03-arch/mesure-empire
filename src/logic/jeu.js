@@ -374,7 +374,8 @@ export class Jeu {
       this.emettre('panne', { prix, minutes: Math.round(K.immobilisationSecondes / 60) });
     }
     if (!this.tutoriel && this.R.humeur) { if (a.enRetard) this.humeur(a.client, this.R.humeur.retard); else if (a.limite) this.humeur(a.client, this.R.humeur.aTemps); }
-    a.etape = 'labo'; a.duree = R.dureeLaboSecondes(this.R, this.tutoriel) * (1 - this.bonus('labo')); a.fin = this.e.t + a.duree;
+    const sansLabo = (this.R.couts.labo[c.metier] || {}).sansLabo;
+    a.etape = 'labo'; a.duree = sansLabo ? 1 : R.dureeLaboSecondes(this.R, this.tutoriel) * (1 - this.bonus('labo')); a.fin = this.e.t + a.duree;
     this.emettre('missionFinie', a);
   }
 
@@ -1017,6 +1018,23 @@ export class Jeu {
     let b = p ? ((this.e.pieces?.[p.id] || 1) - 1) * p.parEtoile : 0;
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
+  }
+  // ---------- Accréditations (nouveaux métiers) ----------
+  accreditation(metier) { return ((this.R.accreditations || {}).liste || []).find((x) => x.metier === metier); }
+  accreditationManque(metier) {
+    const A = this.accreditation(metier); if (!A) return ['?'];
+    const m = [];
+    if (this.e.reputation < A.reputationMin) m.push('reputation');
+    if (this.e.stats.missions < A.missionsMin) m.push('missions');
+    if (this.e.argent < A.prix) m.push('argent');
+    return m;
+  }
+  acheterAccreditation(metier) {
+    const A = this.accreditation(metier);
+    if (!A || this.tutoriel || this.e.metiers.includes(metier) || this.accreditationManque(metier).length) return false;
+    this.depenser(A.prix, 'Accréditation');
+    this.e.metiers.push(metier); this.e.indexClient = 0;
+    this.emettre('accreditation', this.D.metiers.metiers.find((x) => x.id === metier)); return true;
   }
   // ---------- Défis du jour et bilan de la journée ----------
   jourDeJeu() { return Math.floor(this.e.t / R.secondesParJourDeJeu(this.R)); }

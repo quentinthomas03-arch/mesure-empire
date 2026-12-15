@@ -105,7 +105,25 @@
         "parCampagne": 250,
         "delaiJours": 14,
         "urgence": 0.4
-      }
+      },
+      "radon": {
+        "parPrelevement": 35,
+        "delaiJours": 60,
+        "urgence": 0.4
+      },
+      "bruit": {
+        "parCampagne": 0,
+        "delaiJours": 0,
+        "urgence": 0,
+        "sansLabo": true
+      },
+      "aeration": {
+        "parCampagne": 0,
+        "delaiJours": 0,
+        "urgence": 0,
+        "sansLabo": true
+      },
+      "_note": "Coût et délai du laboratoire par métier. sansLabo : résultats lus sur place (bruit, aération), on passe directement au rapport."
     },
     "deplacementRepasParTechnicienJour": 40,
     "loyerMensuel": {
@@ -625,5 +643,34 @@
       "Inès"
     ],
     "modele": "character-male-d"
+  },
+  "accreditations": {
+    "_note": "Nouveaux métiers à débloquer dans Agence → Améliorer. Conditions : réputation et missions terminées. Le prix comprend la formation et le matériel (illimité ensuite).",
+    "liste": [
+      {
+        "metier": "aeration",
+        "prix": 8000,
+        "reputationMin": 3,
+        "missionsMin": 12,
+        "texte": "Contrôle des installations d’aération : bureaux, ateliers. Se vend bien avec la VLEP.",
+        "drole": "Gérard ouvre enfin la fenêtre."
+      },
+      {
+        "metier": "radon",
+        "prix": 11000,
+        "reputationMin": 3.5,
+        "missionsMin": 20,
+        "texte": "Dépistage radon : crèches, résidences, caves. Peu de terrain, beaucoup de labo.",
+        "drole": "Invisible, inodore, et pourtant facturable."
+      },
+      {
+        "metier": "bruit",
+        "prix": 15000,
+        "reputationMin": 4,
+        "missionsMin": 30,
+        "texte": "Mesures de bruit : riverains, salles des fêtes, stations. Beaucoup de petites missions.",
+        "drole": "Prévoir des bouchons d’oreilles pour Gérard."
+      }
+    ]
   }
 }

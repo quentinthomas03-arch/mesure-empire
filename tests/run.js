@@ -496,5 +496,22 @@ test('fin de journée : bilan, prime si les trois défis sont réussis, nouveaux
   const a0 = jeu.e.argent; egal(jeu.fermerBilan(), D.defis.bonusTroisDefis.argent); egal(jeu.e.argent, a0 + D.defis.bonusTroisDefis.argent); egal(jeu.e.bilanJour, null);
 });
 
+console.log('Accréditations');
+test('accréditation : verrouillée puis achetée, ses clients appellent et la mission se lance', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 50000;
+  jeu.e.reputation = 2; vrai(!jeu.acheterAccreditation('aeration'), 'réputation trop basse');
+  jeu.e.reputation = 4.5; jeu.e.stats.missions = 40; vrai(jeu.acheterAccreditation('aeration')); vrai(!jeu.acheterAccreditation('aeration'), 'une fois');
+  vrai(jeu.e.metiers.includes('aeration'));
+  const vus = new Set(); for (let i = 0; i < 40; i++) { const c = jeu.prochainClient(); if (c) { vus.add(c.metier); jeu.e.indexClient++; } }
+  vrai(vus.has('aeration'), 'clients aération : ' + [...vus]);
+  const c = D.clients.clients.find((x) => x.metier === 'aeration'); const a = { client: c.id };
+  egal(jeu.metierDe(a).id, 'aeration'); egal(jeu.manque(a), null);
+  const af = { id: 'Z1', client: c.id, etape: 'mission', prix: 900, techs: [] }; jeu.e.affaires.push(af); const ar0 = jeu.e.argent; jeu.finMission(af); egal(af.etape, 'labo'); egal(af.duree, 1, 'pas de labo'); vrai(jeu.e.argent >= ar0 - 1000);
+});
+test('chaque client a un bâtiment qui existe et un métier connu', () => {
+  for (const c of D.clients.clients) { vrai(D.ville.batiments.some((b) => b.id === c.batiment), c.id + ' bâtiment'); vrai(D.metiers.metiers.some((m) => m.id === c.metier && m.actionPose), c.id + ' métier'); }
+  egal(new Set(D.clients.clients.map((c) => c.batiment)).size, D.clients.clients.length, 'un client par bâtiment');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

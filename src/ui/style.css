@@ -382,3 +382,6 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .bl-liste { background: #f4f6fb; border-radius: 14px; padding: 6px 12px; margin: 8px 0 12px; text-align: left; }
 .bl-ligne { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e3e7ef; font-size: 14px; } .bl-ligne:last-child { border: 0; }
 .objectif.recupere { opacity: .6; }
+
+/* Accréditations */
+.rangee.verrou { background: #f3f5f9; } .rangee.verrou .mini { filter: grayscale(1); opacity: .6; } small.rouge { color: #c8392f; font-weight: 700; }

@@ -79,7 +79,8 @@
     "prospection": "{nom} : c’est parti.",
     "interimArrive": "{prenom}, intérimaire, est là pour 20 minutes. Fais-le travailler.",
     "interimPart": "Fin de mission pour {prenom}, l’intérimaire.",
-    "defiFait": "Défi réussi : « {texte} ». La prime t’attend dans Objectifs."
+    "defiFait": "Défi réussi : « {texte} ». La prime t’attend dans Objectifs.",
+    "accreditation": "Accréditation {nom} obtenue ! De nouveaux clients vont appeler."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -314,7 +315,11 @@
       "interimTitre": "Intérim",
       "interimTexte": "Un technicien ★★ pendant 20 min, payé d’avance. Utile pendant les pics.",
       "interimBouton": "Faire venir",
-      "interimLa": "Intérimaire · reste {m} min"
+      "interimLa": "Intérimaire · reste {m} min",
+      "accreditationsTitre": "Accréditations",
+      "accreditationCond": "Réputation {r} · {m} missions",
+      "accreditationObtenue": "Accrédité",
+      "accreditationVerrou": "Il te manque : {quoi}"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
