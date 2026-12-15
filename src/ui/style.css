@@ -342,3 +342,10 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 /* Quartiers */
 .rangee.cond { min-height: 0; padding: 8px 12px; } .cond-ok, .cond-non { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 900; flex: none; }
 .cond-ok { background: #2bb673; color: #fff; } .cond-non { background: #e3e7ef; color: #8a94a8; }
+
+/* Économie et équipe */
+.p-argent { cursor: pointer; } .gain.negatif { color: #ff8a7a !important; }
+.rouge { color: #c8412b; } .vert { color: #1e9e5a; } .total-charges { background: #fdf0ee; }
+.risque { padding: 4px 10px; border-radius: 10px; font-size: 13px; } .risque.r0 { background: #dff5e8; color: #1e7a48; } .risque.r1 { background: #fff3cf; color: #8a6400; } .risque.r2 { background: #ffe1d6; color: #b4471f; } .risque.r3 { background: #ffd0cc; color: #a3201a; }
+.qui-redige .liste { margin-bottom: 8px; } .mecontent { color: #c8412b; font-weight: 800; }
+.humeur { margin: 6px 0; padding: 6px 12px; border-radius: 12px; font-weight: 800; font-size: 13px; } .humeur.hplus { background: #dff5e8; color: #1e7a48; } .humeur.hmoins { background: #ffe1d6; color: #b4471f; }

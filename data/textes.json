@@ -63,7 +63,12 @@
     "quartierDispo": "Le club d’entreprises de {nom} nous invite. Ça vaut le coup d’aller se montrer, non ?",
     "quartierOuvert": "Plaquettes distribuées ! Les grues arrivent à {nom}.",
     "chantierFini": "{client} vient d’ouvrir ses portes. Ils ont déjà entendu parler de nous.",
-    "chantierLocal": "Les maçons ont fini. On a de la place !"
+    "chantierLocal": "Les maçons ont fini. On a de la place !",
+    "panne": "La voiture a lâché en rentrant. Garage : {prix} €, et {minutes} minutes sans elle.",
+    "clientFache": "{client} est furieux : retards, rapports contestés… Il est parti chez les Jaunes pour un moment.",
+    "rapportConteste": "Le rapport de {prenom} est revenu : le client conteste. Il faudrait le faire relire, la prochaine fois.",
+    "veutPartir": "{prenom} a l’air ailleurs ces temps-ci…",
+    "decouvert": "On est à découvert. La banque appelle… Il faut des missions qui paient, vite."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -505,7 +510,45 @@
       "bulle": "Racheter !",
       "voir": "Voir l’agence des Jaunes",
       "rachetes": "L’agence est à toi : enseigne repeinte, clients et Gégé compris."
-    }
+    },
+    "redaction": {
+      "qui": "Qui rédige ?",
+      "relire": "Faire relire par",
+      "personne": "Personne",
+      "relireAide": "Plus long, mais moins de risque de contestation. Le rédacteur progresse (tutorat).",
+      "risque": "Risque de contestation",
+      "risques": [
+        "faible",
+        "moyen",
+        "élevé",
+        "très élevé"
+      ],
+      "occupe": "Tout le monde est occupé : le rapport attendra un rédacteur libre."
+    },
+    "charges": {
+      "titre": "Charges du mois",
+      "salaires": "Salaires chargés",
+      "loyer": "Loyer",
+      "vehicules": "Véhicules",
+      "fixes": "Assurances, logiciels, comptable",
+      "parMinute": "/min",
+      "total": "Total",
+      "aide": "Prélevées en continu. Un mois de charges correspond à 21 missions d’une journée."
+    },
+    "humeurs": [
+      "Furieux",
+      "Mécontent",
+      "Agacé",
+      "Neutre",
+      "Content",
+      "Ravi",
+      "Conquis"
+    ],
+    "equipeHumeur": {
+      "mecontent": "mécontent",
+      "fatigue": "fatigué"
+    },
+    "prestationsNom": "Prestations et clients fidèles"
   },
   "auditeurs": [
     "Mme Ferrand",

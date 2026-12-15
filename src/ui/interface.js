@@ -49,7 +49,7 @@ export class Interface {
     const R = this.racine;
     this.haut = h('div', 'haut');
     this.haut.innerHTML = `
-      <div class="pastille p-argent">${this.img('piece')}<div class="p-col"><span class="montant">0</span><span class="gain">+0${this.U.parMinute}</span></div></div>
+      <div class="pastille p-argent" data-charges>${this.img('piece')}<div class="p-col"><span class="montant">0</span><span class="gain">+0${this.U.parMinute}</span></div></div>
       <div class="pastille p-date"><div class="p-col"><span class="jour"></span><span class="saison"></span></div></div>
       <div class="pastille p-rep">${this.img('etoile')}<span class="rep"></span></div>
       <button class="rond b-reglages" aria-label="${this.U.reglages.titre}">${this.img('reglages')}</button>`;
@@ -59,6 +59,7 @@ export class Interface {
     this.jauge = h('button', 'jauge-parts');
     this.jauge.innerHTML = `<span class="j-zone">${esc(this.U.parts.court)}</span><span class="j-barre"></span><span class="j-part"></span>`;
     this.jauge.onclick = () => this.ouvrirParts();
+    this.haut.querySelector('[data-charges]').onclick = () => this.ouvrirCharges();
     R.appendChild(this.jauge);
 
     this.rail = h('div', 'rail');
@@ -93,7 +94,6 @@ export class Interface {
 
   brancher() {
     this.haut.querySelector('.b-reglages').onclick = () => this.ouvrirReglages();
-    this.haut.querySelector('.p-argent').onclick = () => this.ouvrirStats();
     this.rail.onclick = (ev) => {
       if (ev.target.closest('.boost')) return this.toucherBoost();
       const b = ev.target.closest('.carre'); if (!b) return;
@@ -118,7 +118,11 @@ export class Interface {
     j.on('missionFinie', () => { this.direGerard(j.e.drapeaux.attenteLaboVue ? G.labo : G.attenteLabo, 7); j.e.drapeaux.attenteLaboVue = true; this.majBulles(); peupler(); });
     j.on('resultatsLabo', () => { this.direGerard(G.rapport); this.majBulles(); });
     j.on('redaction', () => this.majBulles());
-    j.on('rapportEnvoye', () => { this.direGerard(G.rapportEnvoye); this.majBulles(); });
+    j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
+    j.on('decouvert', () => this.direGerard(G.decouvert, 8));
+    j.on('panne', (p) => { this.direGerard(remplir(G.panne, p), 7); });
+    j.on('clientFache', (c) => { if (c) this.direGerard(remplir(G.clientFache, { client: c.nom }), 8); });
+    j.on('veutPartir', (t) => { this.direGerard(remplir(G.veutPartir, { prenom: t.prenom }), 6); });
     j.on('paiement', () => { this.direGerard(G.paiement); this.majBulles(); });
     j.on('encaisse', (d) => { this.direGerard(d.premier ? G.premierEncaisse : G.encaisse, d.premier ? 9 : 6); this.majBulles(); });
     j.on('caisseAgence', () => { if (!j.e.drapeaux.caisseVue && !j.tutoriel) { j.e.drapeaux.caisseVue = true; this.direGerard(G.caisse, 7); } this.majBulles(); });
@@ -146,7 +150,7 @@ export class Interface {
     j.on('scene', () => { if (this._reponseOuverte) return; this.fermerFeuille(); this.montrerScene(); });
     j.on('piece', (d) => { this.direGerard(remplir(G.piece, { nom: d.piece.nom, etoiles: d.etoiles }), 4); this.interieur && this.interieur.reconstruire(); this.feuilleMaj && this.feuilleMaj(true); });
     j.on('boost', () => this.direGerard(G.boost, 4));
-    j.on('charges', (n) => this.flotter(`−${formatArgent(n)}`, 'perte'));
+    j.on('charges', () => {}); // prélevées en continu : visibles dans la pastille (net par minute)
     j.on('argent', (d) => { if (d.delta < 0) this.flotter(`−${formatArgent(-d.delta)}`, 'perte'); });
   }
 
@@ -158,8 +162,9 @@ export class Interface {
     if (Math.abs(cible - this.argentAffiche) < 1) this.argentAffiche = cible;
     const n = Math.round(this.argentAffiche);
     if (n !== this._n || force) { this.haut.querySelector('.montant').textContent = formatArgent(n); this._n = n; }
-    const g = `+${formatArgent(this.jeu.revenuParMinute())}${this.U.parMinute}`;
-    if (g !== this._g) { this.haut.querySelector('.gain').textContent = g; this._g = g; }
+    const net = this.jeu.revenuParMinute() - (this.jeu.tutoriel ? 0 : this.jeu.chargesParMinute());
+    const g = `${net >= 0 ? '+' : '−'}${formatArgent(Math.abs(net))}${this.U.parMinute}`;
+    if (g !== this._g) { const el = this.haut.querySelector('.gain'); el.textContent = g; el.classList.toggle('negatif', net < 0); this._g = g; }
     const d = this.jeu.date();
     const jt = d.texte, st = `${SAISON_PICTO[d.saison]} ${NOMS_SAISONS[d.saison]} · ${d.heureTexte}`;
     if (jt !== this._jt) { this.haut.querySelector('.jour').textContent = jt; this._jt = jt; }
@@ -194,6 +199,22 @@ export class Interface {
     };
     maj();
     this.ouvrirFeuille({ icone: 'batiment', titre: L.nom, sousTitre: esc(U.sousTitre), corps, pied, maj });
+  }
+
+  // Détail des charges : ce que coûte l'agence chaque mois et chaque minute.
+  ouvrirCharges() {
+    const j = this.jeu, U = this.U.charges;
+    const corps = h('div');
+    const maj = () => {
+      const d = j.detailCharges(), K = this.D.reglages.charges, k = 60 / (K.joursOuvresParMois * K.secondesParJourOuvre);
+      const ligne = (nom, m) => `<div class="rangee cond"><div class="large"><b>${esc(nom)}</b><small>${formatArgent(m)} € / mois</small></div><b class="rouge">−${formatArgent(Math.round(m * k))}${U.parMinute}</b></div>`;
+      remplacerDoux(corps, `${ligne(U.salaires, d.salaires)}${ligne(U.loyer, d.loyer)}${ligne(U.vehicules, d.vehicules)}${ligne(U.fixes, d.fixes)}
+        <div class="rangee cond total-charges"><div class="large"><b>${U.total}</b></div><b class="rouge">−${formatArgent(j.chargesParMinute())}${U.parMinute}</b></div>
+        <div class="rangee cond"><div class="large"><b>${esc(this.U.prestationsNom || 'Prestations et clients fidèles')}</b></div><b class="vert">+${formatArgent(j.revenuParMinute())}${U.parMinute}</b></div>
+        <p class="petit">${esc(U.aide)}</p>`);
+    };
+    maj();
+    this.ouvrirFeuille({ icone: 'piece', titre: U.titre, corps, maj });
   }
 
   ouvrirParts() {
@@ -733,6 +754,7 @@ export class Interface {
     const corps = h('div');
     corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div>
       <div class="infos"><div><small>${U.besoin}</small><b>${esc(c.besoin)}</b></div><div><small>${U.delaiVoulu}</small><b>${esc(c.delaiVoulu)}</b></div></div>
+      ${this.jeu.humeurDe(c.id) ? `<p class="humeur h${this.jeu.humeurDe(c.id) > 0 ? 'plus' : 'moins'}">${esc(this.U.humeurs[Math.round(this.jeu.humeurDe(c.id)) + 3])}</p>` : ''}
       <div class="choix3"></div><p class="remarque"></p>`;
     const zone = corps.querySelector('.choix3');
     const cartes = R.devis.niveaux.map((n) => {
@@ -851,16 +873,38 @@ export class Interface {
 
   // ---------- Rapport ----------
   ouvrirRapport(a) {
-    const c = this.jeu.client(a.client); const R = this.D.reglages;
+    const j = this.jeu, c = j.client(a.client); const R = this.D.reglages, U = this.U.redaction;
     let choix = 'standard';
+    const libres = j.redacteursLibres();
+    let redacteur = (libres.find((t) => t.id === a.tech) || libres[0] || {}).id || null, relecteur = null;
     const corps = h('div', 'choix-liste');
+    const zoneQui = h('div', 'qui-redige'); corps.appendChild(zoneQui);
     const cartes = R.rapport.styles.map((s) => {
-      const x = h('button', 'carte-ligne', `<div><b>${esc(s.nom)}</b><span>${esc(s.texte)}</span></div><em>${s.dureeSecondes} ${this.U.rapport.duree}</em>`);
+      const x = h('button', 'carte-ligne', `<div><b>${esc(s.nom)}</b><span>${esc(s.texte)}</span></div><em></em>`);
       x.dataset.id = s.id; x.onclick = () => { choix = s.id; maj(); }; corps.appendChild(x); return x;
     });
-    const maj = () => cartes.forEach((x) => x.classList.toggle('choisi', x.dataset.id === choix));
+    const risqueDe = () => {
+      const t = j.e.equipe.find((x) => x.id === redacteur); if (!t) return 0;
+      const s = R.rapport.styles.find((x) => x.id === choix), K = R.rapport.contestation;
+      let p = s.risqueContestation + K.partRisqueTechnicien * (R.etoiles[t.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0);
+      if (relecteur) p *= R.equipe.relecture.risqueFacteur; return p;
+    };
+    const maj = () => {
+      const t = j.e.equipe.find((x) => x.id === redacteur);
+      const relecteurs = libres.filter((x) => t && x.id !== t.id && x.etoiles > t.etoiles);
+      if (relecteur && !relecteurs.some((x) => x.id === relecteur)) relecteur = null;
+      const btn = (x, sel, attr) => `<button class="tech ${sel ? 'choisi' : ''}" ${attr}="${x.id}">${esc(x.prenom)} <span class="etoiles">${'★'.repeat(x.etoiles)}</span></button>`;
+      const p = risqueDe(), niv = p < 0.08 ? 0 : p < 0.18 ? 1 : p < 0.3 ? 2 : 3;
+      remplacerDoux(zoneQui, libres.length ? `<div class="liste"><div class="rangee"><div class="large"><small>${U.qui}</small><div class="techs">${libres.map((x) => btn(x, x.id === redacteur, 'data-red')).join('')}</div></div></div>
+        ${relecteurs.length ? `<div class="rangee"><div class="large"><small>${U.relire}</small><div class="techs"><button class="tech ${relecteur ? '' : 'choisi'}" data-rel="">${U.personne}</button>${relecteurs.map((x) => btn(x, x.id === relecteur, 'data-rel')).join('')}</div><small class="phrase">${esc(U.relireAide)}</small></div></div>` : ''}
+        <div class="rangee cond"><div class="large"><b>${U.risque}</b></div><b class="risque r${niv}">${U.risques[niv]}</b></div></div>` : `<p class="alerte">${U.occupe}</p>`);
+      zoneQui.querySelectorAll('[data-red]').forEach((b) => b.onclick = () => { redacteur = b.dataset.red; maj(); });
+      zoneQui.querySelectorAll('[data-rel]').forEach((b) => b.onclick = () => { relecteur = b.dataset.rel || null; maj(); });
+      cartes.forEach((x) => { x.classList.toggle('choisi', x.dataset.id === choix); x.querySelector('em').textContent = `${Math.round(j.dureeRedaction(x.dataset.id, redacteur, relecteur))} ${this.U.rapport.duree}`; });
+      pied.disabled = !redacteur;
+    };
+    const pied = this.boutonJaune(this.T.boutons.rediger, () => { if (redacteur) { j.rediger(a.id, choix, redacteur, relecteur); this.fermerFeuille(); } });
     maj();
-    const pied = this.boutonJaune(this.T.boutons.rediger, () => { this.jeu.rediger(a.id, choix); this.fermerFeuille(); });
     this.ouvrirFeuille({ icone: 'rapport', titre: this.U.rapport.titre, sousTitre: esc(c.nom), corps, pied });
   }
 
@@ -905,7 +949,7 @@ export class Interface {
         const droite = enForm || a ? `<i class="non">…</i>` : t.etoiles >= 5 ? '<i class="ok">✓</i>'
           : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
           : `<button class="b-acheter" data-form="${t.id}" ${e.argent < prix ? 'disabled' : ''}>${U.former}<small>${nb(prix)} €</small></button>`;
-        html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
+        html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}${t.mecontent >= 1 || j.sousPaye(t) ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.mecontent)}</span>` : ''}${t.fatigue >= (this.D.reglages.planning || {}).fatigueHaute ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.fatigue)}</span>` : ''}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
       }
       const Lc = j.localDef(), plein = j.placesLibres() <= 0;
       html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${Lc.places} ${U.places}</small></h4>`;
@@ -920,7 +964,7 @@ export class Interface {
         html += `<div class="rangee candidat">${this.img('client', 'mini')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span></b><small>${esc(trait)} · ${nb(sal)}${U.parMois}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
           ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}" ${plein ? 'disabled' : ''}>${U.embaucher}</button>`}</div>`;
       }
-      html += `<div class="charges"><span>${U.charges}</span><b class="rouge">−${nb(j.chargesParJour())}${U.parJour}</b></div>`;
+      html += `<div class="charges"><span>${U.charges}</span><b class="rouge">−${nb(j.chargesParMinute())}${this.U.parMinute}</b></div>`;
       return html;
     };
     const vueMateriel = () => {

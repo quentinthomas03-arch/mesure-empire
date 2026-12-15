@@ -126,6 +126,16 @@
       "local_garage": 4000,
       "location_nacelle_jour": 400,
       "location_pompe_urgence": 250
+    },
+    "carburant": {
+      "_note": "Carburant par mission et par jour sur site, selon le secteur du client.",
+      "base": 15,
+      "parSecteur": {
+        "centre": 10,
+        "ouest": 25,
+        "est": 30,
+        "nord": 35
+      }
     }
   },
   "salaires": {
@@ -179,7 +189,7 @@
       {
         "id": "express",
         "nom": "Express",
-        "dureeSecondes": 10,
+        "dureeSecondes": 20,
         "qualite": "moyenne",
         "risqueContestation": 0.25,
         "reputation": 0,
@@ -188,7 +198,7 @@
       {
         "id": "standard",
         "nom": "Standard",
-        "dureeSecondes": 25,
+        "dureeSecondes": 45,
         "qualite": "bonne",
         "risqueContestation": 0.06,
         "reputation": 0.03,
@@ -197,7 +207,7 @@
       {
         "id": "soigne",
         "nom": "Soigné",
-        "dureeSecondes": 50,
+        "dureeSecondes": 90,
         "qualite": "excellente",
         "risqueContestation": 0.01,
         "reputation": 0.07,
@@ -213,9 +223,9 @@
     }
   },
   "mission": {
-    "dureeSecondesParDefaut": 90,
+    "dureeSecondesParDefaut": 150,
     "vitesseVehicule": 9,
-    "dureeLaboSecondes": 45,
+    "dureeLaboSecondes": 75,
     "pose": {
       "_note": "Mini-jeu facultatif : poser soi-même les pompes pendant la mission (fiche : « Mini-jeux facultatifs »).",
       "intervalleSecondes": 3,
@@ -261,8 +271,8 @@
   "rythme": {
     "_note": "Fiche : « Jamais d’attente sans rien à faire ».",
     "appelApresTutorielSecondes": [
-      12,
-      25
+      30,
+      55
     ],
     "appelsSimultanesMax": 3
   },
@@ -274,8 +284,17 @@
     "fideliteParMinute": 0.004
   },
   "charges": {
-    "_note": "Prélevées chaque jour de jeu : loyer, véhicules et salaires divisés par 30.",
-    "joursParMois": 30
+    "_note": "Charges prélevées en continu, toutes les 'intervalleSecondes'. Un jour ouvré dure 'secondesParJourOuvre' (la durée d'une mission d'une journée) : un salaire mensuel est donc payé sur 21 missions-journées. Salaires chargés (charges sociales patronales), loyer, véhicules et frais fixes (assurance RC pro, logiciels, expert-comptable).",
+    "joursParMois": 30,
+    "joursOuvresParMois": 21,
+    "secondesParJourOuvre": 150,
+    "intervalleSecondes": 30,
+    "chargesSociales": 0.45,
+    "fraisFixesMensuels": {
+      "assurances": 350,
+      "logiciels": 150,
+      "expertComptable": 250
+    }
   },
   "equipement": {
     "pompe": {
@@ -456,5 +475,40 @@
         "couleur": "#5b6bd6"
       }
     }
+  },
+  "pannes": {
+    "_note": "Un véhicule peut tomber en panne au retour de mission : garage et véhicule immobilisé.",
+    "chanceParMission": 0.04,
+    "prix": [
+      300,
+      900
+    ],
+    "immobilisationSecondes": 240
+  },
+  "equipe": {
+    "_note": "Demande d'augmentation à chaque étoile gagnée (fiche). Démission possible : risque par minute selon le mécontentement, le moral et un salaire sous la grille. Relecture : un plus étoilé relit, le rapport prend plus de temps mais le risque baisse, et le rédacteur progresse (tutorat).",
+    "demission": {
+      "baseParMinute": 0.0015,
+      "parMecontentement": 0.012,
+      "moralBas": 0.008,
+      "sousPaye": 0.01,
+      "retenir": 0.15,
+      "prime": 1500
+    },
+    "demandeAugmentation": true,
+    "relecture": {
+      "dureeFacteur": 0.35,
+      "risqueFacteur": 0.5,
+      "xpRedacteur": 0.5
+    }
+  },
+  "humeur": {
+    "_note": "Humeur de chaque client, de −3 à +3. À −3, il part chez les Jaunes pendant un moment.",
+    "retard": -1,
+    "conteste": -2,
+    "soigne": 1,
+    "aTemps": 0.5,
+    "seuilDepart": -3,
+    "departSecondes": 1200
   }
 }

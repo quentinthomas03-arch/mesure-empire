@@ -5,6 +5,16 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.11.0",
+      "points": [
+        "Le jeu prend son temps : missions, labo et rapports plus longs, appels plus espacés.",
+        "De vraies charges : salaires chargés, loyer, véhicules, assurances, logiciels, comptable, carburant, garage. Touche ton argent pour voir le détail ; le gain affiché est maintenant net.",
+        "Rapports : choisis qui rédige et qui relit. Un débutant seul fait des rapports risqués ; relu par un ancien, il progresse (tutorat).",
+        "L’équipe a son caractère : chaque étoile gagnée amène une demande d’augmentation, et un technicien mécontent ou mal payé peut démissionner.",
+        "Clients : retards et rapports contestés les fâchent ; trop fâchés, ils partent chez les Jaunes un moment. Audits fournisseurs en cours d’année."
+      ]
+    },
+    {
       "version": "0.10.0",
       "points": [
         "La ville grandit : deux nouveaux quartiers sous la brume autour de la carte. Touche leur panneau pour les ouvrir quand tu as l’expérience et le budget.",

@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.11.0 — charges réalistes, équipe et clients qui réagissent
+
+- Rythme ralenti : mission 150 s, labo 75 s, rapports 20/45/90 s, appels toutes les 30-55 s.
+- Charges continues (data/reglages.json « charges ») : salaires chargés (+45 %), loyer, véhicules, frais fixes (assurances, logiciels, expert-comptable), un mois = 21 missions-journées. Carburant par mission selon le secteur, pannes (4 % par mission, garage 300-900 €, véhicule immobilisé 4 min). Pastille : gain net par minute, rouge s'il est négatif ; toucher = détail des charges. Alerte de découvert (pas de faillite).
+- Rédaction : choix du rédacteur (occupé pendant la rédaction, vitesse selon ses étoiles) et d'un relecteur plus étoilé (+35 % de temps, risque de contestation divisé par deux, +0,5 mission d'expérience pour le rédacteur : tutorat). Indicateur de risque. Gérard nomme l'auteur d'un rapport contesté.
+- Équipe : demande d'augmentation à chaque étoile (salaire gelé jusqu'à la réponse : grille, moitié, refus), mécontentement, démission possible (retenir +15 %, prime, laisser partir). Mention « mécontent » / « fatigué » dans l'onglet Équipe.
+- Clients : humeur de −3 à +3 (retard, contestation, rapport soigné) ; à −3 le client part chez les Jaunes 20 min. Audit fournisseur annuel selon la qualité des 12 derniers rapports.
+
 ## 0.10.0 — la ville grandit, rachat visible
 
 - Quartiers (data/ville.json « quartiers ») : Zone d'activités du Nord (15 missions, réputation 3, 6 000 €) et Les Coteaux (35 missions, réputation 3,6, 15 000 €). Plaques de terrain collées au diorama, sous la brume tant qu'elles sont fermées, panneau touchable, bulle « Nouveau quartier ». À l'ouverture la brume se lève, routes et arbres apparaissent, la caméra s'y rend.
