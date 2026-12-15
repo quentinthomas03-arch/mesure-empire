@@ -102,6 +102,7 @@ export class Interface {
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
     j.on('objectif', () => {});
+    j.on('etoile', ({ tech, origine, salaire }) => { this.direGerard(origine === 'formation' ? remplir(G.formationFinie, { prenom: tech.prenom, n: tech.etoiles }) : remplir(tech.joueur ? G.etoileToi : G.etoile, { prenom: tech.prenom, n: tech.etoiles, salaire: formatArgent(salaire) }), 7); this.confettis(); this.montrerToast(`${tech.prenom} ${'★'.repeat(tech.etoiles)}`); });
     j.on('demenagement', () => { this.ville.appliquerLocal(j.e.local); this.direGerard(G.demenagement, 6); this.confettis(); this.montrerToast(j.localDef().nom + ' ✓'); if (this.interieur && this.interieur.id) this.interieur.reconstruire(); });
     j.on('contestation', (a) => this.direGerard(remplir(G.contestation, { client: j.client(a.client).nom }), 7));
     j.on('parts', (g) => { if (g > 0.05) setTimeout(() => this.flotter(remplir(this.U.parts.gain, { n: g.toFixed(1).replace('.', ',') }), 'info'), 900); this.jauge.classList.remove('pulse'); void this.jauge.offsetWidth; this.jauge.classList.add('pulse'); });
@@ -676,6 +677,8 @@ export class Interface {
     const vueTaches = () => {
       const caisse = Math.floor(e.caisseAgence);
       let html = `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div><button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button></div>`;
+      const et = j.etalonne(), reste = Math.ceil(((e.etalonneJusqua || 0) - e.t) / 60);
+      html += `<div class="etat-etal ${et ? 'ok' : 'non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: reste })}` : `! ${U.nonEtalonne}`}</div>`;
       for (const T of this.D.taches.taches) {
         const s = j.etatTache(T.id);
         if (s.etat === 'impossible') continue;
@@ -692,8 +695,16 @@ export class Interface {
       const enMission = new Map(j.enMission().map((a) => [a.tech, a]));
       let html = `<p class="petit">${U.equipeTexte}</p>`;
       for (const t of e.equipe) {
-        const a = enMission.get(t.id);
-        html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${a ? `${U.enMission} · ${esc(j.client(a.client).nom)}` : U.dispo}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}</small></div><i class="${a ? 'non' : 'ok'}">${a ? '…' : '✓'}</i></div>`;
+        const a = [...enMission.values()].find((x) => j.techsDe(x).includes(t.id));
+        const enForm = t.formationFin > e.t;
+        const max = j.missionsPourEtoile(t);
+        const prog = t.etoiles >= 5 ? U.etoileMax : remplir(U.progression, { n: t.xp || 0, max });
+        const etat = enForm ? `${U.formation} · ${Math.ceil(t.formationFin - e.t)} s` : a ? `${U.enMission} · ${esc(j.client(a.client).nom)}` : U.dispo;
+        const conf = confirme === 'form-' + t.id, prix = j.prixFormation(t);
+        const droite = enForm || a ? `<i class="non">…</i>` : t.etoiles >= 5 ? '<i class="ok">✓</i>'
+          : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
+          : `<button class="b-acheter" data-form="${t.id}" ${e.argent < prix ? 'disabled' : ''}>${U.former}<small>${nb(prix)} €</small></button>`;
+        html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
       }
       const Lc = j.localDef(), plein = j.placesLibres() <= 0;
       html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${Lc.places} ${U.places}</small></h4>`;
@@ -750,6 +761,8 @@ export class Interface {
       on('[data-ach]', (b) => { confirme = 'ach-' + b.dataset.ach; });
       on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
       on('[data-non]', () => { confirme = null; });
+      on('[data-form]', (b) => { confirme = 'form-' + b.dataset.form; });
+      on('[data-oui-form]', (b) => { j.former(b.dataset.ouiForm); confirme = null; });
       on('[data-local]', () => { confirme = 'local'; });
       on('[data-oui-local]', () => { j.demenager(); confirme = null; });
       on('[data-piece]', (b) => { if (j.ameliorerPiece(b.dataset.piece)) this.confettis(b); });
@@ -885,9 +898,10 @@ export class Interface {
   // ---------- Scène à choix : une carte au centre, deux ou trois boutons ----------
   montrerScene() {
     const j = this.jeu; if (!j.e.scene) return;
-    const s = j.scene(j.e.scene.id); const U = this.U.scene;
+    const s = j.sceneJouee(); const U = this.U.scene;
     const a = j.affaire(j.e.scene.affaire);
-    const vars = { part: Math.round((j.e.parts || {}).jaunes || 0), client: a ? j.client(a.client).nom : '', part30: a ? formatArgent(Math.round(a.prix * 0.3 / 10) * 10) : '' };
+    const vars = { part: Math.round((j.e.parts || {}).jaunes || 0), client: a ? j.client(a.client).nom : '', part30: a ? formatArgent(Math.round(a.prix * 0.3 / 10) * 10) : '', ...(j.e.scene.vars || {}) };
+    if (vars.montant != null) vars.montant = formatArgent(vars.montant);
     this.modale.innerHTML = `<div class="modale scene">
       <div class="s-tete">${this.img(a ? 'client' : 'gerard', 'mini')}<div><small>${esc(a ? U.imprevu : U.decision)}</small><div class="m-titre">${esc(s.titre)}</div></div></div>
       <p class="s-texte">${esc(remplir(s.texte, vars))}</p>

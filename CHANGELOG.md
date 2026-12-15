@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.7.0 — formation, audits et frais de gestion
+
+- Les techniciens progressent : une barre « missions vers la prochaine étoile » dans Équipe. Partir avec plus fort que soi fait progresser plus vite (mentorat).
+- Former : un technicien libre part en formation (quelques minutes, payant) et revient avec une étoile de plus. Une étoile de plus, c'est une augmentation de salaire.
+- Audit COFRAC régulier : si les pompes sont étalonnées (tâche « Étalonner les pompes »), tout va bien ; sinon, écart à corriger, plan d'actions ou contestation risquée. L'état de l'étalonnage s'affiche dans « À faire ».
+- Audit sécurité (EPI, formation sécurité ou bluff) et audit qualité d'un client qui a contesté.
+- Facture mensuelle de frais de gestion de l'agence : comptable, assurance RC pro, logiciels, redevance COFRAC ; une part fixe plus un pourcentage du chiffre. Négociable, à vos risques.
+- Rythme : le gain de parts de marché est un peu plus lent pour compenser les équipes qui montent en étoiles.
+
 ## 0.6.2 — bulles lisibles et tutoriel guidé
 
 - Une seule bulle par lieu : l'action la plus urgente, avec une pastille « +2 » s'il y en a d'autres. Fini les piles de bulles.

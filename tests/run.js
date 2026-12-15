@@ -296,5 +296,30 @@ test('réputation : de plus en plus dure à gagner', () => {
   egal(f1, 1); egal(f2, 0.2);
 });
 
+console.log('Formation, audits et frais de gestion');
+test('progression : 3 missions pour une étoile, mentorat compte double', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push(...D.scenes.scenes.map((s) => s.id)); jeu.embaucher('lucas', true);
+  const toi = jeu.e.equipe[0], lucas = jeu.e.equipe.find((x) => x.id === 'lucas'); toi.etoiles = 3; lucas.etoiles = 1; lucas.xp = 1;
+  jeu.progresser({ techs: ['toi', 'lucas'] }); lucas.xp = 6; jeu.progresser({ techs: ['toi', 'lucas'] }); egal(lucas.xp, 7.5, 'mentorat :'); jeu.progresser({ techs: ['lucas'] }); egal(lucas.etoiles, 2); egal(lucas.xp, 0);
+});
+test('formation : technicien absent, puis une étoile', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push(...D.scenes.scenes.map((s) => s.id)); jeu.embaucher('lucas', true); jeu.e.argent = 5000;
+  const l = jeu.e.equipe.find((x) => x.id === 'lucas'), n = l.etoiles, prix = jeu.prixFormation(l);
+  vrai(jeu.former('lucas')); egal(jeu.e.argent, 5000 - prix); vrai(!jeu.techniciensLibres().includes(l), 'absent');
+  egal(jeu.former('lucas'), false, 'pas deux fois :'); avancer(jeu, D.reglages.formation.dureeSecondes + 1); egal(l.etoiles, n + 1); vrai(jeu.techniciensLibres().includes(l));
+});
+test('audit COFRAC : conforme si étalonné, écarts sinon', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push(...D.scenes.scenes.filter((s) => !s.repetable).map((s) => s.id)); jeu.hasard = () => 0.5;
+  jeu.e.periodiques = { audit_securite: 1e9, audit_qualite: 1e9, frais_gestion: 1e9, audit_cofrac: 0 };
+  jeu.e.etalonneJusqua = jeu.e.t + 100; jeu.tick(0.1); egal(jeu.e.scene.id, 'audit_cofrac'); egal(jeu.sceneJouee().choix[0].id, 'cafe'); jeu.choisir('cafe');
+  jeu.e.etalonneJusqua = 0; jeu.e.periodiques.audit_cofrac = 0; jeu.tick(0.1); egal(jeu.sceneJouee().choix[0].id, 'corriger');
+  const ar = jeu.e.argent; jeu.choisir('corriger'); egal(ar - jeu.e.argent, 1200); vrai(jeu.etalonne(), 'étalonné après correction');
+});
+test('frais de gestion : fixe + 6 % du chiffre depuis la dernière facture', () => {
+  const jeu = finTuto(); jeu.e.stats.chiffre = 10000; jeu.e.chiffreFacture = 0; egal(jeu.montantFraisGestion(), 950);
+  jeu.e.scenesVues.push(...D.scenes.scenes.filter((s) => !s.repetable).map((s) => s.id)); jeu.e.periodiques = { audit_securite: 1e9, audit_qualite: 1e9, audit_cofrac: 1e9, frais_gestion: 0 };
+  jeu.tick(0.1); egal(jeu.e.scene.id, 'frais_gestion'); const ar = jeu.e.argent; jeu.choisir('payer'); egal(ar - jeu.e.argent, 950); egal(jeu.montantFraisGestion(), 350);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

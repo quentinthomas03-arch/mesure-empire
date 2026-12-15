@@ -49,7 +49,10 @@
     "poseRejets": "Va brancher les lignes toi-même : touche le site et appuie sur « Brancher ». Ça va plus vite.",
     "planningRejets": "Toi, Bastien, le camion et le kit. Place la mission et c'est parti.",
     "devisAccepteRejets": "Signé. Maintenant, il faut y aller. Avec le kit, de préférence.",
-    "chargesRejets": "Loyer, camion et salaires : {n} € par jour. La vie d’entreprise."
+    "chargesRejets": "Loyer, camion et salaires : {n} € par jour. La vie d’entreprise.",
+    "etoile": "{prenom} passe à {n} étoiles. Il va falloir parler augmentation : {salaire} €/mois.",
+    "formationFinie": "{prenom} revient de formation : {n} étoiles.",
+    "etoileToi": "Tu passes à {n} étoiles. Personne ne t’augmente, mais les clients le voient."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -252,7 +255,15 @@
       "demenager": "Déménager",
       "plein": "Bureau plein : déménage pour embaucher.",
       "confirmerDemenager": "Oui, déménager",
-      "dernierLocal": "Le plus grand local de la ville."
+      "dernierLocal": "Le plus grand local de la ville.",
+      "former": "Former",
+      "formation": "En formation",
+      "formationTexte": "Absent {s} s, puis une étoile de plus.",
+      "progression": "{n}/{max} missions vers la prochaine étoile",
+      "etoileMax": "Au sommet",
+      "etalonne": "Pompes étalonnées",
+      "nonEtalonne": "Pompes à étalonner",
+      "etalonneReste": "encore {m} min"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
@@ -389,5 +400,10 @@
       "valider": "Touche ici",
       "toucher": "Touche ici"
     }
-  }
+  },
+  "auditeurs": [
+    "Mme Ferrand",
+    "M. Rivière",
+    "Mme Lebel"
+  ]
 }

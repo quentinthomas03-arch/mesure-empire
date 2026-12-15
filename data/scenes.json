@@ -1,5 +1,5 @@
 {
-  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie. Déclencheur localPlein (équipe = places du local). Effet demenager (local suivant). Condition localEst.",
+  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie. Déclencheur localPlein (équipe = places du local). Effet demenager (local suivant). Condition localEst. Déclencheur periodique {premierApres, intervalle [min,max], si {contestations}} : revient régulièrement après le tutoriel. variantes : contenu choisi selon l’état (cofrac : étalonnage valide ou non). calcul fraisGestion : {montant}. Effets : etalonnage, payerVar (facteur du montant), reporterScene {id, apres}.",
   "contrat": {
     "dureeSecondes": 1800,
     "_note": "Un contrat annuel se paie en continu pendant 30 minutes réelles."
@@ -1019,6 +1019,234 @@
           }
         }
       ]
+    },
+    {
+      "id": "audit_cofrac",
+      "repetable": true,
+      "declencheur": {
+        "type": "periodique",
+        "premierApres": 900,
+        "intervalle": [
+          1500,
+          2100
+        ]
+      },
+      "titre": "Audit COFRAC",
+      "texte": "{auditeur} arrive avec un classeur épais comme un annuaire. « Je regarde vos étalonnages et trois rapports au hasard. »",
+      "variantes": "cofrac",
+      "choix": []
+    },
+    {
+      "id": "audit_securite",
+      "repetable": true,
+      "declencheur": {
+        "type": "periodique",
+        "premierApres": 1500,
+        "intervalle": [
+          1800,
+          2700
+        ]
+      },
+      "titre": "Audit sécurité",
+      "texte": "Le préventeur d’un gros client passe : casques, harnais, trousse de secours, extincteur du véhicule.",
+      "choix": [
+        {
+          "id": "epi",
+          "texte": "Racheter les EPI manquants (−500 €)",
+          "reponse": "« Impeccable. Vous pouvez revenir sur mes sites. »",
+          "effets": {
+            "argent": -500,
+            "reputation": 0.03
+          }
+        },
+        {
+          "id": "former",
+          "texte": "Former l’équipe à la sécurité (−300 €)",
+          "reponse": "Une matinée de formation. Même Gérard a mis son casque. Le moral monte.",
+          "effets": {
+            "argent": -300,
+            "moral": 8,
+            "reputation": 0.01
+          }
+        },
+        {
+          "id": "bluff",
+          "texte": "« On a tout ce qu’il faut »",
+          "reponse": "Il ouvre le coffre du véhicule…",
+          "effets": {
+            "hasard": {
+              "chance": 0.5,
+              "oui": {
+                "texte": "Tout y est. Ouf."
+              },
+              "non": {
+                "reputation": -0.12,
+                "texte": "Trousse de secours vide depuis 2019 : −réputation"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "audit_qualite",
+      "repetable": true,
+      "declencheur": {
+        "type": "periodique",
+        "premierApres": 1200,
+        "intervalle": [
+          1800,
+          2400
+        ],
+        "si": {
+          "contestations": 1
+        }
+      },
+      "titre": "Audit qualité du client",
+      "texte": "Un client qui t’a contesté un rapport envoie son responsable qualité : « Montrez-moi votre méthode. »",
+      "choix": [
+        {
+          "id": "refaire",
+          "texte": "Refaire la mesure gratuitement",
+          "reponse": "« Bon. Là, je vous crois. » Ça coûte, mais il reste client.",
+          "effets": {
+            "argent": -600,
+            "reputation": 0.04,
+            "moral": -3
+          }
+        },
+        {
+          "id": "expliquer",
+          "texte": "Expliquer la méthode",
+          "reponse": "Tu sors la norme, il sort ses lunettes.",
+          "effets": {
+            "hasard": {
+              "chance": 0.6,
+              "oui": {
+                "reputation": 0.02,
+                "texte": "Il repart convaincu."
+              },
+              "non": {
+                "reputation": -0.1,
+                "texte": "Il repart, pas convaincu. −réputation"
+              }
+            }
+          }
+        },
+        {
+          "id": "geste",
+          "texte": "Faire une remise sur la prochaine (−300 €)",
+          "reponse": "« Un geste. D’accord. Mais je reviendrai. »",
+          "effets": {
+            "argent": -300
+          }
+        }
+      ]
+    },
+    {
+      "id": "frais_gestion",
+      "repetable": true,
+      "declencheur": {
+        "type": "periodique",
+        "premierApres": 1200,
+        "intervalle": [
+          1200,
+          1200
+        ]
+      },
+      "titre": "Facture de frais de gestion",
+      "calcul": "fraisGestion",
+      "texte": "L’expert-comptable envoie la facture du mois : comptabilité, assurance RC pro, logiciels et redevance COFRAC. Total : {montant} €.",
+      "gerard": "La seule facture qui arrive toujours à l’heure.",
+      "choix": [
+        {
+          "id": "payer",
+          "texte": "Payer {montant} €",
+          "reponse": "Payé. Le comptable te souhaite « une bonne fin de mois ».",
+          "effets": {
+            "payerVar": 1
+          }
+        },
+        {
+          "id": "negocier",
+          "texte": "Négocier",
+          "reponse": "Tu appelles l’expert-comptable…",
+          "effets": {
+            "hasard": {
+              "chance": 0.5,
+              "oui": {
+                "payerVar": 0.85,
+                "texte": "Remise de 15 % : il était de bonne humeur."
+              },
+              "non": {
+                "payerVar": 1.1,
+                "texte": "Il facture aussi le coup de fil : +10 %."
+              }
+            }
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "variantes": {
+    "cofrac": {
+      "conforme": {
+        "texte": "{auditeur} referme son classeur : « Étalonnages à jour, rapports propres. Rien à redire. »",
+        "choix": [
+          {
+            "id": "cafe",
+            "texte": "Lui offrir un café",
+            "reponse": "« Il est meilleur que chez les Jaunes. Ne le répétez pas. » Accréditation maintenue.",
+            "effets": {
+              "reputation": 0.04
+            },
+            "drapeau": "cofrac_ok"
+          }
+        ]
+      },
+      "ecarts": {
+        "texte": "{auditeur} fronce les sourcils : « Vos pompes ne sont plus étalonnées. C’est un écart. »",
+        "choix": [
+          {
+            "id": "corriger",
+            "texte": "Corriger tout de suite (−1 200 €)",
+            "reponse": "Étalonnage en urgence chez le fournisseur. L’auditeur note « écart levé ».",
+            "effets": {
+              "argent": -1200,
+              "etalonnage": true
+            }
+          },
+          {
+            "id": "plan",
+            "texte": "Écrire un plan d’actions",
+            "reponse": "« D’accord. Je repasse plus tôt. » Les clients exigeants hésitent un peu.",
+            "effets": {
+              "reputation": -0.15,
+              "reporterScene": {
+                "id": "audit_cofrac",
+                "apres": 600
+              }
+            }
+          },
+          {
+            "id": "contester",
+            "texte": "Contester l’écart",
+            "reponse": "Tu argumentes. Il note tout.",
+            "effets": {
+              "hasard": {
+                "chance": 0.3,
+                "oui": {
+                  "texte": "Il lève l’écart. Tu as eu de la chance."
+                },
+                "non": {
+                  "reputation": -0.35,
+                  "texte": "Écart majeur : accréditation suspendue un temps. −réputation"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
 }

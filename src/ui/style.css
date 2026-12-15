@@ -301,3 +301,7 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 @keyframes doigt { 50% { transform: translateY(-8px); } }
 @keyframes doigtBas { 50% { transform: rotate(180deg) translateY(-8px); } }
 .passer-tuto { position: absolute; left: 8px; top: calc(var(--haut) + 104px); z-index: 30; background: rgba(23,40,77,.75); color: #fff; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 14px; }
+
+.etat-etal { font-size: 13px; font-weight: 900; padding: 8px 12px; border-radius: 12px; margin: 4px 0 8px; }
+.etat-etal.ok { background: #e4f8ea; color: #13863a; } .etat-etal.non { background: #fff1d6; color: #9a5b00; }
+.b-acheter small { display: block; font-size: 11px; opacity: .85; }

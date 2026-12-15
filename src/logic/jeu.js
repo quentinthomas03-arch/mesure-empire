@@ -26,7 +26,10 @@ export function nouvelEtat(D, options = {}) {
     scene: null,                  // scène à choix en cours : { id, affaire }
     scenesVues: [],
     plusTard: [],                 // conséquences qui arrivent plus tard : { t, effets, texte }
-    parts: { ...D.reglages.parts.depart },   // parts de marché de la ville, en %
+    parts: { ...D.reglages.parts.depart },
+    etalonneJusqua: 1500,         // pompes étalonnées jusqu'à cet instant
+    chiffreFacture: 0,            // chiffre d'affaires déjà passé dans une facture de frais de gestion
+    periodiques: {},              // scène périodique -> prochain passage   // parts de marché de la ville, en %
     scenesReport: {},             // scène reportée : id -> instant où elle peut revenir
     chapitre: 1,
     contrats: [],                 // contrats annuels payés en continu : { montant, debut, fin }
@@ -100,7 +103,7 @@ export class Jeu {
   enMission() { return this.e.affaires.filter((a) => a.etape === 'mission'); }
   metierDe(a) { const c = a && this.client(a.client); return this.D.metiers.metiers.find((m) => m.id === (c ? c.metier : this.e.metier)); }
   techsDe(a) { return a.techs || (a.tech ? [a.tech] : []); }
-  techniciensLibres() { const pris = new Set(this.enMission().flatMap((a) => this.techsDe(a))); return this.e.equipe.filter((t) => !pris.has(t.id)); }
+  techniciensLibres() { const pris = new Set(this.enMission().flatMap((a) => this.techsDe(a))); return this.e.equipe.filter((t) => !pris.has(t.id) && !(t.formationFin > this.e.t)); }
   vehiculesLibres() { return this.e.vehicules - this.enMission().length; }
   utilise(cle) { return this.enMission().reduce((s, a) => s + ((this.metierDe(a).materielMission || {})[cle] || 0), 0); }
   pompesLibres() { return this.e.pompes - this.utilise('pompes'); }
@@ -131,6 +134,7 @@ export class Jeu {
       else if (a.etape === 'redaction') this.rapportEnvoye(a);
       else if (a.etape === 'attentePaiement') this.paiementRecu(a);
     }
+    for (const t of e.equipe) if (t.formationFin && e.t >= t.formationFin) { t.formationFin = 0; this.gagnerEtoile(t, 'formation'); }
     if (!e.scene && !this.absence) this.verifierScenes();
     // Petites tâches terminées.
     for (const [id, s] of Object.entries(e.taches)) if (s.etat === 'enCours' && e.t >= s.fin) { s.etat = 'finie'; if (this.absence) this.recolterTache(id); else this.emettre('tacheFinie', id); }
@@ -318,6 +322,7 @@ export class Jeu {
     this.depenser(R.coutsMission(this.R, c, 1).labo, 'Laboratoire');
     this.e.stats.missions++;
     for (const id of this.techsDe(a)) this.e.drapeaux['missionFaite_' + id] = true;
+    this.progresser(a);
     a.etape = 'labo'; a.duree = R.dureeLaboSecondes(this.R, this.tutoriel); a.fin = this.e.t + a.duree;
     this.emettre('missionFinie', a);
   }
@@ -392,6 +397,7 @@ export class Jeu {
     if (f.argent) { this.e.argent += f.argent; this.emettre('argent', { delta: f.argent, motif: T.nom }); }
     if (f.reputation) this.e.reputation = Math.min(5, this.e.reputation + f.reputation);
     if (f.appel && !this.tutoriel) this.planifierAppel(2);
+    if (f.etalonnage) this.e.etalonneJusqua = this.e.t + this.R.etalonnage.dureeSecondes;
     if (f.paiementPlusTot) {
       const a = this.e.affaires.filter((x) => x.etape === 'attentePaiement' && !x.relancee).sort((x, y) => y.fin - x.fin)[0];
       if (a) { a.relancee = true; a.fin = this.e.t + (a.fin - this.e.t) * (1 - f.paiementPlusTot); }
@@ -400,6 +406,39 @@ export class Jeu {
     this.e.stats.taches++;
     this.emettre('tacheRecoltee', { id, tache: T });
     return T;
+  }
+
+  // ---------- Progression et formation (fiche : « Étoiles ») ----------
+  missionsPourEtoile(t) { return this.R.progression.missionsParEtoile[t.etoiles] || 0; }
+  progresser(a) {
+    const techs = this.techsDe(a).map((id) => this.e.equipe.find((t) => t.id === id)).filter(Boolean);
+    const max = Math.max(...techs.map((t) => t.etoiles));
+    for (const t of techs) {
+      if (t.etoiles >= 5) continue;
+      t.xp = (t.xp || 0) + (t.etoiles < max ? this.R.progression.mentorat : 1); // mentorat : partir avec plus fort que soi
+      if (t.xp >= this.missionsPourEtoile(t)) { t.xp = 0; this.gagnerEtoile(t, 'missions'); }
+    }
+  }
+  gagnerEtoile(t, origine) {
+    if (t.etoiles >= 5) return;
+    t.etoiles++; t.xp = 0;
+    this.emettre('etoile', { tech: t, origine, salaire: this.salaire(t) });
+  }
+  prixFormation(t) { return this.R.formation.prix[t.etoiles] || 0; }
+  peutFormer(t) { return t && t.etoiles < 5 && !(t.formationFin > this.e.t) && this.techniciensLibres().includes(t) && this.e.argent >= this.prixFormation(t); }
+  former(id) {
+    const t = this.e.equipe.find((x) => x.id === id);
+    if (!this.peutFormer(t)) return false;
+    this.depenser(this.prixFormation(t), 'Formation');
+    t.formationFin = this.e.t + this.R.formation.dureeSecondes;
+    this.emettre('formation', t);
+    return true;
+  }
+  etalonne() { if (this.e.etalonneJusqua == null) this.e.etalonneJusqua = this.e.t + this.R.etalonnage.dureeSecondes; return this.e.t < this.e.etalonneJusqua; }
+  montantFraisGestion() {
+    if (this.e.chiffreFacture == null) this.e.chiffreFacture = this.e.stats.chiffre; // ancienne sauvegarde : rien d'arriéré
+    const F = this.R.fraisGestion, ca = this.e.stats.chiffre - this.e.chiffreFacture;
+    return Math.round((F.fixe + Math.max(0, ca) * F.partChiffre) / 10) * 10;
   }
 
   // ---------- Achats et recrutement ----------
@@ -458,6 +497,14 @@ export class Jeu {
         if (!a) continue;
         a.imprevu = true;
       }
+      else if (d.type === 'periodique') {
+        if (this.tutoriel) continue;
+        const P = e.periodiques || (e.periodiques = {});
+        if (P[s.id] == null) P[s.id] = e.t + d.premierApres;
+        if (e.t < P[s.id]) continue;
+        if (d.si && d.si.contestations && !e.affaires.some((x) => x.conteste && e.t - (x.fin || 0) < 1800)) { P[s.id] = e.t + 300; continue; }
+        const [mn, mx] = d.intervalle; P[s.id] = e.t + mn + this.hasard() * (mx - mn);
+      }
       else if (d.type === 'parts') { if (!e.parts || e.parts[d.camp] == null || e.parts[d.camp] >= d.max || e.drapeaux[d.camp + '_absorbes']) continue; }
       else if (d.type === 'localPlein') { if (e.local !== d.local || this.placesLibres() > 0 || this.tutoriel) continue; }
       else if (d.type === 'drapeau') { if (!e.drapeaux[d.drapeau]) continue; }
@@ -465,13 +512,30 @@ export class Jeu {
       else if (d.type === 'argent') { if (e.argent < d.min) continue; }
       else if (d.type === 'missionDe') { if (!e.drapeaux['missionFaite_' + d.recrue]) continue; }
       else continue;
-      if (s.choix.every((c) => !this.choixPossible(c))) { e.scenesVues.push(s.id); continue; }
-      e.scene = { id: s.id, affaire: a ? a.id : null };
+      const vars = this.varsScene(s);
+      const sj = s.variantes ? { ...s, ...this.D.scenes.variantes[s.variantes][vars.variante] } : s;
+      if (sj.choix.every((c) => !this.choixPossible(c))) { if (!s.repetable) e.scenesVues.push(s.id); continue; }
+      e.scene = { id: s.id, affaire: a ? a.id : null, vars };
       e.scenesCompte = { ...(e.scenesCompte || {}), [s.id]: ((e.scenesCompte || {})[s.id] || 0) + 1 };
       if (d.intervalleMin) e.scenesReport[s.id] = e.t + d.intervalleMin;
       this.emettre('scene', { scene: s, affaire: a });
       return;
     }
+  }
+  // Valeurs propres à une scène au moment où elle s'ouvre (montant, variante, auditeur).
+  varsScene(s) {
+    const v = {};
+    const aud = this.D.textes.auditeurs || ['L’auditeur']; v.auditeur = aud[Math.floor(this.hasard() * aud.length)];
+    if (s.calcul === 'fraisGestion') v.montant = this.montantFraisGestion();
+    if (s.variantes === 'cofrac') v.variante = this.etalonne() ? 'conforme' : 'ecarts';
+    return v;
+  }
+  // La scène telle qu'elle se joue : avec sa variante éventuelle.
+  sceneJouee(id = this.e.scene && this.e.scene.id) {
+    const s = this.scene(id); if (!s) return null;
+    const v = this.e.scene && this.e.scene.vars;
+    if (s.variantes && v && v.variante) return { ...s, ...this.D.scenes.variantes[s.variantes][v.variante] };
+    return s;
   }
   choixPossible(c) {
     const k = c.condition || {};
@@ -482,7 +546,8 @@ export class Jeu {
   }
   choisir(choixId) {
     const e = this.e; if (!e.scene) return null;
-    const s = this.scene(e.scene.id); const c = s.choix.find((x) => x.id === choixId);
+    const s = this.sceneJouee(); const c = s.choix.find((x) => x.id === choixId);
+    this._vars = e.scene.vars || {};
     if (!c || !this.choixPossible(c)) return null;
     const a = this.affaire(e.scene.affaire);
     if (!s.repetable) e.scenesVues.push(s.id);
@@ -512,6 +577,12 @@ export class Jeu {
     if (f.reporter && this._sceneChoisie) { const id = this._sceneChoisie; e.scenesVues = e.scenesVues.filter((x) => x !== id); e.scenesReport[id] = e.t + f.reporter; }
     if (f.absorber) this.absorber(f.absorber);
     if (f.demenager) this.demenager();
+    if (f.etalonnage) e.etalonneJusqua = e.t + this.R.etalonnage.dureeSecondes;
+    if (f.reporterScene) { e.periodiques = e.periodiques || {}; e.periodiques[f.reporterScene.id] = e.t + f.reporterScene.apres; }
+    if (f.payerVar) {
+      const m = Math.round(((this._vars || {}).montant || 0) * f.payerVar / 10) * 10;
+      this.depenser(m, 'Frais de gestion'); e.chiffreFacture = e.stats.chiffre;
+    }
     if (a && f.annuler) {
       a.etape = 'perdu'; a.annulee = true;
       const g = Math.round(a.prix * f.annuler.facture / 10) * 10;

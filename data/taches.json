@@ -53,9 +53,10 @@
       "duree": 7,
       "recharge": 90,
       "effet": {
-        "reputation": 0.02
+        "reputation": 0.02,
+        "etalonnage": true
       },
-      "texte": "Pompes au carré. Les clients le sentent."
+      "texte": "Pompes étalonnées : l’auditeur COFRAC n’aura rien à dire."
     }
   ]
 }

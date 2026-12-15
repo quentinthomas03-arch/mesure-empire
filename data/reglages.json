@@ -328,8 +328,8 @@
       "independants": "#b9c2cf"
     },
     "gainParClient": {
-      "base": 0.25,
-      "parMille": 0.1
+      "base": 0.2,
+      "parMille": 0.08
     },
     "prisSur": {
       "jaunes": 0.7,
@@ -380,5 +380,34 @@
   "reputationGain": {
     "_note": "Plus la réputation est haute, plus elle est dure à gagner : gain × (5 − réputation) / 4, au moins plancher.",
     "plancher": 0.2
+  },
+  "progression": {
+    "_note": "Fiche : « Une étoile se gagne par missions réussies, formations et mentorat » et « Une étoile gagnée entraîne une demande d'augmentation ». missionsParEtoile[n] = missions pour passer de n à n+1 étoiles. Mentorat : une mission avec plus étoilé que soi compte double.",
+    "missionsParEtoile": {
+      "1": 8,
+      "2": 15,
+      "3": 25,
+      "4": 40
+    },
+    "mentorat": 1.5
+  },
+  "formation": {
+    "_note": "Formation (fiche : « Formation ou accréditation : une nuit », raccourcie ici). Le technicien est absent pendant la formation, puis gagne une étoile. prix[n] = prix pour passer de n à n+1 étoiles.",
+    "dureeSecondes": 300,
+    "prix": {
+      "1": 1200,
+      "2": 2500,
+      "3": 4500,
+      "4": 8000
+    }
+  },
+  "etalonnage": {
+    "_note": "Matériel étalonné pendant dureeSecondes après la tâche « Étalonner les pompes ». Les audits COFRAC regardent ça.",
+    "dureeSecondes": 1500
+  },
+  "fraisGestion": {
+    "_note": "Facture de frais de gestion de l'agence : expert-comptable, assurance RC pro, logiciels, redevance COFRAC. fixe + part du chiffre d'affaires depuis la dernière facture.",
+    "fixe": 350,
+    "partChiffre": 0.06
   }
 }
