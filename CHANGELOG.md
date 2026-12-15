@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.6.2 — bulles lisibles et tutoriel guidé
+
+- Une seule bulle par lieu : l'action la plus urgente, avec une pastille « +2 » s'il y en a d'autres. Fini les piles de bulles.
+- Ce qui est en attente (mission en cours, labo, rédaction) devient un petit anneau qu'on ne touche pas : plus de bulles qui ressemblent à des boutons sans rien faire.
+- Mission signée mais bloquée (pas de technicien, de voiture ou de pompes) : bulle grise « Il manque… ».
+- Tutoriel : un doigt montre à chaque étape quoi toucher, avec une consigne courte ; bouton « Passer le tutoriel ».
+- Corrigé : une barre sombre se posait sur la fiche du client dans le devis (deux jauges portaient le même nom de style).
+
 ## 0.6.1 — chaque client a son lieu
 
 - Hôpital et mairie construits (ce n'étaient que des parcelles « Bientôt »), incinérateur ajouté ; menuiserie, boulangerie, carrosserie et atelier de peinture ont leur bâtiment avec enseigne. Plus aucune mission ne s'affiche au-dessus de ta propre agence.

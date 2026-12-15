@@ -68,6 +68,8 @@ export class Jeu {
   emettre(nom, donnees) { for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
 
   get tutoriel() { return !this.e.drapeaux.tutorielFini; }
+  // Le joueur qui connaît déjà passe le tutoriel : les appels suivants arrivent normalement.
+  passerTutoriel() { if (!this.tutoriel) return; this.e.drapeaux.tutorielFini = true; this.e.drapeaux.tutoPasse = true; if (this.e.prochainAppel < 0 && !this.affairesActives().some((a) => a.etape === 'appel')) this.planifierAppel(5); }
   client(id) { return this.D.clients.clients.find((c) => c.id === id); }
   affaire(id) { return this.e.affaires.find((a) => a.id === id); }
   affairesActives() { return this.e.affaires.filter(ACTIVES); }

@@ -34,7 +34,7 @@ export class Interface {
     R.appendChild(this.haut);
 
     // Jauge des parts de marché de la ville (fiche : une jauge aux couleurs des quatre camps).
-    this.jauge = h('button', 'jauge');
+    this.jauge = h('button', 'jauge-parts');
     this.jauge.innerHTML = `<span class="j-zone">${esc(this.U.parts.court)}</span><span class="j-barre"></span><span class="j-part"></span>`;
     this.jauge.onclick = () => this.ouvrirParts();
     R.appendChild(this.jauge);
@@ -57,6 +57,10 @@ export class Interface {
     this.voile = h('div', 'voile'); R.appendChild(this.voile);
     this.feuille = h('div', 'feuille'); R.appendChild(this.feuille);
     this.modale = h('div', 'modale-fond'); R.appendChild(this.modale);
+    // Tutoriel : un doigt montre ce qu'il faut toucher, avec une courte consigne ; « Passer » à tout moment.
+    this.doigt = h('div', 'doigt cache', '<i>👆</i><span></span>'); R.appendChild(this.doigt);
+    this.passer = h('button', 'passer-tuto cache', esc(this.U.tuto.passer)); R.appendChild(this.passer);
+    this.passer.onclick = () => { this.jeu.passerTutoriel(); this.doigt.classList.add('cache'); this.passer.classList.add('cache'); this.direGerard(this.U.tuto.passe, 5); this.majBulles(); };
     this.toast = h('div', 'toast'); R.appendChild(this.toast);
     this.volants = h('div', 'volants'); R.appendChild(this.volants);
     this.parole = h('div', 'parole'); this.ancres.appendChild(this.parole);
@@ -92,7 +96,7 @@ export class Interface {
     j.on('rapportEnvoye', () => { this.direGerard(G.rapportEnvoye); this.majBulles(); });
     j.on('paiement', () => { this.direGerard(G.paiement); this.majBulles(); });
     j.on('encaisse', (d) => { this.direGerard(d.premier ? G.premierEncaisse : G.encaisse, d.premier ? 9 : 6); this.majBulles(); });
-    j.on('caisseAgence', () => { if (!j.e.drapeaux.caisseVue) { j.e.drapeaux.caisseVue = true; this.direGerard(G.caisse, 7); } this.majBulles(); });
+    j.on('caisseAgence', () => { if (!j.e.drapeaux.caisseVue && !j.tutoriel) { j.e.drapeaux.caisseVue = true; this.direGerard(G.caisse, 7); } this.majBulles(); });
     j.on('tacheFinie', () => { if (!j.e.drapeaux.tacheVue) { j.e.drapeaux.tacheVue = true; this.direGerard(G.tache, 5); } this.majBulles(); });
     j.on('tacheLancee', () => this.majBulles());
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
@@ -237,22 +241,39 @@ export class Interface {
     }
     if (this.caissePleine()) ajoute('agence', { cle: 'caisse', type: 'caisse' });
     for (const T of this.D.taches.taches) if (this.jeu.etatTache(T.id).etat === 'finie') ajoute('agence', { cle: 'tache-' + T.id, type: 'tache', tache: T });
+    // Une seule bulle par lieu : l'action la plus urgente, avec le nombre d'autres actions en pastille.
+    // Rien à faire sur place : un petit anneau d'attente, qui ne se touche pas.
     for (const [lieu, liste] of parLieu) {
-      liste.forEach((it, i) => {
-        vues.add(it.cle);
-        let b = this.bulles.get(it.cle);
-        if (!b) {
-          b = { el: h('button', 'bulle'), cle: it.cle };
-          b.el.onclick = (ev) => { ev.stopPropagation(); this.toucherBulle(b); };
-          this.ancres.appendChild(b.el); this.bulles.set(it.cle, b);
-          b.el.classList.add('nait');
-        }
-        Object.assign(b, it, { pos: this.positionLieu(lieu), decal: i });
-        this.dessinerBulle(b);
-      });
+      const actions = liste.filter((it) => this.priorite(it) < 50).sort((x, y) => this.priorite(x) - this.priorite(y));
+      const it = actions[0] || liste[0];
+      const cle = 'lieu-' + lieu;
+      vues.add(cle);
+      let b = this.bulles.get(cle);
+      if (!b) {
+        b = { el: h('button', 'bulle'), cle };
+        b.el.onclick = (ev) => { ev.stopPropagation(); if (b.actif) this.toucherBulle(b); };
+        this.ancres.appendChild(b.el); this.bulles.set(cle, b);
+        b.el.classList.add('nait');
+      }
+      for (const k of ['affaire', 'tache']) delete b[k];
+      Object.assign(b, it, { cle, pos: this.positionLieu(lieu), decal: 0, autres: Math.max(0, actions.length - 1), actif: actions.length > 0 });
+      this.dessinerBulle(b);
     }
     for (const [cle, b] of this.bulles) if (!vues.has(cle)) { b.el.remove(); this.bulles.delete(cle); }
     this.majBouton();
+  }
+
+  // Ordre des actions sur un même lieu (moins = plus urgent ; 50 et plus = attente, rien à toucher).
+  priorite(it) {
+    if (it.type === 'caisse') return 7;
+    if (it.type === 'tache') return 6;
+    const a = it.affaire;
+    if (a.etape === 'aEncaisser') return 1;
+    if (a.etape === 'appel') return 2;
+    if (a.etape === 'mission' && this.jeu.posePossible(a)) return 3;
+    if (a.etape === 'rapport') return 4;
+    if (a.etape === 'aPlanifier') return this.jeu.manque(a) ? 8 : 5;
+    return 50 + ['reponse', 'mission', 'labo', 'redaction'].indexOf(a.etape);
   }
 
   toucherBulle(b) {
@@ -273,7 +294,7 @@ export class Interface {
       const a = b.affaire;
       enCours = ['reponse', 'mission', 'labo', 'redaction'].includes(a.etape);
       if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
-      else if (a.etape === 'aPlanifier') { html = `${this.img('voiture')}<span>${U.bulles.aPlanifier}</span>`; cls += ' action'; }
+      else if (a.etape === 'aPlanifier') { const m = this.jeu.manque(a); html = `${this.img('voiture')}<span>${m ? U.bulles.manque : U.bulles.aPlanifier}</span>`; cls += m ? ' grise' : ' action'; }
       else if (a.etape === 'rapport') { html = `${this.img('rapport')}<span>${U.bulles.rapport}</span>`; cls += ' action'; }
       else if (a.etape === 'aEncaisser') { html = `${this.img('piece')}<span>+${formatArgent(a.prix)}</span>`; cls += ' or'; }
       else if (a.etape === 'mission' && this.jeu.posePossible(a)) { html = `${this.img('labo')}<span>${this.jeu.metierDe(a).bullePose || U.bulles.pose} ${a.poses + 1}/${a.posesMax}</span>`; cls += ' action'; enCours = false; }
@@ -282,14 +303,42 @@ export class Interface {
         html = `<i class="anneau"></i>${this.img(ico)}`; cls += ' attente';
       }
     }
-    const cle = cls + html.length + html.slice(-24);
+    if (b.autres) html += `<b class="plus">+${b.autres}</b>`;
+    const cle = cls + html.length + html.slice(-24) + (b.autres || 0);
     if (b._cle !== cle) { b.el.className = cls; b.el.innerHTML = html; b._cle = cle; b.largeur = 0; }
     b.enCours = enCours;
+  }
+
+  // Où pointer le doigt du tutoriel : le bouton principal de la feuille ouverte, sinon la bulle à toucher.
+  majDoigt() {
+    const j = this.jeu, U = this.U.tuto;
+    const actif = j.tutoriel && j.e.drapeaux.departChoisi && !this.modale.classList.contains('vu');
+    this.passer.classList.toggle('cache', !actif);
+    let cible = null, texte = '';
+    if (actif) {
+      if (this.feuille.classList.contains('ouverte')) {
+        cible = [...this.feuille.querySelectorAll('.f-pied .b-jaune, .b-jaune')].find((b) => !b.disabled && b.offsetParent);
+        const etape = j.prochaineAction().etape;
+        texte = U[{ appel: 'devis', aPlanifier: 'planning', rapport: 'rapport', aEncaisser: 'encaisser' }[etape]] || U.valider;
+      } else {
+        const b = [...this.bulles.values()].filter((x) => x.actif).sort((x, y) => this.priorite(x) - this.priorite(y))[0];
+        if (b) { cible = b.el; texte = U[b.type === 'affaire' ? ({ appel: 'appel', aPlanifier: 'aPlanifier', rapport: 'bulleRapport', aEncaisser: 'bulleEncaisser', mission: 'pose' }[b.affaire.etape] || 'toucher') : 'toucher']; }
+      }
+    }
+    if (!cible) { this.doigt.classList.add('cache'); return; }
+    const r = cible.getBoundingClientRect();
+    if (!r.width) { this.doigt.classList.add('cache'); return; }
+    this.doigt.classList.remove('cache');
+    const bas = r.top > innerHeight * 0.6; // près du bas : le doigt vient d'au-dessus
+    this.doigt.classList.toggle('dessus', bas);
+    this.doigt.style.transform = `translate(${Math.round(r.left + r.width / 2)}px, ${Math.round(bas ? r.top - 8 : r.bottom + 6)}px) translateX(-50%)`;
+    const sp = this.doigt.querySelector('span'); if (sp.textContent !== texte) sp.textContent = texte;
   }
 
   // Appelé à chaque image : place les bulles sur l'écran et anime les anneaux de progression.
   animer(dt = 0.016) {
     this.majHaut(false);
+    this.majDoigt();
     if ((this.depuisMaj += dt) > 0.4) { this.depuisMaj = 0; this.majBulles(); }
     const t = this.jeu.e.t;
     for (const b of this.bulles.values()) {

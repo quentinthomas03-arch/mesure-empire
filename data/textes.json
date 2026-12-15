@@ -163,7 +163,8 @@
       "rapport": "Rapport",
       "aPlanifier": "Planifier",
       "pose": "Poser",
-      "tache": "Fini !"
+      "tache": "Fini !",
+      "manque": "Il manque…"
     },
     "devis": {
       "titre": "Nouveau devis",
@@ -371,6 +372,22 @@
       "absorbes": "absorbés",
       "court": "Ville",
       "gain": "+{n} % de la ville"
+    },
+    "tuto": {
+      "_note": "Consignes courtes du doigt du tutoriel.",
+      "passer": "Passer le tutoriel",
+      "passe": "Très bien, je te laisse faire. Si tu bloques, le gros bouton en bas sait toujours quoi faire.",
+      "appel": "Un client appelle : touche-le",
+      "devis": "Choisis un prix, puis envoie",
+      "aPlanifier": "Signé ! Touche pour planifier",
+      "planning": "Lance la mission",
+      "pose": "Touche pour poser plus vite",
+      "bulleRapport": "Résultats arrivés : touche",
+      "rapport": "Choisis un style et envoie",
+      "bulleEncaisser": "Il a payé : encaisse !",
+      "encaisser": "Encaisse",
+      "valider": "Touche ici",
+      "toucher": "Touche ici"
     }
   }
 }
