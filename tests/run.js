@@ -475,5 +475,26 @@ test('intérimaire : payé d’avance, repart à la fin', () => {
   vrai(!jeu.appelerInterim(), 'un à la fois'); jeu.e.t = t.interim + 1; jeu.tick(0.1); egal(jeu.e.equipe.length, n);
 });
 
+console.log('Défis du jour et bilan');
+test('trois défis par jour, de types différents, réussis puis récupérés', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.tick(0.1);
+  const L = jeu.defisDuJour(); egal(L.length, 3); egal(new Set(L.map((d) => d.type)).size, 3);
+  jeu.e.defis.liste = [{ id: 'missions3', fait: false, recupere: false }];
+  jeu.e.stats.missions += 3; jeu.tick(0.1); vrai(jeu.e.defis.liste[0].fait, 'réussi');
+  const a0 = jeu.e.argent; egal(jeu.recupererDefi('missions3'), 600); egal(jeu.recupererDefi('missions3'), 0, 'une fois');
+  vrai(jeu.e.argent >= a0 + 600 - 50);
+});
+test('sans retard : un retard dans la journée fait échouer le défi', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.tick(0.1); jeu.e.defis.liste = [{ id: 'sansRetard', fait: false, recupere: false }];
+  jeu.e.stats.missions += 3; jeu.e.stats.retards = (jeu.e.stats.retards || 0) + 1; jeu.tick(0.1); vrai(!jeu.e.defis.liste[0].fait);
+});
+test('fin de journée : bilan, prime si les trois défis sont réussis, nouveaux défis', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.tick(0.1); for (const x of jeu.e.defis.liste) x.fait = true;
+  jeu.e.stats.chiffre += 4000; const j0 = jeu.e.defis.jour;
+  jeu.e.t = (j0 + 1) * R.secondesParJourDeJeu(D.reglages) + 1; jeu.tick(0.1);
+  vrai(jeu.e.bilanJour && jeu.e.bilanJour.bonus, 'bilan'); vrai(jeu.e.bilanJour.depenses > 0, 'charges comptées'); egal(jeu.e.bilanJour.reussis, 3); vrai(jeu.e.defis.jour > j0, 'nouveaux défis');
+  const a0 = jeu.e.argent; egal(jeu.fermerBilan(), D.defis.bonusTroisDefis.argent); egal(jeu.e.argent, a0 + D.defis.bonusTroisDefis.argent); egal(jeu.e.bilanJour, null);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

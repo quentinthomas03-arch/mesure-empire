@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.17.0 — défis du jour et bilan
+
+- data/defis.json : 10 défis, 3 tirés par jour de jeu (48 min réelles), types tous différents, prime à récupérer dans Objectifs.
+- Bilan de fin de journée (fenêtre) : compteurs de la journée, charges comprises dans les dépenses ; prime 1 500 € et +0,05 de réputation si les 3 défis sont réussis. Pas de bilan pendant l'absence.
+- Nouveaux compteurs : retards, contestations, rapports soignés, rapports relus.
+- Correctif : la feuille Objectifs plantait à sa mise à jour (variable inexistante).
+
 ## 0.16.0 — matériel, démarchage, saisons, intérim
 
 - reglages.ameliorations : 5 achats uniques (bonus mission par métier, labo, rédaction, fenêtre de tournée), cumulés aux pièces, plafond 75 %.

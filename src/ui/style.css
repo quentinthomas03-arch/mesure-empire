@@ -375,3 +375,10 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .onglets button { font-size: 13px; padding: 0 4px; }
 .saison { padding: 4px 10px; border-radius: 10px; font-size: 13px; } .saison.s-bas { background: #e7ecf4; color: #5b6780; } .saison.s-normal { background: #dff5e8; color: #1e7a48; } .saison.s-haut { background: #fff3cf; color: #8a6400; }
 .rangee.colonne { flex-wrap: wrap; } .rangee .confirmer.secteurs { flex-direction: row; flex-wrap: wrap; flex-basis: 100%; width: 100%; gap: 8px; justify-content: flex-start; margin-top: 6px; } .confirmer.secteurs .b-petit { flex: 1 1 28%; } .confirmer.secteurs .b-petit { color: #fff; }
+
+/* Bilan de la journée et défis */
+.modale.bilan .bl-etoiles { font-size: 44px; letter-spacing: 6px; color: #d9dee8; margin: 4px 0 2px; text-align: center; }
+.modale.bilan .bl-etoiles .on { color: #ffc93c; text-shadow: 0 3px 0 #d89a12; }
+.bl-liste { background: #f4f6fb; border-radius: 14px; padding: 6px 12px; margin: 8px 0 12px; text-align: left; }
+.bl-ligne { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #e3e7ef; font-size: 14px; } .bl-ligne:last-child { border: 0; }
+.objectif.recupere { opacity: .6; }

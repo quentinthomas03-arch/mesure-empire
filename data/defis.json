@@ -1,0 +1,81 @@
+{
+  "_note": "Défis du jour : 3 tirés au hasard à chaque nouveau jour de jeu (48 min réelles). type = compteur de la journée (missions, devisGagnes, poses, soignes, relus, chiffre) ou sansRetard (missions finies sans aucun retard). prime en euros.",
+  "parJour": 3,
+  "bonusTroisDefis": {
+    "argent": 1500,
+    "reputation": 0.05
+  },
+  "defis": [
+    {
+      "id": "missions3",
+      "type": "missions",
+      "n": 3,
+      "prime": 600,
+      "texte": "Terminer 3 missions"
+    },
+    {
+      "id": "missions5",
+      "type": "missions",
+      "n": 5,
+      "prime": 1100,
+      "texte": "Terminer 5 missions"
+    },
+    {
+      "id": "sansRetard",
+      "type": "sansRetard",
+      "n": 3,
+      "prime": 900,
+      "texte": "3 missions finies, aucune en retard"
+    },
+    {
+      "id": "devis2",
+      "type": "devisGagnes",
+      "n": 2,
+      "prime": 500,
+      "texte": "Signer 2 devis"
+    },
+    {
+      "id": "devis4",
+      "type": "devisGagnes",
+      "n": 4,
+      "prime": 1000,
+      "texte": "Signer 4 devis"
+    },
+    {
+      "id": "poses4",
+      "type": "poses",
+      "n": 4,
+      "prime": 400,
+      "texte": "Poser toi-même 4 fois le matériel"
+    },
+    {
+      "id": "soignes2",
+      "type": "soignes",
+      "n": 2,
+      "prime": 700,
+      "texte": "Envoyer 2 rapports soignés"
+    },
+    {
+      "id": "relus1",
+      "type": "relus",
+      "n": 1,
+      "prime": 500,
+      "texte": "Faire relire un rapport (tutorat)",
+      "equipeMin": 2
+    },
+    {
+      "id": "chiffre5000",
+      "type": "chiffre",
+      "n": 5000,
+      "prime": 600,
+      "texte": "Encaisser 5 000 €"
+    },
+    {
+      "id": "chiffre12000",
+      "type": "chiffre",
+      "n": 12000,
+      "prime": 1200,
+      "texte": "Encaisser 12 000 €"
+    }
+  ]
+}

@@ -53,7 +53,7 @@ export function nouvelEtat(D, options = {}) {
     boost: { fin: 0, pret: 0 },   // coup de boost doré
     jour: 0,                      // dernier jour de jeu où les charges ont été prélevées
     encaissements: [],            // { t, montant } pour le revenu par minute
-    stats: { devis: 0, devisGagnes: 0, missions: 0, chiffre: 0, depenses: 0, charges: 0, poses: 0, taches: 0 },
+    stats: { devis: 0, devisGagnes: 0, missions: 0, chiffre: 0, depenses: 0, charges: 0, poses: 0, taches: 0, retards: 0, contestations: 0, soignes: 0, relus: 0 },
     derniereVisite: null,
     numeroAffaire: 0
   };
@@ -163,6 +163,7 @@ export class Jeu {
     if (e.prochainPrelevement == null) e.prochainPrelevement = e.t + pas;
     if (this.tutoriel) e.prochainPrelevement = e.t + pas;
     else while (e.t >= e.prochainPrelevement) { this.prelever(pas); e.prochainPrelevement += pas; }
+    if (!this.tutoriel && this.D.defis) this.majDefis();
     // Intérimaire : il repart à la fin de son contrat (après sa mission en cours).
     for (const t of e.equipe.filter((x) => x.interim && e.t >= x.interim)) {
       if (this.enMission().some((a) => this.techsDe(a).includes(t.id)) || e.affaires.some((a) => a.redacteur === t.id || a.relecteur === t.id)) continue;
@@ -363,7 +364,7 @@ export class Jeu {
     if (this.R.planning && !this.tutoriel) {
       const PL = this.R.planning, sect = (c || {}).secteur;
       for (const id of this.techsDe(a)) { const t = this.e.equipe.find((x) => x.id === id); if (!t) continue; t.dernierSecteur = sect; t.finDerniere = this.e.t; t.fatigue = Math.min(100, (t.fatigue || 0) + PL.fatigueParMission); }
-      if (a.limite && this.e.t > a.limite && !a.contrat) { a.enRetard = true; this.e.reputation = Math.max(0, Math.round((this.e.reputation + PL.retardReputation) * 100) / 100); this.emettre('retardClient', a); }
+      if (a.limite && this.e.t > a.limite && !a.contrat) { a.enRetard = true; this.e.stats.retards = (this.e.stats.retards || 0) + 1; this.e.reputation = Math.max(0, Math.round((this.e.reputation + PL.retardReputation) * 100) / 100); this.emettre('retardClient', a); }
     }
     if (!this.tutoriel) this.e.moral = Math.max(0, this.e.moral + this.R.moral.parMission);
     if (!this.tutoriel && !this.absence && this.R.pannes && this.hasard() < this.R.pannes.chanceParMission) {
@@ -415,6 +416,7 @@ export class Jeu {
     this.e.reputation = Math.max(0, Math.min(5, Math.round((this.e.reputation + gain) * 100) / 100));
     a.etape = 'attentePaiement'; a.duree = R.delaiPaiementSecondes(this.R, this.client(a.client), this.tutoriel) * (a.paiementFacteur || 1); a.fin = this.e.t + a.duree;
     if (!this.tutoriel && this.R.humeur) { if (a.conteste) this.humeur(a.client, this.R.humeur.conteste); else if (a.style === 'soigne') this.humeur(a.client, this.R.humeur.soigne); }
+    const S = this.e.stats; if (a.conteste) S.contestations = (S.contestations || 0) + 1; if (a.style === 'soigne') S.soignes = (S.soignes || 0) + 1; if (relu) S.relus = (S.relus || 0) + 1;
     (this.e.rapports || (this.e.rapports = [])).push({ conteste: !!a.conteste, style: a.style, etoiles: tech.etoiles, relu }); if (this.e.rapports.length > 12) this.e.rapports.shift();
     this.emettre('rapportEnvoye', { affaire: a, reputation: gain, redacteur: tech });
     if (a.conteste) this.emettre('contestation', a);
@@ -1015,6 +1017,54 @@ export class Jeu {
     let b = p ? ((this.e.pieces?.[p.id] || 1) - 1) * p.parEtoile : 0;
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
+  }
+  // ---------- Défis du jour et bilan de la journée ----------
+  jourDeJeu() { return Math.floor(this.e.t / R.secondesParJourDeJeu(this.R)); }
+  photoStats() { const s = this.e.stats; return { missions: s.missions, devisGagnes: s.devisGagnes, poses: s.poses, chiffre: s.chiffre, depenses: s.depenses, charges: s.charges || 0, retards: s.retards || 0, contestations: s.contestations || 0, soignes: s.soignes || 0, relus: s.relus || 0 }; }
+  valeurDefi(d) {
+    const D0 = (this.e.defis || {}).debut || {}, S = this.photoStats(), delta = (k) => (S[k] || 0) - (D0[k] || 0);
+    return d.type === 'sansRetard' ? (delta('retards') ? 0 : delta('missions')) : delta(d.type);
+  }
+  defisDuJour() {
+    const E = this.e.defis; if (!E) return [];
+    return E.liste.map((x) => { const d = this.D.defis.defis.find((y) => y.id === x.id); if (!d) return null; const v = this.valeurDefi(d); return { ...d, valeur: Math.min(v, d.n), fait: x.fait, recupere: x.recupere }; }).filter(Boolean);
+  }
+  tirerDefis() {
+    const P = this.D.defis.defis.filter((d) => !d.equipeMin || this.e.equipe.length >= d.equipeMin);
+    const types = new Set(), liste = [];
+    while (liste.length < this.D.defis.parJour && P.length) {
+      const d = P.splice(Math.floor(this.hasard() * P.length), 1)[0];
+      if (types.has(d.type)) continue; types.add(d.type); liste.push({ id: d.id, fait: false, recupere: false });
+    }
+    this.e.defis = { jour: this.jourDeJeu(), debut: this.photoStats(), liste };
+  }
+  majDefis() {
+    const E = this.e.defis, j = this.jourDeJeu();
+    if (!E) { this.tirerDefis(); return; }
+    if (j !== E.jour) {
+      if (!this.absence) {
+        const D0 = E.debut, S = this.photoStats(), d = (k) => (S[k] || 0) - (D0[k] || 0);
+        const reussis = E.liste.filter((x) => x.fait).length;
+        this.e.bilanJour = { jour: E.jour, missions: d('missions'), chiffre: d('chiffre'), depenses: d('depenses') + d('charges'), retards: d('retards'), contestations: d('contestations'), reussis, total: E.liste.length, bonus: reussis === E.liste.length && E.liste.length > 0 };
+        this.emettre('bilanJour', this.e.bilanJour);
+      }
+      this.tirerDefis(); return;
+    }
+    for (const x of E.liste) {
+      if (x.fait) continue; const d = this.D.defis.defis.find((y) => y.id === x.id);
+      if (d && this.valeurDefi(d) >= d.n) { x.fait = true; this.emettre('defiFait', d); }
+    }
+  }
+  recupererDefi(id) {
+    const x = ((this.e.defis || {}).liste || []).find((y) => y.id === id); const d = this.D.defis.defis.find((y) => y.id === id);
+    if (!x || !d || !x.fait || x.recupere) return 0;
+    x.recupere = true; this.e.argent += d.prime; this.emettre('argent', { delta: d.prime, motif: 'défi' }); return d.prime;
+  }
+  fermerBilan() {
+    const B = this.e.bilanJour; if (!B) return 0; this.e.bilanJour = null;
+    if (!B.bonus) return 0;
+    const K = this.D.defis.bonusTroisDefis; this.e.argent += K.argent; this.e.reputation = Math.min(5, Math.round((this.e.reputation + K.reputation) * 100) / 100);
+    this.emettre('argent', { delta: K.argent, motif: 'bilan' }); return K.argent;
   }
   // ---------- Équipements spéciaux, prospection, saisons, intérim ----------
   amelioration(id) { return ((this.R.ameliorations || {}).liste || []).find((x) => x.id === id); }

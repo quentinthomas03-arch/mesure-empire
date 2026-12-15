@@ -119,6 +119,8 @@ export class Interface {
     j.on('resultatsLabo', () => { this.direGerard(G.rapport); this.majBulles(); });
     j.on('redaction', () => this.majBulles());
     j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
+    j.on('defiFait', (d) => { this.direGerard(remplir(G.defiFait, { texte: d.texte }), 6); this.majBulles(); });
+    j.on('bilanJour', () => setTimeout(() => this.montrerBilan(), 400));
     j.on('saison', (m) => { const t = (G.saison || {})[m]; if (t) this.direGerard(t, 7); });
     j.on('prospection', (P) => this.direGerard(remplir(G.prospection, { nom: P.nom }), 4));
     j.on('interimArrive', (t) => this.direGerard(remplir(G.interimArrive, { prenom: t.prenom }), 5));
@@ -526,7 +528,17 @@ export class Interface {
     let derniere = '';
     const maj = (force) => {
       const liste = j.objectifsVisibles();
-      let html = `<p class="petit">${esc(U.sous)}</p><div class="liste">`;
+      const UD = this.U.defis, defis = j.tutoriel ? [] : j.defisDuJour();
+      let html = '';
+      if (defis.length) {
+        html += `<h4>${UD.titre}</h4><p class="petit">${esc(UD.aide)}</p><div class="liste">`;
+        for (const d of defis) {
+          const k = Math.min(1, d.valeur / d.n), v = d.type === 'chiffre' ? `${formatArgent(d.valeur)} / ${formatArgent(d.n)} €` : `${d.valeur} / ${d.n}`;
+          html += `<div class="rangee objectif ${d.fait && !d.recupere ? 'fini' : ''} ${d.recupere ? 'recupere' : ''}">${this.img(d.fait ? 'coffre' : 'evenement', 'mini')}<div class="large"><b>${esc(d.texte)}</b><div class="barre"><i style="width:${Math.round(k * 100)}%"></i></div><small>${v} · ${U.prime} ${formatArgent(d.prime)} €</small></div>${d.recupere ? `<em class="chrono">${UD.fait}</em>` : d.fait ? `<button class="b-acheter vert-fond" data-defi="${d.id}">${UD.recuperer}</button>` : ''}</div>`;
+        }
+        html += '</div><h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
+      }
+      html += `<p class="petit">${esc(U.sous)}</p><div class="liste">`;
       if (!liste.length) html += `<p class="texte">${esc(U.tousFaits)}</p>`;
       for (const o of liste) {
         const k = Math.min(1, o.valeur / o.cible);
@@ -536,7 +548,11 @@ export class Interface {
       html += '</div>';
       if (html === derniere && !force) return;
       derniere = html; remplacerDoux(corps, html);
-      const sous = document.querySelector('.feuille .f-sous'); if (sous) sous.textContent = `${j.localDef().nom}${e.ville ? ' · ' + e.ville : ''}`;
+      corps.querySelectorAll('[data-defi]').forEach((b) => b.onclick = () => {
+        const g = j.recupererDefi(b.dataset.defi);
+        if (g) { this.confettis(b); this.pluieDePieces(b, 6); this.flotter(`+${formatArgent(g)}`, 'gainvol'); this.montrerToast(this.U.defis.bravo); }
+        this.majBulles(); maj(true);
+      });
       corps.querySelectorAll('[data-obj]').forEach((b) => b.onclick = () => {
         const g = j.recupererObjectif(b.dataset.obj);
         if (g) { this.confettis(b); this.pluieDePieces(b, 8); this.flotter(`+${formatArgent(g)}`, 'gainvol'); this.montrerToast(U.bravo); }
@@ -1277,6 +1293,23 @@ export class Interface {
   }
 
   // ---------- Pendant ton absence ----------
+  montrerBilan() {
+    const j = this.jeu, B = j.e.bilanJour; if (!B) return;
+    if (this.modale.classList.contains('vu') || j.e.scene) { setTimeout(() => this.montrerBilan(), 3000); return; }
+    const U = this.U.bilan, res = B.chiffre - B.depenses, K = this.D.defis.bonusTroisDefis;
+    const ligne = (nom, val, cls = '') => `<div class="bl-ligne"><span>${esc(nom)}</span><b class="${cls}">${val}</b></div>`;
+    this.modale.innerHTML = `<div class="modale bilan">
+      <div class="m-titre">${esc(U.titre)}</div>
+      <div class="bl-etoiles">${[0, 1, 2].map((i) => `<span class="${i < B.reussis ? 'on' : ''}">★</span>`).join('')}</div>
+      <p class="m-texte">${esc(U.phrases[Math.min(3, B.reussis)])}</p>
+      <div class="bl-liste">${ligne(U.missions, B.missions)}${ligne(U.chiffre, '+' + formatArgent(B.chiffre) + ' €', 'vert')}${ligne(U.depenses, '−' + formatArgent(B.depenses) + ' €', 'rouge')}${ligne(U.benefice, (res >= 0 ? '+' : '−') + formatArgent(Math.abs(res)) + ' €', res >= 0 ? 'vert' : 'rouge')}${ligne(U.retards, B.retards, B.retards ? 'rouge' : '')}${ligne(U.contestations, B.contestations, B.contestations ? 'rouge' : '')}${ligne(U.defis, B.reussis + ' / ' + B.total)}</div>
+      ${B.bonus ? `<p class="m-sous">${esc(remplir(U.bonus, { argent: formatArgent(K.argent) }))}</p>` : ''}
+      <button class="b-jaune">${esc(B.bonus ? U.boutonBonus : U.bouton)}</button></div>`;
+    this.modale.classList.add('vu');
+    const b = this.modale.querySelector('.b-jaune');
+    b.onclick = () => { const g = j.fermerBilan(); this.modale.classList.remove('vu'); if (g) { this.flotter(`+${formatArgent(g)}`, 'gainvol'); this.pluieDePieces(b, 10); } this.majBulles(); };
+  }
+
   montrerAbsence(secondes, gain) {
     const T = this.T.absence;
     const hres = Math.floor(secondes / 3600), min = Math.round((secondes % 3600) / 60);

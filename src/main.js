@@ -94,6 +94,7 @@ async function demarrer() {
   const repeindre = () => { if (jeu.e.drapeaux.jaunes_absorbes) ville.repeindre('jaunes', 'bleus', D.textes.ui.parts.enseigneRachat); };
   repeindre(); jeu.on('absorbe', repeindre);
   if (jeu.e.scene) setTimeout(() => ui.montrerScene(), 800);
+  else if (jeu.e.bilanJour) setTimeout(() => ui.montrerBilan(), 1200);
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.
   for (const a of jeu.affairesActives()) if (a.etape === 'mission') scenario.partir(a);
 

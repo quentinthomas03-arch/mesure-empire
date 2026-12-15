@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.17.0",
+      "points": [
+        "Défis du jour : trois petits objectifs par journée de travail (dans Objectifs), avec une prime chacun.",
+        "Bilan de fin de journée : missions, argent encaissé et dépensé, retards, contestations et étoiles. Les trois défis réussis donnent une prime en plus."
+      ]
+    },
+    {
       "version": "0.16.0",
       "points": [
         "Agence → Améliorer : équipements spéciaux (pompes haut débit, analyseur portable, logiciel de rapports, utilitaire aménagé…).",

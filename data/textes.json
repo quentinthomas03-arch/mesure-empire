@@ -78,7 +78,8 @@
     },
     "prospection": "{nom} : c’est parti.",
     "interimArrive": "{prenom}, intérimaire, est là pour 20 minutes. Fais-le travailler.",
-    "interimPart": "Fin de mission pour {prenom}, l’intérimaire."
+    "interimPart": "Fin de mission pour {prenom}, l’intérimaire.",
+    "defiFait": "Défi réussi : « {texte} ». La prime t’attend dans Objectifs."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -595,6 +596,33 @@
       "tournee": "Tournée : même secteur, moins de route",
       "retard": "Finira après le délai promis",
       "confie": "Confiée à {prenom}"
+    },
+    "defis": {
+      "titre": "Défis du jour",
+      "aide": "Trois défis par journée de travail. Les trois réussis : prime de fin de journée.",
+      "recuperer": "Récupérer",
+      "fait": "Récupéré",
+      "bravo": "Défi réussi !"
+    },
+    "bilan": {
+      "titre": "Bilan de la journée",
+      "sous": "{jour}",
+      "missions": "Missions terminées",
+      "chiffre": "Encaissé",
+      "depenses": "Dépensé",
+      "benefice": "Résultat",
+      "retards": "Missions en retard",
+      "contestations": "Rapports contestés",
+      "defis": "Défis réussis",
+      "bonus": "Les trois défis : prime de {argent} € et un peu de réputation.",
+      "bouton": "Au travail !",
+      "boutonBonus": "Encaisser la prime",
+      "phrases": [
+        "Une journée à oublier. Demain sera meilleur.",
+        "Une journée correcte. On peut mieux faire.",
+        "Belle journée, l’équipe est contente.",
+        "Journée parfaite. Gérard en a la larme à l’œil."
+      ]
     }
   },
   "auditeurs": [
