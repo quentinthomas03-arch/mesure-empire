@@ -33,6 +33,25 @@ function adoucir(root) {
 }
 
 const texturesPack = new Map();
+const PACKS_FENETRES = new Set(['commercial', 'industrial', 'suburban']);
+const emissives = new Map();
+export const materiauxFenetres = new Set();
+function texFenetres(pack, tex) {
+  if (emissives.has(pack)) return emissives.get(pack);
+  const img = tex.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], g = p[i + 1], b = p[i + 2];
+    const vitre = b > 220 && b > r + 25 && g > r + 10;
+    p[i] = vitre ? 255 : 0; p[i + 1] = vitre ? 168 : 0; p[i + 2] = vitre ? 70 : 0; p[i + 3] = 255;
+  }
+  x.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.flipY = tex.flipY;
+  emissives.set(pack, t); return t;
+}
+// La nuit, k de 0 (jour) à 1 (pleine nuit).
+export function allumerFenetres(k) { for (const m of materiauxFenetres) m.emissiveIntensity = k * 1.1; }
 function partagerTextures(root, url) {
   const pack = url.split('/').slice(-2, -1)[0];
   root.traverse((o) => {
@@ -42,6 +61,7 @@ function partagerTextures(root, url) {
       const k = pack + '|' + (m.map.name || '') + '|' + m.map.image.width;
       if (!texturesPack.has(k)) texturesPack.set(k, m.map);
       else if (texturesPack.get(k) !== m.map) { m.map.dispose(); m.map = texturesPack.get(k); }
+      if (PACKS_FENETRES.has(pack) && m.isMeshStandardMaterial) { m.emissiveMap = texFenetres(pack, m.map); m.emissive.set('#ffffff'); m.emissiveIntensity = 0; materiauxFenetres.add(m); }
     }
   });
 }
@@ -97,7 +117,7 @@ export function retexturer(objet, cle, fn) {
       const k = cle + '|' + m.map.uuid + '|' + m.name;
       if (!texCache.has(k)) {
         const kt = cle + '|' + m.map.uuid;
-        if (texCache.has(kt)) { const m2 = m.clone(); m2.map = texCache.get(kt); m2.userData.adouci = true; texCache.set(k, m2); return m2; }
+        if (texCache.has(kt)) { const m2 = m.clone(); m2.map = texCache.get(kt); m2.userData.adouci = true; if (m2.emissiveMap) materiauxFenetres.add(m2); texCache.set(k, m2); return m2; }
         const img = m.map.image;
         const c = document.createElement('canvas');
         c.width = img.width; c.height = img.height;
@@ -114,7 +134,7 @@ export function retexturer(objet, cle, fn) {
         t.colorSpace = THREE.SRGBColorSpace; t.flipY = m.map.flipY; t.anisotropy = 4;
         t.magFilter = m.map.magFilter; t.minFilter = m.map.minFilter; t.wrapS = m.map.wrapS; t.wrapT = m.map.wrapT;
         texCache.set(kt, t);
-        const m2 = m.clone(); m2.map = t; m2.userData.adouci = true;
+        const m2 = m.clone(); m2.map = t; m2.userData.adouci = true; if (m2.emissiveMap) materiauxFenetres.add(m2);
         texCache.set(k, m2);
       }
       return texCache.get(k);

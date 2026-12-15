@@ -380,6 +380,7 @@ export class Ville {
   batiment(b) {
     const pivot = this.poser(b, b.modele, b.echelle);
     const taille = pivot.userData.taille;
+    pivot.add(ombreContact(taille.x * 1.3 + 2, taille.z * 1.3 + 2, 0.6, false, -0.19));
     if (b.equipe) {
       const coul = A.hex(COULEURS_EQUIPES[b.equipe]);
       const teinte = equipeFn(coul);
@@ -536,6 +537,14 @@ export class Ville {
         if (/tree|bush/.test(type)) this.arbres.push(im);
       }
     }
+    // Une tache d'ombre douce au pied de chaque arbre (ils ne flottent plus).
+    const pieds = []; for (const [type, liste] of parType) if (/tree|bush/.test(type) && !/Small/.test(type)) pieds.push(...liste);
+    if (pieds.length) {
+      const tache = ombreContact(1, 1, 0.5, true, 0);
+      const im = new THREE.InstancedMesh(tache.geometry, tache.material, pieds.length);
+      pieds.forEach((it, i) => { const d = it.s / ech * 2.6; m.compose(p.set(it.x, 0.07, it.z), q.identity(), s.set(d, 1, d)); im.setMatrixAt(i, m); });
+      im.renderOrder = -1; this.groupe.add(im);
+    }
   }
 
   lampadaires() {
@@ -555,6 +564,24 @@ export class Ville {
       pos.forEach(([x, z, r], i) => { q.setFromAxisAngle(Y, r * RAD); p.set(x, 0.1, z); m.compose(p, q, s).multiply(mo.matrix); im.setMatrixAt(i, m); });
       im.castShadow = true; this.groupe.add(im);
     }
+    // La nuit : une flaque de lumière chaude au pied de chaque lampadaire.
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    const g = x.createRadialGradient(32, 32, 0, 32, 32, 31); g.addColorStop(0, 'rgba(255,214,140,1)'); g.addColorStop(0.5, 'rgba(255,190,110,.45)'); g.addColorStop(1, 'rgba(255,170,90,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    const geo = new THREE.PlaneGeometry(7, 7); geo.rotateX(-Math.PI / 2);
+    this.matHalos = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+    const halos = new THREE.InstancedMesh(geo, this.matHalos, pos.length);
+    const dec = 1.6; // la tête du lampadaire dépasse vers la route
+    pos.forEach(([px, pz, r], i) => { const a = r * RAD; m.compose(p.set(px + Math.sin(a) * dec, 0.16, pz + Math.cos(a) * dec), q.identity(), s.set(1, 1, 1)); halos.setMatrixAt(i, m); });
+    halos.renderOrder = 1; halos.raycast = () => {}; this.groupe.add(halos);
+  }
+
+  // La nuit tombe (k de 0 à 1) : fenêtres et lampadaires s'allument.
+  eclairer(k) {
+    if (this._nuit !== undefined && Math.abs(this._nuit - k) < 0.01) return;
+    this._nuit = k;
+    A.allumerFenetres(k);
+    if (this.matHalos) this.matHalos.opacity = k * 0.85;
   }
 
   drapeau(b) {
@@ -755,4 +782,28 @@ function texDrapeau(couleur) {
     x.fillStyle = 'rgba(255,255,255,0.95)'; x.beginPath(); x.arc(w * 0.42, h / 2, 46, 0, 7); x.fill();
     x.fillStyle = couleur; x.font = '900 64px Nunito, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('B', w * 0.42, h / 2 + 4);
   }, false);
+}
+
+// Ombre de contact : tache sombre et floue posée au sol (rectangle arrondi ou disque).
+const texOmbres = {};
+function texOmbre(rond) {
+  const k = rond ? 'rond' : 'rect';
+  if (texOmbres[k]) return texOmbres[k];
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  if (rond) {
+    const g = x.createRadialGradient(64, 64, 4, 64, 64, 62);
+    g.addColorStop(0, 'rgba(22,34,52,1)'); g.addColorStop(0.45, 'rgba(22,34,52,.6)'); g.addColorStop(1, 'rgba(22,34,52,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  } else {
+    x.filter = 'blur(9px)'; x.fillStyle = '#162234'; x.fillRect(22, 22, 84, 84);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return (texOmbres[k] = t);
+}
+function ombreContact(lx, lz, opacite, rond, y) {
+  const geo = new THREE.PlaneGeometry(lx, lz); geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({ map: texOmbre(rond), transparent: true, opacity: opacite, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const o = new THREE.Mesh(geo, mat); o.position.y = y + 0.03; o.renderOrder = -1; o.raycast = () => {};
+  return o;
 }

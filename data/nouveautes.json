@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.14.0",
+      "points": [
+        "La nuit tombe vraiment : les fenêtres s’allument d’une lumière chaude et chaque lampadaire éclaire la route.",
+        "Couleurs plus franches et ombres douces au pied des bâtiments et des arbres : la maquette paraît mieux posée."
+      ]
+    },
+    {
       "version": "0.13.0",
       "points": [
         "Démarrage bien plus rapide : modèles 3D quatre fois plus légers (13 Mo → 3,4 Mo), gardés sur le téléphone après la première ouverture.",

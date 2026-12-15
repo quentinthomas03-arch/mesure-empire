@@ -15,11 +15,12 @@ export const QUALITES = {
 };
 
 // Flou de profondeur façon maquette (tilt-shift) + léger vignettage.
+// Étalonnage : couleurs un peu plus franches, ombres légèrement bleutées, lumières un peu chaudes.
 const TiltShift = {
-  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1, 1) }, force: { value: 1.6 }, centre: { value: 0.5 }, bande: { value: 0.26 } },
+  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1, 1) }, force: { value: 1.6 }, centre: { value: 0.5 }, bande: { value: 0.26 }, saturation: { value: 1.14 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 resolution; uniform float force; uniform float centre; uniform float bande; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform vec2 resolution; uniform float force; uniform float centre; uniform float bande; uniform float saturation; varying vec2 vUv;
     void main(){
       float d = max(0.0, abs(vUv.y - centre) - bande) / (0.5 - bande);
       d = smoothstep(0.0, 1.0, d);
@@ -34,6 +35,11 @@ const TiltShift = {
         }
         c = s / t;
       }
+      float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+      c.rgb = max(mix(vec3(l), c.rgb, saturation), 0.0);
+      float ombre = 1.0 - smoothstep(0.0, 0.35, l);
+      c.rgb *= mix(vec3(1.0), vec3(0.94, 0.98, 1.08), ombre * 0.6);
+      c.rgb *= mix(vec3(1.0), vec3(1.03, 1.0, 0.96), smoothstep(0.5, 1.2, l));
       vec2 v = vUv - 0.5; float vig = smoothstep(0.85, 0.3, length(v * vec2(0.9, 0.75)));
       c.rgb *= mix(0.9, 1.0, vig);
       gl_FragColor = c;
@@ -109,11 +115,10 @@ export class Moteur {
       this.composer.addPass(ao);
       this.passeAO = ao;
     }
-    this.passeFlou = null;
-    if (this.q.flou) {
-      this.passeFlou = new ShaderPass(TiltShift);
-      this.composer.addPass(this.passeFlou);
-    }
+    // Toujours présente (étalonnage) ; le flou maquette seulement si la qualité le permet.
+    this.passeFlou = new ShaderPass(TiltShift);
+    if (!this.q.flou) this.passeFlou.uniforms.force.value = 0;
+    this.composer.addPass(this.passeFlou);
     this.composer.addPass(new OutputPass());
   }
 

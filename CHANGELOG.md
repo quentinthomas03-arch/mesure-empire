@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.14.0 — graphisme
+
+- Étalonnage dans la passe finale (toujours active ; flou maquette seulement en moyenne/haute) : saturation 1,14, ombres légèrement bleutées, hautes lumières un peu chaudes.
+- Ombres de contact : rectangle flou sous chaque bâtiment (suit les chantiers et quartiers cachés), disque doux sous les arbres (une seule instance).
+- Nuit : vitres de la palette Kenney (bleu pâle) en carte émissive chaude, allumées selon la part de nuit calculée par l'ambiance ; halo additif au pied de chaque lampadaire.
+
 ## 0.13.0 — démarrage rapide
 
 - Modèles 3D allégés (outils/optimiser-modeles.mjs) : tangentes inutiles retirées, animations non jouées retirées (personnages), sommets quantifiés et compressés EXT_meshopt_compression ; 12,9 Mo → 3,4 Mo. Décodeur meshopt branché sur le chargeur ; texture colormap toujours partagée.

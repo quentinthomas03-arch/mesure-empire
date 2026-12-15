@@ -104,7 +104,7 @@ async function demarrer() {
     if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse);
     ctrl.animer(); ctrl.animerVisee(dt);
     ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ambiance.animer(dt);
-    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); }
+    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.eclairer(ambiance.nuit || 0); }
     ui.animer(dt);
     if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }
     if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; enregistrer(); }

@@ -47,7 +47,9 @@ export class Ambiance {
     const t = THREE.MathUtils.smoothstep((hh - a.h) / (b.h - a.h || 1), 0, 1);
     const S = this.A.saisons[saison] || { soleil: 1, teinte: '#ffffff', melange: 0 };
     const m = this.m, T = this.tmp;
-    m.soleil.intensity = this.base.soleil * (a.soleil + (b.soleil - a.soleil) * t) * S.soleil;
+    const jour = a.soleil + (b.soleil - a.soleil) * t;
+    this.nuit = 1 - THREE.MathUtils.smoothstep(jour, 0.12, 0.55); // 0 le jour, 1 la nuit
+    m.soleil.intensity = this.base.soleil * jour * S.soleil;
     m.hemi.intensity = this.base.ciel * (a.ciel + (b.ciel - a.ciel) * t);
     T.couleur.copy(a.couleur).lerp(b.couleur, t).lerp(c(S.teinte), S.melange);
     m.soleil.color.copy(T.couleur);
