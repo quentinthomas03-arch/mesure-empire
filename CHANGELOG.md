@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.13.0 — démarrage rapide
+
+- Modèles 3D allégés (outils/optimiser-modeles.mjs) : tangentes inutiles retirées, animations non jouées retirées (personnages), sommets quantifiés et compressés EXT_meshopt_compression ; 12,9 Mo → 3,4 Mo. Décodeur meshopt branché sur le chargeur ; texture colormap toujours partagée.
+- Service worker : assets/, vendor/, icons/ en cache d'abord (cache « lourd » gardé d'une version à l'autre ; l'augmenter si un modèle change) ; code et données réseau d'abord avec repli au bout de 3 s.
+- Une seule texture par pack au lieu d'une par modèle : la recoloration pixel par pixel n'est plus refaite pour chaque modèle (construction de la ville 2,3 s → 0,8 s).
+- Icônes 3D gardées sur l'appareil pour la version en cours (0,5 s gagnée), shaders compilés pendant l'écran de chargement, meubles des intérieurs chargés après l'affichage.
+- Mesuré sur ordinateur : prêt en 2,1 s au lieu de 3,8 s, hors temps de téléchargement.
+
 ## 0.12.1 — logo
 
 - Logo fourni par Quentin : écran de chargement (assets/logo.webp, 640 px, 71 Ko, préchargé) et icônes 180/192/512 (recadrées pour ôter les bords irréguliers, allégées).

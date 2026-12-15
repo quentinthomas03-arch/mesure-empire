@@ -2,8 +2,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-const loader = new GLTFLoader();
+// Modèles allégés (sommets quantifiés et compressés, voir outils/optimiser-modeles.mjs).
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 const prets = new Map();
 let envMap = null;
@@ -30,11 +32,25 @@ function adoucir(root) {
   });
 }
 
+const texturesPack = new Map();
+function partagerTextures(root, url) {
+  const pack = url.split('/').slice(-2, -1)[0];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m || !m.map || !m.map.image) continue;
+      const k = pack + '|' + (m.map.name || '') + '|' + m.map.image.width;
+      if (!texturesPack.has(k)) texturesPack.set(k, m.map);
+      else if (texturesPack.get(k) !== m.map) { m.map.dispose(); m.map = texturesPack.get(k); }
+    }
+  });
+}
+
 export function chemin(pack, nom) { return `assets/models/${pack}/${nom}.glb`; }
 
 export async function charger(url) {
   if (!cache.has(url)) {
-    cache.set(url, loader.loadAsync(url).then((g) => { adoucir(g.scene); prets.set(url, g); return g; }));
+    cache.set(url, loader.loadAsync(url).then((g) => { partagerTextures(g.scene, url); adoucir(g.scene); prets.set(url, g); return g; }));
   }
   return cache.get(url);
 }
@@ -80,6 +96,8 @@ export function retexturer(objet, cle, fn) {
       if (!m.map || !m.map.image) return m;
       const k = cle + '|' + m.map.uuid + '|' + m.name;
       if (!texCache.has(k)) {
+        const kt = cle + '|' + m.map.uuid;
+        if (texCache.has(kt)) { const m2 = m.clone(); m2.map = texCache.get(kt); m2.userData.adouci = true; texCache.set(k, m2); return m2; }
         const img = m.map.image;
         const c = document.createElement('canvas');
         c.width = img.width; c.height = img.height;
@@ -95,6 +113,7 @@ export function retexturer(objet, cle, fn) {
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace; t.flipY = m.map.flipY; t.anisotropy = 4;
         t.magFilter = m.map.magFilter; t.minFilter = m.map.minFilter; t.wrapS = m.map.wrapS; t.wrapT = m.map.wrapT;
+        texCache.set(kt, t);
         const m2 = m.clone(); m2.map = t; m2.userData.adouci = true;
         texCache.set(k, m2);
       }

@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.13.0",
+      "points": [
+        "Démarrage bien plus rapide : modèles 3D quatre fois plus légers (13 Mo → 3,4 Mo), gardés sur le téléphone après la première ouverture.",
+        "La ville s’affiche d’abord ; les meubles des bureaux arrivent juste après, sans attendre."
+      ]
+    },
+    {
       "version": "0.12.1",
       "points": [
         "Nouveau logo : sur l’écran de chargement et sur l’icône de l’écran d’accueil."

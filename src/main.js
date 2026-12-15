@@ -32,7 +32,9 @@ async function demarrer() {
   const v = D.ville;
   moteur.vueHauteur = v.camera.vueHauteur;
   moteur.cible.set(...v.camera.cible);
-  await A.chargerTout([...listeModeles(v), ...listeModelesInterieurs(D.interieurs, D.techniciens)], (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
+  // Démarrage rapide : d'abord la ville ; les meubles des bureaux arrivent ensuite, en tâche de fond.
+  const modelesVille = listeModeles(v);
+  await A.chargerTout(modelesVille, (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
   progres(0.88, 'On range les pompes…');
   const ville = new Ville(moteur, v);
   ville.construire();
@@ -47,7 +49,16 @@ async function demarrer() {
   const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
   const jeu = new Jeu(D, etat || nouvelEtat(D));
   const scenario = new Scenario({ jeu, ville, trafic, moteur, donnees: v });
-  const icones = genererIcones();
+  const icones = (() => {
+    const cle = 'me-icones-' + version;
+    try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece) return c; } catch { /* à refaire */ }
+    const res = genererIcones();
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k.startsWith('me-icones-') && k !== cle) localStorage.removeItem(k); }
+      localStorage.setItem(cle, JSON.stringify(res));
+    } catch { /* stockage plein : on les redessinera */ }
+    return res;
+  })();
   const ui = new Interface({
     jeu, D, moteur, ville, icones, version,
     options: Object.assign(options, {
@@ -114,10 +125,14 @@ async function demarrer() {
   addEventListener('pagehide', enregistrer);
 
   moteur.majCamera();
+  progres(0.95, 'On allume la lumière…');
+  try { await moteur.renderer.compileAsync(moteur.scene, moteur.camera); } catch { /* compilé au premier rendu */ }
   moteur.demarrer();
   ui.majBulles();
-  progres(1);
+  progres(1); performance.mark('jeu-pret');
   $('chargement').classList.add('fini');
+  const villeSet = new Set(modelesVille);
+  A.chargerTout(listeModelesInterieurs(D.interieurs, D.techniciens).filter((u) => !villeSet.has(u))).then(() => { if (interieur.id) interieur.reconstruire(); });
   const intro = () => { if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.intro.gerard + ' ' + (jeu.e.metier === 'rejets' ? D.textes.intro.choixRejets : D.textes.intro.choixVlep), 9); jeu.e.drapeaux.introVue = true; } };
   if (!jeu.e.drapeaux.departChoisi) ui.montrerDepart(() => { intro(); enregistrer(); });
   else if (absence > 60) revenir(absence);

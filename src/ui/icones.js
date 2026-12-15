@@ -172,7 +172,8 @@ export function genererIcones() {
     try {
       const o = f(); scene.add(o);
       r.render(scene, cam);
-      res[nom] = r.domElement.toDataURL('image/png');
+      const w = r.domElement.toDataURL('image/webp', 0.9);
+      res[nom] = w.startsWith('data:image/webp') ? w : r.domElement.toDataURL('image/png');
       scene.remove(o);
     } catch (e) { console.warn('Icône', nom, e); }
   }

@@ -7,6 +7,7 @@
 // Outil de mise au point : affiche une liste de modèles avec un repère (rouge = +x, bleu = +z) et un cube de 1 m.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const q = new URLSearchParams(location.search);
 const liste = (q.get('m') || 'roads/road-straight,roads/road-bend,roads/road-intersection,roads/road-crossroad,roads/road-end-round,roads/road-bridge,cars/sedan,cars/truck,industrial/building-a,commercial/building-c,characters/character-worker').split(',');
 const echelle = (q.get('s') || '').split(',').map(Number);
@@ -17,7 +18,7 @@ const cols = Math.ceil(Math.sqrt(liste.length)), pas = Number(q.get('pas') || 4)
 const cam = new THREE.OrthographicCamera(); const z = Number(q.get('z') || cols * pas * 0.75);
 cam.left = -z * innerWidth / innerHeight; cam.right = -cam.left; cam.top = z; cam.bottom = -z; cam.near = -500; cam.far = 500; cam.updateProjectionMatrix();
 cam.position.set(1, 0.9, 1).multiplyScalar(50); cam.lookAt(0, 0, 0);
-const ld = new GLTFLoader(); const labels = [];
+const ld = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder); const labels = [];
 liste.forEach((m, i) => {
   const x = (i % cols - (cols - 1) / 2) * pas, zz = (Math.floor(i / cols) - (cols - 1) / 2) * pas;
   const g = new THREE.Group(); g.position.set(x, 0, zz); s.add(g);
