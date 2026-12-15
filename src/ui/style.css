@@ -321,3 +321,13 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 /* Nouveautés et mise à jour */
 .liste-nouveautes { margin: 6px 0 14px; padding-left: 20px; } .liste-nouveautes li { margin: 7px 0; font-size: 15px; line-height: 1.3; font-weight: 700; color: #1d2b4f; }
 .bandeau-maj { position: absolute; left: 50%; transform: translateX(-50%); top: calc(var(--haut) + 104px); z-index: 40; background: #13863a; color: #fff; font-weight: 900; font-size: 14px; padding: 10px 16px; border-radius: 18px; box-shadow: 0 4px 0 #0c5c27; max-width: 86vw; }
+
+/* Appels d'offres */
+.bulle.ao { background: #7b4dff; color: #fff; box-shadow: 0 4px 0 #5530c4; } .bulle.ao::after { border-top-color: #7b4dff; }
+.case-ao { cursor: pointer; } .case-ao input { width: 22px; height: 22px; flex: none; accent-color: #2F7DF6; }
+.note-ao { margin: 6px 0; padding: 8px 12px; background: #eef3fb; border-radius: 12px; } .note-ao b { font-size: 14px; } .note-ao .barre { margin-top: 6px; }
+.carte-choix em { display: block; font-size: 11px; font-style: normal; color: #5b6780; margin-top: 4px; line-height: 1.2; }
+.classement-ao { width: 100%; border-collapse: collapse; margin: 6px 0 14px; font-size: 14px; }
+.classement-ao th { font-size: 11px; color: #5b6780; text-align: right; padding: 2px 4px; } .classement-ao td { padding: 7px 4px; text-align: right; border-top: 1px solid #e3e7ef; font-weight: 700; color: #1d2b4f; }
+.classement-ao td:nth-child(2) { text-align: left; } .classement-ao td:first-child { text-align: left; color: #5b6780; width: 16px; }
+.classement-ao tr.nous td { background: #e8f0ff; } .classement-ao .pt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }

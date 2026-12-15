@@ -1,5 +1,5 @@
 {
-  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie. Déclencheur localPlein (équipe = places du local). Effet demenager (local suivant). Condition localEst. Déclencheur periodique {premierApres, intervalle [min,max], si {contestations}} : revient régulièrement après le tutoriel. variantes : contenu choisi selon l’état (cofrac : étalonnage valide ou non). calcul fraisGestion : {montant}. Effets : etalonnage, payerVar (facteur du montant), reporterScene {id, apres}.",
+  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie. Déclencheur localPlein (équipe = places du local). Effet demenager (local suivant). Condition localEst. Déclencheur periodique {premierApres, intervalle [min,max], si {contestations}} : revient régulièrement après le tutoriel. variantes : contenu choisi selon l’état (cofrac : étalonnage valide ou non). calcul fraisGestion : {montant}. Effets : etalonnage, payerVar (facteur du montant), reporterScene {id, apres}. Déclencheurs : parts {min, max, techEtoilesMin, sansAbsorbe} ; contreOffre {chance, chanceParPart, apresMissions} (un devis en attente de réponse). Conditions : drapeau, reputationMin. Effets : augmenterMeilleur, chefEquipe, perdreMeilleur, chanceDevis. Variables : {tech}.",
   "contrat": {
     "dureeSecondes": 1800,
     "_note": "Un contrat annuel se paie en continu pendant 30 minutes réelles."
@@ -1183,6 +1183,151 @@
                 "texte": "Il facture aussi le coup de fil : +10 %."
               }
             }
+          }
+        }
+      ]
+    },
+    {
+      "id": "debauchage_jaunes",
+      "declencheur": {
+        "type": "parts",
+        "camp": "bleus",
+        "min": 18,
+        "techEtoilesMin": 3
+      },
+      "titre": "Les Jaunes débauchent",
+      "texte": "{tech} a reçu un appel des Jaunes : 30 % de plus pour les rejoindre. Il hésite, et il te le dit.",
+      "gerard": "Chez les Jaunes, on paie bien. Pour le moment.",
+      "choix": [
+        {
+          "id": "augmenter",
+          "texte": "L’augmenter de 20 %",
+          "reponse": "{tech} reste. Il le dit à toute l’équipe : le moral monte.",
+          "effets": {
+            "augmenterMeilleur": 0.2,
+            "moral": 6
+          }
+        },
+        {
+          "id": "chef",
+          "texte": "Le nommer chef d’équipe (+10 %)",
+          "reponse": "{tech} prend ses galons. Il forme les nouveaux : ils progressent plus vite.",
+          "effets": {
+            "chefEquipe": 0.1,
+            "moral": 4
+          }
+        },
+        {
+          "id": "partir",
+          "texte": "Le laisser partir",
+          "reponse": "{tech} vide son casier. Les Jaunes gagnent un bon technicien.",
+          "effets": {
+            "perdreMeilleur": true,
+            "moral": -10,
+            "partsVers": {
+              "camp": "jaunes",
+              "points": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rumeur_jaunes",
+      "repetable": true,
+      "declencheur": {
+        "type": "parts",
+        "camp": "bleus",
+        "min": 25,
+        "intervalleMin": 1200
+      },
+      "titre": "Une rumeur",
+      "texte": "Les Jaunes racontent à tes clients que tes pompes « ne sont pas étalonnées depuis des mois ».",
+      "choix": [
+        {
+          "id": "audit",
+          "texte": "Envoyer ton rapport d’audit COFRAC",
+          "condition": {
+            "drapeau": "cofrac_ok"
+          },
+          "reponse": "Le rapport circule. La rumeur se retourne contre les Jaunes.",
+          "effets": {
+            "reputation": 0.08,
+            "partsVers": {
+              "camp": "bleus",
+              "points": 0
+            }
+          }
+        },
+        {
+          "id": "appeler",
+          "texte": "Appeler tes clients un par un",
+          "reponse": "Une après-midi au téléphone. Ils te croient, mais l’équipe a attendu.",
+          "effets": {
+            "moral": -4,
+            "reputation": 0.02
+          }
+        },
+        {
+          "id": "ignorer",
+          "texte": "Ignorer",
+          "reponse": "Deux clients hésitent. Les Jaunes en profitent.",
+          "effets": {
+            "reputation": -0.06,
+            "partsVers": {
+              "camp": "jaunes",
+              "points": 1.2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "contre_offre_jaunes",
+      "repetable": true,
+      "declencheur": {
+        "type": "contreOffre",
+        "chance": 0.06,
+        "chanceParPart": 0.002,
+        "apresMissions": 5,
+        "intervalleMin": 600
+      },
+      "titre": "Contre-offre des Jaunes",
+      "texte": "{client} hésite : les Jaunes viennent de proposer 20 % moins cher que ton devis.",
+      "choix": [
+        {
+          "id": "aligner",
+          "texte": "S’aligner (−20 %)",
+          "reponse": "Le client signera sans doute. Ta marge, un peu moins.",
+          "effets": {
+            "prixFacteur": 0.8,
+            "chanceDevis": 0.35
+          }
+        },
+        {
+          "id": "qualite",
+          "texte": "Défendre ta qualité",
+          "reponse": "Tu détailles ta méthode, ton matériel, tes délais.",
+          "effets": {
+            "hasard": {
+              "chance": 0.55,
+              "oui": {
+                "chanceDevis": 0.15,
+                "texte": "Le client est convaincu par la qualité."
+              },
+              "non": {
+                "chanceDevis": -0.25,
+                "texte": "Le client regarde surtout le prix."
+              }
+            }
+          }
+        },
+        {
+          "id": "laisser",
+          "texte": "Ne rien changer",
+          "reponse": "Tu attends sa réponse. Il compare.",
+          "effets": {
+            "chanceDevis": -0.15
           }
         }
       ]

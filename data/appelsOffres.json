@@ -1,0 +1,150 @@
+{
+  "_note": "Appels d'offres : un client met plusieurs missions en concurrence. On dépose une offre (prix et mémoire technique), les plis sont ouverts, le meilleur score gagne. Le contrat gagné crée ses missions d'un coup, à finir avant la date limite. Durées en secondes réelles. Note technique sur 100 : base + réputation + étalonnage + audit COFRAC réussi + étoiles moyennes de l’équipe + mémoire. score = poids.prix × (prix le plus bas / prix) × 100 + poids.technique × note technique.",
+  "premierApresMissions": 6,
+  "intervalle": [
+    480,
+    780
+  ],
+  "reponseSecondes": 120,
+  "ouvertureSecondes": 40,
+  "offres": [
+    {
+      "id": "serre",
+      "nom": "Serré",
+      "facteur": 0.85,
+      "texte": "On gagne sur le prix, on serre les marges."
+    },
+    {
+      "id": "juste",
+      "nom": "Juste",
+      "facteur": 1,
+      "texte": "Le prix habituel."
+    },
+    {
+      "id": "confort",
+      "nom": "Confortable",
+      "facteur": 1.2,
+      "texte": "Bien payé, si la technique suit."
+    }
+  ],
+  "memoire": {
+    "nom": "Mémoire technique soigné",
+    "prix": 400,
+    "bonus": 12,
+    "texte": "Méthode, matériel, CV de l’équipe : +12 points de note technique."
+  },
+  "poids": {
+    "prix": 0.5,
+    "technique": 0.5
+  },
+  "technique": {
+    "base": 20,
+    "parEtoileReputation": 8,
+    "etalonne": 6,
+    "cofrac": 6,
+    "parEtoileMoyenneEquipe": 3
+  },
+  "concurrents": {
+    "jaunes": {
+      "nom": "Les Jaunes",
+      "prixFacteur": 0.84,
+      "technique": 42,
+      "agressiviteParPart": 0.004,
+      "prixMin": 0.7
+    },
+    "verts": {
+      "nom": "Les Verts",
+      "prixFacteur": 1.12,
+      "technique": 74,
+      "chance": 0.7
+    },
+    "rouges": {
+      "nom": "Les Rouges",
+      "prixFacteur": 0.96,
+      "technique": 55,
+      "chance": 0.5
+    }
+  },
+  "alea": {
+    "prix": 0.06,
+    "technique": 8
+  },
+  "gain": {
+    "reputation": 0.05,
+    "parts": 1.2,
+    "finiATemps": 0.06
+  },
+  "retard": {
+    "penalite": 0.25,
+    "reputation": -0.15
+  },
+  "perdu": {
+    "partsAuGagnant": 1
+  },
+  "lots": [
+    {
+      "id": "hopital_campagne",
+      "client": "hopital_mirabelles",
+      "metier": "vlep",
+      "titre": "Campagne annuelle VLEP des services techniques",
+      "missions": 3,
+      "delaiSecondes": 1500
+    },
+    {
+      "id": "fonderie_atelier",
+      "client": "fonderie_kessler",
+      "metier": "vlep",
+      "titre": "Silice cristalline : tous les postes de moulage",
+      "missions": 4,
+      "delaiSecondes": 1900
+    },
+    {
+      "id": "boulangerie_farines",
+      "client": "boulangerie_industrielle",
+      "metier": "vlep",
+      "titre": "Poussières de farine sur les trois lignes",
+      "missions": 3,
+      "delaiSecondes": 1500
+    },
+    {
+      "id": "carrosserie_peinture",
+      "client": "carrosserie_beaufrere",
+      "metier": "vlep",
+      "titre": "Isocyanates en cabine de peinture",
+      "missions": 2,
+      "delaiSecondes": 1200
+    },
+    {
+      "id": "menuiserie_bois",
+      "client": "menuiserie_dubois",
+      "metier": "vlep",
+      "titre": "Poussières de bois : bilan des postes",
+      "missions": 2,
+      "delaiSecondes": 1200
+    },
+    {
+      "id": "mairie_chaudieres",
+      "client": "mairie_chaufferie",
+      "metier": "rejets",
+      "titre": "Rejets des chaudières municipales",
+      "missions": 3,
+      "delaiSecondes": 1700
+    },
+    {
+      "id": "incinerateur_lignes",
+      "client": "incinerateur",
+      "metier": "rejets",
+      "titre": "Contrôle des deux lignes d'incinération",
+      "missions": 3,
+      "delaiSecondes": 2100
+    },
+    {
+      "id": "peinture_cabines",
+      "client": "atelier_peinture",
+      "metier": "rejets",
+      "titre": "COV des cabines de peinture",
+      "missions": 2,
+      "delaiSecondes": 1400
+    }
+  ]
+}

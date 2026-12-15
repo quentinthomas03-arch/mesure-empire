@@ -5,6 +5,16 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.9.0",
+      "points": [
+        "Appels d’offres : un client met plusieurs missions en concurrence. Choisis ton prix, soigne ton mémoire technique, et vois le classement à l’ouverture des plis.",
+        "Marché gagné : toutes les missions arrivent d’un coup, à finir avant la date limite, sinon pénalités.",
+        "Les Jaunes ripostent : contre-offres sur tes devis, rumeurs chez tes clients, tentative de débauchage de ton meilleur technicien.",
+        "Plus ils perdent de terrain, plus les Jaunes cassent leurs prix.",
+        "La pastille Missions ne s’allume plus que quand une mission est finie."
+      ]
+    },
+    {
       "version": "0.8.0",
       "points": [
         "Le moral de l’équipe compte : en forme, missions plus rapides ; fatigués, plus lents et plus d’erreurs.",

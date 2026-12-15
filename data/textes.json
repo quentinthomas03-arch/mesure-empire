@@ -27,7 +27,7 @@
     "encaisse": "Pas mal, pour un lundi. Le prochain appel ne va pas tarder.",
     "attente": "Rien d'urgent. Profites-en : un café, ça ne se boit pas tout seul.",
     "appelSuivant": "Un nouvel appel à l'agence. Touche la bulle du téléphone.",
-    "depart": "Bienvenue chez {nom}. Le téléphone va sonner : garde un œil sur les bulles.",
+    "depart": "{prenom} est parti chez les Jaunes. Ça fait une place de libre.",
     "pose": "Va poser les pompes toi-même : touche le site et appuie sur « Poser ». Ça va plus vite.",
     "attenteLabo": "Pendant que le labo travaille, passe à l’agence : il y a toujours un petit boulot.",
     "tache": "C’est fait. Touche la bulle au-dessus de l’agence pour en profiter.",
@@ -52,7 +52,14 @@
     "chargesRejets": "Loyer, camion et salaires : {n} € par jour. La vie d’entreprise.",
     "etoile": "{prenom} passe à {n} étoiles. Il va falloir parler augmentation : {salaire} €/mois.",
     "formationFinie": "{prenom} revient de formation : {n} étoiles.",
-    "etoileToi": "Tu passes à {n} étoiles. Personne ne t’augmente, mais les clients le voient."
+    "etoileToi": "Tu passes à {n} étoiles. Personne ne t’augmente, mais les clients le voient.",
+    "aoNouveau": "Un appel d’offres ! {client} met plusieurs missions en concurrence. Les Jaunes vont casser les prix, comme d’habitude.",
+    "aoRate": "L’appel d’offres est clos. On n’a pas répondu : un autre viendra.",
+    "aoGagne": "Gagné ! Maintenant il faut tenir les délais. Un marché en retard, ça se paie.",
+    "aoPerdu": "Perdu. {camp} l’emporte. On se rattrapera au prochain.",
+    "contratRetard": "Le contrat {client} est en retard : pénalités sur les missions restantes.",
+    "contratFini": "Contrat {client} terminé à temps. Ça, les clients s’en souviennent.",
+    "aoDepose": "Offre déposée. On croise les doigts."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -159,7 +166,8 @@
       "tache": "Petit boulot à l’agence",
       "bloque": "Il manque du monde",
       "objectif": "Objectif atteint !",
-      "scene": "Décision à prendre"
+      "scene": "Décision à prendre",
+      "ao": "Appel d’offres"
     },
     "bulles": {
       "appel": "Appel !",
@@ -285,7 +293,14 @@
     },
     "missions": {
       "titre": "Missions",
-      "vide": "Aucune mission en cours. Le téléphone va sonner."
+      "vide": "Aucune mission en cours. Le téléphone va sonner.",
+      "boutons": {
+        "appel": "Répondre",
+        "aPlanifier": "Planifier",
+        "rapport": "Rédiger",
+        "aEncaisser": "Encaisser",
+        "pose": "Poser"
+      }
     },
     "evenement": {
       "titre": "Événement",
@@ -419,6 +434,42 @@
     "loupe": {
       "regarder": "Regarder de près",
       "retour": "Retour"
+    },
+    "ao": {
+      "_note": "Écrans des appels d’offres.",
+      "bulle": "Appel d’offres",
+      "titre": "Appel d’offres",
+      "missions": "{n} missions",
+      "delai": "À finir en {m} min",
+      "prixMission": "{p} € par mission",
+      "choisirOffre": "Ton offre",
+      "total": "Total : {p} €",
+      "technique": "Ta note technique : {n}/100",
+      "deposer": "Déposer l’offre",
+      "renoncer": "Ne pas répondre",
+      "reste": "Réponse avant {s} s",
+      "depose": "Offre déposée. Ouverture des plis dans {s} s.",
+      "ouverture": "Ouverture des plis",
+      "gagne": "Marché gagné !",
+      "perdu": "Marché perdu",
+      "classement": "Classement",
+      "prix": "Prix",
+      "note": "Technique",
+      "score": "Score",
+      "gagneTexte": "{n} missions ajoutées au planning. À finir en {m} min.",
+      "perduTexte": "{camp} l’emporte.",
+      "ok": "Compris",
+      "contrat": "Contrat {k}/{n}",
+      "contratReste": "{m} min",
+      "contratRetard": "En retard",
+      "memoireTexte": "{texte}",
+      "aide": "Le prix compte pour moitié, la technique pour moitié : réputation, étalonnage, audit COFRAC, étoiles de l’équipe.",
+      "camps": {
+        "bleus": "Toi",
+        "jaunes": "Les Jaunes",
+        "verts": "Les Verts",
+        "rouges": "Les Rouges"
+      }
     }
   },
   "auditeurs": [

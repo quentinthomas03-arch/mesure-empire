@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.9.0 — appels d'offres et riposte des Jaunes
+
+- Appels d'offres (data/appelsOffres.json) après 6 missions, environ toutes les 8 à 13 min : un lot de 2 à 4 missions chez un client, trois niveaux de prix, mémoire technique en option (400 €), note technique sur 100 (réputation, étalonnage, audit COFRAC, étoiles moyennes de l'équipe). Score = moitié prix, moitié technique, face aux Jaunes, Verts et Rouges.
+- Marché gagné : les missions arrivent d'un coup avec une date limite ; en retard, −25 % sur les missions restantes et −0,15 de réputation ; fini à temps, bonus de réputation. Étiquette « Contrat 2/4 · 18 min » dans la liste des missions.
+- Les Jaunes réagissent : contre-offre sur un devis en attente (s'aligner, défendre sa qualité, ne rien changer), rumeur chez les clients (l'audit COFRAC réussi la désamorce), débauchage du meilleur technicien (augmenter, nommer chef d'équipe, laisser partir).
+- Plus les Bleus prennent de parts, plus les Jaunes baissent leurs prix dans les appels d'offres.
+- La pastille Missions ne compte plus que les missions finies (résultats à rédiger, paiement à encaisser) ; boutons courts dans la liste.
+
 ## 0.8.0 — moral, agence vivante, mises à jour
 
 - Bug corrigé : « Récupérer » sur une petite tâche ne répondait pas (la liste se redessinait sous le doigt). Les feuilles ne mettent plus à jour que ce qui change.

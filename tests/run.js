@@ -235,6 +235,7 @@ test('absence : les Jaunes reprennent au plus 3 points', () => {
 });
 test('Jaunes sous 15 % : rachat, puis Gégé, puis fin du chapitre', () => {
   const jeu = finTuto(); D.scenes.scenes.forEach((s) => { if (s.declencheur.type === 'missions' || s.declencheur.type === 'argent') jeu.e.scenesVues.push(s.id); });
+  jeu.e.scenesReport.rumeur_jaunes = 1e9; jeu.e.scenesVues.push('debauchage_jaunes');
   jeu.e.parts.jaunes = 14; jeu.e.parts.bleus = 36; jeu.e.argent = 5000; jeu.tick(0.1);
   egal(jeu.e.scene.id, 'rachat_jaunes'); egal(jeu.choisir('racheter'), null, 'pas assez d’argent :');
   jeu.choisir('attendre'); egal(jeu.e.scene, null); jeu.tick(10); egal(jeu.e.scene, null, 'reportée :');
@@ -319,6 +320,45 @@ test('frais de gestion : fixe + 6 % du chiffre depuis la dernière facture', () 
   const jeu = finTuto(); jeu.e.stats.chiffre = 10000; jeu.e.chiffreFacture = 0; egal(jeu.montantFraisGestion(), 950);
   jeu.e.scenesVues.push(...D.scenes.scenes.filter((s) => !s.repetable).map((s) => s.id)); jeu.e.periodiques = { audit_securite: 1e9, audit_qualite: 1e9, audit_cofrac: 1e9, frais_gestion: 0 };
   jeu.tick(0.1); egal(jeu.e.scene.id, 'frais_gestion'); const ar = jeu.e.argent; jeu.choisir('payer'); egal(ar - jeu.e.argent, 950); egal(jeu.montantFraisGestion(), 350);
+});
+
+console.log('Appels d’offres et Jaunes');
+const sansScenes = (jeu) => { jeu.e.scenesVues.push(...D.scenes.scenes.map((s) => s.id)); jeu.e.periodiques = { audit_cofrac: 1e9, audit_securite: 1e9, audit_qualite: 1e9, frais_gestion: 1e9 }; };
+test('appel d’offres : arrive après 6 missions, offre déposée, plis ouverts', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 6; jeu.e.reputation = 4.5; jeu.e.drapeaux.cofrac_ok = true; jeu.e.etalonneJusqua = 1e9;
+  avancer(jeu, 70); const ao = jeu.aoActuel(); vrai(ao && ao.etat === 'ouvert', 'ouvert');
+  egal(jeu.prochaineAction().etape, 'ao');
+  vrai(jeu.deposerOffre('serre', true)); egal(jeu.aoActuel().etat, 'depose');
+  avancer(jeu, D.appelsOffres.ouvertureSecondes + 1); const r = jeu.aoActuel(); egal(r.etat, 'resultat'); vrai(r.classement.length >= 2, 'des concurrents');
+  vrai(r.classement.every((x, i) => i === 0 || x.score <= r.classement[i - 1].score), 'classé par score');
+});
+test('appel d’offres gagné : missions créées, pénalité si retard, bonus si fini', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 6; jeu.hasard = () => 0.5;
+  const S = jeu.aoEtat(); const lot = D.appelsOffres.lots.find((l) => l.client === 'fonderie_kessler');
+  S.actuel = { lot: lot.id, etat: 'depose', offre: 'serre', memoire: true, fin: jeu.e.t };
+  jeu.e.reputation = 5; jeu.e.drapeaux.cofrac_ok = true; jeu.e.etalonneJusqua = 1e9; jeu.e.drapeaux.jaunes_absorbes = true;
+  jeu.ouvrirPlis(); vrai(S.actuel.gagne, 'gagné'); const A = jeu.e.affaires.filter((a) => a.contrat); egal(A.length, lot.missions);
+  vrai(A.every((a) => a.etape === 'aPlanifier'));
+  const prix = A[0].prix, rep = jeu.e.reputation; jeu.e.t = S.contrats[0].fin + 1; jeu.majAppelsOffres();
+  vrai(S.contrats[0].retard); egal(A[0].prix, Math.round(prix * 0.75 / 10) * 10); vrai(jeu.e.reputation < rep);
+  for (const a of A) { a.etape = 'aEncaisser'; jeu.encaisser(a.id); } vrai(S.contrats[0].clos, 'contrat clos');
+});
+test('les Jaunes cassent davantage leurs prix quand les Bleus montent', () => {
+  const C = D.appelsOffres.concurrents.jaunes; const f = (p) => Math.max(C.prixMin, C.prixFacteur - C.agressiviteParPart * Math.max(0, p - 5));
+  vrai(f(30) < f(5), 'plus agressifs'); vrai(f(200) >= C.prixMin, 'plancher');
+});
+test('débauchage : augmenter le meilleur technicien, ou le perdre', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push(...D.scenes.scenes.filter((s) => s.id !== 'debauchage_jaunes').map((s) => s.id)); jeu.e.scenesReport.rumeur_jaunes = 1e9;
+  jeu.e.periodiques = { audit_cofrac: 1e9, audit_securite: 1e9, audit_qualite: 1e9, frais_gestion: 1e9 }; jeu.embaucher('sonia', true);
+  const s = jeu.e.equipe.find((x) => x.id === 'sonia'); const sal = jeu.salaire(s); jeu.e.parts.bleus = 20; jeu.tick(0.1);
+  egal(jeu.e.scene && jeu.e.scene.id, 'debauchage_jaunes'); jeu.choisir('augmenter'); egal(jeu.salaire(s), Math.round(sal * 1.2 / 10) * 10);
+  jeu.appliquer({ perdreMeilleur: true }); vrai(!jeu.e.equipe.includes(s), 'parti');
+});
+test('contre-offre des Jaunes sur un devis en attente', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push(...D.scenes.scenes.filter((s) => s.id !== 'contre_offre_jaunes').map((s) => s.id)); jeu.e.scenesReport.rumeur_jaunes = 1e9;
+  jeu.e.periodiques = { audit_cofrac: 1e9, audit_securite: 1e9, audit_qualite: 1e9, frais_gestion: 1e9 }; jeu.e.stats.missions = 6; jeu.hasard = () => 0.01;
+  jeu.e.prochainAppel = 0; jeu.tick(0.1); const a = jeu.e.affaires.find((x) => x.etape === 'appel'); jeu.envoyerDevis(a.id, 'normal'); const p = a.prix; jeu.tick(0.1);
+  egal(jeu.e.scene && jeu.e.scene.id, 'contre_offre_jaunes'); jeu.choisir('aligner'); egal(a.prix, Math.round(p * 0.8 / 10) * 10);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

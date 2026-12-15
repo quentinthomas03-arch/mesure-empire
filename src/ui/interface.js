@@ -26,7 +26,7 @@ const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const remplir = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 const SAISON_PICTO = { hiver: '❄️', printemps: '🌱', ete: '☀️', automne: '🍂' };
-const ACTIONS = ['scene', 'appel', 'aPlanifier', 'rapport', 'aEncaisser', 'pose', 'caisse', 'tache', 'objectif'];
+const ACTIONS = ['scene', 'ao', 'appel', 'aPlanifier', 'rapport', 'aEncaisser', 'pose', 'caisse', 'tache', 'objectif'];
 
 export class Interface {
   constructor({ jeu, D, moteur, ville, icones, version, options }) {
@@ -125,6 +125,12 @@ export class Interface {
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
     j.on('objectif', () => {});
+    j.on('aoNouveau', (ao) => { const lot = j.lotAO(ao.lot); this.direGerard(remplir(G.aoNouveau, { client: j.client(lot.client).nom }), 8); this.majBulles(); });
+    j.on('aoRate', () => { this.direGerard(G.aoRate, 6); this.majBulles(); });
+    j.on('aoResultat', (ao) => { this.direGerard(ao.gagne ? G.aoGagne : remplir(G.aoPerdu, { camp: this.U.ao.camps[ao.classement[0].camp] }), 8); this.majBulles(); if (!this.modale.classList.contains('vu') && !j.e.scene) this.montrerResultatAO(); });
+    j.on('contratRetard', ({ contrat }) => { this.direGerard(remplir(G.contratRetard, { client: j.client(contrat.client).nom }), 8); });
+    j.on('contratFini', (c) => { this.direGerard(remplir(G.contratFini, { client: j.client(c.client).nom }), 7); this.confettis(); });
+    j.on('depart', (t) => { this.direGerard(remplir(G.depart, { prenom: t.prenom }), 7); });
     j.on('etoile', ({ tech, origine, salaire }) => { this.direGerard(origine === 'formation' ? remplir(G.formationFinie, { prenom: tech.prenom, n: tech.etoiles }) : remplir(tech.joueur ? G.etoileToi : G.etoile, { prenom: tech.prenom, n: tech.etoiles, salaire: formatArgent(salaire) }), 7); this.confettis(); this.montrerToast(`${tech.prenom} ${'★'.repeat(tech.etoiles)}`); });
     j.on('demenagement', () => { this.ville.appliquerLocal(j.e.local); this.direGerard(G.demenagement, 6); this.confettis(); this.montrerToast(j.localDef().nom + ' ✓'); if (this.interieur && this.interieur.id) this.interieur.reconstruire(); });
     j.on('contestation', (a) => this.direGerard(remplir(G.contestation, { client: j.client(a.client).nom }), 7));
@@ -181,14 +187,14 @@ export class Interface {
     const p = this.jeu.prochaineAction();
     const libelle = (p.etape === 'tache' && p.tache && this.jeu.etatTache(p.tache.id).etat === 'dispo') ? `${this.U.action.tache}` : (this.U.action[p.etape] || this.U.action.rien);
     const actif = ACTIONS.includes(p.etape);
-    const icone = { scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
+    const icone = { ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
     const cle = libelle + actif;
     if (cle !== this._bouton) {
       this.bouton.innerHTML = `${this.img(icone)}<span>${esc(libelle)}</span>`;
       this.bouton.classList.toggle('pulse', actif && p.etape !== 'tache');
       this._bouton = cle;
     }
-    const n = this.jeu.affairesActives().length;
+    const n = this.jeu.affairesActives().filter((a) => a.etape === 'rapport' || a.etape === 'aEncaisser').length;
     const badge = this.rail.querySelector('[data-k="missions"] .badge');
     badge.textContent = n || '';
     const bO = this.rail.querySelector('[data-k="objectifs"] .badge');
@@ -206,6 +212,7 @@ export class Interface {
     const p = this.jeu.prochaineAction();
     if (p.etape === 'pose') return this.poser(p.affaire);
     if (p.etape === 'objectif') return this.ouvrirObjectifs();
+    if (p.etape === 'ao') return this.ouvrirAO();
     if (p.etape === 'caisse') return this.recolterAgence();
     if (p.etape === 'tache') {
       if (this.jeu.etatTache(p.tache.id).etat === 'finie') return this.recolterTache(p.tache.id);
@@ -277,6 +284,8 @@ export class Interface {
       if (a.etape === 'attentePaiement') continue; // le client paiera : rien à faire, pas de bulle
       ajoute(this.lieuAffaire(a), { cle: a.id, type: 'affaire', affaire: a });
     }
+    const ao = this.jeu.aoActuel();
+    if (ao) { const lot = this.jeu.lotAO(ao.lot), c = this.jeu.client(lot.client); ajoute(c.batiment && this.ville.batiments.has(c.batiment) ? c.batiment : 'agence', { cle: 'ao', type: 'ao', ao }); }
     if (this.caissePleine()) ajoute('agence', { cle: 'caisse', type: 'caisse' });
     for (const T of this.D.taches.taches) if (this.jeu.etatTache(T.id).etat === 'finie') ajoute('agence', { cle: 'tache-' + T.id, type: 'tache', tache: T });
     // Une seule bulle par lieu : l'action la plus urgente, avec le nombre d'autres actions en pastille.
@@ -293,7 +302,7 @@ export class Interface {
         this.ancres.appendChild(b.el); this.bulles.set(cle, b);
         b.el.classList.add('nait');
       }
-      for (const k of ['affaire', 'tache']) delete b[k];
+      for (const k of ['affaire', 'tache', 'ao']) delete b[k];
       Object.assign(b, it, { cle, pos: this.positionLieu(lieu), decal: 0, autres: Math.max(0, actions.length - 1), actif: actions.length > 0 });
       this.dessinerBulle(b);
     }
@@ -303,6 +312,7 @@ export class Interface {
 
   // Ordre des actions sur un même lieu (moins = plus urgent ; 50 et plus = attente, rien à toucher).
   priorite(it) {
+    if (it.type === 'ao') return it.ao.etat === 'depose' ? 55 : 0.5;
     if (it.type === 'caisse') return 7;
     if (it.type === 'tache') return 6;
     const a = it.affaire;
@@ -315,6 +325,7 @@ export class Interface {
   }
 
   toucherBulle(b) {
+    if (b.type === 'ao') return this.ouvrirAO();
     if (b.type === 'caisse') return this.recolterAgence(b.el);
     if (b.type === 'tache') return this.recolterTache(b.tache.id, b.el);
     const a = b.affaire;
@@ -326,7 +337,8 @@ export class Interface {
     const U = this.U;
     let html = '', cls = 'bulle';
     let enCours = false;
-    if (b.type === 'caisse') { html = `${this.img('piece')}<span>+${formatArgent(this.jeu.e.caisseAgence)}</span>`; cls += ' vertb'; }
+    if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? '🏆' : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
+    else if (b.type === 'caisse') { html = `${this.img('piece')}<span>+${formatArgent(this.jeu.e.caisseAgence)}</span>`; cls += ' vertb'; }
     else if (b.type === 'tache') { html = `${this.img(b.tache.icone)}<span>${U.bulles.tache}</span>`; cls += ' vertb'; }
     else {
       const a = b.affaire;
@@ -388,6 +400,7 @@ export class Interface {
       const y = Math.max(156 + b.decal * 54, p.y - b.decal * 54); // sous la jauge des parts
       b.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
       b.el.style.visibility = p.visible ? 'visible' : 'hidden';
+      if (b.enCours && b.type === 'ao' && b.ao.etat === 'depose') { const k = Math.max(0, Math.min(1, 1 - (b.ao.fin - t) / this.D.appelsOffres.ouvertureSecondes)); const an = b.el.querySelector('.anneau'); if (an) an.style.setProperty('--k', (k * 360).toFixed(0) + 'deg'); }
       if (b.enCours && b.affaire && b.affaire.fin != null) {
         const k = Math.max(0, Math.min(1, 1 - (b.affaire.fin - t) / (b.affaire.duree || 1)));
         const an = b.el.querySelector('.anneau'); if (an) an.style.setProperty('--k', (k * 360).toFixed(0) + 'deg');
@@ -691,6 +704,55 @@ export class Interface {
     this.ouvrirFeuille({ icone: 'telephone', titre: c.nom, sousTitre: esc(c.contact), corps, pied });
   }
 
+  etiquetteContrat(a) {
+    const c = this.jeu.contrat(a.contrat), U = this.U.ao; if (!c) return '';
+    const reste = Math.ceil((c.fin - this.jeu.e.t) / 60);
+    return remplir(U.contrat, { k: a.numContrat, n: c.total }) + ' · ' + (c.retard ? U.contratRetard : remplir(U.contratReste, { m: Math.max(0, reste) }));
+  }
+
+  // ---------- Appels d'offres ----------
+  ouvrirAO() {
+    const j = this.jeu, ao = j.aoActuel(); if (!ao) return;
+    if (ao.etat === 'resultat') return this.montrerResultatAO();
+    const A = this.D.appelsOffres, U = this.U.ao, lot = j.lotAO(ao.lot), c = j.client(lot.client);
+    this.ville.selectionner(c.batiment && this.ville.batiments.has(c.batiment) ? c.batiment : null);
+    let choix = ao.offre || 'juste', memoire = ao.memoire;
+    const corps = h('div');
+    const maj = () => {
+      const a2 = j.aoActuel(); if (!a2) { this.fermerFeuille(); return; }
+      if (a2.etat === 'resultat') { this.fermerFeuille(); this.montrerResultatAO(); return; }
+      const reste = Math.max(0, Math.ceil(a2.fin - j.e.t));
+      const depose = a2.etat === 'depose';
+      const html = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(lot.titre)} »</p></div>
+        <div class="infos"><div><small>${U.titre}</small><b>${remplir(U.missions, { n: lot.missions })}</b></div><div><small>${esc(remplir(U.delai, { m: Math.round(lot.delaiSecondes / 60) }))}</small><b>${esc(depose ? remplir(U.depose, { s: reste }) : remplir(U.reste, { s: reste }))}</b></div></div>
+        <h4>${U.choisirOffre}</h4>
+        <div class="choix3">${A.offres.map((o) => `<button class="carte-choix ${o.id === choix ? 'choisi' : ''}" data-o="${o.id}" ${depose ? 'disabled' : ''}><small>${esc(o.nom)}</small><b>${formatArgent(j.prixMissionAO(lot, o.facteur) * lot.missions)} €</b><span>${esc(remplir(U.prixMission, { p: formatArgent(j.prixMissionAO(lot, o.facteur)) }))}</span><em>${esc(o.texte)}</em></button>`).join('')}</div>
+        <label class="rangee case-ao"><input type="checkbox" ${memoire ? 'checked' : ''} ${depose ? 'disabled' : ''}><div class="large"><b>${esc(A.memoire.nom)} · ${formatArgent(A.memoire.prix)} €</b><small>${esc(A.memoire.texte)}</small></div></label>
+        <div class="note-ao"><b>${remplir(U.technique, { n: j.noteTechnique(memoire) })}</b><div class="barre"><i style="width:${Math.min(100, j.noteTechnique(memoire))}%"></i></div></div>
+        <p class="petit">${esc(U.aide)}</p>`;
+      remplacerDoux(corps, html);
+      corps.querySelectorAll('[data-o]').forEach((b) => b.onclick = () => { choix = b.dataset.o; maj(); });
+      const cb = corps.querySelector('.case-ao input'); if (cb) cb.onchange = (ev) => { memoire = ev.target.checked; maj(); };
+      if (pied) { pied.disabled = depose || (memoire && j.e.argent < A.memoire.prix); pied.querySelector('span') ? null : null; }
+    };
+    const pied = this.boutonJaune(U.deposer, () => { if (j.deposerOffre(choix, memoire)) { this.direGerard(this.T.gerard.aoDepose || '', 4); this.majBulles(); maj(); } });
+    maj();
+    this.ouvrirFeuille({ icone: 'missions', titre: c.nom, sousTitre: esc(U.titre), corps, pied, maj });
+  }
+  montrerResultatAO() {
+    const j = this.jeu, ao = j.aoActuel(); if (!ao || ao.etat !== 'resultat') return;
+    const U = this.U.ao, lot = j.lotAO(ao.lot), c = j.client(lot.client), gagnant = ao.classement[0];
+    const lignes = ao.classement.map((x, i) => `<tr class="${x.camp === 'bleus' ? 'nous' : ''}"><td>${i + 1}</td><td><i class="pt" style="background:${(this.D.reglages.parts.couleurs || {})[x.camp] || '#999'}"></i>${esc(U.camps[x.camp] || x.camp)}</td><td>${formatArgent(x.prix)} €</td><td>${x.technique}</td><td><b>${x.score}</b></td></tr>`).join('');
+    this.modale.innerHTML = `<div class="modale scene resultat-ao">
+      <div class="s-tete">${this.img('missions', 'mini')}<div><small>${esc(c.nom)}</small><div class="m-titre">${ao.gagne ? U.gagne : U.perdu}</div></div></div>
+      <p class="s-texte">${esc(ao.gagne ? remplir(U.gagneTexte, { n: lot.missions, m: Math.round(lot.delaiSecondes / 60) }) : remplir(U.perduTexte, { camp: U.camps[gagnant.camp] }))}</p>
+      <table class="classement-ao"><tr><th></th><th></th><th>${U.prix}</th><th>${U.note}</th><th>${U.score}</th></tr>${lignes}</table>
+      <div class="s-choix"></div></div>`;
+    this.modale.querySelector('.s-choix').appendChild(this.boutonJaune(U.ok, () => { this.modale.classList.remove('vu'); j.fermerResultatAO(); this.majBulles(); }));
+    this.modale.classList.add('vu');
+    if (ao.gagne) this.confettis();
+  }
+
   // ---------- Planning ----------
   ouvrirPlanning(a) {
     const c = this.jeu.client(a.client); const U = this.U.planning; const j = this.jeu;
@@ -857,8 +919,8 @@ export class Interface {
         const c = this.jeu.client(a.client);
         const pose = this.jeu.posePossible(a);
         const action = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) || pose;
-        const lib = pose ? this.U.action.pose : this.U.action[a.etape];
-        const r = h('div', 'rangee', `${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(this.U.etapes[a.etape])}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
+        const B = this.U.missions.boutons || {}; const lib = pose ? (B.pose || this.U.action.pose) : (B[a.etape] || this.U.action[a.etape]);
+        const r = h('div', 'rangee', `${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(this.U.etapes[a.etape])}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
         r.dataset.a = a.id;
         if (action) r.querySelector('button').onclick = () => (pose ? this.poser(a) : this.agirSur(a));
         corps.appendChild(r);
