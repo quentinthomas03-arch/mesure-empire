@@ -781,6 +781,61 @@ export class Interface {
     return remplir(U.contrat, { k: a.numContrat, n: c.total }) + ' · ' + (c.retard ? U.contratRetard : remplir(U.contratReste, { m: Math.max(0, reste) }));
   }
 
+  segmentMissions(actif) {
+    const U = this.U.planningEquipe;
+    const seg = h('div', 'segment', `<button data-v="liste" class="${actif === 'liste' ? 'choisi' : ''}">${U.liste}</button><button data-v="planning" class="${actif === 'planning' ? 'choisi' : ''}">${U.planning}</button>`);
+    seg.querySelectorAll('button').forEach((b) => b.onclick = () => { if (b.dataset.v !== actif) this.ouvrirMissions(b.dataset.v); });
+    return seg;
+  }
+
+  // ---------- Planning de l'équipe : une file de missions par technicien ----------
+  ouvrirPlanningEquipe() {
+    const j = this.jeu, U = this.U.planningEquipe, PL = this.D.reglages.planning, SECT = PL.secteurs;
+    let choisie = null;
+    const corps = h('div');
+    corps.appendChild(this.segmentMissions('planning'));
+    const zone = h('div', 'planning-equipe'); corps.appendChild(zone);
+    const horizon = PL.horizonSecondes || 480;
+    const maj = () => {
+      const t0 = j.e.t;
+      const libresA = j.affairesActives().filter((a) => a.etape === 'aPlanifier' && !j.techDeFile(a.id));
+      if (choisie && !libresA.some((a) => a.id === choisie)) choisie = null;
+      const coul = (a) => (SECT[(j.client(a.client) || {}).secteur] || {}).couleur || '#8a94a8';
+      const pos = (x) => Math.max(0, Math.min(100, (x - t0) / horizon * 100));
+      let html = `<p class="petit">${esc(choisie ? U.aideChoisie : U.aide)}</p>`;
+      // Échelle de temps
+      html += `<div class="pl-echelle">${[0, 2, 4, 6].map((m) => `<span style="left:${m * 60 / horizon * 100}%">${m ? '+' + m + ' min' : U.maintenant}</span>`).join('')}</div>`;
+      for (const t of j.e.equipe) {
+        const frise = j.frise(t.id);
+        const fat = Math.round(t.fatigue || 0);
+        html += `<div class="pl-ligne ${choisie ? 'cible' : ''}" data-tech="${t.id}"><div class="pl-qui"><b>${esc(t.prenom)}</b><span class="etoiles">${'★'.repeat(t.etoiles)}</span>${fat >= PL.fatigueHaute ? `<small class="mecontent">${U.fatigue}</small>` : `<small>${U.forme} ${100 - fat} %</small>`}</div><div class="pl-piste">`;
+        for (const b of frise) {
+          const g = pos(b.debut), d = pos(b.fin); if (d <= 0 || g >= 100) continue;
+          if (b.type === 'formation') { html += `<i class="pl-bloc formation" style="left:${g}%;width:${Math.max(3, d - g)}%">${U.formation}</i>`; continue; }
+          const c = j.client(b.affaire.client);
+          html += `<i class="pl-bloc ${b.type} ${b.retard ? 'retard' : ''} ${b.tournee ? 'tournee' : ''}" data-a="${b.type === 'file' ? b.affaire.id : ''}" style="left:${g}%;width:${Math.max(4, d - g)}%;--c:${coul(b.affaire)}">${esc(c.nom.split(' ')[0])}${b.tournee ? ' ⟲' : ''}</i>`;
+        }
+        if (!frise.length) html += `<span class="pl-libre">${U.libre}</span>`;
+        html += '</div></div>';
+      }
+      html += `<h4>${U.aPlanifier} <small class="places">${libresA.length}</small></h4>`;
+      html += libresA.length ? `<div class="pl-puces">${libresA.map((a) => {
+        const c = j.client(a.client), reste = a.limite ? Math.ceil((a.limite - t0) / 60) : null;
+        return `<button class="pl-puce ${a.id === choisie ? 'choisi' : ''}" data-puce="${a.id}" style="--c:${coul(a)}"><b>${esc(c.nom)}</b><small>${esc((SECT[c.secteur] || {}).nom || '')}${reste != null ? ' · ' + (reste > 0 ? remplir(U.reste, { m: reste }) : U.enRetard) : ''}</small></button>`;
+      }).join('')}</div>` : `<p class="texte">${U.rien}</p>`;
+      html += `<div class="pl-legende"><span><i class="tournee"></i>${U.tournee}</span><span><i class="retard"></i>${U.retard}</span></div>`;
+      remplacerDoux(zone, html);
+      zone.querySelectorAll('[data-puce]').forEach((b) => b.onclick = () => { choisie = choisie === b.dataset.puce ? null : b.dataset.puce; maj(); });
+      zone.querySelectorAll('[data-tech]').forEach((l) => l.onclick = (ev) => {
+        const bloc = ev.target.closest('[data-a]');
+        if (!choisie && bloc && bloc.dataset.a) { j.retirerDeFile(bloc.dataset.a); maj(); return; }
+        if (choisie) { if (j.mettreEnFile(choisie, l.dataset.tech)) { this.montrerToast(remplir(U.confie, { prenom: j.e.equipe.find((x) => x.id === l.dataset.tech).prenom })); j.lancerFiles(); } choisie = null; maj(); }
+      });
+    };
+    maj();
+    this.ouvrirFeuille({ icone: 'missions', titre: U.titre, sousTitre: esc(U.sousTitre), corps, maj });
+  }
+
   // ---------- Quartiers ----------
   ouvrirQuartier(id) {
     const j = this.jeu, q = j.quartier(id), U = this.U.quartier; if (!q) return;
@@ -1019,7 +1074,9 @@ export class Interface {
   }
 
   // ---------- Missions ----------
-  ouvrirMissions() {
+  ouvrirMissions(vue = this._vueMissions || 'liste') {
+    this._vueMissions = vue;
+    if (vue === 'planning' && !this.jeu.tutoriel) return this.ouvrirPlanningEquipe();
     const corps = h('div', 'liste');
     const maj = () => {
       const A = this.jeu.affairesActives();
@@ -1042,7 +1099,8 @@ export class Interface {
       }
     };
     maj();
-    this.ouvrirFeuille({ icone: 'missions', titre: this.U.missions.titre, corps, maj });
+    const enveloppe = h('div'); if (!this.jeu.tutoriel) enveloppe.appendChild(this.segmentMissions('liste')); enveloppe.appendChild(corps);
+    this.ouvrirFeuille({ icone: 'missions', titre: this.U.missions.titre, corps: enveloppe, maj });
   }
 
   ouvrirStats() {

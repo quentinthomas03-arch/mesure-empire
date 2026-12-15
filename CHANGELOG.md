@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.12.0 — planning de l'équipe
+
+- Feuille Missions : bascule Liste / Planning (hors tutoriel). Une piste par technicien (mission en cours, file, formation) sur 8 min, couleur du secteur, forme et fatigue.
+- Toucher une mission « À planifier » puis la ligne d'un technicien la met dans sa file ; toucher un bloc en attente le retire. Départ automatique dès que le technicien, une voiture et le matériel sont libres.
+- Tournée (même secteur enchaîné) signalée ⟲, retard prévisible entouré de rouge, délai restant sur chaque mission.
+
 ## 0.11.0 — charges réalistes, équipe et clients qui réagissent
 
 - Rythme ralenti : mission 150 s, labo 75 s, rapports 20/45/90 s, appels toutes les 30-55 s.

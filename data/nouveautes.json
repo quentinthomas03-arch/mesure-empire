@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.12.0",
+      "points": [
+        "Planning de l’équipe (Missions → Planning) : une ligne par technicien, sa mission en cours et sa file d’attente sur les 8 prochaines minutes.",
+        "Touche une mission à planifier puis un technicien : elle part toute seule dès qu’il rentre.",
+        "Tournées : deux missions du même secteur à la suite coûtent moins de route (⟲). Les missions qui finiraient en retard sont entourées de rouge."
+      ]
+    },
+    {
       "version": "0.11.0",
       "points": [
         "Le jeu prend son temps : missions, labo et rapports plus longs, appels plus espacés.",

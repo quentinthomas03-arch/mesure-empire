@@ -420,5 +420,20 @@ test('panne : garage et véhicule immobilisé', () => {
   const jeu = finTuto(); sansScenes(jeu); const v = jeu.vehiculesLibres(); jeu.e.pannes = [{ fin: jeu.e.t + 100 }]; egal(jeu.vehiculesLibres(), v - 1); jeu.e.t += 101; egal(jeu.vehiculesLibres(), v);
 });
 
+console.log('Planning de l’équipe');
+test('file d’un technicien : départ automatique, puis la suivante en tournée', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.vehicules = 3; jeu.e.pompes = 10; const moi = jeu.e.equipe[0];
+  const A = ['fonderie_kessler', 'menuiserie_dubois'].map((c, i) => { const a = { id: 'F' + i, client: c, etape: 'aPlanifier', prix: 1000, niveau: 'normal', debut: 0, fin: null }; jeu.e.affaires.push(a); return a; });
+  vrai(jeu.mettreEnFile('F0', moi.id)); vrai(jeu.mettreEnFile('F1', moi.id)); egal(jeu.frise(moi.id).filter((b) => b.type === 'file').length, 2);
+  jeu.tick(0.1); egal(A[0].etape, 'mission'); egal(jeu.fileDe(moi.id).join(), 'F1');
+  egal(jeu.frise(moi.id)[1].tournee, true, 'fonderie et menuiserie sont à l’est');
+  avancer(jeu, A[0].duree + 0.5); egal(A[1].etape, 'mission'); vrai(A[1].tournee, 'tournée'); 
+});
+test('retirer une mission de la file', () => {
+  const jeu = finTuto(); sansScenes(jeu); const a = { id: 'G', client: 'hopital_mirabelles', etape: 'aPlanifier', prix: 900, debut: 0, fin: null }; jeu.e.affaires.push(a);
+  jeu.e.vehicules = 0; jeu.mettreEnFile('G', jeu.e.equipe[0].id); jeu.tick(0.1); egal(a.etape, 'aPlanifier', 'pas de voiture : elle attend');
+  jeu.retirerDeFile('G'); egal(jeu.techDeFile('G'), null);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

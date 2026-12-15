@@ -548,7 +548,27 @@
       "mecontent": "mécontent",
       "fatigue": "fatigué"
     },
-    "prestationsNom": "Prestations et clients fidèles"
+    "prestationsNom": "Prestations et clients fidèles",
+    "planningEquipe": {
+      "titre": "Planning de l’équipe",
+      "sousTitre": "Les missions partent seules dès que le technicien rentre",
+      "liste": "Liste",
+      "planning": "Planning",
+      "aide": "Touche une mission à planifier, puis le technicien qui la fera. Touche une mission en attente pour la retirer.",
+      "aideChoisie": "Maintenant, touche la ligne du technicien.",
+      "maintenant": "maintenant",
+      "libre": "Libre",
+      "formation": "Formation",
+      "fatigue": "fatigué",
+      "forme": "forme",
+      "aPlanifier": "À planifier",
+      "rien": "Aucune mission en attente de planning.",
+      "reste": "reste {m} min",
+      "enRetard": "en retard",
+      "tournee": "Tournée : même secteur, moins de route",
+      "retard": "Finira après le délai promis",
+      "confie": "Confiée à {prenom}"
+    }
   },
   "auditeurs": [
     "Mme Ferrand",

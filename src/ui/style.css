@@ -349,3 +349,24 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .risque { padding: 4px 10px; border-radius: 10px; font-size: 13px; } .risque.r0 { background: #dff5e8; color: #1e7a48; } .risque.r1 { background: #fff3cf; color: #8a6400; } .risque.r2 { background: #ffe1d6; color: #b4471f; } .risque.r3 { background: #ffd0cc; color: #a3201a; }
 .qui-redige .liste { margin-bottom: 8px; } .mecontent { color: #c8412b; font-weight: 800; }
 .humeur { margin: 6px 0; padding: 6px 12px; border-radius: 12px; font-weight: 800; font-size: 13px; } .humeur.hplus { background: #dff5e8; color: #1e7a48; } .humeur.hmoins { background: #ffe1d6; color: #b4471f; }
+
+/* Planning de l'équipe */
+.planning-equipe { display: flex; flex-direction: column; gap: 8px; }
+.pl-echelle { position: relative; height: 16px; margin-left: 86px; font-size: 10px; color: #8a94a8; font-weight: 800; }
+.pl-echelle span { position: absolute; transform: translateX(-10%); white-space: nowrap; }
+.pl-ligne { display: flex; align-items: stretch; gap: 6px; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 2px 0 #e3e7ef; min-height: 52px; cursor: pointer; }
+.pl-ligne.cible { outline: 2px dashed #2F7DF6; outline-offset: -2px; background: #f3f8ff; }
+.pl-qui { width: 80px; flex: none; display: flex; flex-direction: column; justify-content: center; line-height: 1.1; }
+.pl-qui b { font-size: 14px; color: #1d2b4f; } .pl-qui .etoiles { font-size: 10px; } .pl-qui small { font-size: 10px; color: #8a94a8; font-weight: 800; }
+.pl-piste { position: relative; flex: 1; background: repeating-linear-gradient(90deg, #f1f4f9 0 calc(25% - 1px), #e3e7ef calc(25% - 1px) 25%); border-radius: 10px; overflow: hidden; }
+.pl-bloc { position: absolute; top: 6px; bottom: 6px; border-radius: 8px; background: var(--c, #8a94a8); color: #fff; font-style: normal; font-size: 11px; font-weight: 900; padding: 0 5px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+.pl-bloc.file { opacity: .78; background: repeating-linear-gradient(135deg, var(--c) 0 8px, color-mix(in srgb, var(--c) 80%, #fff) 8px 16px); }
+.pl-bloc.retard { box-shadow: inset 0 0 0 2px #e5484d; } .pl-bloc.formation { background: #9aa6bb; }
+.pl-libre { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #2bb673; font-weight: 900; }
+.pl-puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-puce { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border-radius: 14px; background: #fff; border: 2px solid transparent; box-shadow: 0 2px 0 #e3e7ef; border-left: 6px solid var(--c); text-align: left; min-height: 44px; }
+.pl-puce b { font-size: 13px; color: #1d2b4f; } .pl-puce small { font-size: 11px; color: #5b6780; font-weight: 800; }
+.pl-puce.choisi { border-color: #2F7DF6; background: #eef5ff; }
+.pl-legende { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #5b6780; font-weight: 800; margin-top: 4px; }
+.pl-legende i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; background: #13a3a3; }
+.pl-legende i.retard { background: #fff; box-shadow: inset 0 0 0 2px #e5484d; }
