@@ -110,7 +110,8 @@
       "perso": "Équipe",
       "batiment": "Agence",
       "carte": "Régions",
-      "objectifs": "Objectifs"
+      "objectifs": "Objectifs",
+      "parts": "Parts"
     },
     "parMinute": "/min",
     "reputation": "Réputation",
@@ -331,6 +332,22 @@
       "indisponible": "Pas assez d’argent",
       "imprevu": "Imprévu",
       "decision": "Décision"
+    },
+    "parts": {
+      "titre": "Parts de marché",
+      "zone": "La ville",
+      "camps": {
+        "bleus": "Toi (Bleus)",
+        "jaunes": "Jaunes",
+        "verts": "Verts",
+        "rouges": "Rouges",
+        "independants": "Indépendants"
+      },
+      "aide": "Chaque client signé te donne des parts, surtout prises aux Jaunes. Un client perdu part chez eux. Ta réputation grignote aussi leur terrain.",
+      "seuil": "Sous {seuil} %, les Jaunes peuvent être rachetés.",
+      "absorbes": "absorbés",
+      "court": "Ville",
+      "gain": "+{n} % de la ville"
     }
   }
 }

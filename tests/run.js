@@ -219,5 +219,31 @@ test('scènes 8 et 9 : équipe de trois, puis l’argent', () => {
   egal(jeu.e.scene.id, 'qui_monte'); jeu.choisir('confirme'); egal(jeu.e.scene, null);
 });
 
+console.log('Parts de marché et fin du chapitre 1');
+test('parts : total 100, client signé pris surtout aux Jaunes, client perdu chez eux', () => {
+  const jeu = finTuto(); const p = jeu.e.parts; const somme = () => Object.values(p).reduce((s, x) => s + x, 0);
+  egal(Math.round(somme()), 100); const b = p.bleus, ja = p.jaunes;
+  jeu.clientSigne({ client: 'fonderie_kessler' });
+  vrai(p.bleus > b && p.jaunes < ja, 'Bleus montent, Jaunes baissent'); egal(Math.round(somme()), 100);
+  const ja2 = p.jaunes; jeu.clientPerdu({}); vrai(p.jaunes > ja2, 'client perdu chez les Jaunes'); egal(Math.round(somme() * 1000), 100000);
+});
+test('absence : les Jaunes reprennent au plus 3 points', () => {
+  const jeu = finTuto(); const ja = jeu.e.parts.jaunes; jeu.e.parts.bleus = 30; jeu.e.parts.jaunes = ja - 25;
+  jeu.simulerAbsence(8 * 3600); const repris = jeu.e.parts.jaunes - (ja - 25);
+  vrai(repris > 0 && repris <= 3.0001, 'repris ' + repris.toFixed(2));
+});
+test('Jaunes sous 15 % : rachat, puis Gégé, puis fin du chapitre', () => {
+  const jeu = finTuto(); D.scenes.scenes.forEach((s) => { if (s.declencheur.type === 'missions' || s.declencheur.type === 'argent') jeu.e.scenesVues.push(s.id); });
+  jeu.e.parts.jaunes = 14; jeu.e.parts.bleus = 36; jeu.e.argent = 5000; jeu.tick(0.1);
+  egal(jeu.e.scene.id, 'rachat_jaunes'); egal(jeu.choisir('racheter'), null, 'pas assez d’argent :');
+  jeu.choisir('attendre'); egal(jeu.e.scene, null); jeu.tick(10); egal(jeu.e.scene, null, 'reportée :');
+  jeu.e.argent = 9000; avancer(jeu, 240); egal(jeu.e.scene && jeu.e.scene.id, 'rachat_jaunes', 'revient :');
+  const v = jeu.e.vehicules; jeu.choisir('racheter');
+  egal(Math.round(jeu.e.parts.jaunes), 0); egal(Math.round(jeu.e.parts.bleus), 50); egal(jeu.e.vehicules, v + 1);
+  jeu.tick(0.1); egal(jeu.e.scene.id, 'fin_gege'); const r = jeu.choisir('garder');
+  vrai(r.fin, 'écran de fin'); egal(jeu.e.chapitre, 2); vrai(jeu.e.equipe.some((t) => t.id === 'gege'));
+  jeu.tick(0.1); vrai(!jeu.e.scene || jeu.e.scene.id !== 'rachat_jaunes', 'plus de rachat');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

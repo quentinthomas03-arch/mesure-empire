@@ -69,7 +69,9 @@
       ],
       "traitVisible": "feignant",
       "modele": "character-male-d",
-      "phrase": "Je connais tous les codes de portail."
+      "phrase": "Je connais tous les codes de portail.",
+      "horsRecrutement": true,
+      "_note": "Chez les Jaunes : arrive seulement par le rachat (fin du chapitre 1)."
     }
   ],
   "mentor": {

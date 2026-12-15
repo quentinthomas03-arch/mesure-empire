@@ -10,7 +10,9 @@ export const MIGRATIONS = {
   // v3 : pièces à étoiles, objectifs, coup de boost, compteurs de poses et de petits boulots.
   2: (s) => { s.stats = { poses: 0, taches: 0, ...s.stats }; s.version = 3; return s; },
   // v4 : scènes du chapitre 1, deuxième métier, kits rejets, contrats.
-  3: (s) => { s.metiers = s.metiers || [s.metier || 'vlep']; s.version = 4; return s; }
+  3: (s) => { s.metiers = s.metiers || [s.metier || 'vlep']; s.version = 4; return s; },
+  // v5 : parts de marché de la ville, scènes reportées, chapitre.
+  4: (s, D) => { s.parts = s.parts || { ...D.reglages.parts.depart }; s.scenesReport = s.scenesReport || {}; s.chapitre = s.chapitre || 1; s.version = 5; return s; }
 };
 
 export function migrer(s, D) {
@@ -20,7 +22,7 @@ export function migrer(s, D) {
   while (v < VERSION_SAUVEGARDE) {
     const m = MIGRATIONS[v];
     if (!m) return null;
-    s = m(s); v = s.version;
+    s = m(s, D); v = s.version;
   }
   // Champs ajoutés sans changer de version : on complète avec les valeurs de départ.
   const base = nouvelEtat(D);

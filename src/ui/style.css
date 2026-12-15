@@ -185,7 +185,7 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 .volants { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .piece-vol { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; transition: transform .7s cubic-bezier(.5,-0.3,.7,1), opacity .7s; }
 .flotte { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); font-size: 30px; font-weight: 900; color: #1fa64a; text-shadow: 0 3px 0 #fff, 0 0 12px #fff; animation: monte 1.6s ease-out forwards; }
-.flotte.perte { color: #e0463c; font-size: 20px; top: calc(var(--haut) + 64px); left: 28%; }
+.flotte.perte { color: #e0463c; font-size: 20px; top: calc(var(--haut) + 104px); left: 28%; }
 @keyframes monte { from { opacity: 0; translate: 0 20px; } 15% { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -60px; } }
 
 /* ---------- 0.2 : agence en onglets, bulles vertes, pompes, départ, paroles ---------- */
@@ -260,3 +260,22 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 .metier b { font-size: 14px; color: var(--nuit); line-height: 1.1; }
 .metier small { font-size: 11px; color: var(--gris); font-weight: 700; line-height: 1.2; }
 .modale.depart { max-height: 90vh; overflow-y: auto; padding-top: 14px; } .modale.depart .m-logo { width: 64px; height: 64px; } .modale.depart .champ { margin-top: 6px; }
+
+/* ---------- Parts de marché ---------- */
+.jauge { position: absolute; top: calc(var(--haut) + 66px); left: 8px; width: min(220px, 56vw); height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 15px; background: rgba(23, 40, 77, .82); box-shadow: 0 3px 0 rgba(10, 20, 45, .35); color: #fff; }
+.jauge .j-zone { font-size: 11px; font-weight: 900; opacity: .8; }
+.jauge .j-barre { flex: 1; height: 10px; border-radius: 5px; overflow: hidden; display: flex; background: #fff; }
+.jauge .j-barre i, .j-grande i { display: block; height: 100%; transition: width .6s; }
+.jauge .j-part { font-size: 13px; font-weight: 900; color: #8fc0ff; min-width: 32px; text-align: right; }
+.j-grande { height: 18px; border-radius: 9px; overflow: hidden; display: flex; margin: 6px 0 12px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+.liste-parts .rangee { min-height: 44px; }
+.liste-parts .pt { width: 18px; height: 18px; border-radius: 6px; flex: none; }
+.liste-parts .pc { margin-left: auto; font-size: 17px; }
+.fin-chapitre { text-align: center; }
+.fin-chapitre .trophee { width: 84px; height: 84px; margin: 0 auto 6px; border-radius: 50%; background: radial-gradient(#fff6c9, #ffc93c); display: grid; place-items: center; box-shadow: 0 4px 0 #d9a21a; }
+.fin-chapitre .trophee .ico { width: 54px; height: 54px; }
+.fin-chapitre .s-gerard { text-align: left; }
+
+.jauge.pulse { animation: pulseJauge .7s; }
+@keyframes pulseJauge { 40% { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(143,192,255,.6); } }
+.fin-chapitre .trophee span { font-size: 48px; line-height: 1; }

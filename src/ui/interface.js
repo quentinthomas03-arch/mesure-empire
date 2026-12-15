@@ -33,6 +33,12 @@ export class Interface {
       <button class="rond b-reglages" aria-label="${this.U.reglages.titre}">${this.img('reglages')}</button>`;
     R.appendChild(this.haut);
 
+    // Jauge des parts de marché de la ville (fiche : une jauge aux couleurs des quatre camps).
+    this.jauge = h('button', 'jauge');
+    this.jauge.innerHTML = `<span class="j-zone">${esc(this.U.parts.court)}</span><span class="j-barre"></span><span class="j-part"></span>`;
+    this.jauge.onclick = () => this.ouvrirParts();
+    R.appendChild(this.jauge);
+
     this.rail = h('div', 'rail');
     for (const k of ['missions', 'objectifs', 'stats', 'perso', 'batiment', 'carte']) {
       const b = h('button', 'carre', `${this.img(k === 'objectifs' ? 'etoile' : k)}<span>${this.U.rail[k]}</span><i class="badge"></i>`);
@@ -92,10 +98,11 @@ export class Interface {
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
     j.on('objectif', () => {});
+    j.on('parts', (g) => { if (g > 0.05) setTimeout(() => this.flotter(remplir(this.U.parts.gain, { n: g.toFixed(1).replace('.', ',') }), 'info'), 900); this.jauge.classList.remove('pulse'); void this.jauge.offsetWidth; this.jauge.classList.add('pulse'); });
     j.on('premierLundi', () => setTimeout(() => this.direGerard(G.premierLundi, 7), 300));
     j.on('jaunesPrennent', (liste) => setTimeout(() => this.direGerard(remplir(G.jaunesPrennent, { clients: liste.map((a) => j.client(a.client).nom).join(' et ') }), 7), 1500));
     j.on('plusTard', (p) => { if (p.texte) this.direGerard(remplir(G.plusTard, { texte: p.texte }), 7); });
-    j.on('scene', () => { this.fermerFeuille(); this.montrerScene(); });
+    j.on('scene', () => { if (this._reponseOuverte) return; this.fermerFeuille(); this.montrerScene(); });
     j.on('piece', (d) => { this.direGerard(remplir(G.piece, { nom: d.piece.nom, etoiles: d.etoiles }), 4); this.interieur && this.interieur.reconstruire(); this.feuilleMaj && this.feuilleMaj(true); });
     j.on('boost', () => this.direGerard(G.boost, 4));
     j.on('charges', (n) => this.flotter(`−${formatArgent(n)}`, 'perte'));
@@ -116,8 +123,27 @@ export class Interface {
     const jt = d.texte, st = `${SAISON_PICTO[d.saison]} ${NOMS_SAISONS[d.saison]} · ${d.heureTexte}`;
     if (jt !== this._jt) { this.haut.querySelector('.jour').textContent = jt; this._jt = jt; }
     if (st !== this._st) { this.haut.querySelector('.saison').textContent = st; this._st = st; }
+    this.majJauge();
     const r = e.reputation.toFixed(1).replace('.', ',');
     if (r !== this._r) { this.haut.querySelector('.rep').textContent = r; this._r = r; }
+  }
+
+  majJauge() {
+    const p = this.jeu.e.parts; if (!p) return;
+    const cle = Object.values(p).map((x) => x.toFixed(1)).join('|');
+    if (cle === this._jauge) return; this._jauge = cle;
+    const C = this.D.reglages.parts.couleurs, ordre = ['bleus', 'jaunes', 'verts', 'rouges', 'independants'];
+    this.jauge.querySelector('.j-barre').innerHTML = ordre.map((c) => `<i style="width:${p[c]}%;background:${C[c]}"></i>`).join('');
+    this.jauge.querySelector('.j-part').textContent = `${Math.round(p.bleus)} %`;
+  }
+  ouvrirParts() {
+    const p = this.jeu.e.parts, U = this.U.parts, C = this.D.reglages.parts.couleurs, d = this.jeu.e.drapeaux;
+    const ordre = ['bleus', 'jaunes', 'verts', 'rouges', 'independants'];
+    const corps = `<p class="petit">${esc(U.zone)}</p>
+      <div class="j-grande">${ordre.map((c) => `<i style="width:${p[c]}%;background:${C[c]}"></i>`).join('')}</div>
+      <div class="liste-parts">${ordre.map((c) => `<div class="rangee"><span class="pt" style="background:${C[c]}"></span><div><b>${esc(U.camps[c])}</b></div><b class="pc">${c === 'jaunes' && d.jaunes_absorbes ? esc(U.absorbes) : Math.round(p[c]) + ' %'}</b></div>`).join('')}</div>
+      <p class="petit">${esc(U.aide)}</p>${d.jaunes_absorbes ? '' : `<p class="petit"><b>${esc(remplir(U.seuil, { seuil: this.D.reglages.parts.seuilAbsorption }))}</b></p>`}`;
+    this.ouvrirFeuille({ icone: 'stats', titre: U.titre, corps });
   }
 
   // ---------- Gros bouton et aide ----------
@@ -803,17 +829,34 @@ export class Interface {
     const a = j.affaire(j.e.scene.affaire);
     this.modale.innerHTML = `<div class="modale scene">
       <div class="s-tete">${this.img(a ? 'client' : 'gerard', 'mini')}<div><small>${esc(a ? U.imprevu : U.decision)}</small><div class="m-titre">${esc(s.titre)}</div></div></div>
-      <p class="s-texte">${esc(s.texte)}</p>
+      <p class="s-texte">${esc(remplir(s.texte, { part: Math.round((j.e.parts || {}).jaunes || 0) }))}</p>
       ${s.gerard ? `<p class="s-gerard"><b>Gérard</b> « ${esc(s.gerard)} »</p>` : ''}
       <div class="s-choix">${s.choix.filter((c) => !(c.condition && c.condition.pasDansEquipe) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(c.texte)}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}</button>`).join('')}</div></div>`;
     this.modale.classList.add('vu');
     this.modale.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
       const r = j.choisir(b.dataset.c); if (!r) return;
+      this._reponseOuverte = true;
       const m = this.modale.querySelector('.modale');
       m.querySelector('.s-choix').innerHTML = `<p class="s-reponse">${esc(r.reponse)}</p>${r.resultat ? `<p class="s-resultat">${esc(r.resultat)}</p>` : ''}<button class="b-jaune">${U.continuer}</button>`;
       const g = m.querySelector('.s-gerard'); if (g) g.remove();
-      m.querySelector('.b-jaune').onclick = () => { this.modale.classList.remove('vu'); this.majBulles(); if (this.interieur) this.interieur.peupler(); };
+      m.querySelector('.b-jaune').onclick = () => {
+        this._reponseOuverte = false; this.modale.classList.remove('vu'); this.majBulles(); if (this.interieur) this.interieur.peupler();
+        if (r.fin) setTimeout(() => this.montrerFinChapitre(r.fin), 300);
+        else if (j.e.scene) setTimeout(() => this.montrerScene(), 400); // scène arrivée pendant la lecture
+      };
     });
+  }
+
+  montrerFinChapitre(f) {
+    this.modale.innerHTML = `<div class="modale fin-chapitre">
+      <div class="trophee"><span>🏆</span></div>
+      <div class="m-titre">${esc(f.titre)}</div><p class="m-sous">${esc(f.sousTitre)}</p>
+      <div class="j-grande">${['bleus', 'jaunes', 'verts', 'rouges', 'independants'].map((c) => `<i style="width:${this.jeu.e.parts[c]}%;background:${this.D.reglages.parts.couleurs[c]}"></i>`).join('')}</div>
+      <p class="s-gerard"><b>Gérard</b> « ${esc(f.gerard)} »</p>
+      <button class="b-jaune">${esc(f.bouton)}</button></div>`;
+    this.modale.classList.add('vu');
+    this.confettis(this.modale.querySelector('.trophee'));
+    this.modale.querySelector('.b-jaune').onclick = () => this.modale.classList.remove('vu');
   }
 
   // ---------- Pendant ton absence ----------

@@ -1,5 +1,5 @@
 {
-  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat).",
+  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène.",
   "contrat": {
     "dureeSecondes": 1800,
     "_note": "Un contrat annuel se paie en continu pendant 30 minutes réelles."
@@ -802,6 +802,96 @@
           "drapeau": "parapluie_verts"
         }
       ]
+    },
+    {
+      "id": "rachat_jaunes",
+      "declencheur": {
+        "type": "parts",
+        "camp": "jaunes",
+        "max": 15
+      },
+      "titre": "Les Jaunes vacillent",
+      "texte": "Les Jaunes ne pèsent plus que {part} % de la ville. Leur patron t’appelle : « On pourrait parler. Autour d’un café, si vous en avez un. »",
+      "gerard": "Moi, j’aurais attendu qu’il pleure un peu.",
+      "choix": [
+        {
+          "id": "racheter",
+          "texte": "Racheter les Jaunes (−6 000 €)",
+          "reponse": "Le patron des Jaunes arrive avec une boîte de dossiers : « Je garde la cafetière. Le reste est à vous, Gégé compris. »",
+          "effets": {
+            "argent": -6000,
+            "absorber": "jaunes"
+          },
+          "condition": {
+            "argentMin": 6000
+          },
+          "drapeau": "jaunes_absorbes"
+        },
+        {
+          "id": "attendre",
+          "texte": "Attendre encore",
+          "reponse": "« Comme vous voulez. Les Verts, eux, ont des chéquiers. »",
+          "effets": {
+            "reporter": 240
+          }
+        }
+      ]
+    },
+    {
+      "id": "fin_gege",
+      "declencheur": {
+        "type": "drapeau",
+        "drapeau": "jaunes_absorbes"
+      },
+      "titre": "Et Gégé ?",
+      "texte": "Gégé, trois étoiles, ancien des Jaunes. Il connaît tous les clients. Et tous les coins pour la sieste.",
+      "choix": [
+        {
+          "id": "garder",
+          "texte": "Le garder",
+          "reponse": "« Je connais tous les codes de portail. Et tous les coins pour la sieste. » Les clients des Jaunes le suivent chez toi.",
+          "effets": {
+            "recrue": "gege",
+            "fideles": 3
+          },
+          "drapeau": "gege_garde"
+        },
+        {
+          "id": "tutorat",
+          "texte": "Le mettre en tutorat",
+          "reponse": "Une semaine après, le novice a les codes écrits sur le bras.",
+          "effets": {
+            "recrue": "gege",
+            "plusTard": {
+              "apres": 180,
+              "chance": 0.5,
+              "effets": {
+                "etoileRecrue": "gege"
+              },
+              "texte": "Gégé s’est pris au jeu : il passe à quatre étoiles."
+            }
+          },
+          "drapeau": "gege_tutorat"
+        },
+        {
+          "id": "partir",
+          "texte": "Le laisser partir",
+          "reponse": "« Sans rancune. Les Verts paient le repas, eux. »",
+          "effets": {
+            "partsVers": {
+              "camp": "verts",
+              "points": 5
+            }
+          },
+          "drapeau": "gege_chez_verts"
+        }
+      ],
+      "fin": {
+        "titre": "Chapitre 1 terminé",
+        "sousTitre": "Les Jaunes sont partis",
+        "gerard": "Pas mal. Maintenant, il y a le département.",
+        "bouton": "Continuer"
+      }
     }
   ]
 }

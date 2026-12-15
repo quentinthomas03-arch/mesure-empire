@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.4.0 — parts de marché et fin du chapitre 1
+
+- Jauge des parts de marché de la ville sous l'argent (Bleus, Jaunes, Verts, Rouges, indépendants) ; la toucher ouvre le détail.
+- Un client signé prend des parts, surtout aux Jaunes ; un client perdu part chez eux ; une bonne réputation grignote leur terrain ; pendant l'absence, ils reprennent un peu (3 points au plus).
+- Jaunes sous 15 % : leur patron propose le rachat (6 000 €), ou on attend encore (la proposition revient).
+- Après le rachat : la part, un véhicule et deux pompes des Jaunes passent chez toi, puis le choix sur Gégé (le garder, le tutorat, le laisser partir aux Verts).
+- Écran « Chapitre 1 terminé » avec la réplique de Gérard.
+- Une scène qui arrive pendant qu'on lit une réponse attend le bouton « Continuer ».
+- Réglage : un joueur très actif met environ 3 heures pour faire tomber les Jaunes (simulation), plus en jouant par petites visites.
+- Sauvegarde version 5.
+
 ## 0.3.0 — le scénario de la fiche, objectifs et ambiance
 
 Retour : « choix entre VLEP et rejets au début, pas mal de choses non respectées dans le script ».

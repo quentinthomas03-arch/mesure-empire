@@ -3,7 +3,7 @@
 // Pur JavaScript, sans navigateur : il tourne aussi dans les tests (node).
 import * as R from './regles.js';
 
-export const VERSION_SAUVEGARDE = 4;
+export const VERSION_SAUVEGARDE = 5;
 
 // Étapes d'une affaire, dans l'ordre.
 export const ETAPES = ['appel', 'reponse', 'aPlanifier', 'mission', 'labo', 'rapport', 'redaction', 'attentePaiement', 'aEncaisser', 'fini', 'perdu'];
@@ -26,6 +26,9 @@ export function nouvelEtat(D, options = {}) {
     scene: null,                  // scène à choix en cours : { id, affaire }
     scenesVues: [],
     plusTard: [],                 // conséquences qui arrivent plus tard : { t, effets, texte }
+    parts: { ...D.reglages.parts.depart },   // parts de marché de la ville, en %
+    scenesReport: {},             // scène reportée : id -> instant où elle peut revenir
+    chapitre: 1,
     contrats: [],                 // contrats annuels payés en continu : { montant, debut, fin }
     local: dep.local,
     region: D.regions.regionDepart,
@@ -107,7 +110,8 @@ export class Jeu {
     e.t += dt;
     // Une scène à choix est ouverte : la mission concernée attend la réponse.
     if (e.scene) { const a = this.affaire(e.scene.affaire); if (a && a.fin != null) a.fin += dt; }
-    for (const p of e.plusTard.filter((x) => e.t >= x.t)) { e.plusTard.splice(e.plusTard.indexOf(p), 1); this.appliquer(p.effets, null); this.emettre('plusTard', p); }
+    for (const p of e.plusTard.filter((x) => e.t >= x.t)) { e.plusTard.splice(e.plusTard.indexOf(p), 1); if (this.appliquer(p.effets, null) !== null) this.emettre('plusTard', p); }
+    this.majParts(dt);
     // Coup de boost : les chronos des affaires et des petits boulots avancent plus vite.
     if (this.boostActif()) {
       const plus = dt * (this.R.boost.multiplicateur - 1);
@@ -225,7 +229,7 @@ export class Jeu {
     this.emettre('devisEnvoye', a);
     if (this.tutoriel) {
       const autres = this.e.affaires.filter((x) => x !== a && x.etape === 'appel');
-      for (const x of autres) { x.etape = 'perdu'; x.parJaunes = true; }
+      for (const x of autres) { x.etape = 'perdu'; x.parJaunes = true; this.clientPerdu(x); }
       if (autres.length) this.emettre('jaunesPrennent', autres);
     }
     return true;
@@ -237,9 +241,11 @@ export class Jeu {
     if (toujours || this.hasard() < a.chance) {
       a.etape = 'aPlanifier'; this.e.stats.devisGagnes++;
       if (a.niveau === 'bas') this.e.drapeaux['prixBas_' + a.client] = true;
+      this.clientSigne(a);
       this.emettre('devisAccepte', a);
     } else {
       a.etape = 'perdu';
+      this.clientPerdu(a);
       this.emettre('devisRefuse', a);
     }
   }
@@ -381,7 +387,7 @@ export class Jeu {
   }
   candidats() {
     const pris = new Set(this.e.equipe.map((t) => t.id));
-    return this.D.techniciens.recrues.filter((r) => !pris.has(r.id)).slice(0, this.R.recrutement.candidatsVisibles);
+    return this.D.techniciens.recrues.filter((r) => !pris.has(r.id) && !r.horsRecrutement).slice(0, this.R.recrutement.candidatsVisibles);
   }
   salaire(t) { return t.joueur ? 0 : this.R.salaires.technicien[t.etoiles] || 0; }
   embaucher(id, horsListe = false) {
@@ -399,6 +405,7 @@ export class Jeu {
     for (const s of this.D.scenes.scenes) {
       if (s.metier && s.metier !== e.metier) continue;
       if (!s.repetable && e.scenesVues.includes(s.id)) continue;
+      if (e.scenesReport && e.t < (e.scenesReport[s.id] || 0)) continue;
       const d = s.declencheur; let a = null;
       if (d.type === 'mission') {
         a = e.affaires.find((x) => x.etape === 'mission' && x.client === d.client && x.fin != null && (e.t - x.debutMission) >= (x.duree || 1) * d.moment);
@@ -408,6 +415,8 @@ export class Jeu {
         if (!a) continue;
         a.sceneRapport = true;
       } else if (d.type === 'missions') { if (e.stats.missions < d.n || this.enMission().length) continue; }
+      else if (d.type === 'parts') { if (!e.parts || e.parts[d.camp] == null || e.parts[d.camp] >= d.max || e.drapeaux[d.camp + '_absorbes']) continue; }
+      else if (d.type === 'drapeau') { if (!e.drapeaux[d.drapeau]) continue; }
       else if (d.type === 'equipe') { if (e.equipe.length < d.n || this.enMission().length) continue; }
       else if (d.type === 'argent') { if (e.argent < d.min) continue; }
       else if (d.type === 'missionDe') { if (!e.drapeaux['missionFaite_' + d.recrue]) continue; }
@@ -432,15 +441,18 @@ export class Jeu {
     if (!s.repetable) e.scenesVues.push(s.id);
     e.scene = null;
     if (c.drapeau) e.drapeaux[c.drapeau] = true;
-    const resultat = this.appliquer(c.effets || {}, a);
-    const r = { scene: s, choix: c, reponse: c.reponse || '', resultat };
+    this._sceneChoisie = s.id;
+    const resultat = this.appliquer(c.effets || {}, a) || '';
+    this._sceneChoisie = null;
+    if (s.fin) e.chapitre = Math.max(e.chapitre || 1, 2);
+    const r = { scene: s, choix: c, reponse: c.reponse || '', resultat, fin: s.fin || null };
     this.emettre('sceneChoisie', r);
     return r;
   }
   // Applique des effets ; renvoie un texte de résultat éventuel (hasard, contrat perdu…).
   appliquer(f, a) {
     const e = this.e; let texte = '';
-    if (f.chance != null && this.hasard() >= f.chance) return '';
+    if (f.chance != null && this.hasard() >= f.chance) return null;
     if (f.argent) { e.argent += f.argent; this.emettre('argent', { delta: f.argent, motif: 'scène' }); }
     if (f.reputation) e.reputation = Math.max(0, Math.min(5, Math.round((e.reputation + f.reputation) * 100) / 100));
     if (f.moral) e.moral = Math.max(0, Math.min(100, e.moral + f.moral));
@@ -449,7 +461,11 @@ export class Jeu {
     if (a && f.paiementRetard) a.paiementFacteur = f.paiementRetard;
     if (a && f.prixFacteur) a.prix = Math.round(a.prix * f.prixFacteur / 10) * 10;
     if (a && f.refaireLabo) { a.incomplet = false; a.etape = 'labo'; a.duree = f.refaireLabo; a.fin = e.t + f.refaireLabo; }
-    if (f.plusTard) { const p = f.plusTard; e.plusTard.push({ t: e.t + p.apres, texte: p.texte, effets: { chance: p.chance, reputation: p.reputation, argent: p.argent } }); }
+    if (f.plusTard) { const p = f.plusTard; e.plusTard.push({ t: e.t + p.apres, texte: p.texte, effets: { chance: p.chance, reputation: p.reputation, argent: p.argent, ...(p.effets || {}) } }); }
+    if (f.reporter && this._sceneChoisie) { const id = this._sceneChoisie; e.scenesVues = e.scenesVues.filter((x) => x !== id); e.scenesReport[id] = e.t + f.reporter; }
+    if (f.absorber) this.absorber(f.absorber);
+    if (f.fideles) { for (let i = 0; i < f.fideles; i++) e.clientsFideles.push({ id: 'repris_' + f.fideles + '_' + i + '_' + Math.round(e.t), prix: 1500 }); }
+    if (f.partsVers) this.deplacerParts(f.partsVers.camp, { bleus: 1 }, f.partsVers.points);
     if (f.recrue) this.embaucher(f.recrue, true);
     if (f.recrueSuivante) { const c = this.candidats()[0]; if (c) this.embaucher(c.id); }
     if (f.piece) { e.pieces[f.piece] = Math.min(5, (e.pieces[f.piece] || 1) + 1); }
@@ -467,6 +483,52 @@ export class Jeu {
     }
     if (f.hasard) { const h = f.hasard, x = this.hasard() < h.chance ? h.oui : h.non; this.appliquer(x, a); texte = x.texte || ''; }
     return texte;
+  }
+
+  // ---------- Parts de marché (fiche : « Comment les parts de marché bougent ») ----------
+  // Prend « points » aux camps de « depuis » (pondérés) et les donne à « vers ».
+  deplacerParts(vers, depuis, points) {
+    const p = this.e.parts; if (!p || points <= 0) return 0;
+    const min = (c) => (c === 'bleus' ? this.R.parts.bleusMin : 0);
+    const total = Object.entries(depuis).reduce((s, [c, w]) => s + (p[c] > min(c) ? w : 0), 0);
+    let donne = 0;
+    for (const [c, w] of Object.entries(depuis)) {
+      if (p[c] <= min(c) || !total) continue;
+      const x = Math.min(p[c] - min(c), points * w / total);
+      p[c] -= x; donne += x;
+    }
+    p[vers] += donne;
+    return donne;
+  }
+  clientSigne(a) {
+    const P = this.R.parts, c = this.client(a.client);
+    const pts = P.gainParClient.base + P.gainParClient.parMille * ((c ? c.prix : 1000) / 1000);
+    const depuis = { ...P.prisSur }; if (this.e.drapeaux.jaunes_absorbes) delete depuis.jaunes;
+    const gain = this.deplacerParts('bleus', depuis, pts);
+    this.emettre('parts', gain);
+  }
+  clientPerdu() {
+    if (this.e.drapeaux.jaunes_absorbes) return;
+    this.deplacerParts('jaunes', { independants: 1, bleus: 0.3 }, this.R.parts.clientPerduVersJaunes);
+  }
+  majParts(dt) {
+    const P = this.R.parts, e = this.e; if (!e.parts || e.drapeaux.jaunes_absorbes || this.tutoriel) return;
+    if (this.absence) {
+      // Les Jaunes reprennent un peu de terrain pendant l'absence, plafonné.
+      const reste = P.absence.max - (this._repris || 0); if (reste <= 0) return;
+      const x = Math.min(reste, P.absence.jaunesParHeure * dt / 3600);
+      this._repris = (this._repris || 0) + this.deplacerParts('jaunes', { bleus: 1 }, x);
+      return;
+    }
+    const r = e.reputation - P.reputation.seuil;
+    if (r > 0) this.deplacerParts('bleus', { jaunes: 1 }, r * P.reputation.parMinute * dt / 60);
+  }
+  absorber(camp) {
+    const e = this.e;
+    this.deplacerParts('bleus', { [camp]: 1 }, e.parts[camp]);
+    e.drapeaux[camp + '_absorbes'] = true;
+    e.vehicules += 1; e.pompes += 2;
+    this.emettre('absorbe', camp);
   }
 
   // ---------- Pièces de l'agence ----------
@@ -533,7 +595,7 @@ export class Jeu {
   simulerAbsence(secondes) {
     const max = this.R.temps.gainsHorsLigneMaxHeures * 3600;
     const s = Math.max(0, Math.min(secondes, max));
-    this.absence = true;
+    this.absence = true; this._repris = 0;
     const avant = this.e.coffre;
     let reste = s;
     while (reste > 0) { const pas = Math.min(5, reste); this.tick(pas); reste -= pas; }

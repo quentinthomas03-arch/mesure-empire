@@ -303,5 +303,42 @@
     "_note": "Fiche : « Avec les rejets, tu démarres à deux : toi et un technicien », un camion, un kit rejets.",
     "kitsRejets": 1,
     "pompes": 0
+  },
+  "parts": {
+    "_note": "Fiche : « Comment les parts de marché bougent ». Parts en % de la ville, par camp. Un client signé prend des points aux autres (surtout aux Jaunes) ; un client perdu en donne aux Jaunes ; la réputation grignote les Jaunes ; pendant l'absence, les Jaunes reprennent un peu de terrain (plafonné). Sous seuilAbsorption, le rachat est proposé.",
+    "depart": {
+      "bleus": 5,
+      "jaunes": 45,
+      "verts": 25,
+      "rouges": 10,
+      "independants": 15
+    },
+    "couleurs": {
+      "bleus": "#2F7DF6",
+      "jaunes": "#F5B700",
+      "verts": "#3daa58",
+      "rouges": "#e0463c",
+      "independants": "#b9c2cf"
+    },
+    "gainParClient": {
+      "base": 0.25,
+      "parMille": 0.1
+    },
+    "prisSur": {
+      "jaunes": 0.7,
+      "independants": 0.2,
+      "verts": 0.1
+    },
+    "clientPerduVersJaunes": 1,
+    "reputation": {
+      "seuil": 1.5,
+      "parMinute": 0.008
+    },
+    "absence": {
+      "jaunesParHeure": 0.6,
+      "max": 3
+    },
+    "seuilAbsorption": 15,
+    "bleusMin": 1
   }
 }
