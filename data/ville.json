@@ -1,0 +1,149 @@
+{
+  "_note": "Plan de la première ville en 3D. Unités : mètres. x vers l'est, z vers le sud ; la caméra regarde depuis le sud-est. rot : orientation de la façade en degrés (0 = vers le sud/caméra, 90 = vers l'est).",
+  "taille": 96,
+  "tuile": 7,
+  "echelles": { "industrial": 10, "commercial": 9.5, "suburban": 8, "roads": 7, "cars": 1.45, "characters": 2.1, "nature": 5 },
+  "palettes": {
+    "_note": "Réchauffe les gris froids des packs (ambiance diorama).",
+    "batiments": [
+      { "de": "#515566", "vers": "#6a6170" },
+      { "de": "#4f5260", "vers": "#6a6170" },
+      { "de": "#666b80", "vers": "#8a8193" },
+      { "de": "#8e95b3", "vers": "#c9c3cf" },
+      { "de": "#868ba1", "vers": "#c4b9b4" },
+      { "de": "#a0a8c9", "vers": "#e2dbe0" },
+      { "de": "#38383d", "vers": "#4d4549" },
+      { "de": "#3a3c3f", "vers": "#4d4549" }
+    ],
+    "routes": [
+      { "de": "#515566", "vers": "#5d5f6b" },
+      { "de": "#666b80", "vers": "#70727e" },
+      { "de": "#8e95b3", "vers": "#d8d2c8" },
+      { "de": "#a0a8c9", "vers": "#e6dfd3" },
+      { "de": "#868ba1", "vers": "#c9c1b5" }
+    ]
+  },
+  "riviere": { "x": 28, "largeur": 7, "ondulation": 3.2, "profondeur": 1.3 },
+  "routes": {
+    "cellules": [
+      [-6,1],[-5,1],[-4,1],[-3,1],[-2,1],[-1,1],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],
+      [1,0],[1,-1],[1,-2],[1,-3],[1,-4],
+      [-3,2],[-3,3],[-3,4]
+    ],
+    "pont": [4,1],
+    "bordsOuverts": [[-6,1,"O"],[6,1,"E"]]
+  },
+  "lots": [
+    { "id": "lot_agence", "x": -11, "z": -1.5, "l": 15, "p": 9, "type": "dalle" },
+    { "id": "parking_bleus", "x": -0.5, "z": -1.5, "l": 6.5, "p": 9, "type": "parking", "places": 3, "sens": "z" },
+    { "id": "lot_fonderie", "x": 18.5, "z": -15, "l": 13, "p": 30, "type": "beton" },
+    { "id": "parking_fonderie", "x": 18.5, "z": 2.2, "l": 12.5, "p": 5.2, "type": "parking", "places": 4, "sens": "x" },
+    { "id": "lot_jaunes", "x": 8, "z": 15.5, "l": 11, "p": 9, "type": "dalle" },
+    { "id": "parking_jaunes", "x": 17, "z": 15.5, "l": 6.5, "p": 9, "type": "parking", "places": 3, "sens": "z" },
+    { "id": "place", "x": -12, "z": 15.5, "l": 10, "p": 8, "type": "pave" }
+  ],
+  "batiments": [
+    { "id": "agence", "nom": "Agence des Bleus", "modele": "commercial/building-c", "x": -12, "z": -2.3, "rot": 0, "echelle": 9.5, "equipe": "bleus", "interactif": true, "enseigne": "LES BLEUS", "drapeau": "bleus", "ancre": [0, 11, 0] },
+    { "id": "annexe_agence", "modele": "commercial/building-e", "x": -6.2, "z": -3.2, "rot": 0, "echelle": 6.2, "equipe": "bleus" },
+    { "id": "fonderie", "nom": "Fonderie Kessler", "modele": "industrial/building-m", "x": 18, "z": -10, "rot": -90, "echelle": 10.5, "interactif": true, "enseigne": "FONDERIE KESSLER", "ancre": [0, 13, 0], "enseigneRot": 90, "fumee": [[5.2, 17.0, 2.4], [5.2, 17.0, -1.8], [5.2, 17.0, -6.1]], "fumeeTeinte": "#c9d8ff" },
+    { "id": "fonderie_hall", "modele": "industrial/building-s", "x": 18, "z": -23, "rot": -90, "echelle": 9.5 },
+    { "id": "fonderie_cheminee", "modele": "industrial/chimney-large", "x": 22.5, "z": -28.5, "rot": 0, "echelle": 9, "fumee": [[0, 15.5, 0]], "fumeeTeinte": "#e8e4ea" },
+    { "id": "fonderie_cuve", "modele": "industrial/detail-tank", "x": 13.5, "z": -28.5, "rot": 0, "echelle": 8 },
+    { "id": "fonderie_cuve2", "modele": "industrial/detail-tank-large", "x": 23.5, "z": -18, "rot": 90, "echelle": 6 },
+    { "id": "jaunes", "nom": "Agence des Jaunes", "modele": "commercial/building-d", "x": 8, "z": 16.5, "rot": 180, "echelle": 8.5, "equipe": "jaunes", "interactif": true, "enseigne": "LES JAUNES", "ancre": [0, 10, 0] },
+    { "id": "maison1", "modele": "suburban/building-type-a", "x": -13, "z": 26, "rot": 90, "echelle": 7 },
+    { "id": "maison2", "modele": "suburban/building-type-e", "x": -29, "z": 24, "rot": -90, "echelle": 7 },
+    { "id": "maison3", "modele": "suburban/building-type-c", "x": -13, "z": 36, "rot": 90, "echelle": 7 },
+    { "id": "maison4", "modele": "suburban/building-type-g", "x": -30, "z": 36, "rot": -90, "echelle": 7 },
+    { "id": "immeuble1", "modele": "commercial/building-a", "x": -36, "z": -3, "rot": 0, "echelle": 8 },
+    { "id": "immeuble2", "modele": "commercial/building-g", "x": -26, "z": -3, "rot": 0, "echelle": 8 },
+    { "id": "commerce1", "modele": "commercial/building-e", "x": -2, "z": 16, "rot": 180, "echelle": 7.5 },
+    { "id": "ferme1", "modele": "suburban/building-type-b", "x": 38, "z": 22, "rot": 90, "echelle": 7 },
+    { "id": "ferme2", "modele": "suburban/building-type-d", "x": 44, "z": 31, "rot": 0, "echelle": 7 },
+    { "id": "ferme3", "modele": "suburban/building-type-h", "x": 37, "z": 39, "rot": 90, "echelle": 7 },
+    { "id": "chateau_eau", "modele": "industrial/water-tower", "x": 40, "z": -36, "rot": 0, "echelle": 6.5 }
+  ],
+  "parcelles": [
+    { "id": "hopital", "nom": "Hôpital des Mirabelles", "x": -22, "z": -24, "l": 20, "p": 15, "texte": "Bientôt" },
+    { "id": "mairie", "nom": "Mairie", "x": -38, "z": 16, "l": 11, "p": 9, "texte": "Bientôt" },
+    { "id": "carriere", "nom": "Carrière du Ried", "x": 40, "z": -20, "l": 11, "p": 20, "texte": "Bientôt" }
+  ],
+  "vehiculesGares": [
+    { "lot": "parking_bleus", "place": 0, "modele": "cars/sedan", "equipe": "bleus", "id": "voiture_service" },
+    { "lot": "parking_bleus", "place": 2, "modele": "cars/hatchback-sports" },
+    { "lot": "parking_fonderie", "place": 0, "modele": "cars/truck-flat" },
+    { "lot": "parking_fonderie", "place": 1, "modele": "cars/suv" },
+    { "lot": "parking_fonderie", "place": 3, "modele": "cars/delivery" },
+    { "lot": "parking_jaunes", "place": 0, "modele": "cars/van", "equipe": "jaunes" },
+    { "lot": "parking_jaunes", "place": 1, "modele": "cars/sedan", "equipe": "jaunes" }
+  ],
+  "decor": {
+    "lampadaires": { "modele": "roads/light-square", "echelle": 7, "pas": 14 },
+    "objets": [
+      { "modele": "industrial/shipping-container-a", "x": 13.5, "z": -21, "rot": 90, "echelle": 5 },
+      { "modele": "industrial/shipping-container-b", "x": 13.5, "z": -17.5, "rot": 90, "echelle": 5 },
+      { "modele": "industrial/shipping-container-c", "x": 14, "z": -19.3, "rot": 90, "echelle": 5, "y": 2.6 },
+      { "modele": "roads/dumpster", "x": 24, "z": -4.5, "rot": -90, "echelle": 5 },
+      { "modele": "roads/construction-cone", "x": 11.6, "z": -26, "rot": 0, "echelle": 5 },
+      { "modele": "roads/construction-cone", "x": 11.6, "z": -24.5, "rot": 0, "echelle": 5 },
+      { "modele": "roads/construction-cone", "x": 36, "z": -10, "rot": 0, "echelle": 5 },
+      { "modele": "roads/construction-cone", "x": 38, "z": -10.5, "rot": 0, "echelle": 5 },
+      { "modele": "roads/road-sign-warning", "x": 3.8, "z": -26, "rot": 90, "echelle": 6 },
+      { "modele": "roads/road-sign-stop", "x": 4.3, "z": 3.6, "rot": 90, "echelle": 6 },
+      { "modele": "suburban/planter", "x": -16, "z": 3.8, "rot": 0, "echelle": 6 },
+      { "modele": "suburban/planter", "x": -8, "z": 3.8, "rot": 0, "echelle": 6 },
+      { "modele": "suburban/fence-1x3", "x": -18, "z": 31, "rot": 0, "echelle": 6 },
+      { "modele": "suburban/fence-1x3", "x": -24, "z": 31, "rot": 0, "echelle": 6 },
+      { "modele": "commercial/detail-parasol-a", "x": -14.5, "z": 16, "rot": 0, "echelle": 6 },
+      { "modele": "commercial/detail-parasol-b", "x": -9.5, "z": 15, "rot": 0, "echelle": 6 },
+      { "modele": "roads/electricity-pole", "x": 32, "z": 12, "rot": 0, "echelle": 7 },
+      { "modele": "roads/electricity-pole", "x": 40, "z": 12, "rot": 0, "echelle": 7 }
+    ],
+    "foret": [
+      { "x": -36, "z": -32, "r": 12, "n": 18, "types": ["tree_default", "tree_oak", "tree_fat", "tree_default_fall", "tree_oak_fall", "tree_pineRoundA"] },
+      { "x": -6, "z": -36, "r": 9, "n": 12, "types": ["tree_oak", "tree_fat_fall", "tree_default", "tree_pineRoundC"] },
+      { "x": 40, "z": -40, "r": 7, "n": 9, "types": ["tree_pineRoundA", "tree_pineRoundC", "tree_default"] },
+      { "x": 40, "z": 4, "r": 6, "n": 7, "types": ["tree_oak", "tree_oak_fall", "tree_fat"] },
+      { "x": 44, "z": 44, "r": 5, "n": 6, "types": ["tree_oak", "tree_fat_fall", "tree_default"] },
+      { "x": 40, "z": 30, "r": 10, "n": 14, "types": ["plant_bush", "flower_yellowA", "flower_redA", "grass_large", "rock_smallA"] },
+      { "x": 26, "z": 30, "r": 9, "n": 11, "types": ["tree_default", "tree_default_fall", "tree_oak", "tree_detailed"] },
+      { "x": 4, "z": 36, "r": 10, "n": 13, "types": ["tree_fat", "tree_oak", "tree_default_fall", "tree_simple"] },
+      { "x": -40, "z": 40, "r": 7, "n": 8, "types": ["tree_oak", "tree_fat_fall", "tree_default"] },
+      { "x": -42, "z": 4, "r": 4, "n": 4, "types": ["tree_default", "tree_oak_fall"] },
+      { "x": 23, "z": 26, "r": 14, "n": 10, "types": ["plant_bush", "plant_bushLarge", "plant_bushDetailed"] },
+      { "x": -20, "z": -38, "r": 12, "n": 12, "types": ["plant_bush", "plant_bushLarge", "rock_smallA", "rock_smallB"] },
+      { "x": 0, "z": 26, "r": 16, "n": 24, "types": ["flower_redA", "flower_yellowA", "flower_purpleA", "grass", "grass_large"] },
+      { "x": -30, "z": -10, "r": 16, "n": 18, "types": ["grass", "grass_large", "flower_yellowA", "plant_bushSmall"] }
+    ],
+    "alignements": [
+      { "de": [-44, 3.6], "a": [-20, 3.6], "pas": 8, "types": ["tree_oak", "tree_default_fall"] },
+      { "de": [10.8, -2], "a": [10.8, -32], "pas": 7.5, "types": ["tree_pineRoundA"] }
+    ]
+  },
+  "trafic": [
+    { "chemin": [[-50, 8.6], [50, 8.6]], "modeles": ["cars/truck", "cars/van", "cars/sedan", "cars/delivery", "cars/suv"], "intervalle": 7, "vitesse": 8 },
+    { "chemin": [[50, 5.4], [-50, 5.4]], "modeles": ["cars/sedan-sports", "cars/garbage-truck", "cars/hatchback-sports", "cars/truck"], "intervalle": 9, "vitesse": 8 },
+    { "chemin": [[5.4, -28], [5.4, 5.4], [-50, 5.4]], "modeles": ["cars/truck-flat", "cars/delivery"], "intervalle": 22, "vitesse": 6 }
+  ],
+  "pietons": {
+    "nombre": { "haute": 40, "moyenne": 26, "economie": 12 },
+    "chemins": [
+      [[-44, 3.2], [-20, 3.2], [-4, 3.2], [3.0, 3.2], [3.0, -30]],
+      [[-44, 10.8], [-24.6, 10.8], [-24.6, 36], [-17.4, 36], [-17.4, 10.8], [24, 10.8]],
+      [[11.6, 3.2], [24, 3.2], [24, -28], [12, -28], [12, -6]],
+      [[-18, 1.2], [-6, 1.2], [-6, 5]],
+      [[-16, 12], [-8, 19], [-16, 19], [-8, 12]],
+      [[33, 10.8], [46, 10.8]],
+      [[14, -6], [22, -6], [22, -26], [14, -26]]
+    ],
+    "modeles": ["character-worker", "character-worker", "character-worker", "character-male-a", "character-male-b", "character-male-c", "character-female-a", "character-female-b", "character-female-c", "character-female-d", "character-male-d", "character-female-e", "character-male-e"]
+  },
+  "itineraires": {
+    "agence_fonderie": [[-0.5, 1], [-0.5, 8.6], [20.1, 8.6], [20.1, 2.6]],
+    "fonderie_agence": [[20.1, 2.6], [20.1, 5.4], [-0.5, 5.4], [-0.5, 1]],
+    "site_fonderie": [[14.5, 0.4], [23.5, 0.4]],
+    "agence_exterieur": [[-0.5, 1], [-0.5, 8.6], [50, 8.6]],
+    "exterieur_agence": [[50, 5.4], [-0.5, 5.4], [-0.5, 1]]
+  },
+  "camera": { "cible": [6, 0, -8], "zoom": 1, "zoomMin": 0.55, "zoomMax": 3.2, "vueHauteur": 100 }
+}

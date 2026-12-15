@@ -1,0 +1,102 @@
+// Point d'entrée : charge les données, construit la ville 3D, lance le jeu et l'interface.
+import { chargerDonnees } from './data.js';
+import { Moteur } from './scene/moteur.js';
+import * as A from './scene/assets.js';
+import { Ville, listeModeles } from './scene/ville.js';
+import { Controles } from './scene/controles.js';
+import { Foule } from './scene/foule.js';
+import { Trafic } from './scene/trafic.js';
+import { Fumee } from './scene/fumee.js';
+import { Scenario } from './scene/scenario.js';
+import { Jeu, nouvelEtat } from './logic/jeu.js';
+import * as Sauvegarde from './logic/sauvegarde.js';
+import { genererIcones } from './ui/icones.js';
+import { Interface } from './ui/interface.js';
+
+const $ = (id) => document.getElementById(id);
+const progres = (k, t) => { $('chargement-progres').style.width = Math.round(k * 100) + '%'; if (t) $('chargement-texte').textContent = t; };
+const params = new URLSearchParams(location.search);
+
+async function demarrer() {
+  const version = (await (await fetch('VERSION', { cache: 'no-cache' })).text()).trim();
+  const D = await chargerDonnees();
+  progres(0.05, 'Gérard sort les plans de la ville…');
+  const mobile = matchMedia('(pointer: coarse)').matches;
+  const options = {
+    qualite: localStorage.getItem('me-qualite') || (mobile ? D.reglages.affichage.qualiteParDefautMobile : D.reglages.affichage.qualiteParDefautOrdinateur),
+    rapide: false
+  };
+  const moteur = new Moteur($('scene3d'), options.qualite);
+  const v = D.ville;
+  moteur.vueHauteur = v.camera.vueHauteur;
+  moteur.cible.set(...v.camera.cible);
+  await A.chargerTout(listeModeles(v), (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
+  progres(0.88, 'On range les pompes…');
+  const ville = new Ville(moteur, v);
+  ville.construire();
+  const foule = new Foule(moteur, ville, v, v.pietons.nombre[options.qualite] || 20);
+  const trafic = new Trafic(moteur, ville, v);
+  const fumee = new Fumee(moteur, ville.fumees, options.qualite === 'economie' ? 14 : 26);
+  for (let k = 0; k < 120; k++) trafic.animer(0.25); // la ville est déjà animée à l'ouverture
+
+  // ---------- Jeu et sauvegarde ----------
+  let etat = params.has('nouvelle') ? null : Sauvegarde.charger(D);
+  const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
+  const jeu = new Jeu(D, etat || nouvelEtat(D));
+  const scenario = new Scenario({ jeu, ville, trafic, moteur, donnees: v });
+  const icones = genererIcones();
+  const ui = new Interface({
+    jeu, D, moteur, ville, icones, version,
+    options: Object.assign(options, {
+      changerQualite: (q) => { localStorage.setItem('me-qualite', q); moteur.appliquerQualite(q); },
+      recommencer: () => { Sauvegarde.effacer(); enregistrerBloque = true; location.reload(); },
+      basculerRapide: () => (options.rapide = !options.rapide)
+    })
+  });
+  let enregistrerBloque = false;
+  const enregistrer = () => { if (!enregistrerBloque) Sauvegarde.enregistrer(jeu.e); };
+
+  const ctrl = new Controles(moteur, { zoomMin: v.camera.zoomMin, zoomMax: v.camera.zoomMax, limite: v.taille / 2 - 8, auToucher: (id) => ui.toucherBatiment(id) });
+  ctrl.cibles = ville.cliquables;
+
+  // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.
+  for (const a of jeu.affairesActives()) if (a.etape === 'mission') scenario.partir(a);
+
+  // ---------- Boucle ----------
+  let depuisSauvegarde = 0;
+  moteur.miseAJour.push((dt, t) => {
+    const vitesse = options.rapide ? D.reglages.temps.vitesseModeRapide : 1;
+    jeu.tick(dt * vitesse);
+    ctrl.animer(); ctrl.animerVisee(dt);
+    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt);
+    ui.animer();
+    if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; enregistrer(); }
+  });
+
+  // Retour dans l'appli après une absence : gains de la période, plafonnés.
+  const revenir = (secondes) => {
+    if (secondes < 60) return;
+    const r = jeu.simulerAbsence(secondes);
+    ui.majBulles();
+    ui.montrerAbsence(r.secondes, r.gain);
+  };
+  let cache = null;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cache = Date.now(); enregistrer(); }
+    else if (cache) { revenir((Date.now() - cache) / 1000); cache = null; }
+  });
+  addEventListener('pagehide', enregistrer);
+
+  moteur.majCamera();
+  moteur.demarrer();
+  ui.majBulles();
+  progres(1);
+  $('chargement').classList.add('fini');
+  if (absence > 60) revenir(absence);
+  else if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.intro.gerard, 7); jeu.e.drapeaux.introVue = true; }
+
+  window.__jeu = jeu; window.__ui = ui; window.__moteur = moteur; window.__ville = ville; window.__options = options;
+  if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js');
+}
+
+demarrer().catch((e) => { console.error(e); $('chargement-texte').textContent = 'Erreur : ' + e.message; });

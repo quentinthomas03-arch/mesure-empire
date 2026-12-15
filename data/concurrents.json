@@ -1,0 +1,13 @@
+{
+  "_note": "Fiche : « Les concurrents en détail ». Parts de marché de départ dans la ville.",
+  "camps": [
+    { "id": "bleus", "nom": "Les Bleus", "joueur": true, "couleur": "#2F7DF6", "partDepart": 5 },
+    { "id": "jaunes", "nom": "Les Jaunes", "couleur": "#E3B23C", "partDepart": 80, "force": "Le plus faible, premier adversaire", "style": "Casser les prix, bâcler les rapports, ne jamais dire non", "pointFort": "Prix bas, réactifs sur les petites demandes", "pointFaible": "Qualité faible, équipe fatiguée, clients mécontents", "reaction": "Ils reprennent les clients que tu laisses, et bradent leurs prix quand tu montes", "chute": "Des rapports solides, des délais tenus, une meilleure réputation", "fin": "Parts sous 15 % : leur patron arrive avec ses dossiers", "chapitre": 1, "prixRelatif": 0.75 },
+    { "id": "verts", "nom": "Les Verts", "couleur": "#8CC63F", "partDepart": 0, "force": "Intermédiaire", "style": "Polis, organisés, patients. Ils proposent d'abord de s'entraider", "pointFort": "Bonne qualité, réseau, matériel partagé", "pointFaible": "Trop prudents, lents à réagir", "chapitre": 3, "prixRelatif": 1.1 },
+    { "id": "rouges", "nom": "Les Rouges", "couleur": "#B5452F", "partDepart": 0, "force": "Boss de fin", "style": "Riches, rapides, partout", "pointFort": "Argent, grands comptes, équipes nombreuses", "pointFaible": "Lourds à faire bouger, petits clients oubliés", "chapitre": 4, "prixRelatif": 0.95 },
+    { "id": "independants", "nom": "Indépendants", "couleur": "#6B7684", "partDepart": 15, "chapitre": 2 }
+  ],
+  "seuilAbsorption": 15,
+  "partParClientGagne": 3,
+  "partParClientPerdu": 2
+}

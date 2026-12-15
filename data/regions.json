@@ -1,0 +1,293 @@
+{
+  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100).",
+  "regionDepart": "grand_est",
+  "villeDepart": "Ville de départ",
+  "regions": [
+    {
+      "id": "hauts_de_france",
+      "nom": "Hauts-de-France",
+      "villes": [
+        "Lille",
+        "Amiens",
+        "Dunkerque"
+      ],
+      "couleur": "Industrie lourde, agroalimentaire",
+      "clients": "Métallurgie, verre, agroalimentaire, anciens sites miniers",
+      "metiers": [
+        "vlep",
+        "rejets",
+        "ssp"
+      ],
+      "particularite": "Beaucoup d'industrie lourde et de friches",
+      "difficulte": "Normale",
+      "clin": "Un client t'offre un café si fort que la pompe change de couleur",
+      "prix": 40000,
+      "x": 52,
+      "y": 8
+    },
+    {
+      "id": "normandie",
+      "nom": "Normandie",
+      "villes": [
+        "Le Havre",
+        "Rouen",
+        "Caen"
+      ],
+      "couleur": "Ports, pétrochimie",
+      "clients": "Raffineries, chimie, nucléaire, agroalimentaire",
+      "metiers": [
+        "rejets",
+        "vlep"
+      ],
+      "particularite": "Gros industriels, gros chiffre, normes serrées",
+      "difficulte": "Difficile",
+      "clin": "La pluie arrive, comme prévu, et elle reste",
+      "prix": 60000,
+      "x": 30,
+      "y": 17
+    },
+    {
+      "id": "ile_de_france",
+      "nom": "Île-de-France",
+      "villes": [
+        "Paris",
+        "Saint-Denis",
+        "Boulogne-Billancourt"
+      ],
+      "couleur": "Tertiaire, concurrence féroce",
+      "clients": "Chantiers, hôpitaux, bureaux, aéroports",
+      "metiers": [
+        "aeration",
+        "radon",
+        "bruit"
+      ],
+      "particularite": "Très forte concurrence, clients pressés, loyers chers",
+      "difficulte": "Difficile",
+      "clin": "Le client est sur le périphérique, pas toi : tu l'attends depuis une heure",
+      "prix": 80000,
+      "x": 53,
+      "y": 28
+    },
+    {
+      "id": "grand_est",
+      "nom": "Grand Est",
+      "villes": [
+        "Strasbourg",
+        "Reims",
+        "Metz"
+      ],
+      "couleur": "Métallurgie, longs trajets",
+      "clients": "Verre, papeteries, chimie, carrières, vignes",
+      "metiers": [
+        "vlep",
+        "rejets",
+        "bruit"
+      ],
+      "particularite": "Frontières, climat contrasté, industrie diversifiée",
+      "difficulte": "Normale",
+      "clin": "Le client parle trois langues dans la même phrase",
+      "prix": 0,
+      "x": 79,
+      "y": 25
+    },
+    {
+      "id": "bretagne",
+      "nom": "Bretagne",
+      "villes": [
+        "Rennes",
+        "Brest",
+        "Quimper"
+      ],
+      "couleur": "Agroalimentaire, radon",
+      "clients": "Agroalimentaire, abattoirs, chantiers navals, ports",
+      "metiers": [
+        "vlep",
+        "rejets",
+        "eau"
+      ],
+      "particularite": "Climat humide, beaucoup de petites entreprises",
+      "difficulte": "Facile",
+      "clin": "La mesure est faite entre deux averses, et la deuxième aussi",
+      "prix": 30000,
+      "x": 12,
+      "y": 33
+    },
+    {
+      "id": "pays_de_la_loire",
+      "nom": "Pays de la Loire",
+      "villes": [
+        "Nantes",
+        "Angers",
+        "Le Mans"
+      ],
+      "couleur": "Agroalimentaire, construction navale",
+      "clients": "Agroalimentaire, aéronautique, chantiers navals, bois",
+      "metiers": [
+        "vlep",
+        "rejets",
+        "aeration"
+      ],
+      "particularite": "Industrie bien répartie, bouche-à-oreille fort",
+      "difficulte": "Facile",
+      "clin": "Le chef d'atelier sert du muscadet à la fin de la mission, tu refuses poliment",
+      "prix": 30000,
+      "x": 25,
+      "y": 47
+    },
+    {
+      "id": "centre_val_de_loire",
+      "nom": "Centre-Val de Loire",
+      "villes": [
+        "Tours",
+        "Orléans",
+        "Bourges"
+      ],
+      "couleur": "Pharmacie, logistique",
+      "clients": "Pharma, cosmétique, céréales, nucléaire",
+      "metiers": [
+        "aeration",
+        "eau",
+        "rejets"
+      ],
+      "particularite": "Clients exigeants sur la qualité",
+      "difficulte": "Normale",
+      "clin": "Un château devient un client, avec un seul interrupteur",
+      "prix": 40000,
+      "x": 45,
+      "y": 45
+    },
+    {
+      "id": "bourgogne_franche_comte",
+      "nom": "Bourgogne-Franche-Comté",
+      "villes": [
+        "Dijon",
+        "Besançon",
+        "Chalon-sur-Saône"
+      ],
+      "couleur": "Automobile, mécanique",
+      "clients": "Industrie lourde, automobile, bois, vignes",
+      "metiers": [
+        "vlep",
+        "rejets"
+      ],
+      "particularite": "Beaucoup de petits sous-traitants",
+      "difficulte": "Normale",
+      "clin": "Le client veut que tu goûtes d'abord son fromage, et ensuite le rapport",
+      "prix": 40000,
+      "x": 70,
+      "y": 47
+    },
+    {
+      "id": "nouvelle_aquitaine",
+      "nom": "Nouvelle-Aquitaine",
+      "villes": [
+        "Bordeaux",
+        "Limoges",
+        "Poitiers"
+      ],
+      "couleur": "Vignobles, aéronautique",
+      "clients": "Aéronautique, bois et papier, viticulture, céramique",
+      "metiers": [
+        "rejets",
+        "eau",
+        "bruit"
+      ],
+      "particularite": "Région très étendue, longs déplacements",
+      "difficulte": "Normale",
+      "clin": "Trois heures de route pour une mission d'une heure",
+      "prix": 50000,
+      "x": 28,
+      "y": 66
+    },
+    {
+      "id": "auvergne_rhone_alpes",
+      "nom": "Auvergne-Rhône-Alpes",
+      "villes": [
+        "Lyon",
+        "Saint-Étienne",
+        "Grenoble"
+      ],
+      "couleur": "Chimie",
+      "clients": "Chimie lyonnaise, plasturgie, mécanique, montagne",
+      "metiers": [
+        "vlep",
+        "rejets",
+        "bruit",
+        "radon",
+        "eau",
+        "aeration"
+      ],
+      "particularite": "Beaucoup de grands comptes, concurrence dense",
+      "difficulte": "Difficile",
+      "clin": "Le col est fermé, le client est derrière",
+      "prix": 70000,
+      "x": 64,
+      "y": 65
+    },
+    {
+      "id": "occitanie",
+      "nom": "Occitanie",
+      "villes": [
+        "Toulouse",
+        "Montpellier",
+        "Nîmes"
+      ],
+      "couleur": "Aéronautique, carrières",
+      "clients": "Aéronautique, agroalimentaire, anciens sites miniers",
+      "metiers": [
+        "aeration",
+        "rejets",
+        "eau"
+      ],
+      "particularite": "Climat chaud l'été, hautes mesures en terrain",
+      "difficulte": "Normale",
+      "clin": "Il fait 38 degrés et le casque est un four",
+      "prix": 50000,
+      "x": 40,
+      "y": 85
+    },
+    {
+      "id": "paca",
+      "nom": "Provence-Alpes-Côte d'Azur",
+      "villes": [
+        "Marseille",
+        "Nice",
+        "Toulon"
+      ],
+      "couleur": "Pétrochimie, saisonnalité",
+      "clients": "Chimie, raffinage, port, tourisme",
+      "metiers": [
+        "rejets",
+        "bruit",
+        "eau"
+      ],
+      "particularite": "Grands sites portuaires, vent fort",
+      "difficulte": "Difficile",
+      "clin": "Le vent écrase la pompe contre le mur",
+      "prix": 70000,
+      "x": 72,
+      "y": 84
+    },
+    {
+      "id": "corse",
+      "nom": "Corse",
+      "villes": [
+        "Ajaccio",
+        "Bastia"
+      ],
+      "couleur": "Petit marché, peu de concurrence",
+      "clients": "Petites industries, tourisme, déchetteries",
+      "metiers": [
+        "bruit",
+        "eau",
+        "aeration"
+      ],
+      "particularite": "Peu de concurrence, mais matériel qui voyage en bateau",
+      "difficulte": "Facile mais lent",
+      "clin": "Le matériel arrive par bateau. Le bateau arrive demain, peut-être",
+      "prix": 60000,
+      "x": 89,
+      "y": 93
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "_note": "Fiche : « Effets des étoiles et des traits » (fait foi). Les effets chiffrés sont des points de départ.",
+  "traits": [
+    { "id": "ambitieux", "nom": "Ambitieux", "picto": "fusee", "avantage": "Progresse plus vite", "revers": "Demande des augmentations, peut partir", "effets": { "progression": 1.5, "risqueDepart": 0.05 } },
+    { "id": "feignant", "nom": "Feignant", "picto": "z", "avantage": "Trouve des raccourcis efficaces", "revers": "Vitesse en baisse, sieste possible", "effets": { "vitesse": 0.85, "fatigue": 0.5 } },
+    { "id": "leve_tot", "nom": "Lève-tôt", "picto": "horloge", "avantage": "Arrive en avance, rattrape les retards", "revers": "Mal à l'aise avec les clients qui ouvrent à 8 h", "effets": { "vitesse": 1.1, "qualiteFinJournee": 0.9 } },
+    { "id": "travailleur", "nom": "Travailleur", "picto": "marteau", "avantage": "Plus rapide", "revers": "Se fatigue vite, demande peu de pause", "effets": { "vitesse": 1.15, "fatigue": 1.4 } },
+    { "id": "raleur", "nom": "Râleur", "picto": "nuage", "avantage": "Qualité de rapport en hausse", "revers": "Baisse le moral des voisins", "effets": { "qualite": 1.2, "moralVoisins": -2 } },
+    { "id": "meticuleux", "nom": "Méticuleux", "picto": "loupe", "avantage": "Moins d'erreurs", "revers": "Plus lent", "effets": { "erreur": 0.5, "vitesse": 0.85 } },
+    { "id": "tchatcheur", "nom": "Tchatcheur", "picto": "bulle", "avantage": "Clients ravis, recommandations", "revers": "Risque d'approximations techniques", "effets": { "chanceDevis": 0.05, "erreur": 1.3 } },
+    { "id": "tete_en_l_air", "nom": "Tête en l'air", "picto": "ampoule", "avantage": "Idées originales", "revers": "Oublie un élément une mission sur dix", "effets": { "oubli": 0.1 } }
+  ],
+  "combinaisons": [
+    { "traits": ["raleur", "meticuleux"], "effet": "Rapports excellents mais déprime l'équipe" },
+    { "traits": ["tchatcheur", "meticuleux"], "effet": "En binôme : une valeur sûre" },
+    { "traits": ["feignant", "travailleur"], "effet": "Le travailleur devient plus tendu" }
+  ]
+}

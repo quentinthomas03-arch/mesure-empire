@@ -1,0 +1,12 @@
+{
+  "_note": "Imprévus, parades et conditions. Fiche : « Événements », « Les imprévus qui reviennent ». Réserve : pas encore actifs dans le premier livrable.",
+  "evenements": [
+    { "id": "annulation", "chapitre": 1, "nom": "Annulation de dernière minute", "effet": "Trou dans le planning, une partie facturée", "parade": "Missions de secours, conditions d'annulation", "probabilite": 0.06, "partFacturee": 0.3 },
+    { "id": "salarie_malade", "chapitre": 1, "nom": "Le salarié équipé part malade", "effet": "Une demi-journée à refaire", "parade": "Équiper un collègue, revenir", "probabilite": 0.05 },
+    { "id": "sapin", "chapitre": 1, "nom": "Le sapin de Noël", "effet": "Le salarié est réquisitionné pour monter le sapin", "parade": "Reprogrammer", "mois": 12, "probabilite": 0.3 },
+    { "id": "retard_technicien", "chapitre": 2, "nom": "Retard d'un technicien", "effet": "Mission décalée", "parade": "Remplaçant disponible", "probabilite": 0.05 },
+    { "id": "labo_retard", "chapitre": 2, "nom": "Labo en retard", "effet": "Rapport bloqué", "parade": "Prévenir le client, deuxième labo", "probabilite": 0.03 },
+    { "id": "panne_vehicule", "chapitre": 2, "nom": "Panne de véhicule", "effet": "Véhicule bloqué un ou deux jours", "parade": "Véhicule de réserve", "probabilite": 0.03 },
+    { "id": "intemperies", "chapitre": 2, "nom": "Intempéries sur les rejets", "effet": "Mission reportée", "parade": "Regarder la météo, avoir un plan B", "probabilite": 0.08 }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "_note": "Scènes à choix du chapitre 1 et leurs effets (argent, réputation, moral, drapeaux). Les drapeaux sont gardés dans la sauvegarde. Réserve : pas encore jouées dans le premier livrable.",
+  "scenes": [
+    {
+      "id": "imprevu_fonderie", "chapitre": 1, "declencheur": { "client": "fonderie_kessler", "pendant": "mission" },
+      "texte": "Le support d'épaule glisse. Plouf. La pompe plonge dans la cuve.", "gerard": "Moi, à mon époque, on attachait ça.",
+      "choix": [
+        { "id": "revenir", "texte": "Le dire et revenir", "reponse": "Lundi, 7 h. Pas 7 h 05.", "effets": { "reputation": 0.1, "jours": 1 }, "drapeau": "fonderie_honnete" },
+        { "id": "seul_salarie", "texte": "Finir avec un seul salarié", "reponse": "Ça, c'est du prestataire ! Il ne sait pas encore.", "effets": { "qualiteRapport": -1 }, "drapeau": "fonderie_rapport_fragile" },
+        { "id": "louer_jaunes", "texte": "Louer chez les Jaunes", "reponse": "Bien sûr qu'on vous dépanne. On peut faire une photo ?", "effets": { "argent": -250 }, "drapeau": "loue_chez_jaunes" }
+      ]
+    },
+    {
+      "id": "rapport_incomplet", "chapitre": 1, "declencheur": { "missionIncomplete": true },
+      "texte": "Une seule mesure. Tu vas conclure quoi ? Que Momo va bien ?",
+      "choix": [
+        { "id": "ecrire", "texte": "L'écrire et proposer un retour", "reponse": "Honnête. Payé en retard, mais honnête.", "effets": { "paiementRetardJours": 15, "reputationPlusTard": 1 }, "drapeau": "rapport_honnete" },
+        { "id": "conclure", "texte": "Conclure pour tout l'atelier", "reponse": "Joli rapport. Il tiendra jusqu'au premier qui le lit.", "effets": { "reputationPlusTard": -2 }, "drapeau": "rapport_incomplet_conclu" },
+        { "id": "reprogrammer", "texte": "Reprogrammer avant d'envoyer", "reponse": "À 9 h 40, la RH réquisitionne Kevin pour le sapin de Noël.", "effets": { "reputationPlusTard": 1 }, "drapeau": "rapport_reprogramme" }
+      ]
+    },
+    {
+      "id": "premiere_recrue", "chapitre": 1, "declencheur": { "missionsTerminees": 3 },
+      "texte": "Sonia, quatre étoiles, excellente, râleuse. Lucas, deux étoiles, travailleur, tête en l'air.", "gerard": "Moi, je prenais celui qui apportait les croissants.",
+      "choix": [
+        { "id": "sonia", "texte": "Embaucher Sonia", "effets": { "recrue": "sonia" }, "drapeau": "recrue_sonia" },
+        { "id": "lucas", "texte": "Embaucher Lucas", "effets": { "recrue": "lucas" }, "drapeau": "recrue_lucas" }
+      ]
+    },
+    {
+      "id": "guerre_des_prix", "chapitre": 1, "declencheur": { "missionsTerminees": 5 },
+      "texte": "Contrat annuel, 9 000 €. Les Jaunes me proposent 6 500.",
+      "choix": [
+        { "id": "aligner", "texte": "S'aligner", "reponse": "Vous voyez, quand vous voulez !", "effets": { "contrat": 6500 }, "drapeau": "prix_casses" },
+        { "id": "rester", "texte": "Rester à 9 000", "reponse": "Montrez-moi pourquoi.", "effets": { "contratSiEtoiles": { "etoiles": 3, "montant": 9000 } }, "drapeau": "prix_tenus" },
+        { "id": "garanti", "texte": "8 000 et délai garanti", "reponse": "Garanti ? J'ai un calendrier et de la mémoire.", "effets": { "contrat": 8000, "penaliteSiRetard": true }, "drapeau": "delai_garanti" }
+      ]
+    }
+  ]
+}

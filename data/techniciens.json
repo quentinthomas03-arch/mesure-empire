@@ -1,0 +1,12 @@
+{
+  "_note": "Prénoms, étoiles, traits. Fiche : « Les techniciens », « Scène 3 », « Scène 6 ».",
+  "joueur": { "id": "toi", "prenom": "Toi", "etoiles": 2, "traits": ["travailleur"], "modele": "character-worker", "phrase": "On y va." },
+  "recrues": [
+    { "id": "sonia", "prenom": "Sonia", "etoiles": 4, "traits": ["raleur", "meticuleux"], "traitVisible": "raleur", "modele": "character-female-b", "phrase": "Votre atelier est une honte." },
+    { "id": "lucas", "prenom": "Lucas", "etoiles": 2, "traits": ["travailleur", "tete_en_l_air"], "traitVisible": "travailleur", "modele": "character-male-c", "phrase": "J'ai oublié mes chaussures." },
+    { "id": "karim", "prenom": "Karim", "etoiles": 3, "traits": ["leve_tot", "tchatcheur"], "traitVisible": "leve_tot", "modele": "character-male-b", "phrase": "Il est 6 h, où est tout le monde ?" },
+    { "id": "jules", "prenom": "Jules", "etoiles": 1, "traits": ["ambitieux", "tete_en_l_air"], "traitVisible": "ambitieux", "modele": "character-male-a", "phrase": "C'est lequel, mon bureau ?" },
+    { "id": "gege", "prenom": "Gégé", "etoiles": 3, "traits": ["feignant", "tchatcheur"], "traitVisible": "feignant", "modele": "character-male-d", "phrase": "Je connais tous les codes de portail." }
+  ],
+  "mentor": { "id": "gerard", "prenom": "Gérard", "role": "Mentor retraité", "modele": "character-male-e", "phrase": "À mon époque…" }
+}

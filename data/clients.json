@@ -1,0 +1,69 @@
+{
+  "_note": "Tous les noms sont inventés. Fiche : « Le catalogue des clients ».",
+  "clients": [
+    {
+      "id": "fonderie_kessler", "nom": "Fonderie Kessler", "contact": "Le directeur Kessler", "type": "industrie", "metier": "vlep",
+      "agent": "silice", "prix": 2600, "priorite": "delai", "prelevements": 4, "jours": 1,
+      "caractere": "Urgent, risqué, à forte valeur",
+      "demande": "Vous avez de la place jeudi ? Non ? Trouvez-en.",
+      "besoin": "Mesure de silice cristalline sur les postes de moulage",
+      "delaiVoulu": "Avant la fin du mois",
+      "batiment": "fonderie"
+    },
+    {
+      "id": "menuiserie_dubois", "nom": "Menuiserie Dubois", "contact": "M. Dubois", "type": "petite_entreprise", "metier": "vlep",
+      "agent": "poussières de bois", "prix": 1300, "priorite": "delai", "prelevements": 3, "jours": 1,
+      "caractere": "Pressé, avant l'inspection",
+      "demande": "L'inspection repasse bientôt. Vous pouvez hier ?",
+      "besoin": "Mesure de poussières de bois avant le retour de l'inspection du travail",
+      "delaiVoulu": "Au plus vite",
+      "batiment": null
+    },
+    {
+      "id": "hopital_mirabelles", "nom": "Hôpital des Mirabelles", "contact": "La cadre de santé", "type": "hopital", "metier": "vlep",
+      "agent": "formaldéhyde", "prix": 900, "priorite": "qualite", "prelevements": 2, "jours": 1,
+      "caractere": "Lent, réunion avant la réunion",
+      "demande": "Il nous faut un devis, un bon de commande et une réunion pour préparer la réunion.",
+      "besoin": "Mesure de formaldéhyde au laboratoire d'anatomie pathologique",
+      "delaiVoulu": "Pas pressé",
+      "batiment": "hopital"
+    },
+    {
+      "id": "mairie_chaufferie", "nom": "Mairie, chaufferie", "contact": "Le maire", "type": "collectivite", "metier": "rejets",
+      "prix": 2200, "priorite": "prix", "jours": 1, "caractere": "Le maire veut la photo", "demande": "Vous pourrez faire une photo de la cheminée ? Pour le bulletin.", "batiment": "mairie"
+    },
+    {
+      "id": "atelier_peinture", "nom": "Atelier de peinture Lacroix", "contact": "Le chef d'atelier", "type": "industrie", "metier": "rejets",
+      "prix": 2800, "priorite": "qualite", "jours": 1, "caractere": "La ligne s'arrête pour le ménage", "demande": "Mesure des COV en sortie de cabine.", "batiment": null
+    },
+    {
+      "id": "incinerateur", "nom": "Incinérateur du Val", "contact": "Le responsable sécurité", "type": "industrie", "metier": "rejets",
+      "prix": 3800, "priorite": "delai", "jours": 2, "caractere": "Urgent, orage, pénalité", "demande": "C'est urgent. Et regardez vos chaussures.", "batiment": null
+    },
+    {
+      "id": "boulangerie_industrielle", "nom": "Boulangerie industrielle du Moulin", "contact": "La responsable QSE", "type": "petite_entreprise", "metier": "vlep",
+      "agent": "poussières de farine", "prix": 1100, "priorite": "prix", "prelevements": 3, "jours": 1, "caractere": "Petits devis, paie vite", "demande": "On a eu une remarque de la médecine du travail sur la farine.", "batiment": null
+    },
+    {
+      "id": "carrosserie_beaufrere", "nom": "Carrosserie du beau-frère", "contact": "Le beau-frère de M. Dubois", "type": "petite_entreprise", "metier": "vlep",
+      "agent": "solvants", "prix": 1200, "priorite": "prix", "prelevements": 3, "jours": 1, "caractere": "Recommandé par M. Dubois", "demande": "C'est Dubois qui m'envoie. Il paraît que vous êtes sérieux.", "batiment": null
+    }
+  ],
+  "ordreVille1": ["fonderie_kessler", "menuiserie_dubois", "hopital_mirabelles", "boulangerie_industrielle"],
+  "types": [
+    { "id": "petite_entreprise", "nom": "Petite entreprise", "exemples": "Boulangerie industrielle, carrosserie, imprimerie", "particularite": "Petits devis, bouche-à-oreille, paient vite" },
+    { "id": "industrie", "nom": "Industrie", "exemples": "Fonderie, chimie, agroalimentaire, plasturgie", "particularite": "Gros devis, exigeants, renouvellements annuels" },
+    { "id": "hopital", "nom": "Hôpital et santé", "exemples": "Labo d'hôpital, maternité, cliniques", "particularite": "Marchés publics, lents, très référencés" },
+    { "id": "collectivite", "nom": "Collectivité", "exemples": "Mairies, déchetteries, écoles, piscines", "particularite": "Longs délais, beaucoup de petites missions" },
+    { "id": "carriere", "nom": "Mines et carrières", "exemples": "Carrière de granulats, extraction", "particularite": "Bruit, poussières, terrain difficile, bonne marge" },
+    { "id": "grand_compte", "nom": "Grand compte", "exemples": "Groupes industriels multi-sites", "particularite": "Un seul contrat, plusieurs sites, un seul interlocuteur" }
+  ],
+  "personnalites": [
+    { "nom": "M. Dubois", "caractere": "Le menuisier pressé. Si tu le sers bien, il t'envoie son beau-frère carrossier." },
+    { "nom": "Mme Lenoir, RH", "caractere": "Annule tout, mais règle toujours la part facturée." },
+    { "nom": "Le directeur Kessler", "caractere": "Veut tout pour hier, adore les prix bas, n'oublie rien." },
+    { "nom": "Le chef d'atelier", "caractere": "« Lundi, 7 h. Pas 7 h 05. »" },
+    { "nom": "Le responsable sécurité de l'incinérateur", "caractere": "Regarde tes chaussures avant de regarder ton rapport." },
+    { "nom": "Le maire", "caractere": "Veut la photo, et un communiqué." }
+  ]
+}

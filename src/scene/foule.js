@@ -1,0 +1,57 @@
+// Foule : petits personnages qui marchent sur les trottoirs (modèles animés Kenney).
+import * as THREE from 'three';
+import * as A from './assets.js';
+
+const GILETS = ['#ff9b3d', '#ffd23f', '#2f7df6'];
+
+export class Foule {
+  constructor(moteur, ville, donnees, nombre) {
+    this.m = moteur; this.v = donnees; this.marcheurs = [];
+    this.groupe = new THREE.Group(); moteur.scene.add(this.groupe);
+    let s = 99; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const chemins = donnees.pietons.chemins.map((c) => c.map(([x, z]) => new THREE.Vector3(x, 0.15, z)));
+    const longueurs = chemins.map((c) => { let L = 0; for (let i = 1; i < c.length; i++) L += c[i].distanceTo(c[i - 1]); return L; });
+    for (let i = 0; i < nombre; i++) {
+      const nomModele = donnees.pietons.modeles[i % donnees.pietons.modeles.length];
+      const url = A.chemin('characters', nomModele);
+      if (!A.estCharge(url)) continue;
+      const { scene, animations } = A.copieAnimee(url);
+      scene.scale.setScalar(donnees.echelles.characters * (0.92 + r() * 0.16));
+      scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; } });
+      const mixer = new THREE.AnimationMixer(scene);
+      const clip = animations.find((a) => a.name === 'walk');
+      const action = mixer.clipAction(clip); action.play(); action.time = r() * clip.duration;
+      const k = Math.floor(r() * chemins.length);
+      this.groupe.add(scene);
+      this.marcheurs.push({ objet: scene, mixer, action, chemin: chemins[k], L: longueurs[k], d: r() * longueurs[k], sens: r() < 0.5 ? 1 : -1,
+        vitesse: 1.15 + r() * 0.45, decal: (r() - 0.5) * 1.4, pause: 0 });
+    }
+    this.tmp = new THREE.Vector3(); this.dir = new THREE.Vector3();
+  }
+
+  point(c, d, out, dir) {
+    let reste = d;
+    for (let i = 1; i < c.length; i++) {
+      const l = c[i].distanceTo(c[i - 1]);
+      if (reste <= l || i === c.length - 1) { const k = Math.min(1, reste / l); out.lerpVectors(c[i - 1], c[i], k); dir.subVectors(c[i], c[i - 1]).normalize(); return; }
+      reste -= l;
+    }
+  }
+
+  animer(dt) {
+    const visibles = this.m.camera;
+    for (const w of this.marcheurs) {
+      if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.action.paused = false; w.mixer.update(0); continue; }
+      w.d += w.vitesse * dt * w.sens;
+      if (w.d > w.L || w.d < 0) { w.sens *= -1; w.d = THREE.MathUtils.clamp(w.d, 0, w.L); if (Math.random() < 0.3) { w.pause = 1 + Math.random() * 3; w.action.paused = true; } }
+      this.point(w.chemin, w.d, this.tmp, this.dir);
+      if (w.sens < 0) this.dir.negate();
+      // léger décalage sur le côté pour ne pas marcher en file indienne
+      w.objet.position.set(this.tmp.x - this.dir.z * w.decal, this.tmp.y, this.tmp.z + this.dir.x * w.decal);
+      const cibleRot = Math.atan2(this.dir.x, this.dir.z);
+      let dr = cibleRot - w.objet.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
+      w.objet.rotation.y += dr * Math.min(1, dt * 8);
+      w.mixer.update(dt * w.vitesse * 0.85);
+    }
+  }
+}

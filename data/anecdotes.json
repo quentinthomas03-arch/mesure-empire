@@ -1,0 +1,26 @@
+{
+  "_note": "Carnet d'anecdotes. Une petite bulle de temps en temps, jamais plus d'une par session.",
+  "anecdotes": [
+    { "id": "nacelle_courte", "theme": "Rejets", "texte": "La nacelle louée est trop courte.", "declencheur": "premiere_mission_hauteur" },
+    { "id": "casque_agence", "theme": "Rejets", "texte": "Le chef de site cherche ton casque dans le camion. Il est encore à l'agence.", "declencheur": "epi_oublie" },
+    { "id": "orage_camion", "theme": "Rejets", "texte": "Le camion est bloqué par un orage.", "declencheur": "saison_humide" },
+    { "id": "pompe_cuve", "theme": "VLEP", "texte": "La pompe tombe dans la cuve.", "declencheur": "fonderie" },
+    { "id": "salarie_malade", "theme": "VLEP", "texte": "Le salarié équipé part malade à midi.", "declencheur": "premiere_mission_vlep" },
+    { "id": "sapin_noel", "theme": "VLEP", "texte": "Le salarié est réquisitionné pour monter le sapin de Noël.", "declencheur": "decembre" },
+    { "id": "toit_voiture", "theme": "VLEP", "texte": "Les prélèvements sont restés sur le toit de la voiture.", "declencheur": "tete_en_l_air" },
+    { "id": "bip_reunion", "theme": "VLEP", "texte": "Une pompe bipe en pleine réunion de service.", "declencheur": "hopital" },
+    { "id": "colis_labo", "theme": "Labo", "texte": "Le colis du labo est parti chez un autre client.", "declencheur": "retard_labo" },
+    { "id": "planning_labo", "theme": "Labo", "texte": "Le labo répond « c'est dans le planning ».", "declencheur": "labo" },
+    { "id": "leve_tot_gardien", "theme": "Équipe", "texte": "Le lève-tôt attend le gardien devant l'usine.", "declencheur": "leve_tot" },
+    { "id": "cafetiere_trottoir", "theme": "Bureau", "texte": "La cafetière dort sur le trottoir.", "declencheur": "bureau_sature" },
+    { "id": "jaunes_boulangerie", "theme": "Concurrents", "texte": "Le dernier rapport des Jaunes parlait d'une boulangerie.", "declencheur": "chapitre_1" },
+    { "id": "photo_cheminee", "theme": "Client", "texte": "Le directeur veut « la photo de la cheminée ».", "declencheur": "mairie" },
+    { "id": "oui_telephone", "theme": "Client", "texte": "Le client dit oui par téléphone, puis non par écrit.", "declencheur": "devis_attente" },
+    { "id": "premiere_fois", "theme": "VLEP", "texte": "Le salarié est ravi : c'est la première fois qu'on s'intéresse à son poste.", "declencheur": "premiere_mission" },
+    { "id": "machine_cafe", "theme": "Client", "texte": "Le client te présente tout l'atelier, en commençant par la machine à café.", "declencheur": "mission_vlep" },
+    { "id": "merci_sans_lire", "theme": "Client", "texte": "Le client te remercie de ta visite, sans avoir lu le rapport.", "declencheur": "fin_mission" },
+    { "id": "signe_sans_lire", "theme": "Client", "texte": "Le patron signe le devis avant de lire le prix.", "declencheur": "client_presse" },
+    { "id": "croissants", "theme": "Bureau", "texte": "Gérard apporte des croissants, personne ne sait d'où.", "declencheur": "lundi" },
+    { "id": "gps", "theme": "Régions", "texte": "Le GPS invente une route qui n'existe pas.", "declencheur": "premier_deplacement" }
+  ]
+}

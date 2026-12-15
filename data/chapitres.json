@@ -1,0 +1,16 @@
+{
+  "_note": "Fiche : « Fiches des chapitres ». Durées en semaines réelles.",
+  "chapitres": [
+    { "id": 1, "nom": "La ville", "objectif": "Les Jaunes sous 15 %", "debloque": "Recrues, deuxième métier, local", "rival": "jaunes", "gerard": "Choisis ton camp.", "duree": "1 à 2 semaines" },
+    { "id": 2, "nom": "Le département", "objectif": "10 techniciens, VLEP et rejets, première place", "debloque": "Bruit, radon, eau, aération, véhicules, cantine", "rival": "independants", "gerard": "Dix gars. Donc dix excuses.", "duree": "3 semaines" },
+    { "id": 3, "nom": "La région", "objectif": "Verts absorbés ou alliés", "debloque": "2e agence, chef d'agence, marchés publics, SSP, automatisation", "rival": "verts", "gerard": "Le Vert sourit toujours. Méfiance.", "duree": "4 semaines" },
+    { "id": 4, "nom": "La région voisine", "objectif": "25 % de la région voisine", "debloque": "Ingénieurs ICPE, solvants, ATEX, grands comptes", "rival": "rouges", "gerard": "Là, ce ne sont plus des rigolos.", "duree": "4 à 5 semaines" },
+    { "id": 5, "nom": "La France", "objectif": "Une des quatre fins", "debloque": "Vue France, contrats et marketing nationaux", "rival": "rouges", "gerard": "Moi, à mon époque, je me suis arrêté avant.", "duree": "6 semaines et plus" }
+  ],
+  "fins": [
+    { "id": "empire", "nom": "Empire", "condition": "Les Rouges absorbés", "scene": "La France devient bleue, Lucas cherche toujours un prélèvement", "heritage": "Un petit capital de départ et un métier de départ inconnu" },
+    { "id": "reference", "nom": "Référence", "condition": "Réputation 5 étoiles sans tout conquérir", "scene": "Les clients viennent seuls, la cafetière est neuve", "heritage": "Départ à 2 étoiles et un client fidèle dès le premier lundi" },
+    { "id": "alliance", "nom": "Alliance", "condition": "Les Verts alliés jusqu'au bout", "scene": "Partage de la carte, ils prennent quand même le repas", "heritage": "Les Verts amis dès le début, entraide plus tôt" },
+    { "id": "vendu", "nom": "Vendu", "condition": "Accepter l'offre des Rouges", "scene": "Un bureau sans fenêtre, puis la partie peut reprendre", "heritage": "Scénario secret : on commence chez les Rouges" }
+  ]
+}

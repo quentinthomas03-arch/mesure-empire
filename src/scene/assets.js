@@ -1,0 +1,120 @@
+// Chargement des modèles 3D (packs Kenney CC0, voir docs/CREDITS.md).
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+
+const loader = new GLTFLoader();
+const cache = new Map();
+const prets = new Map();
+let envMap = null;
+
+export function setEnvMap(tex) { envMap = tex; }
+
+// Matériaux un peu plus « mats et doux » que ceux d'origine.
+function adoucir(root) {
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    o.castShadow = true;
+    o.receiveShadow = true;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    for (const m of mats) {
+      if (!m || m.userData.adouci) continue;
+      m.userData.adouci = true;
+      if ('roughness' in m) {
+        m.roughness = m.name.includes('specular') ? 0.35 : 0.72;
+        m.metalness = 0;
+      }
+      if (m.map) { m.map.colorSpace = THREE.SRGBColorSpace; m.map.anisotropy = 4; }
+      if (envMap) { m.envMap = envMap; m.envMapIntensity = 0.55; }
+    }
+  });
+}
+
+export function chemin(pack, nom) { return `assets/models/${pack}/${nom}.glb`; }
+
+export async function charger(url) {
+  if (!cache.has(url)) {
+    cache.set(url, loader.loadAsync(url).then((g) => { adoucir(g.scene); prets.set(url, g); return g; }));
+  }
+  return cache.get(url);
+}
+
+export async function chargerTout(urls, onProgress) {
+  let n = 0;
+  await Promise.all(urls.map((u) => charger(u).then(() => onProgress && onProgress(++n / urls.length))
+    .catch((e) => { console.warn('Modèle introuvable', u, e); })));
+}
+
+// Copie d'un modèle statique (géométries et matériaux partagés).
+export function copie(url) {
+  const g = prets.get(url);
+  if (!g) throw new Error('Modèle non chargé : ' + url);
+  return g.scene.clone(true);
+}
+
+// Copie d'un modèle animé (personnages).
+export function copieAnimee(url) {
+  const g = prets.get(url);
+  return { scene: SkeletonUtils.clone(g.scene), animations: g.animations };
+}
+
+export function estCharge(url) { return prets.has(url); }
+
+// Retourne une liste {geometry, material, matrix} des maillages d'un modèle (pour l'instanciation).
+export function morceaux(url) {
+  const g = prets.get(url);
+  const res = [];
+  g.scene.updateMatrixWorld(true);
+  g.scene.traverse((o) => { if (o.isMesh) res.push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); });
+  return res;
+}
+
+const texCache = new Map();
+
+// Retexture une copie avec une fonction pixel (r,g,b) -> [r,g,b]. Les textures produites sont partagées par clé.
+export function retexturer(objet, cle, fn) {
+  objet.traverse((o) => {
+    if (!o.isMesh) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const nouv = mats.map((m) => {
+      if (!m.map || !m.map.image) return m;
+      const k = cle + '|' + m.map.uuid + '|' + m.name;
+      if (!texCache.has(k)) {
+        const img = m.map.image;
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const d = ctx.getImageData(0, 0, c.width, c.height);
+        const p = d.data;
+        for (let i = 0; i < p.length; i += 4) {
+          const r = fn(p[i], p[i + 1], p[i + 2]);
+          if (r) { p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2]; }
+        }
+        ctx.putImageData(d, 0, 0);
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace; t.flipY = m.map.flipY; t.anisotropy = 4;
+        t.magFilter = m.map.magFilter; t.minFilter = m.map.minFilter; t.wrapS = m.map.wrapS; t.wrapT = m.map.wrapT;
+        const m2 = m.clone(); m2.map = t; m2.userData.adouci = true;
+        texCache.set(k, m2);
+      }
+      return texCache.get(k);
+    });
+    o.material = Array.isArray(o.material) ? nouv : nouv[0];
+  });
+}
+
+// Fonction pixel qui remplace des couleurs de palette proches (« de ») par d'autres (« vers »), en gardant le dégradé.
+export function fonctionPalette(regles, tolerance = 26) {
+  const rs = regles.map((r) => ({ de: hex(r.de), vers: hex(r.vers) }));
+  return (R, G, B) => {
+    for (const r of rs) {
+      const d = Math.abs(R - r.de[0]) + Math.abs(G - r.de[1]) + Math.abs(B - r.de[2]);
+      if (d <= tolerance) return [clamp(R + r.vers[0] - r.de[0]), clamp(G + r.vers[1] - r.de[1]), clamp(B + r.vers[2] - r.de[2])];
+    }
+    return null;
+  };
+}
+export function hex(h) { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function clamp(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+

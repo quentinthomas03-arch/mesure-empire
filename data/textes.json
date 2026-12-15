@@ -1,0 +1,221 @@
+{
+  "_note": "Textes de l'interface et répliques de Gérard. Aucun bloc de plus de trois lignes (fiche : « Le tutoriel »).",
+  "jeu": {
+    "titre": "Mesure Empire",
+    "equipe": "Les Bleus",
+    "slogan": "Mesures & environnement"
+  },
+  "intro": {
+    "titre": "Lundi, 7 h 30",
+    "texte": "Ton agence : un bureau de 12 m², une cafetière et un carton jamais ouvert.",
+    "gerard": "Les Jaunes ont tous les clients du coin. Ils cassent les prix et bâclent les rapports. Choisis ton camp.",
+    "choixVlep": "Une voiture, deux pompes et toi. Moi, à mon époque, je n'avais qu'une pompe. Et pas de toi.",
+    "choixRejets": "Un camion, un collègue et un matériel qui coûte un bras. Ne le fais pas tomber. Le bras.",
+    "rejetsBientot": "Les rejets arrivent dans une prochaine version."
+  },
+  "gerard": {
+    "premierAppel": "Le téléphone sonne. Touche la fonderie, c'est ton premier client.",
+    "devis": "Prix bas : ils signent, mais ils s'en souviendront. Prix élevé : il faut être pressé ou célèbre.",
+    "devisAccepte": "Signé. Maintenant, il faut y aller. Avec les pompes, de préférence.",
+    "devisRefuse": "Les Jaunes l'ont eu. À mon époque, on rappelait. Le prochain viendra.",
+    "planning": "Toi, la voiture, deux pompes. Place la mission et c'est parti.",
+    "mission": "Regarde-toi partir. Moi, à mon époque, la voiture démarrait du premier coup.",
+    "labo": "Les prélèvements partent au labo. Le labo, c'est comme moi : il prend son temps.",
+    "rapport": "Les résultats sont là. Écris le rapport : vite, bien, ou très bien.",
+    "rapportEnvoye": "Rapport envoyé. Le client paie plus tard. Ce n'est pas du vol, c'est du délai.",
+    "paiement": "Il a payé ! Touche la bulle pour encaisser.",
+    "encaisse": "Pas mal, pour un lundi. Le prochain appel ne va pas tarder.",
+    "attente": "Rien d'urgent. Profites-en : un café, ça ne se boit pas tout seul.",
+    "appelSuivant": "Un nouvel appel à l'agence. Touche la bulle du téléphone."
+  },
+  "aide": {
+    "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
+    "devis": "Choisis un prix et envoie le devis.",
+    "attenteReponse": "Le client compare avec les Jaunes. Patience.",
+    "planifier": "Planifie la mission : qui, quel véhicule, quel matériel.",
+    "enMission": "La mission est en cours. Regarde la voiture et le chrono.",
+    "labo": "Le labo analyse les prélèvements.",
+    "rapport": "Écris le rapport depuis la bulle de l'agence.",
+    "redaction": "Le rapport s'écrit. Ça vient.",
+    "attentePaiement": "Le client paiera à l'échéance. Tu peux attendre le prochain appel.",
+    "encaisser": "Touche la bulle « + » sur le client pour encaisser.",
+    "rien": "Rien ne presse. Le prochain client appellera bientôt."
+  },
+  "absence": {
+    "titre": "Pendant ton absence",
+    "texte": "Tes clients ont payé.",
+    "bouton": "Récolter",
+    "rien": "Rien de neuf, la cafetière a tenu bon."
+  },
+  "boutons": {
+    "envoyerDevis": "Envoyer le devis",
+    "planifier": "Planifier",
+    "lancer": "Lancer la mission",
+    "rediger": "Rédiger",
+    "envoyer": "Envoyer au client",
+    "encaisser": "Encaisser",
+    "fermer": "Fermer",
+    "plusTard": "Plus tard"
+  },
+  "lieux": {
+    "agence": {
+      "nom": "Agence des Bleus",
+      "niveau": "Bureau de 12 m²",
+      "suivant": "Petit local"
+    },
+    "agence_jaunes": {
+      "nom": "Agence des Jaunes",
+      "texte": "Prix bas, rapports bâclés. Leur cafetière est neuve."
+    },
+    "fonderie": {
+      "nom": "Fonderie Kessler"
+    },
+    "hopital": {
+      "nom": "Hôpital des Mirabelles",
+      "bientot": "À venir : marchés publics"
+    },
+    "mairie": {
+      "nom": "Mairie",
+      "bientot": "À venir : rejets atmosphériques"
+    },
+    "carriere": {
+      "nom": "Carrière du Ried",
+      "bientot": "À venir : bruit et poussières"
+    }
+  },
+  "ui": {
+    "rail": {
+      "missions": "Missions",
+      "evenement": "Événement",
+      "stats": "Stats",
+      "perso": "Équipe",
+      "batiment": "Agence",
+      "carte": "Régions"
+    },
+    "parMinute": "/min",
+    "reputation": "Réputation",
+    "etapes": {
+      "appel": "Appel à prendre",
+      "reponse": "Le client réfléchit",
+      "aPlanifier": "À planifier",
+      "mission": "Mesures sur site",
+      "labo": "Au laboratoire",
+      "rapport": "Rapport à écrire",
+      "redaction": "Rapport en cours",
+      "attentePaiement": "Paiement attendu",
+      "aEncaisser": "À encaisser",
+      "fini": "Terminé",
+      "perdu": "Perdu"
+    },
+    "action": {
+      "appel": "Répondre à l’appel",
+      "aPlanifier": "Planifier la mission",
+      "rapport": "Écrire le rapport",
+      "aEncaisser": "Encaisser",
+      "rien": "Que faire ?",
+      "attendre": "Que faire ?"
+    },
+    "bulles": {
+      "appel": "Appel !",
+      "rapport": "Rapport",
+      "aPlanifier": "Planifier"
+    },
+    "devis": {
+      "titre": "Nouveau devis",
+      "besoin": "Besoin",
+      "delaiVoulu": "Délai voulu",
+      "chance": "Chance de signer",
+      "chances": [
+        "Faible",
+        "Moyenne",
+        "Bonne",
+        "Très bonne"
+      ],
+      "prix": "Prix"
+    },
+    "planning": {
+      "titre": "Planifier la mission",
+      "qui": "Qui",
+      "vehicule": "Véhicule",
+      "materiel": "Matériel",
+      "couts": "Frais",
+      "voiture": "Voiture de service",
+      "pompes": "pompes",
+      "repas": "Repas et route",
+      "labo": "Labo (après la mission)",
+      "occupe": "Tu es déjà en mission.",
+      "manquePompes": "Il faut deux pompes."
+    },
+    "rapport": {
+      "titre": "Écrire le rapport",
+      "duree": "s"
+    },
+    "agence": {
+      "niveau": "Niveau",
+      "revenu": "Revenu",
+      "ameliorations": "Améliorations",
+      "pompe": "Pompe supplémentaire",
+      "pompeTexte": "Une pompe de plus dans le placard.",
+      "acheter": "Acheter",
+      "planningAuto": "Planning automatique",
+      "planningAutoTexte": "Lance seul les missions signées.",
+      "technicien": "Technicien",
+      "dispo": "Disponible",
+      "enMission": "En mission",
+      "max": "Max",
+      "pompes": "Pompes"
+    },
+    "jaunes": {
+      "titre": "Agence des Jaunes"
+    },
+    "bientot": "Bientôt",
+    "stats": {
+      "titre": "Statistiques",
+      "chiffre": "Chiffre d’affaires",
+      "depenses": "Dépenses",
+      "missions": "Missions",
+      "devis": "Devis signés",
+      "reputation": "Réputation"
+    },
+    "missions": {
+      "titre": "Missions",
+      "vide": "Aucune mission en cours. Le téléphone va sonner."
+    },
+    "evenement": {
+      "titre": "Événement",
+      "aucun": "Aucun événement pour l’instant.",
+      "anecdote": "Anecdote"
+    },
+    "equipe": {
+      "titre": "Équipe",
+      "mentor": "Mentor"
+    },
+    "regions": {
+      "titre": "Ton empire",
+      "depart": "Ta région",
+      "verrou": "À conquérir"
+    },
+    "reglages": {
+      "titre": "Réglages",
+      "difficulte": "Difficulté",
+      "qualite": "Qualité graphique",
+      "qualites": {
+        "haute": "Haute",
+        "moyenne": "Moyenne",
+        "economie": "Économie de batterie"
+      },
+      "bug": "Signaler un bug",
+      "bugCopie": "Rapport copié. Colle-le dans un message.",
+      "version": "Version",
+      "rapide": "Mode rapide",
+      "rapideOn": "Mode rapide activé (×30).",
+      "rapideOff": "Mode rapide désactivé.",
+      "recommencer": "Recommencer la partie",
+      "recommencerConfirme": "Toute la partie sera effacée. Recommencer ?"
+    },
+    "absence": {
+      "parti": "Tu es parti"
+    },
+    "fermer": "Fermer"
+  }
+}

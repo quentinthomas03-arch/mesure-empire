@@ -1,0 +1,6 @@
+# Fiche de conception : document de travail, non publié
+*.pdf
+node_modules/
+.DS_Store
+Thumbs.db
+.claude/
