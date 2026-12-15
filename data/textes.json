@@ -8,7 +8,7 @@
   "intro": {
     "titre": "Lundi, 7 h 30",
     "texte": "Ton agence : un bureau de 12 m², une cafetière et un carton jamais ouvert.",
-    "gerard": "Les Jaunes ont tous les clients du coin. Ils cassent les prix et bâclent les rapports. Choisis ton camp.",
+    "gerard": "Les Jaunes ont tous les clients du coin. Ils cassent les prix et bâclent les rapports. À nous de jouer.",
     "choixVlep": "Une voiture, deux pompes et toi. Moi, à mon époque, je n'avais qu'une pompe. Et pas de toi.",
     "choixRejets": "Un camion, un collègue et un matériel qui coûte un bras. Ne le fais pas tomber. Le bras.",
     "rejetsBientot": "Les rejets arrivent dans une prochaine version."
@@ -19,7 +19,7 @@
     "devisAccepte": "Signé. Maintenant, il faut y aller. Avec les pompes, de préférence.",
     "devisRefuse": "Les Jaunes l'ont eu. À mon époque, on rappelait. Le prochain viendra.",
     "planning": "Toi, la voiture, deux pompes. Place la mission et c'est parti.",
-    "mission": "Regarde-toi partir. Sur place, touche la fonderie pour poser les pompes plus vite.",
+    "mission": "Regarde-toi partir. Sur place, touche le site pour poser les pompes plus vite.",
     "labo": "Les prélèvements partent au labo. Le labo, c'est comme moi : il prend son temps.",
     "rapport": "Les résultats sont là. Écris le rapport : vite, bien, ou très bien.",
     "rapportEnvoye": "Rapport envoyé. Le client paie plus tard. Ce n'est pas du vol, c'est du délai.",
@@ -27,8 +27,8 @@
     "encaisse": "Pas mal, pour un lundi. Le prochain appel ne va pas tarder.",
     "attente": "Rien d'urgent. Profites-en : un café, ça ne se boit pas tout seul.",
     "appelSuivant": "Un nouvel appel à l'agence. Touche la bulle du téléphone.",
-    "depart": "Bienvenue chez {nom}. Le téléphone va sonner : garde un œil sur la fonderie.",
-    "pose": "Va poser les pompes toi-même : touche la fonderie et appuie sur « Poser ». Ça va plus vite.",
+    "depart": "Bienvenue chez {nom}. Le téléphone va sonner : garde un œil sur les bulles.",
+    "pose": "Va poser les pompes toi-même : touche le site et appuie sur « Poser ». Ça va plus vite.",
     "attenteLabo": "Pendant que le labo travaille, passe à l’agence : il y a toujours un petit boulot.",
     "tache": "C’est fait. Touche la bulle au-dessus de l’agence pour en profiter.",
     "caisse": "Les petits conseils au téléphone rapportent aussi. Touche la bulle de l’agence pour récolter.",
@@ -44,7 +44,12 @@
     "jaunesPrennent": "Les Jaunes ont pris {clients}. Ils grossissent avec ce qu’on leur laisse.",
     "plusTard": "Tu te souviens ? {texte}",
     "demenagement": "Nouveaux murs. Le carton jamais ouvert a suivi, évidemment.",
-    "contestation": "{client} conteste le rapport. Il paiera, mais plus tard, et il le racontera."
+    "contestation": "{client} conteste le rapport. Il paiera, mais plus tard, et il le racontera.",
+    "missionRejets": "Regarde-toi partir. Sur place, touche le site pour brancher les lignes plus vite.",
+    "poseRejets": "Va brancher les lignes toi-même : touche le site et appuie sur « Brancher ». Ça va plus vite.",
+    "planningRejets": "Toi, Bastien, le camion et le kit. Place la mission et c'est parti.",
+    "devisAccepteRejets": "Signé. Maintenant, il faut y aller. Avec le kit, de préférence.",
+    "chargesRejets": "Loyer, camion et salaires : {n} € par jour. La vie d’entreprise."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -92,16 +97,25 @@
       "nom": "Fonderie Kessler"
     },
     "hopital": {
-      "nom": "Hôpital des Mirabelles",
-      "bientot": "À venir : marchés publics"
+      "nom": "Hôpital des Mirabelles"
     },
     "mairie": {
-      "nom": "Mairie",
-      "bientot": "À venir : rejets atmosphériques"
+      "nom": "Mairie"
     },
-    "carriere": {
-      "nom": "Carrière du Ried",
-      "bientot": "À venir : bruit et poussières"
+    "ferme1": {
+      "nom": "Menuiserie Dubois"
+    },
+    "commerce1": {
+      "nom": "Boulangerie industrielle"
+    },
+    "immeuble1": {
+      "nom": "Carrosserie Beaufrère"
+    },
+    "immeuble2": {
+      "nom": "Atelier de peinture Lacroix"
+    },
+    "incinerateur": {
+      "nom": "Incinérateur du Val"
     }
   },
   "ui": {

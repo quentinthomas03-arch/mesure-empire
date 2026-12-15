@@ -33,7 +33,7 @@
       "demande": "L'inspection repasse bientôt. Vous pouvez hier ?",
       "besoin": "Mesure de poussières de bois avant le retour de l'inspection du travail",
       "delaiVoulu": "Au plus vite",
-      "batiment": null
+      "batiment": "ferme1"
     },
     {
       "id": "hopital_mirabelles",
@@ -79,7 +79,7 @@
       "jours": 1,
       "caractere": "La ligne s'arrête pour le ménage",
       "demande": "Mesure des COV en sortie de cabine.",
-      "batiment": null,
+      "batiment": "immeuble2",
       "prelevements": 2,
       "besoin": "Mesure des COV en sortie de cabine.",
       "delaiVoulu": "Quand ce sera bien fait"
@@ -95,7 +95,7 @@
       "jours": 2,
       "caractere": "Urgent, orage, pénalité",
       "demande": "C'est urgent. Et regardez vos chaussures.",
-      "batiment": null,
+      "batiment": "incinerateur",
       "prelevements": 2,
       "besoin": "C'est urgent. Et regardez vos chaussures.",
       "delaiVoulu": "Au plus vite"
@@ -113,7 +113,7 @@
       "jours": 1,
       "caractere": "Petits devis, paie vite",
       "demande": "On a eu une remarque de la médecine du travail sur la farine.",
-      "batiment": null,
+      "batiment": "commerce1",
       "besoin": "On a eu une remarque de la médecine du travail sur la farine.",
       "delaiVoulu": "Pas pressé"
     },
@@ -130,7 +130,7 @@
       "jours": 1,
       "caractere": "Recommandé par M. Dubois",
       "demande": "C'est Dubois qui m'envoie. Il paraît que vous êtes sérieux.",
-      "batiment": null,
+      "batiment": "immeuble1",
       "besoin": "C'est Dubois qui m'envoie. Il paraît que vous êtes sérieux.",
       "delaiVoulu": "Pas pressé"
     }

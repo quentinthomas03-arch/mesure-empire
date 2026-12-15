@@ -73,7 +73,7 @@ export class Interface {
     this.bouton.onclick = () => this.actionPrincipale();
     this.voile.onclick = () => this.fermerFeuille();
     this.gerard.onclick = () => this.gerard.classList.add('cache');
-    const j = this.jeu, G = this.T.gerard;
+    const j = this.jeu, G = new Proxy(this.T.gerard, { get: (o, k) => (j.e.metier === 'rejets' && o[k + 'Rejets']) || o[k] }); // réplique propre aux rejets si elle existe
     const peupler = () => this.interieur && this.interieur.peupler();
     j.on('appel', () => { this.direGerard(j.tutoriel ? G.premierAppel : G.appelSuivant); this.majBulles(); });
     j.on('devisEnvoye', () => this.direGerard(this.T.aide.attenteReponse, 4));

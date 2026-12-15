@@ -414,7 +414,9 @@
       "x": -36,
       "z": -3,
       "rot": 0,
-      "echelle": 8
+      "echelle": 8,
+      "enseigne": "CARROSSERIE",
+      "interactif": true
     },
     {
       "id": "immeuble2",
@@ -422,7 +424,9 @@
       "x": -26,
       "z": -3,
       "rot": 0,
-      "echelle": 8
+      "echelle": 8,
+      "enseigne": "PEINTURE",
+      "interactif": true
     },
     {
       "id": "commerce1",
@@ -430,7 +434,9 @@
       "x": -2,
       "z": 16,
       "rot": 180,
-      "echelle": 7.5
+      "echelle": 7.5,
+      "enseigne": "BOULANGERIE",
+      "interactif": true
     },
     {
       "id": "ferme1",
@@ -438,7 +444,9 @@
       "x": 38,
       "z": 22,
       "rot": 90,
-      "echelle": 7
+      "echelle": 7,
+      "enseigne": "MENUISERIE",
+      "interactif": true
     },
     {
       "id": "ferme2",
@@ -463,37 +471,64 @@
       "z": -36,
       "rot": 0,
       "echelle": 6.5
-    }
-  ],
-  "parcelles": [
+    },
     {
       "id": "hopital",
-      "nom": "Hôpital des Mirabelles",
+      "modele": "commercial/building-h",
       "x": -22,
       "z": -24,
-      "l": 20,
-      "p": 15,
-      "texte": "Bientôt"
+      "rot": 0,
+      "echelle": 9,
+      "interactif": true,
+      "enseigne": "HÔPITAL",
+      "_note": "Client du premier lundi : un vrai bâtiment, plus une parcelle « Bientôt »."
     },
     {
       "id": "mairie",
-      "nom": "Mairie",
+      "modele": "commercial/building-f",
       "x": -38,
       "z": 16,
-      "l": 11,
-      "p": 9,
-      "texte": "Bientôt"
+      "rot": 90,
+      "echelle": 7.5,
+      "interactif": true,
+      "enseigne": "MAIRIE",
+      "fumee": [
+        [
+          2,
+          9,
+          0
+        ]
+      ],
+      "fumeeTeinte": "#d9d9d9"
     },
     {
-      "id": "carriere",
-      "nom": "Carrière du Ried",
+      "id": "incinerateur",
+      "modele": "industrial/building-f",
       "x": 40,
-      "z": -20,
-      "l": 11,
-      "p": 20,
-      "texte": "Bientôt"
+      "z": -22,
+      "rot": -90,
+      "echelle": 8,
+      "interactif": true,
+      "enseigne": "INCINÉRATEUR",
+      "fumee": [
+        [
+          0,
+          12,
+          4
+        ]
+      ],
+      "fumeeTeinte": "#cfcfcf"
+    },
+    {
+      "id": "incinerateur_cheminee",
+      "modele": "industrial/chimney-medium",
+      "x": 41,
+      "z": -13,
+      "rot": 0,
+      "echelle": 7
     }
   ],
+  "parcelles": [],
   "vehiculesGares": [
     {
       "lot": "parking_bleus",

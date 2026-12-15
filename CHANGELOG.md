@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.6.1 — chaque client a son lieu
+
+- Hôpital et mairie construits (ce n'étaient que des parcelles « Bientôt »), incinérateur ajouté ; menuiserie, boulangerie, carrosserie et atelier de peinture ont leur bâtiment avec enseigne. Plus aucune mission ne s'affiche au-dessus de ta propre agence.
+- Répliques de Gérard cohérentes avec le métier (rejets : camion, kit, « brancher ») et plus de « Choisis ton camp » après le choix.
+
 ## 0.6.0 — l'agence grandit, rapports contestés, réputation plus lente
 
 - Local de l'agence (fiche : « L'agence grandit ») : bureau de 12 m² (4 places), petit local avec garage (7 places, 4 000 €, une voiture de plus), agence de 3 pièces (10 places, 12 000 €, une voiture et deux pompes de plus). Chaque étape se voit dans la ville : l'annexe, puis le garage.
