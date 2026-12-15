@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.9.1",
+      "points": [
+        "Les cases, interrupteurs et bulles répondent du premier coup sur téléphone.",
+        "Toute la ligne d’une option se touche, pas seulement le petit bouton."
+      ]
+    },
+    {
       "version": "0.9.0",
       "points": [
         "Appels d’offres : un client met plusieurs missions en concurrence. Choisis ton prix, soigne ton mémoire technique, et vois le classement à l’ouverture des plis.",

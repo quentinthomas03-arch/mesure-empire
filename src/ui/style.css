@@ -331,3 +331,10 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 .classement-ao th { font-size: 11px; color: #5b6780; text-align: right; padding: 2px 4px; } .classement-ao td { padding: 7px 4px; text-align: right; border-top: 1px solid #e3e7ef; font-weight: 700; color: #1d2b4f; }
 .classement-ao td:nth-child(2) { text-align: left; } .classement-ao td:first-child { text-align: left; color: #5b6780; width: 16px; }
 .classement-ao tr.nous td { background: #e8f0ff; } .classement-ao .pt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+
+/* Lignes à cocher : toute la ligne se touche, cibles d'au moins 44 px */
+.ligne-inter, .case-ao { cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 44px; }
+.ligne-inter:active, .case-ao:active { background: #eef3fb; }
+.case-ao input { width: 26px; height: 26px; }
+button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.bulle::before { content: ""; position: absolute; inset: -8px -8px -16px -8px; border-radius: 30px; } /* zone de toucher élargie, pointe comprise */

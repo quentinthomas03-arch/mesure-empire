@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.9.1 — touchers fiables
+
+- Tant qu'un doigt est posé, l'interface ne redessine plus rien sous lui (sur iPhone, un élément modifié pendant le toucher annulait le clic : cases, interrupteurs, bulles).
+- Bulles : l'action part au relâchement du doigt ; zone de toucher élargie, pointe comprise.
+- Planning automatique : toute la ligne se touche ; cases à cocher plus grandes.
+
 ## 0.9.0 — appels d'offres et riposte des Jaunes
 
 - Appels d'offres (data/appelsOffres.json) après 6 missions, environ toutes les 8 à 13 min : un lot de 2 à 4 missions chez un client, trois niveaux de prix, mémoire technique en option (400 €), note technique sur 100 (réputation, étalonnage, audit COFRAC, étoiles moyennes de l'équipe). Score = moitié prix, moitié technique, face aux Jaunes, Verts et Rouges.

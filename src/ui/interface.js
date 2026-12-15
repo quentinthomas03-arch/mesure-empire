@@ -17,6 +17,7 @@ const remplacerDoux = (el, html) => {
       for (const at of [...x.attributes]) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
       for (const at of [...y.attributes]) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
       if (x.disabled !== y.disabled) x.disabled = y.disabled;
+      if (x.nodeName === 'INPUT' && x.checked !== y.hasAttribute('checked')) x.checked = y.hasAttribute('checked');
       accorder(x, y);
     }
   };
@@ -36,6 +37,7 @@ export class Interface {
     this.racine = document.getElementById('ui'); this.ancres = document.getElementById('ancres');
     this.bulles = new Map(); this.tapsVersion = 0; this.depuisMaj = 0;
     this.construire();
+    this.suivreDoigt();
     this.brancher();
     this.majHaut(true);
   }
@@ -298,7 +300,10 @@ export class Interface {
       let b = this.bulles.get(cle);
       if (!b) {
         b = { el: h('button', 'bulle'), cle };
-        b.el.onclick = (ev) => { ev.stopPropagation(); if (b.actif) this.toucherBulle(b); };
+        let posee = 0;
+        b.el.onpointerdown = (ev) => { ev.stopPropagation(); posee = performance.now(); };
+        b.el.onpointerup = (ev) => { ev.stopPropagation(); if (posee && performance.now() - posee < 800 && b.actif) { posee = 0; this.toucherBulle(b); } };
+        b.el.onclick = (ev) => { ev.stopPropagation(); if (posee && b.actif) { posee = 0; this.toucherBulle(b); } };
         this.ancres.appendChild(b.el); this.bulles.set(cle, b);
         b.el.classList.add('nait');
       }
@@ -386,11 +391,22 @@ export class Interface {
   }
 
   // Appelé à chaque image : place les bulles sur l'écran et anime les anneaux de progression.
+  // Doigt posé : l'écran ne bouge plus sous lui jusqu'au relâchement (sécurité : 1,5 s au plus).
+  suivreDoigt() {
+    const bas = (e) => { if (e.isPrimary !== false) { this.doigtPose = performance.now(); } };
+    const haut = () => { this.doigtPose = 0; };
+    addEventListener('pointerdown', bas, true);
+    addEventListener('pointerup', () => setTimeout(haut, 60), true);
+    addEventListener('pointercancel', haut, true);
+  }
+  doigtSurEcran() { return this.doigtPose && performance.now() - this.doigtPose < 1500; }
+
   animer(dt = 0.016) {
     this.majHaut(false);
     this.majDoigt();
     this.majLoupe();
-    if ((this.depuisMaj += dt) > 0.4) { this.depuisMaj = 0; this.majBulles(); }
+    const fige = this.doigtSurEcran();
+    if ((this.depuisMaj += dt) > 0.4 && !fige) { this.depuisMaj = 0; this.majBulles(); }
     const t = this.jeu.e.t;
     for (const b of this.bulles.values()) {
       const p = this.moteur.versEcran(b.pos);
@@ -411,7 +427,7 @@ export class Interface {
       this.parole.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
     }
     this.majBoost();
-    if (this.feuilleMaj) this.feuilleMaj();
+    if (this.feuilleMaj && !fige) this.feuilleMaj();
   }
 
   // Bouton doré : prêt, actif (anneau qui se vide) ou en recharge (grisé avec minutes).
@@ -871,7 +887,7 @@ export class Interface {
         html += `<div class="rangee">${this.img(id === 'pompe' ? 'labo' : 'voiture', 'mini')}<div class="large"><b>${esc(E.nom)}</b><small>${U.tuAs} ${a}</small><small>${esc(E.texte)}</small></div>
           ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-ach="${id}">${U.confirmer} · ${nb(E.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-ach="${id}" ${e.argent < E.prix ? 'disabled' : ''}>${nb(E.prix)} €</button>`}</div>`;
       }
-      html += `<div class="rangee">${this.img('missions', 'mini')}<div><b>${U.planningAuto}</b><small>${U.planningAutoTexte}</small></div><label class="inter"><input type="checkbox" ${e.drapeaux.planningAuto ? 'checked' : ''}><i></i></label></div>`;
+      html += `<label class="rangee ligne-inter">${this.img('missions', 'mini')}<div class="large"><b>${U.planningAuto}</b><small>${U.planningAutoTexte}</small></div><span class="inter"><input type="checkbox" ${e.drapeaux.planningAuto ? 'checked' : ''}><i></i></span></label>`;
       return html;
     };
     let derniere = '';
@@ -896,7 +912,7 @@ export class Interface {
       on('[data-local]', () => { confirme = 'local'; });
       on('[data-oui-local]', () => { j.demenager(); confirme = null; });
       on('[data-piece]', (b) => { if (j.ameliorerPiece(b.dataset.piece)) this.confettis(b); });
-      const inter = corps.querySelector('.inter input'); if (inter) inter.onchange = (ev) => { e.drapeaux.planningAuto = ev.target.checked; };
+      const inter = corps.querySelector('.inter input'); if (inter) inter.onchange = (ev) => { e.drapeaux.planningAuto = ev.target.checked; maj(true); };
     };
     maj();
     const nom = e.nomEntreprise ? `${e.nomEntreprise}` : L.nom;
