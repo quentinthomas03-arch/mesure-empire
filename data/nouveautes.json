@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.12.1",
+      "points": [
+        "Nouveau logo : sur l’écran de chargement et sur l’icône de l’écran d’accueil."
+      ]
+    },
+    {
       "version": "0.12.0",
       "points": [
         "Planning de l’équipe (Missions → Planning) : une ligne par technicien, sa mission en cours et sa file d’attente sur les 8 prochaines minutes.",

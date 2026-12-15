@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.12.1 — logo
+
+- Logo fourni par Quentin : écran de chargement (assets/logo.webp, 640 px, 71 Ko, préchargé) et icônes 180/192/512 (recadrées pour ôter les bords irréguliers, allégées).
+
 ## 0.12.0 — planning de l'équipe
 
 - Feuille Missions : bascule Liste / Planning (hors tutoriel). Une piste par technicien (mission en cours, file, formation) sur 8 min, couleur du secteur, forme et fatigue.

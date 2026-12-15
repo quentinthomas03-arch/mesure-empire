@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Mesure Empire">
   <title>Mesure Empire</title>
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="assets/logo.webp" as="image">
   <link rel="apple-touch-icon" href="icons/icon-180.png">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="src/ui/style.css">
@@ -23,8 +24,7 @@
   <div id="ui"></div>
   <div id="chargement">
     <div class="chargement-carte">
-      <div class="chargement-logo">M</div>
-      <div class="chargement-titre">Mesure Empire</div>
+      <img class="chargement-logo" src="assets/logo.webp" alt="Mesure Empire" width="230" height="230" fetchpriority="high">
       <div class="chargement-barre"><div id="chargement-progres"></div></div>
       <div class="chargement-texte" id="chargement-texte">Gérard prépare le café…</div>
     </div>
