@@ -192,7 +192,7 @@ test('rapport incomplet : scène, puis paiement retardé si honnête', () => {
   const jeu = finTuto();
   const a = { id: 'i', client: 'menuiserie_dubois', etape: 'rapport', prix: 1300, incomplet: true }; jeu.e.affaires.push(a);
   jeu.tick(0.1); egal(jeu.e.scene && jeu.e.scene.id, 'rapport_incomplet');
-  jeu.choisir('ecrire'); jeu.rediger('i', 'express'); avancer(jeu, 10.5);
+  jeu.choisir('ecrire'); jeu.hasard = () => 0.99; jeu.rediger('i', 'express'); avancer(jeu, 10.5);
   egal(a.etape, 'attentePaiement'); egal(Math.round(a.duree), 120 * 2, 'paiement deux fois plus long :');
   egal(jeu.e.plusTard.length, 1, 'conséquence plus tard');
 });
@@ -214,8 +214,8 @@ test('deuxième métier : pas de bouton « se lancer » sans argent', () => {
 
 test('scènes 8 et 9 : équipe de trois, puis l’argent', () => {
   const jeu = finTuto(); jeu.e.argent = 20000; jeu.tick(0.1);
-  egal(jeu.e.scene.id, 'l_argent'); const p = jeu.e.pieces.atelier || 1; jeu.choisir('local');
-  egal(jeu.e.argent, 16000); egal(jeu.e.pieces.atelier, p + 1);
+  egal(jeu.e.scene.id, 'l_argent'); jeu.choisir('local');
+  egal(jeu.e.argent, 16000); egal(jeu.e.local, 'petit_local');
   jeu.embaucher('sonia', true); jeu.embaucher('lucas', true); jeu.tick(0.1);
   egal(jeu.e.scene.id, 'qui_monte'); jeu.choisir('confirme'); egal(jeu.e.scene, null);
 });
@@ -270,6 +270,30 @@ test('sapin : seulement en décembre, la mission attend', () => {
   globalThis.__moisReel = 12; jeu.tick(40); globalThis.__moisReel = 10;
   egal(jeu.e.scene && jeu.e.scene.id, 'sapin'); const fin = a.fin; jeu.choisir('aider');
   egal(a.fin - fin, 15); vrai(jeu.e.drapeaux.sapin_sauve, 'trophée sapin sauvé');
+});
+
+console.log('Local et contestation');
+test('bureau de 12 m² : 4 places, embauche bloquée, déménagement', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push(...D.scenes.scenes.map((s) => s.id)); jeu.e.argent = 50000;
+  for (const id of ['sonia', 'lucas', 'karim']) jeu.embaucher(id, true);
+  egal(jeu.placesLibres(), 0); const c = jeu.candidats()[0]; egal(jeu.embaucher(c.id), false, 'bureau plein :');
+  const v = jeu.e.vehicules; vrai(jeu.demenager()); egal(jeu.e.local, 'petit_local'); egal(jeu.e.vehicules, v + 1); egal(jeu.e.argent, 46000);
+  vrai(jeu.embaucher(c.id), 'embauche possible'); vrai(jeu.chargesParJour() > 0);
+  vrai(jeu.demenager()); egal(jeu.e.local, 'agence'); egal(jeu.demenager(), false, 'pas plus grand :');
+});
+test('bureau saturé : la scène propose de déménager', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push(...D.scenes.scenes.filter((s) => s.id !== 'bureau_sature').map((s) => s.id));
+  for (const id of ['sonia', 'lucas', 'karim']) jeu.embaucher(id, true); jeu.e.argent = 5000; jeu.tick(0.1);
+  egal(jeu.e.scene && jeu.e.scene.id, 'bureau_sature'); jeu.choisir('demenager'); egal(jeu.e.local, 'petit_local'); egal(jeu.e.argent, 1000);
+});
+test('contestation : réputation en baisse et paiement plus lent', () => {
+  const jeu = finTuto(); const rep = jeu.e.reputation = 2;
+  const a = { id: 'c', client: 'menuiserie_dubois', etape: 'redaction', prix: 1300, style: 'express', tech: 'toi', fin: jeu.e.t, duree: 1 }; jeu.e.affaires.push(a);
+  jeu.hasard = () => 0; jeu.tick(0.1); vrai(a.conteste, 'contesté'); egal(jeu.e.reputation, 1.92); egal(a.paiementFacteur, 1.5);
+});
+test('réputation : de plus en plus dure à gagner', () => {
+  const jeu = finTuto(); jeu.e.reputation = 1; const f1 = jeu.freinReputation(); jeu.e.reputation = 4.5; const f2 = jeu.freinReputation();
+  egal(f1, 1); egal(f2, 0.2);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

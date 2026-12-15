@@ -157,6 +157,7 @@ export class Interieur {
     this.m.scene.remove(this.groupe);
     for (const geo of this.geos) geo.dispose();
     for (const c of this.cache) c.visible = true;
+    if (this.ville.appliquerLocal) this.ville.appliquerLocal(); // un bâtiment pas encore construit reste caché
     this.cache = []; this.groupe = null; this.id = null; this.gens = []; this.lueurs = []; this.groupeGens = null;
   }
 

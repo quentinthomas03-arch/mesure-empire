@@ -66,6 +66,7 @@ async function demarrer() {
   ctrl.cibles = ville.cliquables;
   ui.ctrl = ctrl;
 
+  ville.appliquerLocal(jeu.e.local, D.reglages.locaux.ordre);
   if (jeu.e.scene) setTimeout(() => ui.montrerScene(), 800);
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.
   for (const a of jeu.affairesActives()) if (a.etape === 'mission') scenario.partir(a);

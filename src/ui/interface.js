@@ -98,6 +98,8 @@ export class Interface {
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
     j.on('objectif', () => {});
+    j.on('demenagement', () => { this.ville.appliquerLocal(j.e.local); this.direGerard(G.demenagement, 6); this.confettis(); this.montrerToast(j.localDef().nom + ' ✓'); if (this.interieur && this.interieur.id) this.interieur.reconstruire(); });
+    j.on('contestation', (a) => this.direGerard(remplir(G.contestation, { client: j.client(a.client).nom }), 7));
     j.on('parts', (g) => { if (g > 0.05) setTimeout(() => this.flotter(remplir(this.U.parts.gain, { n: g.toFixed(1).replace('.', ',') }), 'info'), 900); this.jauge.classList.remove('pulse'); void this.jauge.offsetWidth; this.jauge.classList.add('pulse'); });
     j.on('premierLundi', () => setTimeout(() => this.direGerard(G.premierLundi, 7), 300));
     j.on('jaunesPrennent', (liste) => setTimeout(() => this.direGerard(remplir(G.jaunesPrennent, { clients: liste.map((a) => j.client(a.client).nom).join(' et ') }), 7), 1500));
@@ -295,7 +297,7 @@ export class Interface {
       const demi = (b.largeur ||= b.el.offsetWidth || 60) / 2;
       // Plusieurs bulles au même endroit : elles s'empilent vers le haut.
       const x = Math.max(demi + 6, Math.min(innerWidth - demi - 76, p.x));
-      const y = Math.max(120 + b.decal * 54, p.y - b.decal * 54);
+      const y = Math.max(156 + b.decal * 54, p.y - b.decal * 54); // sous la jauge des parts
       b.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
       b.el.style.visibility = p.visible ? 'visible' : 'hidden';
       if (b.enCours && b.affaire && b.affaire.fin != null) {
@@ -361,6 +363,7 @@ export class Interface {
       html += '</div>';
       if (html === derniere && !force) return;
       derniere = html; corps.innerHTML = html;
+      const sous = document.querySelector('.feuille .f-sous'); if (sous) sous.textContent = `${j.localDef().nom}${e.ville ? ' · ' + e.ville : ''}`;
       corps.querySelectorAll('[data-obj]').forEach((b) => b.onclick = () => {
         const g = j.recupererObjectif(b.dataset.obj);
         if (g) { this.confettis(b); this.pluieDePieces(b, 8); this.flotter(`+${formatArgent(g)}`, 'gainvol'); this.montrerToast(U.bravo); }
@@ -643,7 +646,9 @@ export class Interface {
         const a = enMission.get(t.id);
         html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${a ? `${U.enMission} · ${esc(j.client(a.client).nom)}` : U.dispo}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}</small></div><i class="${a ? 'non' : 'ok'}">${a ? '…' : '✓'}</i></div>`;
       }
-      html += `<h4>${U.candidats}</h4>`;
+      const Lc = j.localDef(), plein = j.placesLibres() <= 0;
+      html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${Lc.places} ${U.places}</small></h4>`;
+      if (plein) html += `<p class="alerte">${U.plein}</p>`;
       const cands = j.candidats();
       if (!cands.length) html += `<p class="texte">${U.aucunCandidat}</p>`;
       const traits = this.D.traits.traits;
@@ -652,13 +657,17 @@ export class Interface {
         const sal = R.salaires.technicien[r.etoiles];
         const conf = confirme === 'emb-' + r.id;
         html += `<div class="rangee candidat">${this.img('client', 'mini')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span></b><small>${esc(trait)} · ${nb(sal)}${U.parMois}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
-          ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}">${U.embaucher}</button>`}</div>`;
+          ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}" ${plein ? 'disabled' : ''}>${U.embaucher}</button>`}</div>`;
       }
       html += `<div class="charges"><span>${U.charges}</span><b class="rouge">−${nb(j.chargesParJour())}${U.parJour}</b></div>`;
       return html;
     };
     const vueMateriel = () => {
-      let html = `<h4>${U.pieces}</h4>`;
+      const L = j.localDef(), suiv = j.localSuivant(), LS = suiv && R.locaux[suiv];
+      const confL = confirme === 'local';
+      let html = `<h4>${U.local}</h4><div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(L.nom)}</b><small>${e.equipe.length}/${L.places} ${U.places} · ${esc(L.texte)}</small>${LS ? `<small class="phrase">${U.demenager} : ${esc(LS.nom)}, ${LS.places} ${U.places}</small>` : `<small class="phrase">${U.dernierLocal}</small>`}</div>
+        ${!LS ? '' : confL ? `<div class="confirmer"><button class="b-petit" data-oui-local>${U.confirmer} · ${nb(LS.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-local ${e.argent < LS.prix ? 'disabled' : ''}>${nb(LS.prix)} €</button>`}</div>`;
+      html += `<h4>${U.pieces}</h4>`;
       for (const p of this.D.pieces.pieces) {
         const n = e.pieces[p.id] || 1, prix = j.prixPiece(p.id);
         const effet = remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) });
@@ -692,12 +701,14 @@ export class Interface {
       on('[data-ach]', (b) => { confirme = 'ach-' + b.dataset.ach; });
       on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
       on('[data-non]', () => { confirme = null; });
+      on('[data-local]', () => { confirme = 'local'; });
+      on('[data-oui-local]', () => { j.demenager(); confirme = null; });
       on('[data-piece]', (b) => { if (j.ameliorerPiece(b.dataset.piece)) this.confettis(b); });
       const inter = corps.querySelector('.inter input'); if (inter) inter.onchange = (ev) => { e.drapeaux.planningAuto = ev.target.checked; };
     };
     maj();
     const nom = e.nomEntreprise ? `${e.nomEntreprise}` : L.nom;
-    this.ouvrirFeuille({ icone: 'batiment', titre: nom, sousTitre: `${esc(L.niveau)}${e.ville ? ' · ' + esc(e.ville) : ''}`, corps, maj, garderInterieur: interieur });
+    this.ouvrirFeuille({ icone: 'batiment', titre: nom, sousTitre: `${esc(j.localDef().nom)}${e.ville ? ' · ' + esc(e.ville) : ''}`, corps, maj, garderInterieur: interieur });
   }
 
   // ---------- Missions ----------
@@ -832,7 +843,7 @@ export class Interface {
       <div class="s-tete">${this.img(a ? 'client' : 'gerard', 'mini')}<div><small>${esc(a ? U.imprevu : U.decision)}</small><div class="m-titre">${esc(s.titre)}</div></div></div>
       <p class="s-texte">${esc(remplir(s.texte, vars))}</p>
       ${s.gerard ? `<p class="s-gerard"><b>Gérard</b> « ${esc(s.gerard)} »</p>` : ''}
-      <div class="s-choix">${s.choix.filter((c) => !(c.condition && c.condition.pasDansEquipe) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(remplir(c.texte, vars))}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}</button>`).join('')}</div></div>`;
+      <div class="s-choix">${s.choix.filter((c) => !(c.condition && (c.condition.pasDansEquipe || c.condition.localEst)) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(remplir(c.texte, vars))}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}</button>`).join('')}</div></div>`;
     this.modale.classList.add('vu');
     this.modale.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
       const r = j.choisir(b.dataset.c); if (!r) return;

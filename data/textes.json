@@ -42,7 +42,9 @@
     "boostPret": "Le coup de boost est prêt : le bouton doré à droite.",
     "premierLundi": "Trois appels, une semaine. Les deux autres ne vont pas t’attendre.",
     "jaunesPrennent": "Les Jaunes ont pris {clients}. Ils grossissent avec ce qu’on leur laisse.",
-    "plusTard": "Tu te souviens ? {texte}"
+    "plusTard": "Tu te souviens ? {texte}",
+    "demenagement": "Nouveaux murs. Le carton jamais ouvert a suivi, évidemment.",
+    "contestation": "{client} conteste le rapport. Il paiera, mais plus tard, et il le racontera."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -229,7 +231,13 @@
       "pieces": "Pièces de l’agence",
       "materielTitre": "Matériel",
       "ameliorerBouton": "Améliorer",
-      "libre": "libre"
+      "libre": "libre",
+      "local": "Ton local",
+      "places": "places",
+      "demenager": "Déménager",
+      "plein": "Bureau plein : déménage pour embaucher.",
+      "confirmerDemenager": "Oui, déménager",
+      "dernierLocal": "Le plus grand local de la ville."
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
@@ -288,7 +296,8 @@
       "vehicule": "une voiture libre",
       "pompes": "deux pompes libres",
       "kit": "un kit rejets libre",
-      "techniciens2": "deux techniciens libres"
+      "techniciens2": "deux techniciens libres",
+      "places": "de la place pour embaucher"
     },
     "depart": {
       "titre": "Ton entreprise",
@@ -329,7 +338,7 @@
     },
     "scene": {
       "continuer": "Continuer",
-      "indisponible": "Pas assez d’argent",
+      "indisponible": "Pas possible pour l’instant",
       "imprevu": "Imprévu",
       "decision": "Décision"
     },

@@ -1,5 +1,5 @@
 {
-  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie.",
+  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie. Déclencheur localPlein (équipe = places du local). Effet demenager (local suivant). Condition localEst.",
   "contrat": {
     "dureeSecondes": 1800,
     "_note": "Un contrat annuel se paie en continu pendant 30 minutes réelles."
@@ -736,12 +736,12 @@
           "texte": "Local avec garage (−4 000 €)",
           "reponse": "Plus de place, un vrai garage. Le carton jamais ouvert suit le déménagement.",
           "effets": {
-            "argent": -4000,
-            "moral": 15,
-            "piece": "atelier"
+            "demenager": true,
+            "moral": 15
           },
           "condition": {
-            "argentMin": 4000
+            "argentMin": 4000,
+            "localEst": "bureau_12"
           }
         },
         {
@@ -983,6 +983,39 @@
           "reponse": "La mesure dira ce que respire un salarié qui monte des guirlandes.",
           "effets": {
             "incomplet": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "bureau_sature",
+      "declencheur": {
+        "type": "localPlein",
+        "local": "bureau_12"
+      },
+      "titre": "Bureau saturé",
+      "texte": "Quatre personnes dans 12 m². La cafetière dort sur le trottoir. Quelqu’un a rangé l’imprimante dans les toilettes.",
+      "gerard": "Moi, à mon époque, on se serrait. Et on se détestait.",
+      "choix": [
+        {
+          "id": "demenager",
+          "texte": "Déménager (−4 000 €)",
+          "reponse": "Un petit local, un garage de fortune. Le carton jamais ouvert déménage avec vous.",
+          "effets": {
+            "demenager": true,
+            "moral": 10
+          },
+          "condition": {
+            "argentMin": 4000
+          }
+        },
+        {
+          "id": "serrer",
+          "texte": "Se serrer encore un peu",
+          "reponse": "Sonia, ou quelqu’un d’autre, soupire assez fort pour que tout le monde l’entende.",
+          "effets": {
+            "moral": -10,
+            "reporter": 600
           }
         }
       ]

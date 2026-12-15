@@ -1,5 +1,5 @@
 {
-  "_note": "Plan de la première ville en 3D. Unités : mètres. x vers l'est, z vers le sud ; la caméra regarde depuis le sud-est. rot : orientation de la façade en degrés (0 = vers le sud/caméra, 90 = vers l'est).",
+  "_note": "Plan de la première ville en 3D. Unités : mètres. x vers l'est, z vers le sud ; la caméra regarde depuis le sud-est. rot : orientation de la façade en degrés (0 = vers le sud/caméra, 90 = vers l'est). local : le bâtiment n'apparaît qu'à partir de ce local (bureau_12 < petit_local < agence).",
   "taille": 96,
   "tuile": 7,
   "echelles": {
@@ -270,7 +270,19 @@
       "z": -3.2,
       "rot": 0,
       "echelle": 6.2,
-      "equipe": "bleus"
+      "equipe": "bleus",
+      "local": "petit_local"
+    },
+    {
+      "id": "garage_agence",
+      "modele": "commercial/building-a",
+      "x": -5.6,
+      "z": 1.2,
+      "rot": 0,
+      "echelle": 4.2,
+      "equipe": "bleus",
+      "local": "agence",
+      "_note": "Apparaît avec l'agence de 3 pièces."
     },
     {
       "id": "fonderie",

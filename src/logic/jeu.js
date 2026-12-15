@@ -147,6 +147,23 @@ export class Jeu {
     if (jour > e.jour) { for (let j = e.jour; j < jour; j++) this.prelever(); e.jour = jour; }
   }
 
+  // Plus la réputation est haute, plus elle est dure à gagner.
+  freinReputation() { return Math.max(this.R.reputationGain.plancher, (5 - this.e.reputation) / 4); }
+
+  // ---------- Local (fiche : « L'agence grandit ») ----------
+  localDef(id = this.e.local) { return this.R.locaux[id] || this.R.locaux.bureau_12; }
+  localSuivant() { const o = this.R.locaux.ordre; const i = o.indexOf(this.e.local); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; }
+  placesLibres() { return this.localDef().places - this.e.equipe.length; }
+  demenager(gratuit = false) {
+    const id = this.localSuivant(); if (!id) return false;
+    const L = this.localDef(id);
+    if (!gratuit) { if (this.e.argent < L.prix) return false; this.depenser(L.prix, L.nom); }
+    this.e.local = id;
+    this.e.vehicules += L.vehicules || 0; this.e.pompes += L.pompes || 0;
+    this.emettre('demenagement', id);
+    return true;
+  }
+
   chargesParJour() {
     const C = this.R.couts, n = this.R.charges.joursParMois;
     const loyer = C.loyerMensuel[this.e.local] || 0;
@@ -289,7 +306,7 @@ export class Jeu {
     const P = this.R.mission.pose;
     a.poses++; this.e.stats.poses++; a.prochainePose = this.e.t + P.intervalleSecondes;
     a.fin = Math.max(this.e.t + 0.5, a.fin - a.duree * P.gainTempsParPose);
-    this.e.reputation = Math.min(5, this.e.reputation + P.bonusReputationParPose);
+    this.e.reputation = Math.min(5, Math.round((this.e.reputation + P.bonusReputationParPose * this.freinReputation()) * 1000) / 1000);
     this.emettre('pose', a);
     return true;
   }
@@ -314,10 +331,19 @@ export class Jeu {
   rapportEnvoye(a) {
     const s = this.R.rapport.styles.find((x) => x.id === a.style);
     const tech = this.e.equipe.find((t) => t.id === a.tech) || this.e.equipe[0];
-    const gain = s.reputation + this.R.etoiles[tech.etoiles].reputationParMission;
-    this.e.reputation = Math.min(5, Math.round((this.e.reputation + gain) * 100) / 100);
+    // Contestation : le style, le technicien et une mesure incomplète font le risque (jamais au premier client).
+    const K = this.R.rapport.contestation;
+    const risque = this.tutoriel ? 0 : s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0);
+    let gain;
+    if (this.hasard() < risque) {
+      a.conteste = true; gain = K.reputation; a.paiementFacteur = (a.paiementFacteur || 1) * K.paiementFacteur;
+    } else {
+      gain = (s.reputation + this.R.etoiles[tech.etoiles].reputationParMission) * this.freinReputation();
+    }
+    this.e.reputation = Math.max(0, Math.min(5, Math.round((this.e.reputation + gain) * 100) / 100));
     a.etape = 'attentePaiement'; a.duree = R.delaiPaiementSecondes(this.R, this.client(a.client), this.tutoriel) * (a.paiementFacteur || 1); a.fin = this.e.t + a.duree;
     this.emettre('rapportEnvoye', { affaire: a, reputation: gain });
+    if (a.conteste) this.emettre('contestation', a);
   }
 
   paiementRecu(a) {
@@ -394,6 +420,7 @@ export class Jeu {
   embaucher(id, horsListe = false) {
     const r = (horsListe ? this.D.techniciens.recrues : this.candidats()).find((x) => x.id === id);
     if (!r || this.e.equipe.some((t) => t.id === id)) return false;
+    if (!horsListe && this.placesLibres() <= 0) return false; // les scènes de l'histoire passent outre (on se serre)
     this.e.equipe.push({ id: r.id, prenom: r.prenom, etoiles: r.etoiles, traits: r.traits, traitVisible: r.traitVisible, modele: r.modele, phrase: r.phrase });
     this.emettre('embauche', r);
     return true;
@@ -430,6 +457,7 @@ export class Jeu {
         a.imprevu = true;
       }
       else if (d.type === 'parts') { if (!e.parts || e.parts[d.camp] == null || e.parts[d.camp] >= d.max || e.drapeaux[d.camp + '_absorbes']) continue; }
+      else if (d.type === 'localPlein') { if (e.local !== d.local || this.placesLibres() > 0 || this.tutoriel) continue; }
       else if (d.type === 'drapeau') { if (!e.drapeaux[d.drapeau]) continue; }
       else if (d.type === 'equipe') { if (e.equipe.length < d.n || this.enMission().length) continue; }
       else if (d.type === 'argent') { if (e.argent < d.min) continue; }
@@ -447,6 +475,7 @@ export class Jeu {
     const k = c.condition || {};
     if (k.argentMin && this.e.argent < k.argentMin) return false;
     if (k.pasDansEquipe && this.e.equipe.some((t) => t.id === k.pasDansEquipe)) return false;
+    if (k.localEst && this.e.local !== k.localEst) return false;
     return true;
   }
   choisir(choixId) {
@@ -480,6 +509,7 @@ export class Jeu {
     if (f.plusTard) { const p = f.plusTard; e.plusTard.push({ t: e.t + p.apres, texte: p.texte, effets: { chance: p.chance, reputation: p.reputation, argent: p.argent, ...(p.effets || {}) } }); }
     if (f.reporter && this._sceneChoisie) { const id = this._sceneChoisie; e.scenesVues = e.scenesVues.filter((x) => x !== id); e.scenesReport[id] = e.t + f.reporter; }
     if (f.absorber) this.absorber(f.absorber);
+    if (f.demenager) this.demenager();
     if (a && f.annuler) {
       a.etape = 'perdu'; a.annulee = true;
       const g = Math.round(a.prix * f.annuler.facture / 10) * 10;

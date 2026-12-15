@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.6.0 — l'agence grandit, rapports contestés, réputation plus lente
+
+- Local de l'agence (fiche : « L'agence grandit ») : bureau de 12 m² (4 places), petit local avec garage (7 places, 4 000 €, une voiture de plus), agence de 3 pièces (10 places, 12 000 €, une voiture et deux pompes de plus). Chaque étape se voit dans la ville : l'annexe, puis le garage.
+- Bureau plein : on ne peut plus embaucher ; une scène « Bureau saturé » propose de déménager. Le choix « Local avec garage » de la scène « L'argent » fait déménager pour de vrai.
+- Déménager depuis l'onglet « Améliorer » (« Ton local »), confirmé en deux touchers.
+- Rapports contestés : le style du rapport, les étoiles du technicien et une mesure incomplète font le risque. Contesté : la réputation baisse et le client paie plus tard. Le rapport « Soigné » prend enfin tout son sens.
+- Réputation plus lente et de plus en plus dure à gagner près de 5 étoiles (simulation : 3 étoiles après une heure de jeu intense au lieu de 5).
+- Les bulles ne passent plus sous la jauge des parts.
+
 ## 0.5.0 — annulation et sapin de Noël
 
 Les deux imprévus du premier prototype de la fiche.

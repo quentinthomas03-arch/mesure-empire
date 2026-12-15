@@ -185,6 +185,13 @@ export class Ville {
     const pas = l.p / k; return { x: l.x, z: l.z - l.p / 2 + pas * (n + 0.5), rot: 90 };
   }
 
+  // ---------- Local de l'agence : les bâtiments marqués « local » n'apparaissent qu'à partir de ce local ----------
+  appliquerLocal(local, ordre) {
+    if (local) { this.local = local; this.ordreLocaux = ordre || this.ordreLocaux; }
+    const o = this.ordreLocaux || []; const n = o.indexOf(this.local);
+    for (const b of this.batiments.values()) if (b.def.local) b.objet.visible = n >= o.indexOf(b.def.local);
+  }
+
   // ---------- Bâtiments ----------
   poser(def, modele, echelle) {
     const [p, n] = modele.split('/');

@@ -279,3 +279,4 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 .jauge.pulse { animation: pulseJauge .7s; }
 @keyframes pulseJauge { 40% { transform: scale(1.08); box-shadow: 0 0 0 4px rgba(143,192,255,.6); } }
 .fin-chapitre .trophee span { font-size: 48px; line-height: 1; }
+.places { font-size: 12px; color: var(--gris); font-weight: 800; margin-left: 6px; }

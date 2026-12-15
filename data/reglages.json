@@ -147,31 +147,31 @@
       "niveau": "Débutant",
       "vitesse": 0.8,
       "risqueErreur": 0.2,
-      "reputationParMission": 0.04
+      "reputationParMission": 0.02
     },
     "2": {
       "niveau": "Autonome",
       "vitesse": 0.9,
       "risqueErreur": 0.12,
-      "reputationParMission": 0.05
+      "reputationParMission": 0.025
     },
     "3": {
       "niveau": "Confirmé",
       "vitesse": 1,
       "risqueErreur": 0.08,
-      "reputationParMission": 0.07
+      "reputationParMission": 0.035
     },
     "4": {
       "niveau": "Expérimenté",
       "vitesse": 1.1,
       "risqueErreur": 0.04,
-      "reputationParMission": 0.09
+      "reputationParMission": 0.045
     },
     "5": {
       "niveau": "Expert",
       "vitesse": 1.2,
       "risqueErreur": 0.02,
-      "reputationParMission": 0.12
+      "reputationParMission": 0.06
     }
   },
   "rapport": {
@@ -191,7 +191,7 @@
         "dureeSecondes": 25,
         "qualite": "bonne",
         "risqueContestation": 0.06,
-        "reputation": 0.05,
+        "reputation": 0.03,
         "texte": "Moyen. Bonne qualité, risque faible."
       },
       {
@@ -200,10 +200,17 @@
         "dureeSecondes": 50,
         "qualite": "excellente",
         "risqueContestation": 0.01,
-        "reputation": 0.12,
+        "reputation": 0.07,
         "texte": "Long. Excellente qualité, chance de recommandation."
       }
-    ]
+    ],
+    "contestation": {
+      "_note": "Risque qu'un client conteste le rapport : risque du style + moitié du risque d'erreur du technicien + bonus si la mesure est incomplète. Effet : réputation en baisse et paiement plus lent.",
+      "partRisqueTechnicien": 0.5,
+      "siIncomplet": 0.3,
+      "reputation": -0.08,
+      "paiementFacteur": 1.5
+    }
   },
   "mission": {
     "dureeSecondesParDefaut": 90,
@@ -340,5 +347,38 @@
     },
     "seuilAbsorption": 15,
     "bleusMin": 1
+  },
+  "locaux": {
+    "_note": "Fiche : « L'agence grandit ». places = taille de l'équipe au plus (toi compris). Le loyer est dans couts.loyerMensuel. prix = coût du déménagement.",
+    "ordre": [
+      "bureau_12",
+      "petit_local",
+      "agence"
+    ],
+    "bureau_12": {
+      "nom": "Bureau de 12 m²",
+      "places": 4,
+      "prix": 0,
+      "texte": "Une pièce, un carton, une cafetière."
+    },
+    "petit_local": {
+      "nom": "Petit local avec garage",
+      "places": 7,
+      "prix": 4000,
+      "texte": "Deux pièces et un garage de fortune. Une voiture de plus au garage.",
+      "vehicules": 1
+    },
+    "agence": {
+      "nom": "Agence de 3 pièces",
+      "places": 10,
+      "prix": 12000,
+      "texte": "Une vraie agence : salle de réunion, stock, coin labo.",
+      "vehicules": 1,
+      "pompes": 2
+    }
+  },
+  "reputationGain": {
+    "_note": "Plus la réputation est haute, plus elle est dure à gagner : gain × (5 − réputation) / 4, au moins plancher.",
+    "plancher": 0.2
   }
 }
