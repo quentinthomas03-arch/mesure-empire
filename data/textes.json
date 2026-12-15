@@ -68,7 +68,17 @@
     "clientFache": "{client} est furieux : retards, rapports contestés… Il est parti chez les Jaunes pour un moment.",
     "rapportConteste": "Le rapport de {prenom} est revenu : le client conteste. Il faudrait le faire relire, la prochaine fois.",
     "veutPartir": "{prenom} a l’air ailleurs ces temps-ci…",
-    "decouvert": "On est à découvert. La banque appelle… Il faut des missions qui paient, vite."
+    "decouvert": "On est à découvert. La banque appelle… Il faut des missions qui paient, vite.",
+    "saison": {
+      "6": "Juin : les industriels veulent leurs mesures avant l’été. Ça va appeler.",
+      "7": "Juillet, août : arrêts techniques d’usine. Le meilleur moment pour mesurer, tout le monde veut passer.",
+      "9": "La rentrée. Ça se calme un peu, profites-en pour former.",
+      "11": "Novembre : tout le monde se souvient de ses échéances de fin d’année.",
+      "12": "Décembre : les usines ferment pour les fêtes. Peu d’appels."
+    },
+    "prospection": "{nom} : c’est parti.",
+    "interimArrive": "{prenom}, intérimaire, est là pour 20 minutes. Fais-le travailler.",
+    "interimPart": "Fin de mission pour {prenom}, l’intérimaire."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -239,7 +249,8 @@
       "onglets": {
         "taches": "À faire",
         "equipe": "Équipe",
-        "ameliorer": "Améliorer"
+        "ameliorer": "Améliorer",
+        "demarcher": "Démarcher"
       },
       "candidats": "Candidats",
       "salaire": "Salaire",
@@ -286,7 +297,23 @@
         "haut": "En forme : missions plus rapides",
         "moyen": "Ça va",
         "bas": "Fatigués : missions plus lentes, plus d’erreurs"
-      }
+      },
+      "ameliorationsTitre": "Équipements spéciaux",
+      "achete": "Acquis",
+      "prospectionTitre": "Démarcher des clients",
+      "prospectionAide": "De l’argent pour faire venir du travail. Les effets ne se cumulent pas avec eux-mêmes.",
+      "actif": "En cours · {m} min",
+      "secteurQuestion": "Quel secteur viser ?",
+      "saisonTitre": "Période",
+      "saisonTextes": {
+        "bas": "Période calme : peu d’appels.",
+        "normal": "Activité normale.",
+        "haut": "Pic d’activité : les appels se multiplient."
+      },
+      "interimTitre": "Intérim",
+      "interimTexte": "Un technicien ★★ pendant 20 min, payé d’avance. Utile pendant les pics.",
+      "interimBouton": "Faire venir",
+      "interimLa": "Intérimaire · reste {m} min"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"

@@ -119,6 +119,10 @@ export class Interface {
     j.on('resultatsLabo', () => { this.direGerard(G.rapport); this.majBulles(); });
     j.on('redaction', () => this.majBulles());
     j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
+    j.on('saison', (m) => { const t = (G.saison || {})[m]; if (t) this.direGerard(t, 7); });
+    j.on('prospection', (P) => this.direGerard(remplir(G.prospection, { nom: P.nom }), 4));
+    j.on('interimArrive', (t) => this.direGerard(remplir(G.interimArrive, { prenom: t.prenom }), 5));
+    j.on('interimPart', (t) => this.direGerard(remplir(G.interimPart, { prenom: t.prenom }), 4));
     j.on('decouvert', () => this.direGerard(G.decouvert, 8));
     j.on('panne', (p) => { this.direGerard(remplir(G.panne, p), 7); });
     j.on('clientFache', (c) => { if (c) this.direGerard(remplir(G.clientFache, { client: c.nom }), 8); });
@@ -1041,12 +1045,41 @@ export class Interface {
         html += `<div class="rangee">${this.img(id === 'pompe' ? 'labo' : 'voiture', 'mini')}<div class="large"><b>${esc(E.nom)}</b><small>${U.tuAs} ${a}</small><small>${esc(E.texte)}</small></div>
           ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-ach="${id}">${U.confirmer} · ${nb(E.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-ach="${id}" ${e.argent < E.prix ? 'disabled' : ''}>${nb(E.prix)} €</button>`}</div>`;
       }
+      const AM = (R.ameliorations || {}).liste || [];
+      if (AM.length) html += `<h4>${U.ameliorationsTitre}</h4>`;
+      for (const A of AM) {
+        if (A.metier && !e.metiers.includes(A.metier)) continue;
+        const pris = (e.ameliorations || {})[A.id], conf = confirme === 'amel-' + A.id;
+        html += `<div class="rangee">${this.img(A.effet === 'tournee' ? 'voiture' : A.effet === 'redaction' ? 'rapport' : 'labo', 'mini')}<div class="large"><b>${esc(A.nom)}</b><small>${esc(A.texte)}</small><small class="phrase">${esc(A.drole)}</small></div>
+          ${pris ? `<em class="chrono">${U.achete}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-amel="${A.id}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-amel="${A.id}" ${e.argent < A.prix ? 'disabled' : ''}>${nb(A.prix)} €</button>`}</div>`;
+      }
       html += `<label class="rangee ligne-inter">${this.img('missions', 'mini')}<div class="large"><b>${U.planningAuto}</b><small>${U.planningAutoTexte}</small></div><span class="inter"><input type="checkbox" ${e.drapeaux.planningAuto ? 'checked' : ''}><i></i></span></label>`;
+      return html;
+    };
+    let secteurChoisi = null;
+    const vueDemarcher = () => {
+      const S = R.saisons ? j.demandeSaison() : 1, niv = S < 0.95 ? 'bas' : S > 1.15 ? 'haut' : 'normal';
+      let html = `<div class="rangee cond"><div class="large"><b>${U.saisonTitre} : ${esc(j.date().nomMois)}</b><small>${esc(U.saisonTextes[niv])}</small></div><b class="saison s-${niv}">×${S.toFixed(2).replace('.', ',')}</b></div>`;
+      html += `<h4>${U.prospectionTitre}</h4><p class="petit">${esc(U.prospectionAide)}</p>`;
+      for (const P of (R.prospection || {}).actions || []) {
+        const act = j.prospectionActive(P.id), conf = confirme === 'pro-' + P.id;
+        let fin = '';
+        if (act) fin = `<em class="chrono">${remplir(U.actif, { m: Math.ceil((act.fin - e.t) / 60) })}</em>`;
+        else if (conf && P.secteur) fin = `<div class="confirmer secteurs">${Object.entries(R.planning.secteurs).filter(([k]) => k === 'centre' || k === 'ouest' || k === 'est' || j.quartiersE().includes(k)).map(([k, s]) => `<button class="b-petit" style="background:${s.couleur}" data-oui-pro="${P.id}" data-sect="${k}">${esc(s.nom)}</button>`).join('')}<button class="b-gris" data-non>✕</button></div>`;
+        else if (conf) fin = `<div class="confirmer"><button class="b-petit" data-oui-pro="${P.id}">${U.confirmer} · ${nb(P.prix)} €</button><button class="b-gris" data-non>✕</button></div>`;
+        else fin = `<button class="b-acheter" data-pro="${P.id}" ${e.argent < P.prix ? 'disabled' : ''}>${nb(P.prix)} €</button>`;
+        html += `<div class="rangee ${conf && P.secteur ? 'colonne' : ''}">${this.img(P.id === 'salon' ? 'stats' : P.id === 'mailing' ? 'telephone' : 'client', 'mini')}<div class="large"><b>${esc(P.nom)}</b><small>${esc(P.texte)}</small><small class="phrase">${esc(P.drole)}</small>${conf && P.secteur ? `<small><b>${U.secteurQuestion}</b></small>` : ''}</div>${fin}</div>`;
+      }
+      if (R.interim) {
+        const it = e.equipe.find((t) => t.interim), conf = confirme === 'interim';
+        html += `<h4>${U.interimTitre}</h4><div class="rangee">${this.img('perso', 'mini')}<div class="large"><b>${it ? esc(it.prenom) : U.interimTitre}</b><small>${it ? remplir(U.interimLa, { m: Math.max(0, Math.ceil((it.interim - e.t) / 60)) }) : esc(U.interimTexte)}</small></div>
+          ${it ? '' : conf ? `<div class="confirmer"><button class="b-petit" data-oui-interim>${U.confirmer} · ${nb(R.interim.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-interim ${e.argent < R.interim.prix ? 'disabled' : ''}>${nb(R.interim.prix)} €</button>`}</div>`;
+      }
       return html;
     };
     let derniere = '';
     const maj = (force) => {
-      const contenu = tab === 'taches' ? vueTaches() : tab === 'equipe' ? vueEquipe() : vueMateriel();
+      const contenu = tab === 'taches' ? vueTaches() : tab === 'equipe' ? vueEquipe() : tab === 'demarcher' ? vueDemarcher() : vueMateriel();
       void 0;
       const html = `<div class="segment onglets">${Object.entries(U.onglets).map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div><div class="liste">${contenu}</div>`;
       if (html === derniere && !force) return;
@@ -1061,6 +1094,12 @@ export class Interface {
       on('[data-ach]', (b) => { confirme = 'ach-' + b.dataset.ach; });
       on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
       on('[data-non]', () => { confirme = null; });
+      on('[data-amel]', (b) => { confirme = 'amel-' + b.dataset.amel; });
+      on('[data-oui-amel]', (b) => { if (j.acheterAmelioration(b.dataset.ouiAmel)) this.montrerToast(`${j.amelioration(b.dataset.ouiAmel).nom} ✓`); confirme = null; });
+      on('[data-pro]', (b) => { confirme = 'pro-' + b.dataset.pro; });
+      on('[data-oui-pro]', (b) => { j.prospecter(b.dataset.ouiPro, b.dataset.sect); confirme = null; });
+      on('[data-interim]', () => { confirme = 'interim'; });
+      on('[data-oui-interim]', () => { j.appelerInterim(); confirme = null; });
       on('[data-form]', (b) => { confirme = 'form-' + b.dataset.form; });
       on('[data-oui-form]', (b) => { j.former(b.dataset.ouiForm); confirme = null; });
       on('[data-local]', () => { confirme = 'local'; });

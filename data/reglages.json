@@ -510,5 +510,120 @@
     "aTemps": 0.5,
     "seuilDepart": -3,
     "departSecondes": 1200
+  },
+  "ameliorations": {
+    "_note": "Achats uniques qui changent la façon de jouer. effet : redaction, mission, labo (fraction de temps gagnée) ou tournee (fenêtre de tournée multipliée).",
+    "liste": [
+      {
+        "id": "pompes_haut_debit",
+        "nom": "Pompes haut débit",
+        "prix": 4500,
+        "effet": "mission",
+        "valeur": 0.12,
+        "metier": "vlep",
+        "texte": "Missions VLEP 12 % plus courtes.",
+        "drole": "Elles font moins de bruit que Gérard."
+      },
+      {
+        "id": "ligne_chauffee",
+        "nom": "Ligne chauffée rapide",
+        "prix": 9000,
+        "effet": "mission",
+        "valeur": 0.12,
+        "metier": "rejets",
+        "texte": "Mise en chauffe plus rapide : missions 12 % plus courtes.",
+        "drole": "Plus besoin d’attendre le café pour démarrer."
+      },
+      {
+        "id": "analyseur_portable",
+        "nom": "Analyseur portable",
+        "prix": 11000,
+        "effet": "labo",
+        "valeur": 0.45,
+        "texte": "Résultats sur place : attente du labo −45 %.",
+        "drole": "Le labo t’envoie quand même ses vœux."
+      },
+      {
+        "id": "logiciel_rapport",
+        "nom": "Logiciel de rapports",
+        "prix": 3500,
+        "effet": "redaction",
+        "valeur": 0.15,
+        "texte": "Rapports 15 % plus vite.",
+        "drole": "Fini le copier-coller du rapport de l’an dernier."
+      },
+      {
+        "id": "utilitaire",
+        "nom": "Utilitaire aménagé",
+        "prix": 14000,
+        "effet": "tournee",
+        "valeur": 1,
+        "texte": "Tournées deux fois plus faciles à enchaîner.",
+        "drole": "Un vrai bureau sur roues. Avec porte-gobelet."
+      }
+    ]
+  },
+  "prospection": {
+    "_note": "Actions commerciales : salon (appels plus fréquents), mailing (clients d’un secteur en priorité), déjeuner (un appel tout de suite).",
+    "actions": [
+      {
+        "id": "dejeuner",
+        "nom": "Déjeuner avec un industriel",
+        "prix": 250,
+        "dureeSecondes": 0,
+        "texte": "Un client appelle tout de suite.",
+        "drole": "L’addition est déductible. Le dessert aussi."
+      },
+      {
+        "id": "mailing",
+        "nom": "Mailing ciblé",
+        "prix": 900,
+        "dureeSecondes": 600,
+        "secteur": true,
+        "texte": "Pendant 10 min, les clients du secteur choisi appellent en priorité.",
+        "drole": "3 % d’ouverture. C’est un très bon chiffre, paraît-il."
+      },
+      {
+        "id": "salon",
+        "nom": "Stand au salon de l’environnement",
+        "prix": 3000,
+        "dureeSecondes": 900,
+        "facteurAppels": 0.6,
+        "texte": "Pendant 15 min, les appels arrivent bien plus souvent.",
+        "drole": "Gérard tient le stand. Il distribue des stylos."
+      }
+    ]
+  },
+  "saisons": {
+    "_note": "Demande selon le mois du jeu (multiplie la fréquence des appels). Annonce de Gérard au début des mois marqués.",
+    "demande": {
+      "1": 0.85,
+      "2": 0.9,
+      "3": 1,
+      "4": 1.05,
+      "5": 1.1,
+      "6": 1.25,
+      "7": 1.35,
+      "8": 1.4,
+      "9": 1.1,
+      "10": 1,
+      "11": 1.2,
+      "12": 0.8
+    }
+  },
+  "interim": {
+    "_note": "Technicien intérimaire : payé d’avance, reste un temps donné, ne demande ni augmentation ni n’est fatigué au départ.",
+    "prix": 1400,
+    "dureeSecondes": 1200,
+    "etoiles": 2,
+    "prenoms": [
+      "Kevin",
+      "Nadia",
+      "Yanis",
+      "Chloé",
+      "Bastien",
+      "Inès"
+    ],
+    "modele": "character-male-d"
   }
 }

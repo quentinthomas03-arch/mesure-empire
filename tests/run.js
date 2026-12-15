@@ -451,5 +451,29 @@ test('les Rouges n’attaquent qu’après le rachat des Jaunes', () => {
   jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.periodiques.rouges_prix = 0; jeu.verifierScenes(); egal(jeu.e.scene && jeu.e.scene.id, 'rouges_prix');
 });
 
+console.log('Matériel, prospection, saisons, intérim');
+test('équipement spécial : acheté une fois, raccourcit le labo', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 50000; const b0 = jeu.bonus('labo');
+  vrai(jeu.acheterAmelioration('analyseur_portable')); vrai(!jeu.acheterAmelioration('analyseur_portable'), 'une seule fois');
+  vrai(Math.abs(jeu.bonus('labo') - b0 - 0.45) < 1e-9);
+  vrai(jeu.acheterAmelioration('pompes_haut_debit')); egal(jeu.bonus('mission', 'rejets'), jeu.bonus('mission', 'rejets'));
+  vrai(jeu.bonus('mission', 'vlep') > jeu.bonus('mission', 'rejets'), 'pompes : VLEP seulement');
+});
+test('mailing : les clients du secteur visé appellent en priorité', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 50000; vrai(jeu.prospecter('mailing', 'est'));
+  for (let i = 0; i < 5; i++) { const c = jeu.prochainClient(); if (c) egal(c.secteur, 'est'); }
+  vrai(!jeu.prospecter('mailing', 'ouest'), 'pas deux fois en même temps');
+});
+test('salon et saison : appels plus fréquents', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.hasard = () => 0.5; jeu.e.argent = 50000;
+  jeu.planifierAppel(); const d0 = jeu.e.prochainAppel - jeu.e.t; jeu.prospecter('salon'); const d1 = jeu.e.prochainAppel - jeu.e.t;
+  vrai(d1 < d0 * 0.7, 'salon : ' + d0 + ' -> ' + d1);
+});
+test('intérimaire : payé d’avance, repart à la fin', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 50000; const n = jeu.e.equipe.length; const c0 = jeu.chargesParMinute();
+  const t = jeu.appelerInterim(); vrai(t); egal(jeu.e.equipe.length, n + 1); egal(jeu.salaire(t), 0); egal(jeu.chargesParMinute(), c0);
+  vrai(!jeu.appelerInterim(), 'un à la fois'); jeu.e.t = t.interim + 1; jeu.tick(0.1); egal(jeu.e.equipe.length, n);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

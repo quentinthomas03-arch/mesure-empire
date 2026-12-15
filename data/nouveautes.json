@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.16.0",
+      "points": [
+        "Agence → Améliorer : équipements spéciaux (pompes haut débit, analyseur portable, logiciel de rapports, utilitaire aménagé…).",
+        "Nouvel onglet Démarcher : déjeuner avec un industriel, mailing ciblé sur un secteur, stand au salon.",
+        "Les saisons comptent : pics d’activité en été et en novembre, calme en décembre. Un intérimaire peut venir t’aider 20 minutes."
+      ]
+    },
+    {
       "version": "0.15.0",
       "points": [
         "Imprévus sur le chantier : personne à l’accueil, production arrêtée, salarié qui refuse la pompe, batterie à plat, orage sur la toiture, zone ATEX… et parfois une bonne surprise. Chaque choix pèse sur le délai, le rapport ou l’humeur du client.",

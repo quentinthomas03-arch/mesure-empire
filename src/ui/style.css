@@ -370,3 +370,8 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .pl-legende { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #5b6780; font-weight: 800; margin-top: 4px; }
 .pl-legende i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; background: #13a3a3; }
 .pl-legende i.retard { background: #fff; box-shadow: inset 0 0 0 2px #e5484d; }
+
+/* Démarcher */
+.onglets button { font-size: 13px; padding: 0 4px; }
+.saison { padding: 4px 10px; border-radius: 10px; font-size: 13px; } .saison.s-bas { background: #e7ecf4; color: #5b6780; } .saison.s-normal { background: #dff5e8; color: #1e7a48; } .saison.s-haut { background: #fff3cf; color: #8a6400; }
+.rangee.colonne { flex-wrap: wrap; } .rangee .confirmer.secteurs { flex-direction: row; flex-wrap: wrap; flex-basis: 100%; width: 100%; gap: 8px; justify-content: flex-start; margin-top: 6px; } .confirmer.secteurs .b-petit { flex: 1 1 28%; } .confirmer.secteurs .b-petit { color: #fff; }

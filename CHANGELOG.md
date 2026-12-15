@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.16.0 — matériel, démarchage, saisons, intérim
+
+- reglages.ameliorations : 5 achats uniques (bonus mission par métier, labo, rédaction, fenêtre de tournée), cumulés aux pièces, plafond 75 %.
+- reglages.prospection : déjeuner (appel immédiat), mailing (secteur prioritaire 10 min), salon (appels ×1/0,6 pendant 15 min). Onglet Agence « Démarcher ».
+- reglages.saisons : fréquence des appels selon le mois du jeu, annonce de Gérard aux mois marqués.
+- reglages.interim : technicien ★★ payé d'avance 20 min, sans salaire, demande ni démission ; part après sa mission.
+
 ## 0.15.0 — imprévus et concurrents
 
 - 7 imprévus de chantier génériques (scènes missionHasard répétables, intervalle 7 min, un seul par mission) dont 2 VLEP et 1 rejets.
