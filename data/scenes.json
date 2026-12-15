@@ -1,5 +1,5 @@
 {
-  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène.",
+  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie.",
   "contrat": {
     "dureeSecondes": 1800,
     "_note": "Un contrat annuel se paie en continu pendant 30 minutes réelles."
@@ -892,6 +892,100 @@
         "gerard": "Pas mal. Maintenant, il y a le département.",
         "bouton": "Continuer"
       }
+    },
+    {
+      "id": "annulation",
+      "repetable": true,
+      "declencheur": {
+        "type": "annulation",
+        "apresSecondes": 15,
+        "chance": 0.1,
+        "intervalleMin": 300
+      },
+      "titre": "Annulation de dernière minute",
+      "texte": "{client} : « Ah, demain ? Non, finalement non. L’atelier est fermé pour inventaire. On s’était pas dit ? »",
+      "gerard": "Le trou dans le planning, c’est le plus cher des imprévus.",
+      "choix": [
+        {
+          "id": "facturer",
+          "texte": "Facturer 30 % (+{part30} €)",
+          "reponse": "« Trente pour cent ? Pour une mission pas faite ? » Il paie. Froidement.",
+          "effets": {
+            "annuler": {
+              "facture": 0.3
+            },
+            "reputation": -0.05
+          }
+        },
+        {
+          "id": "geste",
+          "texte": "Ne rien facturer",
+          "reponse": "« C’est élégant. Je vous rappelle au printemps. » Il le fera.",
+          "effets": {
+            "annuler": {
+              "facture": 0
+            },
+            "reputation": 0.05,
+            "fideleClient": true
+          }
+        },
+        {
+          "id": "secours",
+          "texte": "Appeler un autre client",
+          "reponse": "Gérard décroche déjà : « Allô ? Vous aviez besoin d’une mesure ? Demain, ça vous va ? »",
+          "effets": {
+            "annuler": {
+              "facture": 0
+            },
+            "appelSecours": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "sapin",
+      "repetable": true,
+      "declencheur": {
+        "type": "missionHasard",
+        "moment": 0.3,
+        "chance": 0.3,
+        "mois": 12,
+        "decembreReel": true,
+        "intervalleMin": 900,
+        "max": 3
+      },
+      "titre": "Le sapin de Noël",
+      "texte": "9 h 40. La RH réquisitionne le salarié équipé pour monter le sapin de Noël. La pompe tourne toujours, accrochée à sa ceinture.",
+      "gerard": "On n’apprend pas ça en formation.",
+      "choix": [
+        {
+          "id": "aider",
+          "texte": "Aider à monter le sapin",
+          "reponse": "Vous finissez le sapin en vingt minutes, la mesure reprend. La RH vous offre un chocolat.",
+          "effets": {
+            "dureeMission": 15,
+            "moral": 10
+          },
+          "drapeau": "sapin_sauve"
+        },
+        {
+          "id": "reprogrammer",
+          "texte": "Reprogrammer la mesure",
+          "reponse": "« Revenez après les fêtes. Enfin, avant le sapin de l’an prochain. »",
+          "effets": {
+            "dureeMission": 35,
+            "reputation": 0.05
+          }
+        },
+        {
+          "id": "continuer",
+          "texte": "Laisser la pompe tourner",
+          "reponse": "La mesure dira ce que respire un salarié qui monte des guirlandes.",
+          "effets": {
+            "incomplet": true
+          }
+        }
+      ]
     }
   ]
 }

@@ -5,6 +5,7 @@ import { FICHIERS } from '../src/data.js';
 import { Jeu, nouvelEtat, VERSION_SAUVEGARDE } from '../src/logic/jeu.js';
 import * as R from '../src/logic/regles.js';
 import { serialiser, deserialiser, MIGRATIONS } from '../src/logic/sauvegarde.js';
+globalThis.__moisReel = 10; // les tests ne dépendent pas du vrai mois (sapin de Noël)
 
 const D = {};
 for (const f of FICHIERS) D[f] = JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
@@ -243,6 +244,32 @@ test('Jaunes sous 15 % : rachat, puis Gégé, puis fin du chapitre', () => {
   jeu.tick(0.1); egal(jeu.e.scene.id, 'fin_gege'); const r = jeu.choisir('garder');
   vrai(r.fin, 'écran de fin'); egal(jeu.e.chapitre, 2); vrai(jeu.e.equipe.some((t) => t.id === 'gege'));
   jeu.tick(0.1); vrai(!jeu.e.scene || jeu.e.scene.id !== 'rachat_jaunes', 'plus de rachat');
+});
+
+console.log('Annulation et sapin de Noël');
+test('annulation : affaire signée annulée, 30 % facturés', () => {
+  const jeu = finTuto(); jeu.e.drapeaux.premierDevis = true; D.scenes.scenes.forEach((s) => { if (!['annulation'].includes(s.id)) jeu.e.scenesVues.push(s.id); });
+  const a = { id: 'x', client: 'menuiserie_dubois', etape: 'aPlanifier', prix: 1300, signe: jeu.e.t }; jeu.e.affaires.push(a);
+  jeu.hasard = () => 0; jeu.tick(5); egal(jeu.e.scene, null, 'pas avant 15 s :');
+  jeu.tick(11); egal(jeu.e.scene && jeu.e.scene.id, 'annulation'); const ar = jeu.e.argent;
+  jeu.choisir('facturer'); egal(a.etape, 'perdu'); egal(jeu.e.argent - ar, 390);
+  jeu.tick(30); egal(jeu.e.scene, null, 'une seule fois par affaire :');
+});
+test('annulation : pas tirée si le hasard dit non, ni deux fois', () => {
+  const jeu = finTuto(); jeu.e.drapeaux.premierDevis = true; D.scenes.scenes.forEach((s) => jeu.e.scenesVues.push(s.id));
+  jeu.e.scenesVues = jeu.e.scenesVues.filter((x) => x !== 'annulation');
+  const a = { id: 'y', client: 'menuiserie_dubois', etape: 'aPlanifier', prix: 1300, signe: jeu.e.t }; jeu.e.affaires.push(a);
+  jeu.hasard = () => 0.99; jeu.tick(20); jeu.hasard = () => 0; jeu.tick(20); egal(jeu.e.scene, null); egal(a.etape, 'aPlanifier');
+});
+test('sapin : seulement en décembre, la mission attend', () => {
+  const jeu = finTuto(); jeu.e.drapeaux.premierDevis = true; jeu.hasard = () => 0;
+  D.scenes.scenes.forEach((s) => { if (s.id !== 'sapin') jeu.e.scenesVues.push(s.id); });
+  const a = { id: 'z', client: 'boulangerie_industrielle', etape: 'mission', prix: 1100, debutMission: jeu.e.t, duree: 100, fin: jeu.e.t + 100, tech: 'toi', techs: ['toi'], poses: 0, posesMax: 3 };
+  jeu.e.affaires.push(a); jeu.tick(40); egal(jeu.e.scene, null, 'pas en octobre :');
+  a.debutMission = jeu.e.t; a.fin = jeu.e.t + 100; delete a.tires;
+  globalThis.__moisReel = 12; jeu.tick(40); globalThis.__moisReel = 10;
+  egal(jeu.e.scene && jeu.e.scene.id, 'sapin'); const fin = a.fin; jeu.choisir('aider');
+  egal(a.fin - fin, 15); vrai(jeu.e.drapeaux.sapin_sauve, 'trophée sapin sauvé');
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

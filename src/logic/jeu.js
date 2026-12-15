@@ -72,6 +72,7 @@ export class Jeu {
   affaire(id) { return this.e.affaires.find((a) => a.id === id); }
   affairesActives() { return this.e.affaires.filter(ACTIVES); }
   hasard() { return R.aleatoire(this.e); }
+  moisReel() { return globalThis.__moisReel ?? new Date().getMonth() + 1; } // forçable pour les tests
   date() { return R.dateDeJeu(this.R, this.e.t); }
 
   depenser(montant, motif) {
@@ -239,7 +240,7 @@ export class Jeu {
     const toujours = this.tutoriel && this.R.tutoriel.premierDevisToujoursAccepte && !this.e.drapeaux.premierDevis;
     this.e.drapeaux.premierDevis = true;
     if (toujours || this.hasard() < a.chance) {
-      a.etape = 'aPlanifier'; this.e.stats.devisGagnes++;
+      a.etape = 'aPlanifier'; a.signe = this.e.t; this.e.stats.devisGagnes++;
       if (a.niveau === 'bas') this.e.drapeaux['prixBas_' + a.client] = true;
       this.clientSigne(a);
       this.emettre('devisAccepte', a);
@@ -410,11 +411,24 @@ export class Jeu {
       if (d.type === 'mission') {
         a = e.affaires.find((x) => x.etape === 'mission' && x.client === d.client && x.fin != null && (e.t - x.debutMission) >= (x.duree || 1) * d.moment);
         if (!a) continue;
+        a.imprevu = true;
       } else if (d.type === 'rapportIncomplet') {
         a = e.affaires.find((x) => x.etape === 'rapport' && x.incomplet && !x.sceneRapport);
         if (!a) continue;
         a.sceneRapport = true;
       } else if (d.type === 'missions') { if (e.stats.missions < d.n || this.enMission().length) continue; }
+      else if (d.type === 'annulation' || d.type === 'missionHasard') {
+        if (d.max && (e.scenesCompte?.[s.id] || 0) >= d.max) continue;
+        if (this.tutoriel || !e.drapeaux.premierDevis) continue;
+        if (d.type === 'missionHasard' && d.mois && !(this.date().mois === d.mois || (d.decembreReel && this.moisReel() === 12))) continue;
+        // Chaque affaire n'est tirée qu'une fois par scène.
+        const candidates = e.affaires.filter((x) => !(x.tires || {})[s.id] && !x.imprevu && (d.type === 'annulation'
+          ? x.etape === 'aPlanifier' && e.t - (x.signe ?? e.t) >= d.apresSecondes
+          : x.etape === 'mission' && x.fin != null && (e.t - x.debutMission) >= (x.duree || 1) * d.moment));
+        for (const x of candidates) { x.tires = { ...(x.tires || {}), [s.id]: true }; if (this.hasard() < d.chance) { a = x; break; } }
+        if (!a) continue;
+        a.imprevu = true;
+      }
       else if (d.type === 'parts') { if (!e.parts || e.parts[d.camp] == null || e.parts[d.camp] >= d.max || e.drapeaux[d.camp + '_absorbes']) continue; }
       else if (d.type === 'drapeau') { if (!e.drapeaux[d.drapeau]) continue; }
       else if (d.type === 'equipe') { if (e.equipe.length < d.n || this.enMission().length) continue; }
@@ -423,6 +437,8 @@ export class Jeu {
       else continue;
       if (s.choix.every((c) => !this.choixPossible(c))) { e.scenesVues.push(s.id); continue; }
       e.scene = { id: s.id, affaire: a ? a.id : null };
+      e.scenesCompte = { ...(e.scenesCompte || {}), [s.id]: ((e.scenesCompte || {})[s.id] || 0) + 1 };
+      if (d.intervalleMin) e.scenesReport[s.id] = e.t + d.intervalleMin;
       this.emettre('scene', { scene: s, affaire: a });
       return;
     }
@@ -464,6 +480,13 @@ export class Jeu {
     if (f.plusTard) { const p = f.plusTard; e.plusTard.push({ t: e.t + p.apres, texte: p.texte, effets: { chance: p.chance, reputation: p.reputation, argent: p.argent, ...(p.effets || {}) } }); }
     if (f.reporter && this._sceneChoisie) { const id = this._sceneChoisie; e.scenesVues = e.scenesVues.filter((x) => x !== id); e.scenesReport[id] = e.t + f.reporter; }
     if (f.absorber) this.absorber(f.absorber);
+    if (a && f.annuler) {
+      a.etape = 'perdu'; a.annulee = true;
+      const g = Math.round(a.prix * f.annuler.facture / 10) * 10;
+      if (g > 0) { e.argent += g; e.stats.chiffre += g; e.encaissements.push({ t: e.t, montant: g }); this.emettre('argent', { delta: g, motif: 'annulation' }); }
+    }
+    if (a && f.fideleClient) { const c = this.client(a.client); e.clientsFideles.push({ id: a.client + '_fidele', prix: c ? c.prix : 1000 }); }
+    if (f.appelSecours) this.nouvelAppel();
     if (f.fideles) { for (let i = 0; i < f.fideles; i++) e.clientsFideles.push({ id: 'repris_' + f.fideles + '_' + i + '_' + Math.round(e.t), prix: 1500 }); }
     if (f.partsVers) this.deplacerParts(f.partsVers.camp, { bleus: 1 }, f.partsVers.points);
     if (f.recrue) this.embaucher(f.recrue, true);

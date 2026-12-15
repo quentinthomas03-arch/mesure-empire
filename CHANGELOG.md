@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.5.0 — annulation et sapin de Noël
+
+Les deux imprévus du premier prototype de la fiche.
+
+- Annulation de dernière minute : un client signé peut annuler avant la mission. Trois choix : facturer 30 % (client froid), ne rien facturer (il devient fidèle), ou appeler tout de suite un autre client pour remplir le trou.
+- Sapin de Noël : en décembre (dans le jeu, et aussi pendant le vrai mois de décembre), le salarié équipé est réquisitionné pour monter le sapin. Aider (la mission continue, moral en hausse, « sapin sauvé »), reprogrammer, ou laisser la pompe tourner (mesure incomplète).
+- Espacement : 5 minutes au moins entre deux annulations, 15 minutes entre deux sapins, 3 sapins au plus par partie ; jamais pendant le premier client.
+
 ## 0.4.0 — parts de marché et fin du chapitre 1
 
 - Jauge des parts de marché de la ville sous l'argent (Bleus, Jaunes, Verts, Rouges, indépendants) ; la toucher ouvre le détail.

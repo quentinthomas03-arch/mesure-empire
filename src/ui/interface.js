@@ -827,11 +827,12 @@ export class Interface {
     const j = this.jeu; if (!j.e.scene) return;
     const s = j.scene(j.e.scene.id); const U = this.U.scene;
     const a = j.affaire(j.e.scene.affaire);
+    const vars = { part: Math.round((j.e.parts || {}).jaunes || 0), client: a ? j.client(a.client).nom : '', part30: a ? formatArgent(Math.round(a.prix * 0.3 / 10) * 10) : '' };
     this.modale.innerHTML = `<div class="modale scene">
       <div class="s-tete">${this.img(a ? 'client' : 'gerard', 'mini')}<div><small>${esc(a ? U.imprevu : U.decision)}</small><div class="m-titre">${esc(s.titre)}</div></div></div>
-      <p class="s-texte">${esc(remplir(s.texte, { part: Math.round((j.e.parts || {}).jaunes || 0) }))}</p>
+      <p class="s-texte">${esc(remplir(s.texte, vars))}</p>
       ${s.gerard ? `<p class="s-gerard"><b>Gérard</b> « ${esc(s.gerard)} »</p>` : ''}
-      <div class="s-choix">${s.choix.filter((c) => !(c.condition && c.condition.pasDansEquipe) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(c.texte)}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}</button>`).join('')}</div></div>`;
+      <div class="s-choix">${s.choix.filter((c) => !(c.condition && c.condition.pasDansEquipe) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(remplir(c.texte, vars))}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}</button>`).join('')}</div></div>`;
     this.modale.classList.add('vu');
     this.modale.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
       const r = j.choisir(b.dataset.c); if (!r) return;
