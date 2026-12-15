@@ -126,6 +126,12 @@ export class Jeu {
     }
     if (e.prochainAppel >= 0 && e.t >= e.prochainAppel) this.nouvelAppel();
     if (!this.absence) this.majAppelsOffres();
+    this.majQuartiers();
+    if (this.R.planning && !this.tutoriel) {
+      const enMission = new Set(this.enMission().flatMap((a) => this.techsDe(a)));
+      for (const t of e.equipe) if (!enMission.has(t.id) && t.fatigue > 0) t.fatigue = Math.max(0, t.fatigue - this.R.planning.fatigueRecupParMinute * dt / 60);
+      this.lancerFiles();
+    }
     for (const a of e.affaires) {
       if (a.fin == null || e.t < a.fin) continue;
       a.fin = null;
@@ -168,6 +174,8 @@ export class Jeu {
     const L = this.localDef(id);
     if (!gratuit) { if (this.e.argent < L.prix) return false; this.depenser(L.prix, L.nom); }
     this.e.local = id;
+    // Les maçons construisent les bâtiments qui vont avec le nouveau local (visible sur la carte).
+    for (const b of (this.D.ville || {}).batiments || []) if (b.local === id) this.chantiersE()[b.id] = { debut: this.e.t, fin: this.e.t + ((this.D.ville.chantierLocalSecondes) || 25), local: true };
     this.e.vehicules += L.vehicules || 0; this.e.pompes += L.pompes || 0;
     this.emettre('demenagement', id);
     return true;
@@ -216,7 +224,7 @@ export class Jeu {
     for (let k = 0; k < tous.length; k++) {
       const id = tous[(this.e.indexClient + k) % tous.length];
       const c = this.client(id);
-      if (c && dispo.has(c.metier) && !actifs.has(id)) { this.e.indexClient += k + 1; return c; }
+      if (c && dispo.has(c.metier) && !actifs.has(id) && this.clientInstalle(c)) { this.e.indexClient += k + 1; return c; }
     }
     return null;
   }
@@ -267,6 +275,7 @@ export class Jeu {
     this.e.drapeaux.premierDevis = true;
     if (toujours || this.hasard() < a.chance) {
       a.etape = 'aPlanifier'; a.signe = this.e.t; this.e.stats.devisGagnes++;
+      if (!this.tutoriel && this.R.planning) a.limite = this.e.t + (this.R.planning.delaiSecondes[a.niveau] || 600);
       if (a.niveau === 'bas') this.e.drapeaux['prixBas_' + a.client] = true;
       this.clientSigne(a);
       this.emettre('devisAccepte', a);
@@ -298,10 +307,15 @@ export class Jeu {
     const n = this.metierDe(a).techniciensParMission || 1;
     const techs = [tech, ...libres.filter((t) => t !== tech)].slice(0, n);
     const couts = R.coutsMission(this.R, c, n);
-    this.depenser(couts.deplacement, 'Déplacement et repas');
+    const PL = this.R.planning;
+    // Tournée : le technicien enchaîne deux missions du même secteur sans repasser par l'agence.
+    a.tournee = !!(PL && !this.tutoriel && tech.dernierSecteur && tech.dernierSecteur === c.secteur && this.e.t - (tech.finDerniere || -1e9) <= PL.tourneeFenetre);
+    this.depenser(Math.round(couts.deplacement * (a.tournee ? PL.tourneeDeplacement : 1)), 'Déplacement et repas');
     a.etape = 'mission'; a.tech = tech.id; a.techs = techs.map((t) => t.id); a.debutMission = this.e.t;
     const vitesse = (this.R.etoiles[tech.etoiles] || {}).vitesse || 1;
     a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission')) * (this.tutoriel ? 1 : this.facteurMoral());
+    if (PL && !this.tutoriel) { if (a.tournee) a.duree *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) { a.duree *= PL.fatigueLenteur; a.fatigue = true; } }
+    for (const id of a.techs) { const t = this.e.equipe.find((x) => x.id === id); if (t) this.retirerDeFile(a.id); }
     a.fin = this.e.t + a.duree;
     a.poses = 0; a.posesMax = c.prelevements || 2; a.prochainePose = this.e.t + 1.5;
     this.emettre('missionLancee', a);
@@ -326,6 +340,11 @@ export class Jeu {
     this.e.stats.missions++;
     for (const id of this.techsDe(a)) this.e.drapeaux['missionFaite_' + id] = true;
     this.progresser(a);
+    if (this.R.planning && !this.tutoriel) {
+      const PL = this.R.planning, sect = (c || {}).secteur;
+      for (const id of this.techsDe(a)) { const t = this.e.equipe.find((x) => x.id === id); if (!t) continue; t.dernierSecteur = sect; t.finDerniere = this.e.t; t.fatigue = Math.min(100, (t.fatigue || 0) + PL.fatigueParMission); }
+      if (a.limite && this.e.t > a.limite && !a.contrat) { a.enRetard = true; this.e.reputation = Math.max(0, Math.round((this.e.reputation + PL.retardReputation) * 100) / 100); this.emettre('retardClient', a); }
+    }
     if (!this.tutoriel) this.e.moral = Math.max(0, this.e.moral + this.R.moral.parMission);
     a.etape = 'labo'; a.duree = R.dureeLaboSecondes(this.R, this.tutoriel) * (1 - this.bonus('labo')); a.fin = this.e.t + a.duree;
     this.emettre('missionFinie', a);
@@ -344,7 +363,7 @@ export class Jeu {
     const tech = this.e.equipe.find((t) => t.id === a.tech) || this.e.equipe[0];
     // Contestation : le style, le technicien et une mesure incomplète font le risque (jamais au premier client).
     const K = this.R.rapport.contestation;
-    const risque = this.tutoriel ? 0 : Math.max(0, (this.e.moral < this.R.moral.bas ? this.R.moral.risqueBas : 0) + (this.e.t < (this.e.vigilanceJusqua || 0) ? -0.05 : 0)) + s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0);
+    const risque = this.tutoriel ? 0 : Math.max(0, (this.e.moral < this.R.moral.bas ? this.R.moral.risqueBas : 0) + (this.e.t < (this.e.vigilanceJusqua || 0) ? -0.05 : 0)) + s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0) + (a.fatigue ? (this.R.planning || {}).fatigueRisque || 0 : 0);
     let gain;
     if (this.hasard() < risque) {
       a.conteste = true; gain = K.reputation; a.paiementFacteur = (a.paiementFacteur || 1) * K.paiementFacteur;
@@ -542,6 +561,20 @@ export class Jeu {
     }
   }
   // Valeurs propres à une scène au moment où elle s'ouvre (montant, variante, auditeur).
+  // Rachat d'un concurrent à l'initiative du joueur (depuis la fiche de son agence) quand sa part est assez basse.
+  rachatPossible(camp = 'jaunes') {
+    const e = this.e; if (this.tutoriel || !e.parts || e.drapeaux[camp + '_absorbes'] || e.scene) return false;
+    return e.parts[camp] < this.R.parts.seuilAbsorption;
+  }
+  proposerRachat(camp = 'jaunes') {
+    if (!this.rachatPossible(camp)) return false;
+    const s = this.D.scenes.scenes.find((x) => x.id === 'rachat_' + camp); if (!s) return false;
+    delete this.e.scenesReport[s.id];
+    this.e.scene = { id: s.id, affaire: null, vars: this.varsScene(s) };
+    this.emettre('scene', { scene: s, affaire: null });
+    return true;
+  }
+
   varsScene(s) {
     const v = {};
     const aud = this.D.textes.auditeurs || ['L’auditeur']; v.auditeur = aud[Math.floor(this.hasard() * aud.length)];
@@ -635,6 +668,103 @@ export class Jeu {
     if (a && f.chanceDevis) a.chance = Math.max(0, Math.min(0.98, (a.chance || 0) + f.chanceDevis));
     if (f.hasard) { const h = f.hasard, x = this.hasard() < h.chance ? h.oui : h.non; this.appliquer(x, a); texte = x.texte || ''; }
     return texte;
+  }
+
+  // ---------- La ville grandit : quartiers à ouvrir, entreprises qui s'installent ----------
+  quartiersE() { return this.e.quartiers || (this.e.quartiers = []); }
+  chantiersE() { return this.e.chantiers || (this.e.chantiers = {}); }
+  quartier(id) { return ((this.D.ville || {}).quartiers || []).find((q) => q.id === id); }
+  batimentDef(id) { return ((this.D.ville || {}).batiments || []).find((b) => b.id === id); }
+  conditionsQuartier(id) {
+    const q = this.quartier(id), C = q.conditions || {};
+    return { missions: this.e.stats.missions >= (C.missions || 0), reputation: this.e.reputation >= (C.reputation || 0), argent: this.e.argent >= q.prix };
+  }
+  quartierOuvrable(id) { const c = this.conditionsQuartier(id); return !this.tutoriel && !this.quartiersE().includes(id) && c.missions && c.reputation; }
+  ouvrirQuartier(id) {
+    const q = this.quartier(id); if (!q || !this.quartierOuvrable(id) || this.e.argent < q.prix) return false;
+    this.depenser(q.prix, q.nom);
+    this.quartiersE().push(id);
+    // Chaque entreprise du quartier construit ses locaux, l'une après l'autre.
+    const clients = this.D.clients.clients.filter((c) => { const b = this.batimentDef(c.batiment); return b && b.quartier === id; });
+    clients.forEach((c, i) => { const debut = this.e.t + 3 + i * (q.ecartChantiers || 40); this.chantiersE()[c.batiment] = { debut, fin: debut + (q.chantierSecondes || 60), client: c.id }; });
+    this.emettre('quartierOuvert', q);
+    return true;
+  }
+  // Un client est démarchable si son bâtiment existe : quartier ouvert et chantier fini.
+  clientInstalle(c) {
+    const b = this.batimentDef(c.batiment); if (!b || !b.quartier) return true;
+    if (!this.quartiersE().includes(b.quartier)) return false;
+    const ch = this.chantiersE()[b.id]; return !ch || this.e.t >= ch.fin;
+  }
+  // Ce que la carte doit montrer pour un bâtiment : ['cache' | 'chantier' | 'visible', avancement].
+  etatBatiment(b) {
+    if (b.quartier && !this.quartiersE().includes(b.quartier)) return ['cache', 0];
+    const ch = this.chantiersE()[b.id];
+    if (ch && this.e.t < ch.fin) return ['chantier', Math.max(0, (this.e.t - ch.debut) / (ch.fin - ch.debut))];
+    if (b.quartier && !ch) return ['cache', 0];
+    return ['visible', 1];
+  }
+  majQuartiers() {
+    if (this.tutoriel) return;
+    for (const q of (this.D.ville || {}).quartiers || []) {
+      const cle = 'quartierDispo_' + q.id;
+      if (!this.e.drapeaux[cle] && this.quartierOuvrable(q.id)) { this.e.drapeaux[cle] = true; this.emettre('quartierDispo', q); }
+    }
+    for (const [id, ch] of Object.entries(this.chantiersE())) {
+      if (ch.fini || this.e.t < ch.fin) continue;
+      ch.fini = true;
+      this.emettre('chantierFini', { batiment: id, client: ch.client && this.client(ch.client), local: ch.local });
+      // La nouvelle entreprise appelle vite : elle a entendu parler de nous.
+      if (ch.client && this.e.prochainAppel > this.e.t + 20) this.e.prochainAppel = this.e.t + 20;
+    }
+  }
+
+  // ---------- Planning : une file de missions par technicien ----------
+  files() { return this.e.files || (this.e.files = {}); }
+  fileDe(techId) { const F = this.files(); return (F[techId] || (F[techId] = [])).filter((id) => { const a = this.affaire(id); return a && a.etape === 'aPlanifier'; }); }
+  techDeFile(affaireId) { for (const [k, l] of Object.entries(this.files())) if (l.includes(affaireId)) return k; return null; }
+  retirerDeFile(affaireId) { for (const l of Object.values(this.files())) { const i = l.indexOf(affaireId); if (i >= 0) l.splice(i, 1); } }
+  mettreEnFile(affaireId, techId, position = null) {
+    const a = this.affaire(affaireId); if (!a || a.etape !== 'aPlanifier' || !this.e.equipe.some((t) => t.id === techId)) return false;
+    this.retirerDeFile(affaireId);
+    const l = this.files()[techId] || (this.files()[techId] = []);
+    if (position == null || position >= l.length) l.push(affaireId); else l.splice(Math.max(0, position), 0, affaireId);
+    this.emettre('planning', { affaire: a, tech: techId });
+    return true;
+  }
+  // Départs automatiques : un technicien libre part sur la première mission de sa file si tout est là.
+  lancerFiles() {
+    const libres = new Set(this.techniciensLibres().map((t) => t.id));
+    for (const [techId, l] of Object.entries(this.files())) {
+      const propre = this.fileDe(techId); this.files()[techId] = propre;
+      if (!libres.has(techId) || !propre.length) continue;
+      const a = this.affaire(propre[0]);
+      if (this.manque(a)) continue;
+      if (this.lancerMission(a.id, techId)) { a.parFile = true; libres.delete(techId); }
+    }
+  }
+  // Estimation de la durée d'une mission pour un technicien (pour la frise du planning).
+  dureeEstimee(a, tech, precedente) {
+    const c = this.client(a.client), PL = this.R.planning || {};
+    const vitesse = (this.R.etoiles[tech.etoiles] || {}).vitesse || 1;
+    let d = R.dureeMissionSecondes(this.R, c, false) / vitesse * (1 - this.bonus('mission')) * this.facteurMoral();
+    if (precedente && this.client(precedente.client).secteur === c.secteur) d *= PL.tourneeDuree || 1;
+    return d;
+  }
+  // Frise d'un technicien : mission en cours puis sa file, avec heures de début estimées.
+  frise(techId) {
+    const t = this.e.equipe.find((x) => x.id === techId); if (!t) return [];
+    const out = []; let h = this.e.t, prec = null;
+    const enCours = this.enMission().find((a) => this.techsDe(a).includes(techId));
+    if (t.formationFin > this.e.t) { out.push({ type: 'formation', debut: this.e.t, fin: t.formationFin }); h = t.formationFin; }
+    if (enCours) { out.push({ type: 'mission', affaire: enCours, debut: enCours.debutMission, fin: enCours.fin }); h = Math.max(h, enCours.fin); prec = enCours; }
+    for (const id of this.fileDe(techId)) {
+      const a = this.affaire(id), d = this.dureeEstimee(a, t, prec);
+      const tournee = !!prec && this.client(prec.client).secteur === this.client(a.client).secteur;
+      out.push({ type: 'file', affaire: a, debut: h, fin: h + d, tournee, retard: !!(a.limite && h + d > a.limite) });
+      h += d; prec = a;
+    }
+    return out;
   }
 
   // ---------- Appels d'offres (data/appelsOffres.json) ----------

@@ -26,9 +26,9 @@ export class Controles {
     const k = 1 / Math.max(0.3, m.dir.y);
     m.cible.addScaledVector(droite, -dx * parPixel);
     m.cible.addScaledVector(haut, dy * parPixel * k);
-    const L = this.limite;
-    m.cible.x = THREE.MathUtils.clamp(m.cible.x, -L, L);
-    m.cible.z = THREE.MathUtils.clamp(m.cible.z, -L, L);
+    const L = this.limite, B = typeof L === 'number' ? { x0: -L, x1: L, z0: -L, z1: L } : L;
+    m.cible.x = THREE.MathUtils.clamp(m.cible.x, B.x0, B.x1);
+    m.cible.z = THREE.MathUtils.clamp(m.cible.z, B.z0, B.z1);
     m.majCamera();
   }
 

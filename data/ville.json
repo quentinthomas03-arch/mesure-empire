@@ -1,5 +1,5 @@
 {
-  "_note": "Plan de la première ville en 3D. Unités : mètres. x vers l'est, z vers le sud ; la caméra regarde depuis le sud-est. rot : orientation de la façade en degrés (0 = vers le sud/caméra, 90 = vers l'est). local : le bâtiment n'apparaît qu'à partir de ce local (bureau_12 < petit_local < agence).",
+  "_note": "Plan de la première ville en 3D. Unités : mètres. x vers l'est, z vers le sud ; la caméra regarde depuis le sud-est. rot : orientation de la façade en degrés (0 = vers le sud/caméra, 90 = vers l'est). local : le bâtiment n'apparaît qu'à partir de ce local (bureau_12 < petit_local < agence). quartiers : terrains à ouvrir autour de la carte (plaque = emprise ; routes = cellules de route ajoutées ; les bâtiments, dalles et forêts portant « quartier » n'apparaissent qu'une fois le quartier ouvert, les bâtiments des clients après leur chantier).",
   "taille": 96,
   "tuile": 7,
   "echelles": {
@@ -526,6 +526,80 @@
       "z": -13,
       "rot": 0,
       "echelle": 7
+    },
+    {
+      "id": "plasturgie",
+      "modele": "industrial/building-f",
+      "x": -6,
+      "z": -60,
+      "rot": 90,
+      "echelle": 9,
+      "interactif": true,
+      "enseigne": "PLASTURGIE DU RIED",
+      "quartier": "nord"
+    },
+    {
+      "id": "imprimerie",
+      "modele": "industrial/building-b",
+      "x": -24,
+      "z": -70,
+      "rot": 0,
+      "echelle": 8,
+      "interactif": true,
+      "enseigne": "IMPRIMERIE LAMBERT",
+      "quartier": "nord"
+    },
+    {
+      "id": "chaufferie_bois",
+      "modele": "industrial/building-k",
+      "x": 15,
+      "z": -66,
+      "rot": -90,
+      "echelle": 8,
+      "interactif": true,
+      "enseigne": "CHAUFFERIE BOIS",
+      "quartier": "nord",
+      "fumee": [
+        [
+          0,
+          14,
+          0
+        ]
+      ],
+      "fumeeTeinte": "#dddddd"
+    },
+    {
+      "id": "clinique",
+      "modele": "commercial/building-d",
+      "x": -58,
+      "z": -6,
+      "rot": 0,
+      "echelle": 8.5,
+      "interactif": true,
+      "enseigne": "CLINIQUE DES COTEAUX",
+      "quartier": "ouest"
+    },
+    {
+      "id": "garage_moreau",
+      "modele": "industrial/building-c",
+      "x": -74,
+      "z": -6,
+      "rot": 0,
+      "echelle": 7,
+      "interactif": true,
+      "enseigne": "GARAGE MOREAU",
+      "quartier": "ouest"
+    },
+    {
+      "id": "lycee",
+      "modele": "commercial/building-l",
+      "x": -62,
+      "z": 20,
+      "rot": 180,
+      "echelle": 8,
+      "interactif": true,
+      "enseigne": "LYCÉE DES MÉTIERS",
+      "quartier": "ouest"
     }
   ],
   "parcelles": [],
@@ -1193,7 +1267,7 @@
       -8
     ],
     "zoom": 1,
-    "zoomMin": 0.55,
+    "zoomMin": 0.42,
     "zoomMax": 3.2,
     "vueHauteur": 100
   },
@@ -1294,5 +1368,152 @@
       "hauteur": 0.34,
       "vitesse": 0.004
     }
-  }
+  },
+  "quartiers": [
+    {
+      "id": "nord",
+      "nom": "Zone d'activités du Nord",
+      "panneau": "ZONE NORD",
+      "texte": "Des usines neuves s'installent au nord de la ville. Il faut s'y faire connaître : plaquettes, visites, petit-déjeuner avec le club d'entreprises.",
+      "prix": 6000,
+      "conditions": {
+        "missions": 15,
+        "reputation": 3
+      },
+      "plaque": {
+        "x0": -36,
+        "x1": 20,
+        "z0": -82,
+        "z1": -48
+      },
+      "panneauPos": [
+        -4,
+        -60
+      ],
+      "routes": [
+        [
+          1,
+          -5
+        ],
+        [
+          1,
+          -6
+        ],
+        [
+          1,
+          -7
+        ],
+        [
+          1,
+          -8
+        ],
+        [
+          1,
+          -9
+        ],
+        [
+          1,
+          -10
+        ],
+        [
+          1,
+          -11
+        ]
+      ],
+      "chantierSecondes": 70,
+      "ecartChantiers": 50,
+      "foret": [
+        {
+          "x": -28,
+          "z": -54,
+          "r": 5,
+          "n": 6,
+          "types": [
+            "tree_pineRoundA",
+            "tree_pineRoundC",
+            "tree_default"
+          ]
+        },
+        {
+          "x": 16,
+          "z": -78,
+          "r": 4,
+          "n": 4,
+          "types": [
+            "tree_oak",
+            "tree_default"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ouest",
+      "nom": "Les Coteaux",
+      "panneau": "LES COTEAUX",
+      "texte": "Le quartier résidentiel de l'ouest grandit : une clinique, un lycée, des artisans. Une clientèle exigeante qui paie bien.",
+      "prix": 15000,
+      "conditions": {
+        "missions": 35,
+        "reputation": 3.6
+      },
+      "plaque": {
+        "x0": -82,
+        "x1": -48,
+        "z0": -26,
+        "z1": 30
+      },
+      "panneauPos": [
+        -64,
+        6
+      ],
+      "routes": [
+        [
+          -7,
+          1
+        ],
+        [
+          -8,
+          1
+        ],
+        [
+          -9,
+          1
+        ],
+        [
+          -10,
+          1
+        ],
+        [
+          -11,
+          1
+        ]
+      ],
+      "chantierSecondes": 80,
+      "ecartChantiers": 60,
+      "foret": [
+        {
+          "x": -74,
+          "z": 24,
+          "r": 5,
+          "n": 7,
+          "types": [
+            "tree_oak",
+            "tree_fat",
+            "tree_default_fall"
+          ]
+        },
+        {
+          "x": -76,
+          "z": -20,
+          "r": 5,
+          "n": 6,
+          "types": [
+            "tree_pineRoundA",
+            "tree_oak_fall"
+          ]
+        }
+      ]
+    }
+  ],
+  "chantierLocalSecondes": 25
 }

@@ -5,6 +5,16 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.10.0",
+      "points": [
+        "La ville grandit : deux nouveaux quartiers sous la brume autour de la carte. Touche leur panneau pour les ouvrir quand tu as l’expérience et le budget.",
+        "Les entreprises s’installent : grue, échafaudage, puis le bâtiment monte. Une fois ouvertes, elles deviennent tes clients (6 nouveaux).",
+        "Déménagement : les nouveaux bâtiments de l’agence se construisent sous tes yeux.",
+        "Racheter les Jaunes : touche leur agence pour voir où tu en es, et une bulle « Racheter ! » apparaît quand ils passent sous 15 %.",
+        "Les clients notent les retards : une mission finie après le délai promis coûte un peu de réputation. Un technicien qui enchaîne fatigue."
+      ]
+    },
+    {
       "version": "0.9.1",
       "points": [
         "Les cases, interrupteurs et bulles répondent du premier coup sur téléphone.",

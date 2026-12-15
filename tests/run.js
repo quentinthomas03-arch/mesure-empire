@@ -361,5 +361,28 @@ test('contre-offre des Jaunes sur un devis en attente', () => {
   egal(jeu.e.scene && jeu.e.scene.id, 'contre_offre_jaunes'); jeu.choisir('aligner'); egal(a.prix, Math.round(p * 0.8 / 10) * 10);
 });
 
+console.log('La ville grandit');
+test('quartier : fermé, puis ouvert contre paiement, entreprises après leur chantier', () => {
+  const jeu = finTuto(); sansScenes(jeu); const q = jeu.quartier('nord');
+  const c = D.clients.clients.find((x) => x.id === 'plasturgie_ried');
+  vrai(!jeu.clientInstalle(c), 'pas encore là'); vrai(!jeu.quartierOuvrable('nord'), 'conditions');
+  jeu.e.stats.missions = q.conditions.missions; jeu.e.reputation = q.conditions.reputation; jeu.e.argent = q.prix + 100;
+  vrai(jeu.quartierOuvrable('nord')); const a0 = jeu.e.argent; vrai(jeu.ouvrirQuartier('nord')); egal(jeu.e.argent, a0 - q.prix);
+  const b = D.ville.batiments.find((x) => x.id === c.batiment); egal(jeu.etatBatiment(b)[0], 'chantier');
+  vrai(!jeu.clientInstalle(c), 'chantier'); jeu.e.t = jeu.chantiersE()[b.id].fin + 1; vrai(jeu.clientInstalle(c), 'installé'); egal(jeu.etatBatiment(b)[0], 'visible');
+  vrai(!jeu.ouvrirQuartier('nord'), 'pas deux fois');
+});
+test('les clients des quartiers fermés n’appellent jamais', () => {
+  const jeu = finTuto(); sansScenes(jeu); const fermes = new Set(D.clients.clients.filter((c) => (D.ville.batiments.find((b) => b.id === c.batiment) || {}).quartier).map((c) => c.id));
+  for (let i = 0; i < 40; i++) { const c = jeu.prochainClient(); vrai(!c || !fermes.has(c.id), 'client fermé'); }
+});
+test('déménagement : chantier des nouveaux bâtiments de l’agence', () => {
+  const jeu = finTuto(); jeu.e.argent = 1e6; jeu.demenager(); const b = D.ville.batiments.find((x) => x.local === jeu.e.local); egal(jeu.etatBatiment(b)[0], 'chantier');
+});
+test('rachat des Jaunes proposé par le joueur sous le seuil', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.parts.jaunes = 30; vrai(!jeu.rachatPossible()); jeu.e.parts.jaunes = 10; vrai(jeu.rachatPossible());
+  vrai(jeu.proposerRachat()); egal(jeu.e.scene.id, 'rachat_jaunes'); jeu.e.argent = 1e5; jeu.choisir('racheter'); vrai(jeu.e.drapeaux.jaunes_absorbes); vrai(!jeu.rachatPossible());
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

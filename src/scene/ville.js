@@ -18,7 +18,8 @@ export function listeModeles(v) {
   ajoute(v.decor.lampadaires.modele);
   for (const g of v.vehiculesGares) ajoute(g.modele);
   for (const t of v.trafic) t.modeles.forEach(ajoute);
-  for (const f of [...v.decor.foret, ...v.decor.alignements]) for (const t of f.types) s.add(A.chemin('nature', t));
+  for (const f of [...v.decor.foret, ...v.decor.alignements, ...(v.quartiers || []).flatMap((q) => q.foret || [])]) for (const t of f.types) s.add(A.chemin('nature', t));
+  for (const r of ['construction-fence', 'construction-cone']) s.add(A.chemin('roads', r));
   for (const r of ['road-straight', 'road-bend', 'road-intersection', 'road-crossroad', 'road-end-round', 'road-bridge']) s.add(A.chemin('roads', r));
   for (const m of v.pietons.modeles) s.add(A.chemin('characters', m));
   return [...s];
@@ -41,6 +42,8 @@ export class Ville {
 
   construire() {
     this.sol();
+    this.quartiersOuverts = new Set();
+    this.plaques();
     this.routes();
     this.lots();
     for (const b of this.v.batiments) this.batiment(b);
@@ -51,6 +54,7 @@ export class Ville {
     this.drapeaux = [];
     for (const b of this.v.batiments) if (b.drapeau) this.drapeau(b);
     this.contourSelection();
+    this.chantiers = new Map();
   }
 
   // ---------- Sol : diorama arrondi posé sur une table, rivière creusée ----------
@@ -116,10 +120,155 @@ export class Ville {
     this.occupe.push({ x0: r.x - demi - r.ondulation - 2, x1: r.x + demi + r.ondulation + 2, z0: -H, z1: H, riviere: true });
   }
 
+  // ---------- Quartiers : plaques de terrain collées au diorama, sous la brume tant qu'elles sont fermées ----------
+  plaques() {
+    this.quartiers = new Map();
+    const H = this.v.taille / 2, ep = 1.4;
+    for (const q of this.v.quartiers || []) {
+      const { x0, x1, z0, z1 } = q.plaque, R = 5;
+      // Coins arrondis seulement à l'extérieur du diorama.
+      const dedans = (x, z) => Math.abs(x) <= H + 0.01 && Math.abs(z) <= H + 0.01;
+      const coins = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => (dedans(x, z) || Math.abs(x) === H && Math.abs(z) <= H || Math.abs(z) === H && Math.abs(x) <= H) ? 0 : R);
+      const forme = (gonfle = 0) => {
+        const a = x0 - gonfle, b = x1 + gonfle, c = z0 - gonfle, d = z1 + gonfle;
+        const sh = new THREE.Shape(); const [r0, r1, r2, r3] = coins;
+        sh.moveTo(a + r0, -c); sh.lineTo(b - r1, -c); if (r1) sh.quadraticCurveTo(b, -c, b, -c - r1);
+        sh.lineTo(b, -d + r2); if (r2) sh.quadraticCurveTo(b, -d, b - r2, -d);
+        sh.lineTo(a + r3, -d); if (r3) sh.quadraticCurveTo(a, -d, a, -d + r3);
+        sh.lineTo(a, -c - r0); if (r0) sh.quadraticCurveTo(a, -c, a + r0, -c);
+        return sh;
+      };
+      const groupe = new THREE.Group(); groupe.visible = false; this.groupe.add(groupe);
+      const herbe = new THREE.MeshStandardMaterial({ map: texHerbe(), roughness: 0.95, envMapIntensity: 0.3 }); herbe.map.repeat.set(1 / 22, 1 / 22);
+      const terre = new THREE.MeshStandardMaterial({ map: texStrates('#9a7653', '#7d5d40', '#b48b62'), roughness: 1 });
+      const gH = new THREE.ExtrudeGeometry(forme(), { depth: ep - 0.35, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 3, curveSegments: 6 });
+      gH.rotateX(-Math.PI / 2); gH.translate(0, -ep, 0);
+      const sol = new THREE.Mesh(gH, [herbe, terre]); sol.receiveShadow = true; this.groupe.add(sol);
+      const gS = new THREE.ExtrudeGeometry(forme(), { depth: 6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2 });
+      gS.rotateX(-Math.PI / 2); gS.translate(0, -ep - 6.2, 0);
+      const socle = new THREE.Mesh(gS, [new THREE.MeshStandardMaterial({ color: '#8a7a5e', roughness: 1 }), new THREE.MeshStandardMaterial({ map: texStrates('#7b5a3e', '#654a33', '#8f6a48'), roughness: 1 })]);
+      socle.receiveShadow = true; this.groupe.add(socle);
+      // Brume : nuages ronds posés sur le terrain fermé, et un panneau « BIENTÔT ».
+      const brume = new THREE.Group(); this.groupe.add(brume);
+      const matN = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, transparent: true, opacity: 0.96, flatShading: true });
+      const alea2 = alea(q.id.length * 977);
+      const n = Math.round((x1 - x0) * (z1 - z0) / 70);
+      for (let k = 0; k < n; k++) {
+        const nu = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2 + alea2() * 3, 1), matN);
+        nu.position.set(x0 + 3 + alea2() * (x1 - x0 - 6), 1.2 + alea2() * 2.2, z0 + 3 + alea2() * (z1 - z0 - 6));
+        nu.scale.set(1.3, 0.62, 1.1); nu.userData.base = nu.position.y; nu.userData.ph = alea2() * 6; brume.add(nu);
+      }
+      const [px, pz] = q.panneauPos;
+      const panneau = new THREE.Group(); panneau.position.set(px, 0.2, pz);
+      const e = enseigne(q.panneau, '#2F7DF6', new THREE.Vector3(12, 3.2, 1)); panneau.add(e);
+      const zone = new THREE.Mesh(new THREE.BoxGeometry(14, 9, 8), new THREE.MeshBasicMaterial({ visible: false }));
+      zone.position.y = 4; zone.userData.id = 'q_' + q.id; panneau.add(zone); this.cliquables.push(zone);
+      this.groupe.add(panneau);
+      this.batiments.set('q_' + q.id, { objet: panneau, def: { id: 'q_' + q.id, x: px, z: pz, quartierPanneau: q.id }, taille: new THREE.Vector3(12, 6, 2), ancre: new THREE.Vector3(px, 9.5, pz) });
+      this.quartiers.set(q.id, { def: q, groupe, brume, panneau, zone, sol, herbe, ouverture: null });
+      // Le terrain fermé est grisé.
+      herbe.color.set('#c3ccd4');
+    }
+  }
+
+  ouvrirQuartier(id, anime = true) {
+    const Q = this.quartiers.get(id); if (!Q || this.quartiersOuverts.has(id)) return;
+    this.quartiersOuverts.add(id);
+    Q.groupe.visible = true;
+    Q.panneau.visible = false; { const i = this.cliquables.indexOf(Q.zone); if (i >= 0) this.cliquables.splice(i, 1); }
+    this.batiments.delete('q_' + id);
+    this.routes();
+    if (anime) Q.ouverture = 0; else { Q.brume.visible = false; Q.herbe.color.set('#ffffff'); }
+  }
+
+  // État des bâtiments qui se construisent : cache, chantier (k de 0 à 1) ou visible.
+  regler(id, etat, k = 0) {
+    const b = this.batiments.get(id); if (!b) return;
+    const o = b.objet;
+    let ch = this.chantiers.get(id);
+    if (etat === 'chantier') {
+      if (!ch) { ch = this.creerChantier(b); this.chantiers.set(id, ch); }
+      o.visible = k > 0.02;
+      o.scale.y = 0.06 + 0.94 * k;
+      ch.k = k;
+    } else {
+      if (ch) { this.groupe.remove(ch.groupe); this.chantiers.delete(id); if (etat === 'visible') o.userData.rebond = 0; }
+      o.visible = etat === 'visible';
+      if (o.userData.rebond == null) o.scale.y = 1;
+    }
+    for (const f of this.fumees) if (f.id === id) f.cache = etat !== 'visible';
+  }
+
+  creerChantier(b) {
+    const d = b.def, t = b.taille, rot = (d.rot || 0) * RAD;
+    const lx = Math.abs(Math.cos(rot)) * t.x + Math.abs(Math.sin(rot)) * t.z + 3, lz = Math.abs(Math.sin(rot)) * t.x + Math.abs(Math.cos(rot)) * t.z + 3;
+    const g = new THREE.Group(); g.position.set(d.x, 0.2, d.z); this.groupe.add(g);
+    // Barrières de chantier tout autour.
+    const pas = 3.2, E = this.v.echelles.roads * 0.55;
+    const poserB = (x, z, r) => { const o = A.copie(A.chemin('roads', 'construction-fence')); o.scale.setScalar(E); o.position.set(x, 0, z); o.rotation.y = r; g.add(o); };
+    for (let x = -lx / 2 + pas / 2; x < lx / 2; x += pas) { poserB(x, -lz / 2, 0); poserB(x, lz / 2, 0); }
+    for (let z = -lz / 2 + pas / 2; z < lz / 2; z += pas) { poserB(-lx / 2, z, Math.PI / 2); poserB(lx / 2, z, Math.PI / 2); }
+    for (const [x, z] of [[-lx / 2 - 1, lz / 2 + 1], [lx / 2 + 1, lz / 2 + 1]]) { const c = A.copie(A.chemin('roads', 'construction-cone')); c.scale.setScalar(E); c.position.set(x, 0, z); g.add(c); }
+    // Échafaudage : arêtes de la boîte finale.
+    const echaf = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(lx - 2, t.y, lz - 2)), new THREE.LineBasicMaterial({ color: '#e08a1e' }));
+    echaf.position.y = t.y / 2; g.add(echaf);
+    // Grue jaune.
+    const jaune = new THREE.MeshStandardMaterial({ color: '#f2b417', roughness: 0.6 }), gris = new THREE.MeshStandardMaterial({ color: '#59606b', roughness: 0.8 });
+    const hM = t.y + 7;
+    const grue = new THREE.Group(); grue.position.set(lx / 2 - 1.5, 0, -lz / 2 + 1.5); g.add(grue);
+    const mat = new THREE.Mesh(new THREE.BoxGeometry(0.8, hM, 0.8), jaune); mat.position.y = hM / 2; mat.castShadow = true; grue.add(mat);
+    const fleche = new THREE.Group(); fleche.position.y = hM; grue.add(fleche);
+    const bras = new THREE.Mesh(new THREE.BoxGeometry(Math.max(10, lx), 0.6, 0.6), jaune); bras.position.x = -Math.max(10, lx) / 2 + 2; bras.castShadow = true; fleche.add(bras);
+    const contre = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.2, 1.2), gris); contre.position.set(3.2, -0.3, 0); fleche.add(contre);
+    const cabine = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.1, 1.1), gris); cabine.position.set(0.4, -0.9, 0.8); fleche.add(cabine);
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1, 4), gris); fleche.add(cable);
+    const charge = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.8, 1.4), new THREE.MeshStandardMaterial({ color: '#b5452f' })); fleche.add(charge);
+    return { groupe: g, fleche, cable, charge, hM, portee: Math.max(10, lx) - 3, k: 0 };
+  }
+
+  animerChantiers(dt, t) {
+    for (const ch of this.chantiers.values()) {
+      ch.fleche.rotation.y = Math.sin(t * 0.35) * 1.1;
+      const x = -ch.portee * (0.45 + 0.35 * Math.sin(t * 0.6)), y = 2 + (Math.sin(t * 0.9) * 0.5 + 0.5) * (ch.hM - 4);
+      ch.cable.position.set(x, -(ch.hM - y) / 2, 0); ch.cable.scale.y = Math.max(0.1, ch.hM - y);
+      ch.charge.position.set(x, -(ch.hM - y), 0);
+    }
+    // Rebond d'un bâtiment qui vient d'être fini.
+    for (const b of this.batiments.values()) {
+      const o = b.objet; if (o.userData.rebond == null) continue;
+      o.userData.rebond += dt; const k = o.userData.rebond / 0.6;
+      if (k >= 1) { o.scale.y = 1; o.userData.rebond = null; } else o.scale.y = 1 + Math.sin(k * Math.PI) * 0.12 * (1 - k);
+    }
+    // Ouverture d'un quartier : la brume se lève, l'herbe reprend ses couleurs.
+    for (const Q of this.quartiers.values()) {
+      if (Q.ouverture == null) { if (Q.brume.visible) Q.brume.children.forEach((n) => { n.position.y = n.userData.base + Math.sin(t * 0.6 + n.userData.ph) * 0.3; }); continue; }
+      Q.ouverture += dt / 1.8; const k = Math.min(1, Q.ouverture);
+      Q.brume.children.forEach((n) => { n.position.y = n.userData.base + k * 14; n.scale.setScalar(1 - k * 0.8); n.scale.y *= 0.62; });
+      Q.brume.children[0] && (Q.brume.children[0].material.opacity = 0.96 * (1 - k));
+      Q.herbe.color.set('#c3ccd4').lerp(new THREE.Color('#ffffff'), k);
+      Q.groupe.scale.y = Math.max(0.01, k);
+      if (k >= 1) { Q.ouverture = null; Q.brume.visible = false; Q.groupe.scale.y = 1; }
+    }
+  }
+
+  // Emprise totale (diorama + quartiers), pour borner la caméra.
+  emprise() {
+    const H = this.v.taille / 2; const e = { x0: -H, x1: H, z0: -H, z1: H };
+    for (const q of this.v.quartiers || []) { e.x0 = Math.min(e.x0, q.plaque.x0); e.x1 = Math.max(e.x1, q.plaque.x1); e.z0 = Math.min(e.z0, q.plaque.z0); e.z1 = Math.max(e.z1, q.plaque.z1); }
+    return e;
+  }
+
   // ---------- Routes : tuiles Kenney choisies selon les voisines ----------
   routes() {
     const T = this.v.tuile, E = this.v.echelles.roads;
-    const cles = new Set(this.v.routes.cellules.map(([i, j]) => i + ',' + j));
+    if (!this.groupeRoutes) {
+      this.groupeRoutes = new THREE.Group(); this.groupe.add(this.groupeRoutes);
+      // Les routes des quartiers à venir sont réservées : ni arbre ni lampadaire dessus.
+      for (const q of this.v.quartiers || []) for (const [i, j] of q.routes) this.occupe.push({ x0: i * T - T / 2 - 0.5, x1: i * T + T / 2 + 0.5, z0: j * T - T / 2 - 0.5, z1: j * T + T / 2 + 0.5 });
+    }
+    this.groupeRoutes.clear();
+    const cellules = [...this.v.routes.cellules, ...(this.v.quartiers || []).filter((q) => this.quartiersOuverts.has(q.id)).flatMap((q) => q.routes)];
+    const cles = new Set(cellules.map(([i, j]) => i + ',' + j));
     const ouvert = new Map(this.v.routes.bordsOuverts.map(([i, j, d]) => [i + ',' + j, d]));
     const a = (i, j) => cles.has(i + ',' + j);
     // ouvertures de base de chaque modèle (N = -z, E = +x, S = +z, O = -x)
@@ -134,7 +283,7 @@ export class Ville {
     const nom = (x, z) => Object.keys(vec).find((k) => vec[k][0] === Math.round(x) && vec[k][1] === Math.round(z));
     const tourner = (d, q) => { let [x, z] = vec[d]; for (let k = 0; k < q; k++) { [x, z] = [z, -x]; } return nom(x, z); };
     const pont = this.v.routes.pont.join(',');
-    for (const c of this.v.routes.cellules) {
+    for (const c of cellules) {
       const [i, j] = c, k = i + ',' + j;
       const m = new Set();
       if (a(i, j - 1)) m.add('N'); if (a(i + 1, j)) m.add('E'); if (a(i, j + 1)) m.add('S'); if (a(i - 1, j)) m.add('O');
@@ -157,7 +306,7 @@ export class Ville {
       o.rotation.y = q * Math.PI / 2;
       o.position.set(i * T, 0.02, j * T);
       o.traverse((n) => { if (n.isMesh) { n.castShadow = modele === 'road-bridge'; n.receiveShadow = true; } });
-      this.groupe.add(o);
+      this.groupeRoutes.add(o);
       this.occupe.push({ x0: i * T - T / 2 - 0.5, x1: i * T + T / 2 + 0.5, z0: j * T - T / 2 - 0.5, z1: j * T + T / 2 + 0.5 });
     }
   }
@@ -238,6 +387,7 @@ export class Ville {
     }
     pivot.position.y += 0.22;
     this.groupe.add(pivot);
+    if (b.quartier) pivot.visible = false;
     if (b.enseigne) {
       const e = enseigne(b.enseigne, b.equipe ? COULEURS_EQUIPES[b.equipe] : '#33415c', taille);
       // enseigneRot : direction (en degrés, repère du monde) vers laquelle l'enseigne regarde.
@@ -246,7 +396,7 @@ export class Ville {
     }
     if (b.fumee) for (const f of b.fumee) {
       const p = new THREE.Vector3(...f); p.applyAxisAngle(new THREE.Vector3(0, 1, 0), (b.rot || 0) * RAD);
-      this.fumees.push({ position: p.add(pivot.position), teinte: b.fumeeTeinte || '#eeeeee', id: b.id });
+      this.fumees.push({ position: p.add(pivot.position), teinte: b.fumeeTeinte || '#eeeeee', id: b.id, cache: !!b.quartier });
     }
     const ancre = new THREE.Vector3(...(b.ancre || [0, taille.y + 2, 0])).add(pivot.position);
     this.batiments.set(b.id, { objet: pivot, def: b, taille, ancre });
@@ -322,7 +472,31 @@ export class Ville {
     return true;
   }
 
+  // Forêts d'un quartier : instanciées à part, dans le groupe du quartier.
+  foretsQuartier(q) {
+    const parType = new Map(); const ech = this.v.echelles.nature;
+    for (const f of q.foret || []) {
+      let n = 0, essais = 0;
+      while (n < f.n && essais++ < f.n * 12) {
+        const a = this.rand() * Math.PI * 2, d = Math.sqrt(this.rand()) * f.r;
+        const x = f.x + Math.cos(a) * d, z = f.z + Math.sin(a) * d;
+        if (this.occupe.some((o) => x > o.x0 - 1.2 && x < o.x1 + 1.2 && z > o.z0 - 1.2 && z < o.z1 + 1.2)) continue;
+        const type = f.types[Math.floor(this.rand() * f.types.length)];
+        if (!parType.has(type)) parType.set(type, []);
+        parType.get(type).push({ x, z, s: ech * (0.75 + this.rand() * 0.55), r: this.rand() * Math.PI * 2 });
+        this.occupe.push({ x0: x - 1.4, x1: x + 1.4, z0: z - 1.4, z1: z + 1.4 }); n++;
+      }
+    }
+    const m = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+    for (const [type, liste] of parType) for (const morceau of A.morceaux(A.chemin('nature', type))) {
+      const im = new THREE.InstancedMesh(morceau.geometry, adoucirNature(morceau.material), liste.length);
+      liste.forEach((it, i) => { qq.setFromAxisAngle(Y, it.r); sc.setScalar(it.s); p.set(it.x, 0.05, it.z); m.compose(p, qq, sc).multiply(morceau.matrix); im.setMatrixAt(i, m); });
+      im.castShadow = true; im.receiveShadow = true; this.quartiers.get(q.id).groupe.add(im);
+    }
+  }
+
   decor() {
+    for (const q of this.v.quartiers || []) this.foretsQuartier(q);
     for (const o of this.v.decor.objets) { const p = this.poser(o, o.modele, o.echelle); p.position.y += 0.2 + (o.y || 0); this.groupe.add(p); }
     const parType = new Map();
     const ajoute = (type, x, z, s, r) => { if (!parType.has(type)) parType.set(type, []); parType.get(type).push({ x, z, s, r }); };
@@ -402,6 +576,7 @@ export class Ville {
   }
 
   animer(dt, t) {
+    this.animerChantiers(dt, t);
     for (const d of this.drapeaux) {
       const a = d.geo.attributes.position;
       for (let i = 0; i < a.count; i++) {

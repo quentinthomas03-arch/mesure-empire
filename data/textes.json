@@ -59,7 +59,11 @@
     "aoPerdu": "Perdu. {camp} l’emporte. On se rattrapera au prochain.",
     "contratRetard": "Le contrat {client} est en retard : pénalités sur les missions restantes.",
     "contratFini": "Contrat {client} terminé à temps. Ça, les clients s’en souviennent.",
-    "aoDepose": "Offre déposée. On croise les doigts."
+    "aoDepose": "Offre déposée. On croise les doigts.",
+    "quartierDispo": "Le club d’entreprises de {nom} nous invite. Ça vaut le coup d’aller se montrer, non ?",
+    "quartierOuvert": "Plaquettes distribuées ! Les grues arrivent à {nom}.",
+    "chantierFini": "{client} vient d’ouvrir ses portes. Ils ont déjà entendu parler de nous.",
+    "chantierLocal": "Les maçons ont fini. On a de la place !"
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -470,6 +474,37 @@
         "verts": "Les Verts",
         "rouges": "Les Rouges"
       }
+    },
+    "quartier": {
+      "bulle": "Nouveau quartier",
+      "ouvrir": "Ouvrir le quartier · {prix} €",
+      "ouvert": "Quartier ouvert",
+      "conditions": "Pour s’y faire connaître",
+      "missions": "{n} missions réalisées",
+      "reputation": "Réputation {n} ★",
+      "argent": "{prix} € de prospection",
+      "clients": "Entreprises qui vont s’installer",
+      "chantier": "Chantier en cours · {m} min",
+      "pret": "Installée : premier appel bientôt",
+      "verrou": "Pas encore",
+      "panneauBientot": "BIENTÔT"
+    },
+    "rachat": {
+      "sousTitre": "Le concurrent à racheter",
+      "part": "Leur part : {part} % (rachat possible sous {seuil} %)",
+      "reste": "Encore {n} points à leur prendre.",
+      "pret": "Ils vacillent : tu peux proposer le rachat.",
+      "comment": "Comment leur prendre la ville",
+      "astuces": [
+        "Signer des clients : chaque devis accepté leur prend des parts.",
+        "Gagner des appels d’offres face à eux.",
+        "Monter ta réputation : les clients déçus des Jaunes viennent chez toi.",
+        "Ne pas perdre de clients : un client déçu part chez eux."
+      ],
+      "bouton": "Proposer le rachat",
+      "bulle": "Racheter !",
+      "voir": "Voir l’agence des Jaunes",
+      "rachetes": "L’agence est à toi : enseigne repeinte, clients et Gégé compris."
     }
   },
   "auditeurs": [

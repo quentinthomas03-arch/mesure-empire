@@ -1,5 +1,5 @@
 {
-  "_note": "Tous les noms sont inventés. Fiche : « Le catalogue des clients ».",
+  "_note": "Tous les noms sont inventés. Fiche : « Le catalogue des clients ». secteur : quartier de la carte (ouest, centre, est) ; deux missions du même secteur à la suite font une tournée.",
   "clients": [
     {
       "id": "fonderie_kessler",
@@ -16,7 +16,8 @@
       "demande": "Vous avez de la place jeudi ? Non ? Trouvez-en.",
       "besoin": "Mesure de silice cristalline sur les postes de moulage",
       "delaiVoulu": "Avant la fin du mois",
-      "batiment": "fonderie"
+      "batiment": "fonderie",
+      "secteur": "est"
     },
     {
       "id": "menuiserie_dubois",
@@ -33,7 +34,8 @@
       "demande": "L'inspection repasse bientôt. Vous pouvez hier ?",
       "besoin": "Mesure de poussières de bois avant le retour de l'inspection du travail",
       "delaiVoulu": "Au plus vite",
-      "batiment": "ferme1"
+      "batiment": "ferme1",
+      "secteur": "est"
     },
     {
       "id": "hopital_mirabelles",
@@ -50,7 +52,8 @@
       "demande": "Il nous faut un devis, un bon de commande et une réunion pour préparer la réunion.",
       "besoin": "Mesure de formaldéhyde au laboratoire d'anatomie pathologique",
       "delaiVoulu": "Pas pressé",
-      "batiment": "hopital"
+      "batiment": "hopital",
+      "secteur": "ouest"
     },
     {
       "id": "mairie_chaufferie",
@@ -66,7 +69,8 @@
       "batiment": "mairie",
       "prelevements": 2,
       "besoin": "Vous pourrez faire une photo de la cheminée ? Pour le bulletin.",
-      "delaiVoulu": "Pas pressé"
+      "delaiVoulu": "Pas pressé",
+      "secteur": "ouest"
     },
     {
       "id": "atelier_peinture",
@@ -82,7 +86,8 @@
       "batiment": "immeuble2",
       "prelevements": 2,
       "besoin": "Mesure des COV en sortie de cabine.",
-      "delaiVoulu": "Quand ce sera bien fait"
+      "delaiVoulu": "Quand ce sera bien fait",
+      "secteur": "ouest"
     },
     {
       "id": "incinerateur",
@@ -98,7 +103,8 @@
       "batiment": "incinerateur",
       "prelevements": 2,
       "besoin": "C'est urgent. Et regardez vos chaussures.",
-      "delaiVoulu": "Au plus vite"
+      "delaiVoulu": "Au plus vite",
+      "secteur": "est"
     },
     {
       "id": "boulangerie_industrielle",
@@ -115,7 +121,8 @@
       "demande": "On a eu une remarque de la médecine du travail sur la farine.",
       "batiment": "commerce1",
       "besoin": "On a eu une remarque de la médecine du travail sur la farine.",
-      "delaiVoulu": "Pas pressé"
+      "delaiVoulu": "Pas pressé",
+      "secteur": "centre"
     },
     {
       "id": "carrosserie_beaufrere",
@@ -132,7 +139,116 @@
       "demande": "C'est Dubois qui m'envoie. Il paraît que vous êtes sérieux.",
       "batiment": "immeuble1",
       "besoin": "C'est Dubois qui m'envoie. Il paraît que vous êtes sérieux.",
-      "delaiVoulu": "Pas pressé"
+      "delaiVoulu": "Pas pressé",
+      "secteur": "ouest"
+    },
+    {
+      "id": "plasturgie_ried",
+      "nom": "Plasturgie du Ried",
+      "contact": "Mme Keller, responsable HSE",
+      "type": "industrie",
+      "metier": "vlep",
+      "agent": "styrène",
+      "prix": 2400,
+      "priorite": "qualite",
+      "prelevements": 4,
+      "jours": 1,
+      "caractere": "Méthodique, exige des rapports impeccables",
+      "demande": "Nos opérateurs sentent le styrène en fin de poste. On veut des chiffres, pas des impressions.",
+      "besoin": "Mesure du styrène aux postes de stratification",
+      "delaiVoulu": "Sous trois semaines",
+      "batiment": "plasturgie",
+      "secteur": "nord"
+    },
+    {
+      "id": "imprimerie_lambert",
+      "nom": "Imprimerie Lambert & Fils",
+      "contact": "M. Lambert fils",
+      "type": "petite_entreprise",
+      "metier": "vlep",
+      "agent": "solvants",
+      "prix": 1400,
+      "priorite": "prix",
+      "prelevements": 3,
+      "jours": 1,
+      "caractere": "Pressé, négocie tout",
+      "demande": "Le CSE réclame des mesures sur les rotatives. Vous faites un prix ?",
+      "besoin": "Solvants d'encres sur les rotatives offset",
+      "delaiVoulu": "Avant le prochain CSE",
+      "batiment": "imprimerie",
+      "secteur": "nord"
+    },
+    {
+      "id": "chaufferie_bois_nord",
+      "nom": "Chaufferie bois intercommunale",
+      "contact": "Le technicien d'exploitation",
+      "type": "collectivite",
+      "metier": "rejets",
+      "agent": null,
+      "prix": 2600,
+      "priorite": "delai",
+      "prelevements": 2,
+      "jours": 1,
+      "caractere": "Procédurier, paie tard",
+      "demande": "L'arrêté préfectoral impose un contrôle annuel des rejets de la chaudière bois.",
+      "besoin": "Poussières, CO et NOx en sortie de chaudière",
+      "delaiVoulu": "Avant la fin du trimestre",
+      "batiment": "chaufferie_bois",
+      "secteur": "nord"
+    },
+    {
+      "id": "clinique_coteaux",
+      "nom": "Clinique des Coteaux",
+      "contact": "La cadre de santé du bloc",
+      "type": "hopital",
+      "metier": "vlep",
+      "agent": "gaz anesthésiques",
+      "prix": 1600,
+      "priorite": "qualite",
+      "prelevements": 3,
+      "jours": 1,
+      "caractere": "Exigeante, fidèle si satisfaite",
+      "demande": "Nos infirmières de bloc se plaignent de maux de tête. Pouvez-vous mesurer ?",
+      "besoin": "Gaz anesthésiques au bloc opératoire",
+      "delaiVoulu": "Dans le mois",
+      "batiment": "clinique",
+      "secteur": "ouest"
+    },
+    {
+      "id": "garage_moreau",
+      "nom": "Garage Moreau",
+      "contact": "M. Moreau",
+      "type": "petite_entreprise",
+      "metier": "vlep",
+      "agent": "émissions diesel",
+      "prix": 900,
+      "priorite": "prix",
+      "prelevements": 2,
+      "jours": 1,
+      "caractere": "Sympathique, petit budget",
+      "demande": "L'inspecteur du travail est passé. Il veut des mesures sur les fumées de l'atelier.",
+      "besoin": "Émissions de moteurs diesel dans l'atelier",
+      "delaiVoulu": "Rapidement",
+      "batiment": "garage_moreau",
+      "secteur": "ouest"
+    },
+    {
+      "id": "lycee_metiers_bois",
+      "nom": "Lycée des métiers du bois",
+      "contact": "Le proviseur adjoint",
+      "type": "collectivite",
+      "metier": "vlep",
+      "agent": "poussières de bois",
+      "prix": 1500,
+      "priorite": "delai",
+      "prelevements": 4,
+      "jours": 1,
+      "caractere": "Calendrier scolaire strict",
+      "demande": "On doit mesurer pendant les cours, pas pendant les vacances !",
+      "besoin": "Poussières de bois dans les ateliers élèves",
+      "delaiVoulu": "Avant les vacances",
+      "batiment": "lycee",
+      "secteur": "ouest"
     }
   ],
   "ordreVille1": [

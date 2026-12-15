@@ -127,6 +127,9 @@ export class Interface {
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
     j.on('objectif', () => {});
+    j.on('quartierDispo', (q) => { this.direGerard(remplir(G.quartierDispo, { nom: q.nom }), 8); this.majBulles(); });
+    j.on('quartierOuvert', (q) => { this.ville.ouvrirQuartier(q.id, true); this.direGerard(remplir(G.quartierOuvert, { nom: q.nom }), 7); this.confettis(); const c = this.ville.emprise && q.plaque; if (c) this.ctrl.viser(new THREE.Vector3((q.plaque.x0 + q.plaque.x1) / 2, 0, (q.plaque.z0 + q.plaque.z1) / 2 + 8), 0.7); this.majBulles(); });
+    j.on('chantierFini', (d) => { this.direGerard(d.client ? remplir(G.chantierFini, { client: d.client.nom }) : G.chantierLocal, 7); this.majBulles(); });
     j.on('aoNouveau', (ao) => { const lot = j.lotAO(ao.lot); this.direGerard(remplir(G.aoNouveau, { client: j.client(lot.client).nom }), 8); this.majBulles(); });
     j.on('aoRate', () => { this.direGerard(G.aoRate, 6); this.majBulles(); });
     j.on('aoResultat', (ao) => { this.direGerard(ao.gagne ? G.aoGagne : remplir(G.aoPerdu, { camp: this.U.ao.camps[ao.classement[0].camp] }), 8); this.majBulles(); if (!this.modale.classList.contains('vu') && !j.e.scene) this.montrerResultatAO(); });
@@ -174,6 +177,25 @@ export class Interface {
     this.jauge.querySelector('.j-barre').innerHTML = ordre.map((c) => `<i style="width:${p[c]}%;background:${C[c]}"></i>`).join('');
     this.jauge.querySelector('.j-part').textContent = `${Math.round(p.bleus)} %`;
   }
+  // Fiche de l'agence des Jaunes : où en est la conquête, comment avancer, et le rachat quand c'est possible.
+  ouvrirJaunes() {
+    const j = this.jeu, U = this.U.rachat, L = this.T.lieux.agence_jaunes, seuil = this.D.reglages.parts.seuilAbsorption;
+    const corps = h('div');
+    const pied = this.boutonJaune(U.bouton, () => { j.proposerRachat('jaunes'); });
+    const maj = () => {
+      const e = j.e, part = e.parts ? e.parts.jaunes : 100, rach = e.drapeaux.jaunes_absorbes;
+      const depart = (e.partsDepart || {}).jaunes || this.D.reglages.parts.depart.jaunes;
+      const k = rach ? 1 : Math.max(0, Math.min(1, (depart - part) / Math.max(1, depart - seuil)));
+      remplacerDoux(corps, `<p class="texte">${esc(rach ? U.rachetes : L.texte)}</p>
+        ${rach ? '' : `<div class="note-ao"><b>${esc(remplir(U.part, { part: Math.round(part), seuil }))}</b><div class="barre"><i style="width:${Math.round(k * 100)}%"></i></div><small>${esc(part < seuil ? U.pret : remplir(U.reste, { n: Math.ceil(part - seuil) }))}</small></div>
+        <h4>${U.comment}</h4>${U.astuces.map((a) => `<div class="rangee cond"><i class="cond-non">→</i><div class="large"><small>${esc(a)}</small></div></div>`).join('')}`}`);
+      pied.style.display = rach ? 'none' : '';
+      pied.disabled = !j.rachatPossible('jaunes');
+    };
+    maj();
+    this.ouvrirFeuille({ icone: 'batiment', titre: L.nom, sousTitre: esc(U.sousTitre), corps, pied, maj });
+  }
+
   ouvrirParts() {
     const p = this.jeu.e.parts, U = this.U.parts, C = this.D.reglages.parts.couleurs, d = this.jeu.e.drapeaux;
     const ordre = ['bleus', 'jaunes', 'verts', 'rouges', 'independants'];
@@ -181,7 +203,8 @@ export class Interface {
       <div class="j-grande">${ordre.map((c) => `<i style="width:${p[c]}%;background:${C[c]}"></i>`).join('')}</div>
       <div class="liste-parts">${ordre.map((c) => `<div class="rangee"><span class="pt" style="background:${C[c]}"></span><div><b>${esc(U.camps[c])}</b></div><b class="pc">${c === 'jaunes' && d.jaunes_absorbes ? esc(U.absorbes) : Math.round(p[c]) + ' %'}</b></div>`).join('')}</div>
       <p class="petit">${esc(U.aide)}</p>${d.jaunes_absorbes ? '' : `<p class="petit"><b>${esc(remplir(U.seuil, { seuil: this.D.reglages.parts.seuilAbsorption }))}</b></p>`}`;
-    this.ouvrirFeuille({ icone: 'stats', titre: U.titre, corps });
+    const pied = this.jeu.e.drapeaux.jaunes_absorbes ? null : this.boutonJaune(this.U.rachat.voir, () => { this.fermerFeuille(); this.toucherBatiment('jaunes'); });
+    this.ouvrirFeuille({ icone: 'stats', titre: U.titre, corps, pied });
   }
 
   // ---------- Gros bouton et aide ----------
@@ -286,6 +309,8 @@ export class Interface {
       if (a.etape === 'attentePaiement') continue; // le client paiera : rien à faire, pas de bulle
       ajoute(this.lieuAffaire(a), { cle: a.id, type: 'affaire', affaire: a });
     }
+    for (const q of this.D.ville.quartiers || []) if (this.jeu.quartierOuvrable(q.id) && this.ville.batiments.has('q_' + q.id)) ajoute('q_' + q.id, { cle: 'q' + q.id, type: 'quartier', q });
+    if (this.jeu.rachatPossible('jaunes') && this.ville.batiments.has('jaunes')) ajoute('jaunes', { cle: 'rachat', type: 'rachat' });
     const ao = this.jeu.aoActuel();
     if (ao) { const lot = this.jeu.lotAO(ao.lot), c = this.jeu.client(lot.client); ajoute(c.batiment && this.ville.batiments.has(c.batiment) ? c.batiment : 'agence', { cle: 'ao', type: 'ao', ao }); }
     if (this.caissePleine()) ajoute('agence', { cle: 'caisse', type: 'caisse' });
@@ -307,7 +332,7 @@ export class Interface {
         this.ancres.appendChild(b.el); this.bulles.set(cle, b);
         b.el.classList.add('nait');
       }
-      for (const k of ['affaire', 'tache', 'ao']) delete b[k];
+      for (const k of ['affaire', 'tache', 'ao', 'q']) delete b[k];
       Object.assign(b, it, { cle, pos: this.positionLieu(lieu), decal: 0, autres: Math.max(0, actions.length - 1), actif: actions.length > 0 });
       this.dessinerBulle(b);
     }
@@ -317,6 +342,8 @@ export class Interface {
 
   // Ordre des actions sur un même lieu (moins = plus urgent ; 50 et plus = attente, rien à toucher).
   priorite(it) {
+    if (it.type === 'quartier') return 9;
+    if (it.type === 'rachat') return 1.5;
     if (it.type === 'ao') return it.ao.etat === 'depose' ? 55 : 0.5;
     if (it.type === 'caisse') return 7;
     if (it.type === 'tache') return 6;
@@ -330,6 +357,8 @@ export class Interface {
   }
 
   toucherBulle(b) {
+    if (b.type === 'quartier') return this.ouvrirQuartier(b.q.id);
+    if (b.type === 'rachat') return this.ouvrirJaunes();
     if (b.type === 'ao') return this.ouvrirAO();
     if (b.type === 'caisse') return this.recolterAgence(b.el);
     if (b.type === 'tache') return this.recolterTache(b.tache.id, b.el);
@@ -342,7 +371,9 @@ export class Interface {
     const U = this.U;
     let html = '', cls = 'bulle';
     let enCours = false;
-    if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? '🏆' : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
+    if (b.type === 'rachat') { html = `${this.img('batiment')}<span>${U.rachat.bulle}</span>`; cls += ' or secoue'; }
+    else if (b.type === 'quartier') { html = `${this.img('carte')}<span>${U.quartier.bulle}</span>`; cls += ' action'; }
+    else if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? '🏆' : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
     else if (b.type === 'caisse') { html = `${this.img('piece')}<span>+${formatArgent(this.jeu.e.caisseAgence)}</span>`; cls += ' vertb'; }
     else if (b.type === 'tache') { html = `${this.img(b.tache.icone)}<span>${U.bulles.tache}</span>`; cls += ' vertb'; }
     else {
@@ -655,7 +686,9 @@ export class Interface {
     if (!id) return;
     this.ville.selectionner(id);
     if (id === 'agence') return this.ouvrirAgence(onglet);
-    if (id === 'jaunes') return this.ouvrirFeuille({ icone: 'batiment', titre: this.T.lieux.agence_jaunes.nom, sousTitre: '', corps: `<p class="texte">${esc(this.T.lieux.agence_jaunes.texte)}</p>` });
+    if (id.startsWith('q_')) return this.ouvrirQuartier(id.slice(2));
+    { const cl = this.D.clients.clients.find((c) => c.batiment === id); if (cl && !this.jeu.clientInstalle(cl)) return this.ouvrirFeuille({ icone: 'batiment', titre: cl.nom, sousTitre: esc(this.U.quartier.chantier.replace('{m}', Math.max(1, Math.ceil(((this.jeu.chantiersE()[id] || {}).fin - this.jeu.e.t) / 60)))), corps: `<p class="texte">${esc(cl.caractere)}</p>` }); }
+    if (id === 'jaunes') return this.ouvrirJaunes();
     const lieu = this.T.lieux[id];
     const a = this.jeu.affairesActives().find((x) => this.jeu.client(x.client).batiment === id);
     if (a && ['appel', 'aPlanifier', 'aEncaisser'].includes(a.etape)) return this.agirSur(a);
@@ -724,6 +757,28 @@ export class Interface {
     const c = this.jeu.contrat(a.contrat), U = this.U.ao; if (!c) return '';
     const reste = Math.ceil((c.fin - this.jeu.e.t) / 60);
     return remplir(U.contrat, { k: a.numContrat, n: c.total }) + ' · ' + (c.retard ? U.contratRetard : remplir(U.contratReste, { m: Math.max(0, reste) }));
+  }
+
+  // ---------- Quartiers ----------
+  ouvrirQuartier(id) {
+    const j = this.jeu, q = j.quartier(id), U = this.U.quartier; if (!q) return;
+    const b = this.ville.batiments.get('q_' + id);
+    if (b) this.ctrl.viser(new THREE.Vector3(b.def.x, 0, b.def.z + 6), Math.max(this.moteur.zoom, 0.8));
+    const corps = h('div');
+    const clients = this.D.clients.clients.filter((c) => { const d = j.batimentDef(c.batiment); return d && d.quartier === id; });
+    const pied = this.boutonJaune(U.ouvrir.replace('{prix}', formatArgent(q.prix)), () => { if (j.ouvrirQuartier(id)) { this.fermerFeuille(); this.majBulles(); } });
+    const maj = () => {
+      const ouvert = j.quartiersE().includes(id), C = j.conditionsQuartier(id), K = q.conditions || {};
+      const ligne = (ok, txt) => `<div class="rangee cond"><i class="${ok ? 'cond-ok' : 'cond-non'}">${ok ? '✓' : '·'}</i><div class="large"><b>${esc(txt)}</b></div></div>`;
+      const etatC = (c) => { if (!ouvert) return U.verrou; const ch = j.chantiersE()[c.batiment]; if (ch && j.e.t < ch.fin) return U.chantier.replace('{m}', Math.max(1, Math.ceil((ch.fin - j.e.t) / 60))); return U.pret; };
+      remplacerDoux(corps, `<p class="texte">${esc(q.texte)}</p>
+        ${ouvert ? '' : `<h4>${U.conditions}</h4>${ligne(C.missions, U.missions.replace('{n}', K.missions || 0))}${ligne(C.reputation, U.reputation.replace('{n}', String(K.reputation || 0).replace('.', ',')))}${ligne(C.argent, U.argent.replace('{prix}', formatArgent(q.prix)))}`}
+        <h4>${U.clients}</h4>${clients.filter((c) => (j.e.metiers || [j.e.metier]).includes(c.metier) || true).map((c) => `<div class="rangee">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(c.besoin)}</small><small>${esc(etatC(c))}</small></div></div>`).join('')}`);
+      pied.disabled = ouvert || !(C.missions && C.reputation && C.argent);
+      pied.style.display = ouvert ? 'none' : '';
+    };
+    maj();
+    this.ouvrirFeuille({ icone: 'carte', titre: q.nom, sousTitre: esc(j.quartiersE().includes(id) ? U.ouvert : U.verrou), corps, pied, maj });
   }
 
   // ---------- Appels d'offres ----------

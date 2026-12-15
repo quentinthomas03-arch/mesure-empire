@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.10.0 — la ville grandit, rachat visible
+
+- Quartiers (data/ville.json « quartiers ») : Zone d'activités du Nord (15 missions, réputation 3, 6 000 €) et Les Coteaux (35 missions, réputation 3,6, 15 000 €). Plaques de terrain collées au diorama, sous la brume tant qu'elles sont fermées, panneau touchable, bulle « Nouveau quartier ». À l'ouverture la brume se lève, routes et arbres apparaissent, la caméra s'y rend.
+- Chantiers : barrières, échafaudage, grue animée, bâtiment qui monte, rebond à la fin. Six entreprises inventées (plasturgie, imprimerie, chaufferie bois, clinique, garage, lycée des métiers) deviennent clientes une fois installées. Les bâtiments du nouveau local se construisent aussi au déménagement (25 s).
+- Rachat des Jaunes : fiche de leur agence (part, seuil, conseils, bouton « Proposer le rachat »), bulle « Racheter ! » sous 15 %, lien depuis la jauge de la ville.
+- Délais clients : chaque devis signé a une date limite selon le niveau (bas 15 min, normal 10 min, élevé 5 min) ; mission finie en retard = −0,04 de réputation. Fatigue par technicien (enchaîner les missions ralentit et augmente le risque d'erreur, repos à l'agence) ; tournées : deux missions du même secteur enchaînées coûtent moins de déplacement (data/reglages.json « planning »).
+- Caméra : bornes étendues à toute la carte, zoom arrière un peu plus large.
+
 ## 0.9.1 — touchers fiables
 
 - Tant qu'un doigt est posé, l'interface ne redessine plus rien sous lui (sur iPhone, un élément modifié pendant le toucher annulait le clic : cases, interrupteurs, bulles).

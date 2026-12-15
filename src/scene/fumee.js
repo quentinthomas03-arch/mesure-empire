@@ -51,7 +51,7 @@ export class Fumee {
       const k = this.age[i] / this.vie[i];
       for (let j = 0; j < 3; j++) this.pos[i * 3 + j] += this.vit[i * 3 + j] * dt * (j === 1 ? (1 - k * 0.6) : 1);
       this.taille[i] = 1.7 + Math.sqrt(k) * 3.6;
-      this.alpha[i] = Math.min(1, k * 25) * (1 - k) * (1 - k) * 0.95 * this.intensite;
+      this.alpha[i] = Math.min(1, k * 25) * (1 - k) * (1 - k) * 0.95 * this.intensite * (this.sources[Math.floor(i / this.parSource)].cache ? 0 : 1);
     }
     const g = this.points.geometry;
     g.attributes.position.needsUpdate = true; g.attributes.taille.needsUpdate = true; g.attributes.alpha.needsUpdate = true; g.attributes.couleur.needsUpdate = true;

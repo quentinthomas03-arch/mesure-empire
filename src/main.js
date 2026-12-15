@@ -62,11 +62,23 @@ async function demarrer() {
   let enregistrerBloque = false;
   const enregistrer = () => { if (!enregistrerBloque) Sauvegarde.enregistrer(jeu.e); };
 
-  const ctrl = new Controles(moteur, { zoomMin: v.camera.zoomMin, zoomMax: v.camera.zoomMax, limite: v.taille / 2 - 8, auToucher: (id) => ui.toucherBatiment(id) });
+  const ctrl = new Controles(moteur, { zoomMin: v.camera.zoomMin, zoomMax: v.camera.zoomMax, limite: (() => { const e = ville.emprise(); return { x0: e.x0 + 8, x1: e.x1 - 8, z0: e.z0 + 8, z1: e.z1 - 8 }; })(), auToucher: (id) => ui.toucherBatiment(id) });
   ctrl.cibles = ville.cliquables;
   ui.ctrl = ctrl;
 
   ville.appliquerLocal(jeu.e.local, D.reglages.locaux.ordre);
+  // La ville grandit : quartiers déjà ouverts, puis à chaque instant l'état des chantiers.
+  for (const q of jeu.quartiersE()) ville.ouvrirQuartier(q, false);
+  const aSuivre = v.batiments.filter((b) => b.quartier || b.local);
+  const majChantiers = () => {
+    for (const b of aSuivre) {
+      const [etat, k] = jeu.etatBatiment(b);
+      if (b.local && etat === 'visible') { if (ville.chantiers.has(b.id)) ville.regler(b.id, 'visible'); continue; } // visibilité gérée par le local
+      ville.regler(b.id, etat, k);
+    }
+  };
+  majChantiers();
+  let depuisChantiers = 0;
   // Agence des Jaunes rachetée : elle passe aux couleurs des Bleus.
   const repeindre = () => { if (jeu.e.drapeaux.jaunes_absorbes) ville.repeindre('jaunes', 'bleus', D.textes.ui.parts.enseigneRachat); };
   repeindre(); jeu.on('absorbe', repeindre);
@@ -83,6 +95,7 @@ async function demarrer() {
     ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ambiance.animer(dt);
     if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); }
     ui.animer(dt);
+    if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }
     if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; enregistrer(); }
   });
 
