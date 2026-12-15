@@ -138,6 +138,8 @@ export class Jeu {
     if (!e.scene && !this.absence) this.verifierScenes();
     // Petites tâches terminées.
     for (const [id, s] of Object.entries(e.taches)) if (s.etat === 'enCours' && e.t >= s.fin) { s.etat = 'finie'; if (this.absence) this.recolterTache(id); else this.emettre('tacheFinie', id); }
+    // Le moral remonte doucement vers le niveau de repos.
+    if (e.moral < this.R.moral.repos) e.moral = Math.min(this.R.moral.repos, e.moral + this.R.moral.remonteParMinute * dt / 60);
     // Prestations de l'agence : un peu d'argent chaque seconde.
     const P = this.R.prestations;
     const parSec = this.revenuPassifParMinute() / 60;
@@ -298,7 +300,7 @@ export class Jeu {
     this.depenser(couts.deplacement, 'Déplacement et repas');
     a.etape = 'mission'; a.tech = tech.id; a.techs = techs.map((t) => t.id); a.debutMission = this.e.t;
     const vitesse = (this.R.etoiles[tech.etoiles] || {}).vitesse || 1;
-    a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission'));
+    a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission')) * (this.tutoriel ? 1 : this.facteurMoral());
     a.fin = this.e.t + a.duree;
     a.poses = 0; a.posesMax = c.prelevements || 2; a.prochainePose = this.e.t + 1.5;
     this.emettre('missionLancee', a);
@@ -323,7 +325,8 @@ export class Jeu {
     this.e.stats.missions++;
     for (const id of this.techsDe(a)) this.e.drapeaux['missionFaite_' + id] = true;
     this.progresser(a);
-    a.etape = 'labo'; a.duree = R.dureeLaboSecondes(this.R, this.tutoriel); a.fin = this.e.t + a.duree;
+    if (!this.tutoriel) this.e.moral = Math.max(0, this.e.moral + this.R.moral.parMission);
+    a.etape = 'labo'; a.duree = R.dureeLaboSecondes(this.R, this.tutoriel) * (1 - this.bonus('labo')); a.fin = this.e.t + a.duree;
     this.emettre('missionFinie', a);
   }
 
@@ -340,7 +343,7 @@ export class Jeu {
     const tech = this.e.equipe.find((t) => t.id === a.tech) || this.e.equipe[0];
     // Contestation : le style, le technicien et une mesure incomplète font le risque (jamais au premier client).
     const K = this.R.rapport.contestation;
-    const risque = this.tutoriel ? 0 : s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0);
+    const risque = this.tutoriel ? 0 : Math.max(0, (this.e.moral < this.R.moral.bas ? this.R.moral.risqueBas : 0) + (this.e.t < (this.e.vigilanceJusqua || 0) ? -0.05 : 0)) + s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0);
     let gain;
     if (this.hasard() < risque) {
       a.conteste = true; gain = K.reputation; a.paiementFacteur = (a.paiementFacteur || 1) * K.paiementFacteur;
@@ -380,6 +383,7 @@ export class Jeu {
     if (s && s.etat === 'finie') return { etat: 'finie' };
     if (s && this.e.t < s.pret) return { etat: 'recharge', reste: s.pret - this.e.t };
     if (T.condition === 'attentePaiement' && !this.e.affaires.some((a) => a.etape === 'attentePaiement' && !a.relancee)) return { etat: 'impossible' };
+    if (T.condition === 'pasTutoriel' && this.tutoriel) return { etat: 'impossible' };
     return { etat: 'dispo' };
   }
   lancerTache(id) {
@@ -394,10 +398,12 @@ export class Jeu {
     if (!T || !s || s.etat !== 'finie') return null;
     const f = T.effet;
     if (f.moral) this.e.moral = Math.min(100, this.e.moral + f.moral);
+    if (f.xp) for (const t of this.e.equipe) if (t.etoiles < 5) { t.xp = (t.xp || 0) + f.xp; if (t.xp >= this.missionsPourEtoile(t)) { t.xp = 0; this.gagnerEtoile(t, 'missions'); } }
+    if (f.risque) this.e.vigilanceJusqua = this.e.t + 600;
     if (f.argent) { this.e.argent += f.argent; this.emettre('argent', { delta: f.argent, motif: T.nom }); }
     if (f.reputation) this.e.reputation = Math.min(5, this.e.reputation + f.reputation);
     if (f.appel && !this.tutoriel) this.planifierAppel(2);
-    if (f.etalonnage) this.e.etalonneJusqua = this.e.t + this.R.etalonnage.dureeSecondes;
+    if (f.etalonnage) this.e.etalonneJusqua = this.e.t + this.dureeEtalonnage();
     if (f.paiementPlusTot) {
       const a = this.e.affaires.filter((x) => x.etape === 'attentePaiement' && !x.relancee).sort((x, y) => y.fin - x.fin)[0];
       if (a) { a.relancee = true; a.fin = this.e.t + (a.fin - this.e.t) * (1 - f.paiementPlusTot); }
@@ -430,11 +436,14 @@ export class Jeu {
     const t = this.e.equipe.find((x) => x.id === id);
     if (!this.peutFormer(t)) return false;
     this.depenser(this.prixFormation(t), 'Formation');
-    t.formationFin = this.e.t + this.R.formation.dureeSecondes;
+    t.formationFin = this.e.t + this.R.formation.dureeSecondes * (1 - this.bonus('formation'));
     this.emettre('formation', t);
     return true;
   }
-  etalonne() { if (this.e.etalonneJusqua == null) this.e.etalonneJusqua = this.e.t + this.R.etalonnage.dureeSecondes; return this.e.t < this.e.etalonneJusqua; }
+  dureeEtalonnage() { return this.R.etalonnage.dureeSecondes * (1 + this.bonus('etalonnage')); }
+  facteurMoral() { const M = this.R.moral, m = this.e.moral; return m >= M.haut ? M.facteurHaut : m < M.bas ? M.facteurBas : 1; }
+  etatMoral() { const M = this.R.moral, m = this.e.moral; return m >= M.haut ? 'haut' : m < M.bas ? 'bas' : 'moyen'; }
+  etalonne() { if (this.e.etalonneJusqua == null) this.e.etalonneJusqua = this.e.t + this.dureeEtalonnage(); return this.e.t < this.e.etalonneJusqua; }
   montantFraisGestion() {
     if (this.e.chiffreFacture == null) this.e.chiffreFacture = this.e.stats.chiffre; // ancienne sauvegarde : rien d'arriéré
     const F = this.R.fraisGestion, ca = this.e.stats.chiffre - this.e.chiffreFacture;
@@ -577,7 +586,7 @@ export class Jeu {
     if (f.reporter && this._sceneChoisie) { const id = this._sceneChoisie; e.scenesVues = e.scenesVues.filter((x) => x !== id); e.scenesReport[id] = e.t + f.reporter; }
     if (f.absorber) this.absorber(f.absorber);
     if (f.demenager) this.demenager();
-    if (f.etalonnage) e.etalonneJusqua = e.t + this.R.etalonnage.dureeSecondes;
+    if (f.etalonnage) e.etalonneJusqua = e.t + this.dureeEtalonnage();
     if (f.reporterScene) { e.periodiques = e.periodiques || {}; e.periodiques[f.reporterScene.id] = e.t + f.reporterScene.apres; }
     if (f.payerVar) {
       const m = Math.round(((this._vars || {}).montant || 0) * f.payerVar / 10) * 10;
@@ -677,7 +686,7 @@ export class Jeu {
     const e = this.e;
     if (type in e.stats) return e.stats[type];
     if (type === 'equipe') return e.equipe.length;
-    if (type === 'etoilesPieces') return Object.values(e.pieces).reduce((s, n) => s + n, 0);
+    if (type === 'etoilesPieces') return Object.values(e.pieces).reduce((s, n) => s + n - 1, 0); // étoiles gagnées, pas les étoiles de départ
     return e[type] ?? 0;
   }
   objectifsVisibles() {

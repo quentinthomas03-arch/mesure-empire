@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 0.8.0 — moral, agence vivante, mises à jour
+
+- Bug corrigé : « Récupérer » sur une petite tâche ne répondait pas (la liste se redessinait sous le doigt). Les feuilles ne mettent plus à jour que ce qui change.
+- Le moral compte : il baisse un peu à chaque mission et remonte au repos ; au-dessus de 70, missions 10 % plus rapides ; sous 40, 15 % plus lentes et plus d'erreurs. Jauge dans « À faire ».
+- Tâches : café +10 de moral, rangement +150 €, et trois nouvelles (point d'équipe : +1 mission vers l'étoile pour tous ; veille réglementaire : moins d'erreurs 10 min ; club d'entreprises : un appel).
+- Loupe 🔍 dans l'en-tête de l'agence : la caméra s'approche, on peut pincer pour zoomer plus.
+- Cadres au mur de l'agence : carte de la région avec une punaise par client, calendrier des pompiers de ta ville, petit mot régional, tableau des parts de marché, diplôme COFRAC après un audit réussi.
+- Trois pièces : coin labo, salle de réunion, stock de matériel.
+- L'agence des Jaunes rachetée passe aux couleurs des Bleus (murs, enseigne, voitures).
+- Les passants ne traversent plus les bâtiments.
+- Après une mise à jour, une carte « Nouveautés » ; pendant la partie, un bandeau propose d'installer une nouvelle version.
+
 ## 0.7.0 — formation, audits et frais de gestion
 
 - Les techniciens progressent : une barre « missions vers la prochaine étoile » dans Équipe. Partir avec plus fort que soi fait progresser plus vite (mentorat).

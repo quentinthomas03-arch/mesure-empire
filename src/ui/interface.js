@@ -2,6 +2,26 @@
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission } from '../logic/regles.js';
 
+// Met à jour un bloc sans recréer ce qui n'a pas changé : un bouton touché pendant que les chiffres
+// bougent reste le même élément, donc le toucher n'est jamais perdu.
+const remplacerDoux = (el, html) => {
+  const t = document.createElement('template'); t.innerHTML = html;
+  const accorder = (a, b) => {
+    const ka = [...a.childNodes], kb = [...b.childNodes];
+    if (ka.length !== kb.length) { a.replaceChildren(...kb); return; }
+    for (let i = 0; i < ka.length; i++) {
+      const x = ka[i], y = kb[i];
+      if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y, x); continue; }
+      if (x.nodeType === 3) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
+      if (x.nodeType !== 1) continue;
+      for (const at of [...x.attributes]) if (!y.hasAttribute(at.name)) x.removeAttribute(at.name);
+      for (const at of [...y.attributes]) if (x.getAttribute(at.name) !== at.value) x.setAttribute(at.name, at.value);
+      if (x.disabled !== y.disabled) x.disabled = y.disabled;
+      accorder(x, y);
+    }
+  };
+  accorder(el, t.content);
+};
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const remplir = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
@@ -57,6 +77,9 @@ export class Interface {
     this.voile = h('div', 'voile'); R.appendChild(this.voile);
     this.feuille = h('div', 'feuille'); R.appendChild(this.feuille);
     this.modale = h('div', 'modale-fond'); R.appendChild(this.modale);
+    // Loupe de la vue intérieure : la feuille se range, la caméra s'approche, on peut pincer pour zoomer.
+    this.loupe = h('button', 'loupe cache', '<i>🔍</i> <span></span>'); R.appendChild(this.loupe);
+    this.loupe.onclick = (ev) => { ev.stopPropagation(); this.basculerLoupe(); };
     // Tutoriel : un doigt montre ce qu'il faut toucher, avec une courte consigne ; « Passer » à tout moment.
     this.doigt = h('div', 'doigt cache', '<i>👆</i><span></span>'); R.appendChild(this.doigt);
     this.passer = h('button', 'passer-tuto cache', esc(this.U.tuto.passer)); R.appendChild(this.passer);
@@ -211,6 +234,20 @@ export class Interface {
     clearTimeout(this._tg); this._tg = setTimeout(() => this.gerard.classList.add('cache'), secondes * 1000);
   }
 
+  montrerNouveautes(version) {
+    const N = this.D.nouveautes; if (!N) return;
+    const v = N.versions.find((x) => x.version === version) || N.versions[0];
+    this.modale.innerHTML = `<div class="modale scene nouveautes"><div class="s-tete">${this.img('gerard', 'mini')}<div><small>${esc(N.titre)}</small><div class="m-titre">Version ${esc(v.version)}</div></div></div>
+      <ul class="liste-nouveautes">${v.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><div class="s-choix"></div></div>`;
+    this.modale.querySelector('.s-choix').appendChild(this.boutonJaune(N.bouton, () => this.modale.classList.remove('vu')));
+    this.modale.classList.add('vu');
+  }
+  miseAJourDispo(installer) {
+    if (this._majDispo) return; this._majDispo = true;
+    const b = h('button', 'bandeau-maj', esc(this.D.nouveautes.disponible)); b.onclick = installer;
+    this.racine.appendChild(b);
+  }
+
   montrerToast(texte) {
     this.toast.textContent = texte; this.toast.classList.add('vu');
     clearTimeout(this._tt); this._tt = setTimeout(() => this.toast.classList.remove('vu'), 2600);
@@ -340,6 +377,7 @@ export class Interface {
   animer(dt = 0.016) {
     this.majHaut(false);
     this.majDoigt();
+    this.majLoupe();
     if ((this.depuisMaj += dt) > 0.4) { this.depuisMaj = 0; this.majBulles(); }
     const t = this.jeu.e.t;
     for (const b of this.bulles.values()) {
@@ -412,7 +450,7 @@ export class Interface {
       }
       html += '</div>';
       if (html === derniere && !force) return;
-      derniere = html; corps.innerHTML = html;
+      derniere = html; remplacerDoux(corps, html);
       const sous = document.querySelector('.feuille .f-sous'); if (sous) sous.textContent = `${j.localDef().nom}${e.ville ? ' · ' + e.ville : ''}`;
       corps.querySelectorAll('[data-obj]').forEach((b) => b.onclick = () => {
         const g = j.recupererObjectif(b.dataset.obj);
@@ -513,7 +551,35 @@ export class Interface {
     this.fermerInterieur();
   }
 
+  basculerLoupe() {
+    const M = this.moteur;
+    if (!this.enLoupe) {
+      if (!this.interieur || !this.interieur.id) return;
+      this.enLoupe = { zoom: M.zoom, cible: M.cible.clone(), zoomMax: this.ctrl.zoomMax };
+      this.feuille.classList.remove('ouverte'); this.voile.classList.remove('vu', 'transparent');
+      const b = this.ville.batiments.get(this.interieur.id).def;
+      this.ctrl.zoomMax = this.enLoupe.zoomMax * 2.2;
+      const zoom = Math.min(this.ctrl.zoomMax, 52 / Math.max(this.interieur.lx, this.interieur.lz));
+      this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.x, 1.4, b.z), innerWidth / 2, innerHeight * 0.48, zoom), zoom);
+    } else {
+      const L = this.enLoupe; this.enLoupe = null;
+      this.ctrl.zoomMax = L.zoomMax; this.ctrl.viser(L.cible, Math.min(L.zoom, L.zoomMax));
+      this.feuille.classList.add('ouverte'); this.voile.classList.add('vu', 'transparent');
+    }
+    this.majLoupe();
+  }
+  majLoupe() {
+    const ouvert = !!(this.interieur && this.interieur.id) && (this.enLoupe || this.feuille.classList.contains('ouverte')) && !this.modale.classList.contains('vu');
+    this.loupe.classList.toggle('cache', !ouvert);
+    this.loupe.classList.toggle('retour', !!this.enLoupe);
+    const t = this.enLoupe ? this.U.loupe.retour : this.U.loupe.regarder, sp = this.loupe.querySelector('span');
+    if (sp.textContent !== t) { sp.textContent = t; this.loupe.querySelector('i').textContent = this.enLoupe ? '↩' : '🔍'; }
+    // Hors loupe : petite loupe ronde dans l'en-tête de la feuille, à gauche de la croix.
+    if (ouvert && !this.enLoupe) { const r = this.feuille.getBoundingClientRect(); this.loupe.style.top = Math.round(r.top + 26) + 'px'; } else this.loupe.style.top = '';
+  }
+
   fermerInterieur() {
+    if (this.enLoupe) { this.ctrl.zoomMax = this.enLoupe.zoomMax; this.enLoupe = null; }
     if (!this.interieur || !this.interieur.id) return;
     this.interieur.fermer();
     this.parole.classList.remove('vu'); this.paroleDe = null;
@@ -637,12 +703,12 @@ export class Interface {
       const voitures = j.vehiculesLibres(), pompes = j.pompesLibres(), m = j.metierDe(a), rejets = !!(m.materielMission || {}).kitsRejets, kits = j.kitsLibres(), nT = m.techniciensParMission || 1;
       const matOk = rejets ? kits >= 1 : pompes >= 2;
       const techs = libres.length ? libres.map((t) => `<button class="tech ${t.id === choix ? 'choisi' : ''}" data-t="${t.id}">${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></button>`).join('') : `<i class="non">!</i>`;
-      corps.innerHTML = `<div class="liste">
+      remplacerDoux(corps, `<div class="liste">
         <div class="rangee">${this.img('perso', 'mini')}<div><small>${U.qui}</small><div class="techs">${techs}</div></div></div>
         <div class="rangee">${this.img('voiture', 'mini')}<div><small>${U.vehicule}</small><b>${esc(m.nomVehicule || U.voiture)} · ${voitures} ${voitures > 1 ? this.U.agence.libres : this.U.agence.libre}</b></div><i class="${voitures > 0 ? 'ok' : 'non'}">${voitures > 0 ? '✓' : '!'}</i></div>
         <div class="rangee">${this.img('labo', 'mini')}<div><small>${U.materiel}</small><b>${rejets ? `${Math.max(0, kits)} ${kits > 1 ? U.kits : U.kit} ${kits > 1 ? this.U.agence.libres : this.U.agence.libre}` : `${Math.max(0, pompes)} ${U.pompes} ${this.U.agence.libres} · 2 ${U.pompes}`}</b></div><i class="${matOk ? 'ok' : 'non'}">${matOk ? '✓' : '!'}</i></div>
         <div class="rangee">${this.img('piece', 'mini')}<div><small>${U.couts}</small><b>${U.repas} ${formatArgent(couts.deplacement)} € · ${U.labo} ${formatArgent(couts.labo)} €</b></div></div>
-      </div>${nT > 1 ? `<p class="petit">${U.deuxTechs}</p>` : ''}${libres.length < nT ? `<p class="alerte">${U.occupe}</p>` : ''}${voitures < 1 ? `<p class="alerte">${U.manqueVehicule}</p>` : ''}${!matOk ? `<p class="alerte">${rejets ? U.manqueKit : U.manquePompes}</p>` : ''}`;
+      </div>${nT > 1 ? `<p class="petit">${U.deuxTechs}</p>` : ''}${libres.length < nT ? `<p class="alerte">${U.occupe}</p>` : ''}${voitures < 1 ? `<p class="alerte">${U.manqueVehicule}</p>` : ''}${!matOk ? `<p class="alerte">${rejets ? U.manqueKit : U.manquePompes}</p>` : ''}`);
       corps.querySelectorAll('.tech').forEach((b) => b.onclick = () => { choix = b.dataset.t; maj(); });
       pied.disabled = !!j.manque(a);
     };
@@ -677,8 +743,10 @@ export class Interface {
     const vueTaches = () => {
       const caisse = Math.floor(e.caisseAgence);
       let html = `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div><button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button></div>`;
+      const em = j.etatMoral();
+      html += `<div class="jauge-moral m-${em}"><div><b>${U.moral}</b><small>${U.moralEtats[em]}</small></div><div class="barre"><i style="width:${Math.round(e.moral)}%"></i></div></div>`;
       const et = j.etalonne(), reste = Math.ceil(((e.etalonneJusqua || 0) - e.t) / 60);
-      html += `<div class="etat-etal ${et ? 'ok' : 'non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: reste })}` : `! ${U.nonEtalonne}`}</div>`;
+      html += `<div class="etat-etal ${et ? 'etal-ok' : 'etal-non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: reste })}` : `! ${U.nonEtalonne}`}</div>`;
       for (const T of this.D.taches.taches) {
         const s = j.etatTache(T.id);
         if (s.etat === 'impossible') continue;
@@ -750,7 +818,7 @@ export class Interface {
       void 0;
       const html = `<div class="segment onglets">${Object.entries(U.onglets).map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div><div class="liste">${contenu}</div>`;
       if (html === derniere && !force) return;
-      derniere = html; corps.innerHTML = html;
+      derniere = html; remplacerDoux(corps, html);
       corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; confirme = null; maj(); });
       const on = (sel, f) => corps.querySelectorAll(sel).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); f(b); maj(true); });
       on('[data-recolter]', (b) => this.recolterAgence(b));

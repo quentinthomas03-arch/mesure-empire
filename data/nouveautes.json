@@ -1,0 +1,28 @@
+{
+  "_note": "Ce que le joueur voit après une mise à jour. La première entrée est la version en cours ; 'points' en phrases courtes.",
+  "titre": "Nouveautés",
+  "bouton": "À moi de jouer",
+  "disponible": "Une mise à jour est prête. Touche pour l’installer.",
+  "versions": [
+    {
+      "version": "0.8.0",
+      "points": [
+        "Le moral de l’équipe compte : en forme, missions plus rapides ; fatigués, plus lents et plus d’erreurs.",
+        "Trois nouvelles petites tâches : point d’équipe, veille réglementaire, petit-déjeuner du club d’entreprises.",
+        "Le bouton « Récupérer » des tâches répond toujours au premier toucher.",
+        "Loupe 🔍 dans l’agence pour regarder de près, et des cadres au mur aux couleurs de ta ville et de ta région.",
+        "Trois pièces en plus : coin labo, salle de réunion, stock de matériel.",
+        "Après le rachat, l’agence des Jaunes passe aux couleurs des Bleus.",
+        "Les passants ne traversent plus les bâtiments."
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "points": [
+        "Formation et progression des techniciens",
+        "Audits COFRAC, sécurité, qualité",
+        "Facture de frais de gestion"
+      ]
+    }
+  ]
+}

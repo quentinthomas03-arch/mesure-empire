@@ -409,5 +409,16 @@
     "_note": "Facture de frais de gestion de l'agence : expert-comptable, assurance RC pro, logiciels, redevance COFRAC. fixe + part du chiffre d'affaires depuis la dernière facture.",
     "fixe": 350,
     "partChiffre": 0.06
+  },
+  "moral": {
+    "_note": "Fiche : « Facteur humain (moral, fatigue) : écouter, former, bien traiter ». Le moral baisse à chaque mission (fatigue) et remonte doucement vers 'repos' quand l'équipe souffle. Au-dessus de 'haut', missions plus rapides ; en dessous de 'bas', plus lentes et plus d'erreurs dans les rapports.",
+    "parMission": -3,
+    "repos": 60,
+    "remonteParMinute": 1.2,
+    "haut": 70,
+    "facteurHaut": 0.9,
+    "bas": 40,
+    "facteurBas": 1.15,
+    "risqueBas": 0.08
   }
 }

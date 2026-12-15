@@ -67,6 +67,9 @@ async function demarrer() {
   ui.ctrl = ctrl;
 
   ville.appliquerLocal(jeu.e.local, D.reglages.locaux.ordre);
+  // Agence des Jaunes rachetée : elle passe aux couleurs des Bleus.
+  const repeindre = () => { if (jeu.e.drapeaux.jaunes_absorbes) ville.repeindre('jaunes', 'bleus', D.textes.ui.parts.enseigneRachat); };
+  repeindre(); jeu.on('absorbe', repeindre);
   if (jeu.e.scene) setTimeout(() => ui.montrerScene(), 800);
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.
   for (const a of jeu.affairesActives()) if (a.etape === 'mission') scenario.partir(a);
@@ -106,6 +109,14 @@ async function demarrer() {
   if (!jeu.e.drapeaux.departChoisi) ui.montrerDepart(() => { intro(); enregistrer(); });
   else if (absence > 60) revenir(absence);
   else intro();
+  // Après une mise à jour : les nouveautés, une seule fois (pas pour une toute nouvelle partie).
+  const vue = localStorage.getItem('me-version-vue');
+  if (vue && vue !== version && jeu.e.drapeaux.departChoisi) ui.montrerNouveautes(version);
+  localStorage.setItem('me-version-vue', version);
+  // Pendant la partie : si une nouvelle version est en ligne, un bandeau propose de l'installer.
+  setInterval(async () => {
+    try { const v2 = (await (await fetch('VERSION', { cache: 'no-store' })).text()).trim(); if (v2 && v2 !== version) ui.miseAJourDispo(() => { enregistrer(); location.reload(); }); } catch { /* hors ligne */ }
+  }, 5 * 60 * 1000);
 
   window.__interieur = interieur; window.__ambiance = ambiance; window.__jeu = jeu; window.__ui = ui; window.__moteur = moteur; window.__ville = ville; window.__options = options;
   if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js');

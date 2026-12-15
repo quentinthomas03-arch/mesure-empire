@@ -74,10 +74,59 @@ export class Interieur {
       const url = A.chemin('furniture', mb.m); if (!A.estCharge(url)) continue;
       g.add(this.objet(url, (this.I.echelleMeubles || 2.1) * (mb.s || 1), mb.x, solY + (mb.y || 0), mb.z, mb.rot || 0));
     }
+    for (const af of def.affiches || []) {
+      if (af.si && !this.jeu.e.drapeaux[af.si]) continue;
+      const o = this.affiche(af); if (!o) continue;
+      if (af.mur === 'fond') o.position.set(af.x, solY + af.y, -lz / 2 + 0.1 + ep + 0.04);
+      else { o.position.set(-lx / 2 + 0.1 + ep + 0.04, solY + af.y, af.z); o.rotation.y = Math.PI / 2; }
+      g.add(o);
+    }
     this.m.scene.add(g);
     this.solY = solY;
     this.peupler();
     return true;
+  }
+
+  // Un cadre au mur, dessiné sur une toile : carte de la région, calendrier, mot régional, tableau.
+  affiche(af) {
+    const e = this.jeu.e, T = this.D.textes.ui.affiches, reg = (this.D.regions.regions || []).find((x) => x.id === e.region) || {};
+    const W = 256, Hc = Math.round(256 * af.h / af.l), c = document.createElement('canvas'); c.width = W; c.height = Hc;
+    const x = c.getContext('2d'), F = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+    const cadre = (fond, bord) => { x.fillStyle = bord; x.fillRect(0, 0, W, Hc); x.fillStyle = fond; x.fillRect(10, 10, W - 20, Hc - 20); };
+    const texte = (t, y, taille, coul = '#1d2b4f', poids = 900) => { x.fillStyle = coul; x.textAlign = 'center'; x.textBaseline = 'middle'; let f = taille; x.font = `${poids} ${f}px Nunito, sans-serif`; while (x.measureText(t).width > W - 36 && f > 10) { f -= 2; x.font = `${poids} ${f}px Nunito, sans-serif`; } x.fillText(t, W / 2, y); };
+    const lignes = (t, y0, taille, coul) => { const mots = t.split(' '); const out = []; let l = ''; x.font = `800 ${taille}px Nunito, sans-serif`; for (const m of mots) { const k = l ? l + ' ' + m : m; if (x.measureText(k).width > W - 40 && l) { out.push(l); l = m; } else l = k; } out.push(l); out.forEach((li, i) => texte(li, y0 + i * taille * 1.15, taille, coul, 800)); };
+    if (af.type === 'carte') {
+      cadre('#e9f3e1', '#8a6a46');
+      x.fillStyle = '#b9dca4'; x.beginPath(); x.ellipse(W / 2, Hc / 2 + 8, W * 0.36, Hc * 0.3, 0.3, 0, 7); x.fill();
+      const n = Object.keys(e.clientsFideles || {}).length + (e.stats.missions || 0);
+      const pins = Math.min(14, 1 + Math.floor((e.stats.missions || 0) / 2));
+      for (let i = 0; i < pins; i++) { const a = i * 2.4, rr = 18 + (i * 37) % 60; x.fillStyle = i ? '#e0463c' : '#2F7DF6'; x.beginPath(); x.arc(W / 2 + Math.cos(a) * rr * 1.3, Hc / 2 + 8 + Math.sin(a) * rr * 0.6, i ? 6 : 9, 0, 7); x.fill(); }
+      texte(F(T.carte, { region: reg.nom || '' }), 34, 28);
+      texte(F(T.carteSous, { n: pins - 1 }), Hc - 30, 18, '#4a5a7a', 800);
+    } else if (af.type === 'calendrier') {
+      cadre('#ffffff', '#c8352c');
+      x.fillStyle = '#c8352c'; x.fillRect(10, 10, W - 20, Hc * 0.34);
+      lignes(F(T.calendrier, { ville: e.ville || '' }), 34, 24, '#ffffff');
+      x.fillStyle = '#d7dce6'; for (let i = 0; i < 5; i++) for (let k = 0; k < 6; k++) x.fillRect(26 + k * 35, Hc * 0.42 + i * 34, 28, 26);
+    } else if (af.type === 'souvenir') {
+      cadre('#fff6c9', '#e5c84a');
+      lignes(reg.souvenir || reg.clin || '', Hc / 2 - 12, 22, '#5b4a10');
+    } else if (af.type === 'tableau') {
+      cadre('#fbfdff', '#9aa5b8');
+      const P = this.D.reglages.parts, part = Math.round((e.parts || {}).bleus || 0);
+      texte(F(T.tableau, { cible: 100 - P.seuilAbsorption }), 36, 24, '#2F7DF6');
+      x.strokeStyle = '#2F7DF6'; x.lineWidth = 5; x.beginPath(); x.moveTo(30, Hc - 34); x.lineTo(90, Hc - 60); x.lineTo(140, Hc - 52); x.lineTo(220, Hc - 96); x.stroke();
+      texte(F(T.tableauSous, { part }), Hc / 2 + 6, 20, '#e0463c', 800);
+    } else if (af.type === 'diplome') {
+      cadre('#fffaf0', '#c9a23a');
+      texte('★', Hc * 0.32, 60, '#c9a23a'); lignes(T.diplome, Hc * 0.66, 22, '#5b4a10');
+    } else return null;
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const geo = new THREE.BoxGeometry(af.l, af.h, 0.05); this.geos.push(geo);
+    const bord = mat('#6b5540'), face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 });
+    const o = new THREE.Mesh(geo, [bord, bord, bord, bord, face, bord]);
+    o.userData.texture = tex;
+    return o;
   }
 
   // Un modèle centré sur son empreinte, posé au sol.

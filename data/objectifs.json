@@ -107,7 +107,7 @@
       "famille": "materiel",
       "texte": "Améliorer une pièce de l’agence",
       "type": "etoilesPieces",
-      "cible": 5,
+      "cible": 1,
       "prime": 500
     },
     {
@@ -121,9 +121,9 @@
     {
       "id": "m3",
       "famille": "materiel",
-      "texte": "Totaliser 8 étoiles de pièces",
+      "texte": "Gagner 4 étoiles de pièces",
       "type": "etoilesPieces",
-      "cible": 8,
+      "cible": 4,
       "prime": 2000
     },
     {
@@ -145,9 +145,9 @@
     {
       "id": "m6",
       "famille": "materiel",
-      "texte": "Totaliser 16 étoiles de pièces",
+      "texte": "Gagner 12 étoiles de pièces",
       "type": "etoilesPieces",
-      "cible": 16,
+      "cible": 12,
       "prime": 12000
     }
   ]

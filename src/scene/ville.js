@@ -192,6 +192,24 @@ export class Ville {
     for (const b of this.batiments.values()) if (b.def.local) b.objet.visible = n >= o.indexOf(b.def.local);
   }
 
+  // Un concurrent racheté passe aux couleurs des Bleus : murs, enseigne et voitures de son parking.
+  repeindre(camp, vers = 'bleus', texte) {
+    const coul = A.hex(COULEURS_EQUIPES[vers]), teinte = equipeFn(coul);
+    for (const b of this.batiments.values()) {
+      if (b.def.equipe !== camp) continue;
+      b.objet.traverse((o) => { if (o.isMesh && o.userData.matAvantEquipe) { o.material = o.userData.matAvantEquipe; A.retexturer(o, 'equipe-' + vers, teinte); } });
+      const ancienne = b.objet.userData.enseigne;
+      if (ancienne && texte) {
+        const e = enseigne(texte, COULEURS_EQUIPES[vers], b.taille);
+        e.position.copy(ancienne.position); e.rotation.copy(ancienne.rotation); e.scale.copy(ancienne.scale);
+        b.objet.remove(ancienne); b.objet.add(e); b.objet.userData.enseigne = e;
+      }
+    }
+    for (const { g, v } of this.garees || []) if (g.equipe === camp) {
+      v.traverse((o) => { if (o.isMesh && o.userData.matAvantEquipe) o.material = o.userData.matAvantEquipe; if (o.isMesh) A.retexturer(o, 'carro-' + vers, carrosserieFn(coul)); });
+    }
+  }
+
   // ---------- Bâtiments ----------
   poser(def, modele, echelle) {
     const [p, n] = modele.split('/');
@@ -216,7 +234,7 @@ export class Ville {
     if (b.equipe) {
       const coul = A.hex(COULEURS_EQUIPES[b.equipe]);
       const teinte = equipeFn(coul);
-      pivot.traverse((o) => { if (o.isMesh) A.retexturer(o, 'equipe-' + b.equipe, teinte); });
+      pivot.traverse((o) => { if (o.isMesh) { o.userData.matAvantEquipe = o.material; A.retexturer(o, 'equipe-' + b.equipe, teinte); } });
     }
     pivot.position.y += 0.22;
     this.groupe.add(pivot);
@@ -224,7 +242,7 @@ export class Ville {
       const e = enseigne(b.enseigne, b.equipe ? COULEURS_EQUIPES[b.equipe] : '#33415c', taille);
       // enseigneRot : direction (en degrés, repère du monde) vers laquelle l'enseigne regarde.
       if (b.enseigneRot != null) e.rotation.y = (b.enseigneRot - (b.rot || 0)) * RAD;
-      pivot.add(e);
+      pivot.add(e); pivot.userData.enseigne = e;
     }
     if (b.fumee) for (const f of b.fumee) {
       const p = new THREE.Vector3(...f); p.applyAxisAngle(new THREE.Vector3(0, 1, 0), (b.rot || 0) * RAD);
@@ -288,7 +306,8 @@ export class Ville {
       const p = this.placeParking(g.lot, g.place);
       const v = this.poser({ x: p.x, z: p.z, rot: p.rot + (this.rand() - 0.5) * 6 }, g.modele, this.v.echelles.cars);
       v.position.y = 0.24;
-      if (g.equipe) { const coul = A.hex(COULEURS_EQUIPES[g.equipe]); v.traverse((o) => { if (o.isMesh) A.retexturer(o, 'carro-' + g.equipe, carrosserieFn(coul)); }); }
+      (this.garees || (this.garees = [])).push({ g, v });
+      if (g.equipe) { const coul = A.hex(COULEURS_EQUIPES[g.equipe]); v.traverse((o) => { if (o.isMesh) o.userData.matAvantEquipe = o.material; if (o.isMesh) A.retexturer(o, 'carro-' + g.equipe, carrosserieFn(coul)); }); }
       this.groupe.add(v);
       if (g.id) this.voitures.set(g.id, { objet: v, place: p });
       this.occupe.push({ x0: p.x - 2, x1: p.x + 2, z0: p.z - 2, z1: p.z + 2 });

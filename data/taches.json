@@ -8,9 +8,9 @@
       "duree": 4,
       "recharge": 50,
       "effet": {
-        "moral": 4
+        "moral": 10
       },
-      "texte": "Le moral remonte."
+      "texte": "Moral +10. L’équipe repart du bon pied."
     },
     {
       "id": "demarcher",
@@ -30,9 +30,10 @@
       "duree": 5,
       "recharge": 40,
       "effet": {
-        "argent": 80
+        "argent": 150,
+        "moral": 3
       },
-      "texte": "Tu retrouves un débitmètre qu’on croyait perdu."
+      "texte": "+150 € : un débitmètre qu’on croyait perdu."
     },
     {
       "id": "relancer",
@@ -53,10 +54,44 @@
       "duree": 7,
       "recharge": 90,
       "effet": {
-        "reputation": 0.02,
         "etalonnage": true
       },
-      "texte": "Pompes étalonnées : l’auditeur COFRAC n’aura rien à dire."
+      "texte": "Pompes étalonnées 25 min : l’audit COFRAC passera."
+    },
+    {
+      "id": "reunion",
+      "nom": "Point d’équipe du lundi",
+      "icone": "objectifs",
+      "duree": 10,
+      "recharge": 240,
+      "effet": {
+        "moral": 6,
+        "xp": 1
+      },
+      "texte": "Moral +6 et chacun apprend un truc : +1 mission vers l’étoile."
+    },
+    {
+      "id": "veille",
+      "nom": "Lire les nouvelles normes",
+      "icone": "rapport",
+      "duree": 12,
+      "recharge": 300,
+      "effet": {
+        "risque": -0.05
+      },
+      "texte": "Moins d’erreurs dans les rapports pendant 10 min."
+    },
+    {
+      "id": "reseau",
+      "nom": "Petit-déjeuner du club d’entreprises",
+      "icone": "client",
+      "duree": 15,
+      "recharge": 420,
+      "condition": "pasTutoriel",
+      "effet": {
+        "appel": true
+      },
+      "texte": "Une carte de visite échangée : un client va appeler."
     }
   ]
 }

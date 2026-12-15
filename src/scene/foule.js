@@ -6,7 +6,7 @@ const GILETS = ['#ff9b3d', '#ffd23f', '#2f7df6'];
 
 export class Foule {
   constructor(moteur, ville, donnees, nombre) {
-    this.m = moteur; this.v = donnees; this.marcheurs = [];
+    this.m = moteur; this.v = donnees; this.marcheurs = []; this.ville = ville; this.obstacles = null;
     this.groupe = new THREE.Group(); moteur.scene.add(this.groupe);
     let s = 99; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     const chemins = donnees.pietons.chemins.map((c) => c.map(([x, z]) => new THREE.Vector3(x, 0.15, z)));
@@ -38,8 +38,28 @@ export class Foule {
     }
   }
 
+  // Emprise au sol de chaque bâtiment (calculée une fois, quand tout est posé).
+  calculerObstacles() {
+    const box = new THREE.Box3();
+    this.obstacles = [];
+    for (const b of this.ville.batiments.values()) {
+      if (b.def.traversable) continue;
+      box.setFromObject(b.objet);
+      if (box.isEmpty()) continue;
+      this.obstacles.push({ b, x0: box.min.x - 0.35, x1: box.max.x + 0.35, z0: box.min.z - 0.35, z1: box.max.z + 0.35 });
+    }
+  }
+  // Un passant qui entrerait dans un bâtiment visible est remis sur le bord le plus proche.
+  horsDesMurs(p) {
+    for (const o of this.obstacles) {
+      if (!o.b.objet.visible || p.x <= o.x0 || p.x >= o.x1 || p.z <= o.z0 || p.z >= o.z1) continue;
+      const d = [p.x - o.x0, o.x1 - p.x, p.z - o.z0, o.z1 - p.z], m = Math.min(...d);
+      if (m === d[0]) p.x = o.x0; else if (m === d[1]) p.x = o.x1; else if (m === d[2]) p.z = o.z0; else p.z = o.z1;
+    }
+  }
+
   animer(dt) {
-    const visibles = this.m.camera;
+    if (!this.obstacles) this.calculerObstacles();
     for (const w of this.marcheurs) {
       if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.action.paused = false; w.mixer.update(0); continue; }
       w.d += w.vitesse * dt * w.sens;
@@ -48,6 +68,7 @@ export class Foule {
       if (w.sens < 0) this.dir.negate();
       // léger décalage sur le côté pour ne pas marcher en file indienne
       w.objet.position.set(this.tmp.x - this.dir.z * w.decal, this.tmp.y, this.tmp.z + this.dir.x * w.decal);
+      this.horsDesMurs(w.objet.position);
       const cibleRot = Math.atan2(this.dir.x, this.dir.z);
       let dr = cibleRot - w.objet.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
       w.objet.rotation.y += dr * Math.min(1, dt * 8);

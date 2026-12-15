@@ -1048,20 +1048,6 @@
       ],
       [
         [
-          -18,
-          1.2
-        ],
-        [
-          -6,
-          1.2
-        ],
-        [
-          -6,
-          5
-        ]
-      ],
-      [
-        [
           -16,
           12
         ],
@@ -1121,7 +1107,8 @@
       "character-male-d",
       "character-female-e",
       "character-male-e"
-    ]
+    ],
+    "_note": " Les passants ne traversent jamais un bâtiment visible (foule.js les remet sur le bord) ; « traversable » sur un bâtiment l’autorise."
   },
   "itineraires": {
     "agence_fonderie": [

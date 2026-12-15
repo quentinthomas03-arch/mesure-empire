@@ -1,6 +1,6 @@
 // Service worker : le jeu marche hors ligne.
 // Réseau d'abord (pour recevoir les mises à jour), puis le cache si le réseau manque.
-const CACHE = 'mesure-empire-v9';
+const CACHE = 'mesure-empire-v10';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {

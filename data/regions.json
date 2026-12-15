@@ -1,5 +1,5 @@
 {
-  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100).",
+  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100). souvenir : petit mot affiché dans les bureaux (clin d'œil régional).",
   "regionDepart": "grand_est",
   "villeDepart": "Ville de départ",
   "regions": [
@@ -23,7 +23,8 @@
       "clin": "Un client t'offre un café si fort que la pompe change de couleur",
       "prix": 40000,
       "x": 52,
-      "y": 8
+      "y": 8,
+      "souvenir": "Frites du vendredi : on y va à 12 h pile"
     },
     {
       "id": "normandie",
@@ -44,7 +45,8 @@
       "clin": "La pluie arrive, comme prévu, et elle reste",
       "prix": 60000,
       "x": 30,
-      "y": 17
+      "y": 17,
+      "souvenir": "Parapluie de l'agence : ne pas emprunter"
     },
     {
       "id": "ile_de_france",
@@ -66,7 +68,8 @@
       "clin": "Le client est sur le périphérique, pas toi : tu l'attends depuis une heure",
       "prix": 80000,
       "x": 53,
-      "y": 28
+      "y": 28,
+      "souvenir": "Plan du périph' : NE PAS PARTIR À 17 H"
     },
     {
       "id": "grand_est",
@@ -88,7 +91,8 @@
       "clin": "Le client parle trois langues dans la même phrase",
       "prix": 0,
       "x": 79,
-      "y": 25
+      "y": 25,
+      "souvenir": "Bretzels du lundi : merci Gérard"
     },
     {
       "id": "bretagne",
@@ -110,7 +114,8 @@
       "clin": "La mesure est faite entre deux averses, et la deuxième aussi",
       "prix": 30000,
       "x": 12,
-      "y": 33
+      "y": 33,
+      "souvenir": "Ciré jaune réservé aux missions (pas aux Jaunes)"
     },
     {
       "id": "pays_de_la_loire",
@@ -132,7 +137,8 @@
       "clin": "Le chef d'atelier sert du muscadet à la fin de la mission, tu refuses poliment",
       "prix": 30000,
       "x": 25,
-      "y": 47
+      "y": 47,
+      "souvenir": "Concours de rillettes : inscriptions ouvertes"
     },
     {
       "id": "centre_val_de_loire",
@@ -154,7 +160,8 @@
       "clin": "Un château devient un client, avec un seul interrupteur",
       "prix": 40000,
       "x": 45,
-      "y": 45
+      "y": 45,
+      "souvenir": "Visite d'un château : penser aux chaussons"
     },
     {
       "id": "bourgogne_franche_comte",
@@ -175,7 +182,8 @@
       "clin": "Le client veut que tu goûtes d'abord son fromage, et ensuite le rapport",
       "prix": 40000,
       "x": 70,
-      "y": 47
+      "y": 47,
+      "souvenir": "Plateau de fromages : vendredi 16 h"
     },
     {
       "id": "nouvelle_aquitaine",
@@ -197,7 +205,8 @@
       "clin": "Trois heures de route pour une mission d'une heure",
       "prix": 50000,
       "x": 28,
-      "y": 66
+      "y": 66,
+      "souvenir": "Planning des trajets : prévoir 3 h de route"
     },
     {
       "id": "auvergne_rhone_alpes",
@@ -222,7 +231,8 @@
       "clin": "Le col est fermé, le client est derrière",
       "prix": 70000,
       "x": 64,
-      "y": 65
+      "y": 65,
+      "souvenir": "État des cols : fermé, fermé, ouvert ?"
     },
     {
       "id": "occitanie",
@@ -244,7 +254,8 @@
       "clin": "Il fait 38 degrés et le casque est un four",
       "prix": 50000,
       "x": 40,
-      "y": 85
+      "y": 85,
+      "souvenir": "Ventilateur de l'agence : à partager"
     },
     {
       "id": "paca",
@@ -266,7 +277,8 @@
       "clin": "Le vent écrase la pompe contre le mur",
       "prix": 70000,
       "x": 72,
-      "y": 84
+      "y": 84,
+      "souvenir": "Mistral annoncé : attacher les pompes"
     },
     {
       "id": "corse",
@@ -287,7 +299,8 @@
       "clin": "Le matériel arrive par bateau. Le bateau arrive demain, peut-être",
       "prix": 60000,
       "x": 89,
-      "y": 93
+      "y": 93,
+      "souvenir": "Horaires du bateau : peut-être demain"
     }
   ]
 }

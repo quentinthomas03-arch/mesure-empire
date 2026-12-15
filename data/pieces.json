@@ -41,6 +41,36 @@
       "texte": "Prestations : +{p} %",
       "drole": "La plante verte survit mal.",
       "prixBase": 1200
+    },
+    {
+      "id": "labo",
+      "nom": "Coin labo",
+      "icone": "labo",
+      "effet": "labo",
+      "parEtoile": 0.1,
+      "texte": "Résultats du labo plus vite : −{p} %",
+      "drole": "Le frigo labo sert aussi pour les yaourts.",
+      "prixBase": 1500
+    },
+    {
+      "id": "reunion",
+      "nom": "Salle de réunion",
+      "icone": "objectifs",
+      "effet": "formation",
+      "parEtoile": 0.15,
+      "texte": "Formations plus courtes : −{p} %",
+      "drole": "Le vidéoprojecteur ne s’allume pas.",
+      "prixBase": 1000
+    },
+    {
+      "id": "stock",
+      "nom": "Stock de matériel",
+      "icone": "missions",
+      "effet": "etalonnage",
+      "parEtoile": 0.25,
+      "texte": "Étalonnage tenu plus longtemps : +{p} %",
+      "drole": "Casiers étiquetés. Personne ne lit les étiquettes.",
+      "prixBase": 800
     }
   ]
 }
