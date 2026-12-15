@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.15.0 — imprévus et concurrents
+
+- 7 imprévus de chantier génériques (scènes missionHasard répétables, intervalle 7 min, un seul par mission) dont 2 VLEP et 1 rejets.
+- Nouvel effet de scène « humeur » (humeur du client de l'affaire) ; une scène périodique peut attendre un drapeau (si.drapeau).
+- Verts (alliance, rumeur) et Rouges (prix cassés, débauchage) après le rachat des Jaunes.
+
 ## 0.14.0 — graphisme
 
 - Étalonnage dans la passe finale (toujours active ; flou maquette seulement en moyenne/haute) : saturation 1,14, ombres légèrement bleutées, hautes lumières un peu chaudes.

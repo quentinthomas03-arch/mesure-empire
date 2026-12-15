@@ -576,6 +576,7 @@ export class Jeu {
         if (P[s.id] == null) P[s.id] = e.t + d.premierApres;
         if (e.t < P[s.id]) continue;
         if (d.si && d.si.contestations && !e.affaires.some((x) => x.conteste && e.t - (x.fin || 0) < 1800)) { P[s.id] = e.t + 300; continue; }
+        if (d.si && d.si.drapeau && !e.drapeaux[d.si.drapeau]) { P[s.id] = e.t + 300; continue; }
         const [mn, mx] = d.intervalle; P[s.id] = e.t + mn + this.hasard() * (mx - mn);
       }
       else if (d.type === 'parts') { if (!e.parts || e.parts[d.camp] == null || (d.max != null && e.parts[d.camp] >= d.max) || (d.min != null && e.parts[d.camp] < d.min) || e.drapeaux[d.camp + '_absorbes'] || (d.sansAbsorbe && e.drapeaux[d.sansAbsorbe + '_absorbes']) || this.tutoriel) continue; if (d.techEtoilesMin && !((this.meilleurTech() || {}).etoiles >= d.techEtoilesMin)) continue; }
@@ -728,6 +729,7 @@ export class Jeu {
     if (f.augmenterMeilleur) { const t = this.meilleurTech(); if (t) t.augmentation = Math.round(((t.augmentation || 0) + f.augmenterMeilleur) * 100) / 100; }
     if (f.perdreMeilleur) { const t = this.meilleurTech(); if (t && !this.enMission().some((x) => this.techsDe(x).includes(t.id))) { e.equipe = e.equipe.filter((x) => x !== t); e.drapeaux['parti_' + t.id] = true; this.emettre('depart', t); } }
     if (f.chefEquipe) { const t = this.meilleurTech(); if (t) { t.chef = true; t.augmentation = Math.round(((t.augmentation || 0) + f.chefEquipe) * 100) / 100; } }
+    if (a && f.humeur && this.R.humeur) this.humeur(a.client, f.humeur);
     if (a && f.chanceDevis) a.chance = Math.max(0, Math.min(0.98, (a.chance || 0) + f.chanceDevis));
     if (f.hasard) { const h = f.hasard, x = this.hasard() < h.chance ? h.oui : h.non; this.appliquer(x, a); texte = x.texte || ''; }
     return texte;

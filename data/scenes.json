@@ -1423,6 +1423,496 @@
       "texte": "",
       "variantes": "auditClient",
       "choix": []
+    },
+    {
+      "id": "chantier_absent",
+      "repetable": true,
+      "declencheur": {
+        "type": "missionHasard",
+        "moment": 0.35,
+        "chance": 0.05,
+        "intervalleMin": 420
+      },
+      "titre": "Personne à l’accueil",
+      "texte": "Chez {client}, le responsable sécurité est en réunion jusqu’à 11 h. Sans lui, pas de badge, pas d’accès aux ateliers.",
+      "gerard": "Le café de la machine est offert. C’est déjà ça.",
+      "choix": [
+        {
+          "id": "attendre",
+          "texte": "Attendre sur le parking",
+          "reponse": "Une heure de perdue, mais il arrive en s’excusant.",
+          "effets": {
+            "dureeMission": 30
+          }
+        },
+        {
+          "id": "directeur",
+          "texte": "Appeler le directeur",
+          "reponse": "Le badge arrive en cinq minutes. Le responsable sécurité, lui, s’en souviendra.",
+          "effets": {
+            "dureeMission": 5,
+            "humeur": -1
+          }
+        },
+        {
+          "id": "demain",
+          "texte": "Revenir demain matin",
+          "reponse": "Un aller-retour de plus, mais le client apprécie la patience.",
+          "effets": {
+            "dureeMission": 60,
+            "argent": -60,
+            "humeur": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "chantier_arret",
+      "repetable": true,
+      "declencheur": {
+        "type": "missionHasard",
+        "moment": 0.35,
+        "chance": 0.05,
+        "intervalleMin": 420
+      },
+      "titre": "Production arrêtée",
+      "texte": "Une machine vient de tomber en panne chez {client}. L’atelier est à l’arrêt : ce que tu mesures maintenant ne représentera rien.",
+      "gerard": "Mesurer un atelier vide, c’est comme peser une valise vide.",
+      "choix": [
+        {
+          "id": "attendre",
+          "texte": "Attendre la reprise",
+          "reponse": "Deux heures plus tard, ça redémarre. La mesure est juste.",
+          "effets": {
+            "dureeMission": 45
+          }
+        },
+        {
+          "id": "mesurer",
+          "texte": "Mesurer quand même",
+          "reponse": "C’est rapide. Le rapport devra le signaler.",
+          "effets": {
+            "incomplet": true
+          }
+        },
+        {
+          "id": "facturer",
+          "texte": "Facturer le déplacement et revenir",
+          "reponse": "Le client paie 300 € sans plaisir. On revient la semaine prochaine.",
+          "effets": {
+            "argent": 300,
+            "dureeMission": 50,
+            "humeur": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "chantier_refus",
+      "repetable": true,
+      "metier": "vlep",
+      "declencheur": {
+        "type": "missionHasard",
+        "moment": 0.35,
+        "chance": 0.05,
+        "intervalleMin": 420
+      },
+      "titre": "Le salarié refuse la pompe",
+      "texte": "Chez {client}, le salarié tiré au sort refuse de porter la pompe : « Vous allez me fliquer. »",
+      "gerard": "Explique-lui que c’est pour ses poumons, pas pour son chef.",
+      "choix": [
+        {
+          "id": "expliquer",
+          "texte": "Prendre le temps d’expliquer",
+          "reponse": "Dix minutes de discussion. Il finit par la porter, et pose plein de questions.",
+          "effets": {
+            "dureeMission": 15,
+            "reputation": 0.03
+          }
+        },
+        {
+          "id": "chef",
+          "texte": "Demander à son chef d’intervenir",
+          "reponse": "Il porte la pompe, de mauvaise humeur. L’ambiance est froide.",
+          "effets": {
+            "humeur": -0.5
+          }
+        },
+        {
+          "id": "autre",
+          "texte": "Équiper un collègue",
+          "reponse": "Le collègue accepte. Mais il fait un autre travail : la mesure sera moins représentative.",
+          "effets": {
+            "incomplet": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chantier_batterie",
+      "repetable": true,
+      "metier": "vlep",
+      "declencheur": {
+        "type": "missionHasard",
+        "moment": 0.35,
+        "chance": 0.04,
+        "intervalleMin": 420
+      },
+      "titre": "Batterie à plat",
+      "texte": "Une des pompes s’arrête au bout d’une heure chez {client}. La batterie n’a pas tenu.",
+      "gerard": "On la charge la veille. La veille.",
+      "choix": [
+        {
+          "id": "louer",
+          "texte": "Louer une pompe en urgence (−250 €)",
+          "reponse": "Le loueur livre en une heure. La mesure est sauvée.",
+          "effets": {
+            "argent": -250,
+            "dureeMission": 15
+          }
+        },
+        {
+          "id": "une",
+          "texte": "Finir avec une seule pompe",
+          "reponse": "Il manquera un prélèvement au rapport.",
+          "effets": {
+            "incomplet": true
+          }
+        },
+        {
+          "id": "revenir",
+          "texte": "Tout recommencer un autre jour",
+          "reponse": "Le client râle un peu, mais la mesure sera propre.",
+          "effets": {
+            "dureeMission": 55,
+            "humeur": -0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "chantier_orage",
+      "repetable": true,
+      "metier": "rejets",
+      "declencheur": {
+        "type": "missionHasard",
+        "moment": 0.35,
+        "chance": 0.06,
+        "intervalleMin": 420
+      },
+      "titre": "Orage sur la toiture",
+      "texte": "Un orage éclate pendant que la ligne est branchée sur la cheminée de {client}. La plateforme est glissante.",
+      "gerard": "Pas de mesure qui vaille une chute de douze mètres.",
+      "choix": [
+        {
+          "id": "descendre",
+          "texte": "Descendre et attendre",
+          "reponse": "Quarante minutes à l’abri. Ça repart au sec.",
+          "effets": {
+            "dureeMission": 35
+          }
+        },
+        {
+          "id": "bache",
+          "texte": "Bâcher la ligne et rester (−80 €)",
+          "reponse": "Bâche achetée en vitesse, les gaz sont protégés. Tout le monde est trempé.",
+          "effets": {
+            "argent": -80,
+            "dureeMission": 10,
+            "moral": -3
+          }
+        },
+        {
+          "id": "couper",
+          "texte": "Arrêter la mesure là",
+          "reponse": "Un point de mesure en moins. Le rapport le dira.",
+          "effets": {
+            "incomplet": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "chantier_epi",
+      "repetable": true,
+      "declencheur": {
+        "type": "missionHasard",
+        "moment": 0.35,
+        "chance": 0.04,
+        "intervalleMin": 420
+      },
+      "titre": "Zone ATEX",
+      "texte": "Chez {client}, l’atelier est classé ATEX. Il faut des chaussures et un vêtement antistatiques, restés à l’agence.",
+      "gerard": "La liste de matériel, elle sert aussi à ça.",
+      "choix": [
+        {
+          "id": "acheter",
+          "texte": "En acheter au magasin du coin (−120 €)",
+          "reponse": "Trente minutes et 120 € plus tard, tu es en règle.",
+          "effets": {
+            "argent": -120,
+            "dureeMission": 12
+          }
+        },
+        {
+          "id": "emprunter",
+          "texte": "En emprunter au client",
+          "reponse": "Ils prêtent, en le notant dans un coin.",
+          "effets": {
+            "humeur": -0.5
+          }
+        },
+        {
+          "id": "retour",
+          "texte": "Repasser à l’agence",
+          "reponse": "Aller-retour. La mesure démarre tard.",
+          "effets": {
+            "dureeMission": 45
+          }
+        }
+      ]
+    },
+    {
+      "id": "chantier_bonne_surprise",
+      "repetable": true,
+      "declencheur": {
+        "type": "missionHasard",
+        "moment": 0.35,
+        "chance": 0.04,
+        "intervalleMin": 420
+      },
+      "titre": "Une autre demande",
+      "texte": "À la pause, le responsable de {client} te montre un autre atelier : « Vous pourriez aussi mesurer là-bas ? »",
+      "gerard": "Quand on travaille bien, le travail vient tout seul.",
+      "choix": [
+        {
+          "id": "regarder",
+          "texte": "Faire le tour et prendre des notes",
+          "reponse": "Vingt minutes de visite. Un nouveau devis est à faire.",
+          "effets": {
+            "dureeMission": 20,
+            "appelSecours": true,
+            "humeur": 0.5
+          }
+        },
+        {
+          "id": "plus_tard",
+          "texte": "Proposer de revenir en parler",
+          "reponse": "« Appelez-moi la semaine prochaine. » Il est content qu’on ne bâcle pas.",
+          "effets": {
+            "humeur": 0.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "verts_entraide",
+      "declencheur": {
+        "type": "periodique",
+        "premierApres": 600,
+        "intervalle": [
+          99999,
+          99999
+        ],
+        "si": {
+          "drapeau": "jaunes_absorbes"
+        }
+      },
+      "titre": "Les Verts tendent la main",
+      "texte": "Le gérant des Verts t’invite à déjeuner : « Nous pourrions partager le matériel et nous sous-traiter les gros chantiers. »",
+      "gerard": "Polis, organisés… Méfie-toi des gens trop polis.",
+      "choix": [
+        {
+          "id": "accepter",
+          "texte": "Accepter le partenariat (+1 500 €)",
+          "reponse": "Ils te sous-traitent un chantier tout de suite. Mais ils voient tes clients de près.",
+          "effets": {
+            "argent": 1500,
+            "partsVers": {
+              "camp": "verts",
+              "points": 1
+            }
+          }
+        },
+        {
+          "id": "refuser",
+          "texte": "Refuser poliment",
+          "reponse": "« Comme vous voudrez. » Le sourire reste, la porte se ferme.",
+          "effets": {}
+        },
+        {
+          "id": "conditions",
+          "texte": "Accepter, sans toucher aux clients",
+          "reponse": "Ils acceptent tes conditions. Un partenaire, pas un loup.",
+          "effets": {
+            "reputation": 0.05,
+            "hasard": {
+              "chance": 0.5,
+              "oui": {
+                "argent": 1000,
+                "texte": "Un chantier sous-traité : +1 000 €"
+              },
+              "non": {
+                "texte": "Ils n’ont finalement rien à sous-traiter."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "verts_rumeur",
+      "repetable": true,
+      "declencheur": {
+        "type": "periodique",
+        "premierApres": 1500,
+        "intervalle": [
+          2400,
+          3200
+        ],
+        "si": {
+          "drapeau": "jaunes_absorbes"
+        }
+      },
+      "titre": "Une rumeur des Verts",
+      "texte": "Un client te glisse que les Verts disent partout que tes rapports « sont faits trop vite ».",
+      "gerard": "Ils n’ont pas tout à fait tort, parfois. Mais c’est à toi de le prouver.",
+      "choix": [
+        {
+          "id": "audit",
+          "texte": "Payer un audit volontaire (−800 €)",
+          "reponse": "L’auditeur ne trouve rien de grave. Tu fais circuler le résultat.",
+          "effets": {
+            "argent": -800,
+            "reputation": 0.1
+          }
+        },
+        {
+          "id": "ignorer",
+          "texte": "Laisser dire",
+          "reponse": "La rumeur fait son chemin.",
+          "effets": {
+            "reputation": -0.05,
+            "partsVers": {
+              "camp": "verts",
+              "points": 1
+            }
+          }
+        },
+        {
+          "id": "soigner",
+          "texte": "Promettre des rapports soignés ce mois-ci",
+          "reponse": "L’équipe serre les dents. Les clients le remarquent.",
+          "effets": {
+            "moral": -4,
+            "reputation": 0.06
+          }
+        }
+      ]
+    },
+    {
+      "id": "rouges_prix",
+      "repetable": true,
+      "declencheur": {
+        "type": "periodique",
+        "premierApres": 1200,
+        "intervalle": [
+          2100,
+          3000
+        ],
+        "si": {
+          "drapeau": "jaunes_absorbes"
+        }
+      },
+      "titre": "Les Rouges cassent les prix",
+      "texte": "Un grand compte t’appelle : « Les Rouges me proposent 7 000 € pour l’année. Vous étiez à 10 000. »",
+      "gerard": "Les Rouges ont de l’argent pour perdre de l’argent. Pas toi.",
+      "choix": [
+        {
+          "id": "aligner",
+          "texte": "S’aligner à 7 000 €",
+          "reponse": "Contrat gardé, marge rabotée.",
+          "effets": {
+            "contrat": {
+              "montant": 7000
+            }
+          }
+        },
+        {
+          "id": "tenir",
+          "texte": "Tenir 10 000 € sur la qualité",
+          "reponse": "« Prouvez-le. »",
+          "effets": {
+            "contratSiReputation": {
+              "min": 4,
+              "montant": 10000,
+              "perdu": "Pas assez d’étoiles : les Rouges signent."
+            }
+          }
+        },
+        {
+          "id": "lacher",
+          "texte": "Le laisser partir",
+          "reponse": "Les Rouges prennent le client, et un peu de terrain.",
+          "effets": {
+            "partsVers": {
+              "camp": "rouges",
+              "points": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "rouges_debauchage",
+      "repetable": true,
+      "declencheur": {
+        "type": "periodique",
+        "premierApres": 2000,
+        "intervalle": [
+          3000,
+          4000
+        ],
+        "si": {
+          "drapeau": "jaunes_absorbes"
+        }
+      },
+      "titre": "Les Rouges recrutent",
+      "texte": "Les Rouges proposent 40 % de plus à {tech}. Il te montre le courrier.",
+      "gerard": "Chez les Rouges, tu es un numéro. Mais un numéro bien payé.",
+      "choix": [
+        {
+          "id": "augmenter",
+          "texte": "L’augmenter de 25 %",
+          "reponse": "{tech} reste, et le fait savoir.",
+          "effets": {
+            "augmenterMeilleur": 0.25,
+            "moral": 5
+          }
+        },
+        {
+          "id": "chef",
+          "texte": "Le nommer chef d’équipe (+10 %)",
+          "reponse": "{tech} prend ses galons et reste.",
+          "effets": {
+            "chefEquipe": 0.1,
+            "moral": 3
+          }
+        },
+        {
+          "id": "partir",
+          "texte": "Le laisser partir",
+          "reponse": "{tech} part chez les Rouges.",
+          "effets": {
+            "perdreMeilleur": true,
+            "moral": -10,
+            "partsVers": {
+              "camp": "rouges",
+              "points": 1
+            }
+          }
+        }
+      ]
     }
   ],
   "variantes": {

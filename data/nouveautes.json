@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.15.0",
+      "points": [
+        "Imprévus sur le chantier : personne à l’accueil, production arrêtée, salarié qui refuse la pompe, batterie à plat, orage sur la toiture, zone ATEX… et parfois une bonne surprise. Chaque choix pèse sur le délai, le rapport ou l’humeur du client.",
+        "Après le rachat des Jaunes, les Verts proposent une alliance et font courir des rumeurs ; les Rouges cassent les prix et débauchent tes techniciens."
+      ]
+    },
+    {
       "version": "0.14.0",
       "points": [
         "La nuit tombe vraiment : les fenêtres s’allument d’une lumière chaude et chaque lampadaire éclaire la route.",

@@ -265,6 +265,7 @@ test('annulation : pas tirée si le hasard dit non, ni deux fois', () => {
 test('sapin : seulement en décembre, la mission attend', () => {
   const jeu = finTuto(); jeu.e.drapeaux.premierDevis = true; jeu.hasard = () => 0;
   D.scenes.scenes.forEach((s) => { if (s.id !== 'sapin') jeu.e.scenesVues.push(s.id); });
+  for (const s of D.scenes.scenes) if (s.repetable && s.id !== 'sapin') jeu.e.scenesReport[s.id] = 1e12;
   const a = { id: 'z', client: 'boulangerie_industrielle', etape: 'mission', prix: 1100, debutMission: jeu.e.t, duree: 100, fin: jeu.e.t + 100, tech: 'toi', techs: ['toi'], poses: 0, posesMax: 3 };
   jeu.e.affaires.push(a); jeu.tick(40); egal(jeu.e.scene, null, 'pas en octobre :');
   a.debutMission = jeu.e.t; a.fin = jeu.e.t + 100; delete a.tires;
@@ -433,6 +434,21 @@ test('retirer une mission de la file', () => {
   const jeu = finTuto(); sansScenes(jeu); const a = { id: 'G', client: 'hopital_mirabelles', etape: 'aPlanifier', prix: 900, debut: 0, fin: null }; jeu.e.affaires.push(a);
   jeu.e.vehicules = 0; jeu.mettreEnFile('G', jeu.e.equipe[0].id); jeu.tick(0.1); egal(a.etape, 'aPlanifier', 'pas de voiture : elle attend');
   jeu.retirerDeFile('G'); egal(jeu.techDeFile('G'), null);
+});
+
+console.log('Imprévus et concurrents');
+test('imprévu sur le chantier : effet sur la mission et sur l’humeur du client', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.drapeaux.premierDevis = true;
+  jeu.e.scenesVues = jeu.e.scenesVues.filter((x) => x !== 'chantier_absent');
+  for (const s of D.scenes.scenes) if (s.id !== 'chantier_absent') jeu.e.scenesVues.push(s.id);
+  const a = { id: 'X', client: 'menuiserie_dubois', etape: 'mission', prix: 1000, debutMission: jeu.e.t - 100, duree: 150, fin: jeu.e.t + 50 }; jeu.e.affaires.push(a);
+  jeu.hasard = () => 0.01; jeu.verifierScenes(); egal(jeu.e.scene && jeu.e.scene.id, 'chantier_absent');
+  const fin = a.fin; jeu.choisir('directeur'); egal(a.fin, fin + 5); egal(jeu.humeurDe('menuiserie_dubois'), -1);
+});
+test('les Rouges n’attaquent qu’après le rachat des Jaunes', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.scenesVues = jeu.e.scenesVues.filter((x) => x !== 'rouges_prix');
+  jeu.e.periodiques = { rouges_prix: 0 }; jeu.verifierScenes(); vrai(!jeu.e.scene || jeu.e.scene.id !== 'rouges_prix', 'pas avant');
+  jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.periodiques.rouges_prix = 0; jeu.verifierScenes(); egal(jeu.e.scene && jeu.e.scene.id, 'rouges_prix');
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);
