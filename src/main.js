@@ -8,6 +8,7 @@ import { Foule } from './scene/foule.js';
 import { Trafic } from './scene/trafic.js';
 import { Fumee } from './scene/fumee.js';
 import { Scenario } from './scene/scenario.js';
+import { Interieur, listeModelesInterieurs } from './scene/interieur.js';
 import { Jeu, nouvelEtat } from './logic/jeu.js';
 import * as Sauvegarde from './logic/sauvegarde.js';
 import { genererIcones } from './ui/icones.js';
@@ -30,7 +31,7 @@ async function demarrer() {
   const v = D.ville;
   moteur.vueHauteur = v.camera.vueHauteur;
   moteur.cible.set(...v.camera.cible);
-  await A.chargerTout(listeModeles(v), (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
+  await A.chargerTout([...listeModeles(v), ...listeModelesInterieurs(D.interieurs, D.techniciens)], (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
   progres(0.88, 'On range les pompes…');
   const ville = new Ville(moteur, v);
   ville.construire();
@@ -53,11 +54,15 @@ async function demarrer() {
       basculerRapide: () => (options.rapide = !options.rapide)
     })
   });
+  const interieur = new Interieur({ moteur, ville, donnees: D.interieurs, echelles: v.echelles, jeu, D });
+  interieur.surParole = (p, texte) => ui.parler(p, texte);
+  ui.interieur = interieur;
   let enregistrerBloque = false;
   const enregistrer = () => { if (!enregistrerBloque) Sauvegarde.enregistrer(jeu.e); };
 
   const ctrl = new Controles(moteur, { zoomMin: v.camera.zoomMin, zoomMax: v.camera.zoomMax, limite: v.taille / 2 - 8, auToucher: (id) => ui.toucherBatiment(id) });
   ctrl.cibles = ville.cliquables;
+  ui.ctrl = ctrl;
 
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.
   for (const a of jeu.affairesActives()) if (a.etape === 'mission') scenario.partir(a);
@@ -66,10 +71,10 @@ async function demarrer() {
   let depuisSauvegarde = 0;
   moteur.miseAJour.push((dt, t) => {
     const vitesse = options.rapide ? D.reglages.temps.vitesseModeRapide : 1;
-    jeu.tick(dt * vitesse);
+    if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse);
     ctrl.animer(); ctrl.animerVisee(dt);
-    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt);
-    ui.animer();
+    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t);
+    ui.animer(dt);
     if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; enregistrer(); }
   });
 
@@ -92,10 +97,12 @@ async function demarrer() {
   ui.majBulles();
   progres(1);
   $('chargement').classList.add('fini');
-  if (absence > 60) revenir(absence);
-  else if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.intro.gerard, 7); jeu.e.drapeaux.introVue = true; }
+  const intro = () => { if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.gerard.depart + ' ' + D.textes.intro.gerard, 9); jeu.e.drapeaux.introVue = true; } };
+  if (!jeu.e.drapeaux.departChoisi) ui.montrerDepart(() => { intro(); enregistrer(); });
+  else if (absence > 60) revenir(absence);
+  else intro();
 
-  window.__jeu = jeu; window.__ui = ui; window.__moteur = moteur; window.__ville = ville; window.__options = options;
+  window.__interieur = interieur; window.__jeu = jeu; window.__ui = ui; window.__moteur = moteur; window.__ville = ville; window.__options = options;
   if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js');
 }
 

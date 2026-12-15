@@ -19,14 +19,23 @@
     "devisAccepte": "Signé. Maintenant, il faut y aller. Avec les pompes, de préférence.",
     "devisRefuse": "Les Jaunes l'ont eu. À mon époque, on rappelait. Le prochain viendra.",
     "planning": "Toi, la voiture, deux pompes. Place la mission et c'est parti.",
-    "mission": "Regarde-toi partir. Moi, à mon époque, la voiture démarrait du premier coup.",
+    "mission": "Regarde-toi partir. Sur place, touche la fonderie pour poser les pompes plus vite.",
     "labo": "Les prélèvements partent au labo. Le labo, c'est comme moi : il prend son temps.",
     "rapport": "Les résultats sont là. Écris le rapport : vite, bien, ou très bien.",
     "rapportEnvoye": "Rapport envoyé. Le client paie plus tard. Ce n'est pas du vol, c'est du délai.",
     "paiement": "Il a payé ! Touche la bulle pour encaisser.",
     "encaisse": "Pas mal, pour un lundi. Le prochain appel ne va pas tarder.",
     "attente": "Rien d'urgent. Profites-en : un café, ça ne se boit pas tout seul.",
-    "appelSuivant": "Un nouvel appel à l'agence. Touche la bulle du téléphone."
+    "appelSuivant": "Un nouvel appel à l'agence. Touche la bulle du téléphone.",
+    "depart": "Bienvenue chez {nom}. Le téléphone va sonner : garde un œil sur la fonderie.",
+    "pose": "Va poser les pompes toi-même : touche la fonderie et appuie sur « Poser ». Ça va plus vite.",
+    "attenteLabo": "Pendant que le labo travaille, passe à l’agence : il y a toujours un petit boulot.",
+    "tache": "C’est fait. Touche la bulle au-dessus de l’agence pour en profiter.",
+    "caisse": "Les petits conseils au téléphone rapportent aussi. Touche la bulle de l’agence pour récolter.",
+    "embauche": "{prenom} arrive. Avec deux techniciens, deux missions en même temps.",
+    "premierEncaisse": "Premier client payé ! D’autres vont appeler. Bientôt, il te faudra du renfort : touche l’agence, onglet Équipe.",
+    "bloque": "Mission signée, mais il manque {manque}. Touche l’agence.",
+    "charges": "Loyer, voiture et salaires : {n} € par jour. La vie d’entreprise."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -39,7 +48,10 @@
     "redaction": "Le rapport s'écrit. Ça vient.",
     "attentePaiement": "Le client paiera à l'échéance. Tu peux attendre le prochain appel.",
     "encaisser": "Touche la bulle « + » sur le client pour encaisser.",
-    "rien": "Rien ne presse. Le prochain client appellera bientôt."
+    "rien": "Rien ne presse. Le prochain client appellera bientôt.",
+    "pose": "Ton technicien est sur place : touche la fonderie et pose les pompes.",
+    "caisse": "L agence a gagné un peu d’argent : touche la bulle verte.",
+    "tache": "Un petit boulot t’attend à l’agence."
   },
   "absence": {
     "titre": "Pendant ton absence",
@@ -102,7 +114,7 @@
       "labo": "Au laboratoire",
       "rapport": "Rapport à écrire",
       "redaction": "Rapport en cours",
-      "attentePaiement": "Paiement attendu",
+      "attentePaiement": "Paiement’attendu",
       "aEncaisser": "À encaisser",
       "fini": "Terminé",
       "perdu": "Perdu"
@@ -113,12 +125,18 @@
       "rapport": "Écrire le rapport",
       "aEncaisser": "Encaisser",
       "rien": "Que faire ?",
-      "attendre": "Que faire ?"
+      "attendre": "Que faire ?",
+      "pose": "Poser une pompe",
+      "caisse": "Récolter l’agence",
+      "tache": "Petit boulot à l’agence",
+      "bloque": "Il manque du monde"
     },
     "bulles": {
       "appel": "Appel !",
       "rapport": "Rapport",
-      "aPlanifier": "Planifier"
+      "aPlanifier": "Planifier",
+      "pose": "Poser",
+      "tache": "Fini !"
     },
     "devis": {
       "titre": "Nouveau devis",
@@ -143,8 +161,10 @@
       "pompes": "pompes",
       "repas": "Repas et route",
       "labo": "Labo (après la mission)",
-      "occupe": "Tu es déjà en mission.",
-      "manquePompes": "Il faut deux pompes."
+      "occupe": "Tous tes techniciens sont en mission.",
+      "manquePompes": "Il faut deux pompes.",
+      "technicien": "Technicien",
+      "manqueVehicule": "Toutes les voitures sont parties."
     },
     "rapport": {
       "titre": "Écrire le rapport",
@@ -163,7 +183,34 @@
       "dispo": "Disponible",
       "enMission": "En mission",
       "max": "Max",
-      "pompes": "Pompes"
+      "pompes": "Pompes",
+      "onglets": {
+        "taches": "À faire",
+        "equipe": "Équipe",
+        "materiel": "Matériel"
+      },
+      "candidats": "Candidats",
+      "salaire": "Salaire",
+      "parMois": " €/mois",
+      "embaucher": "Embaucher",
+      "aucunCandidat": "Plus de candidat pour l’instant.",
+      "charges": "Charges",
+      "parJour": " €/jour",
+      "tuAs": "Tu en as",
+      "libres": "libres",
+      "vehicules": "Voitures",
+      "acheter1": "Acheter",
+      "confirmer": "Oui",
+      "annuler": "Annuler",
+      "confirmerTexte": "Acheter {objet} pour {prix} € ?",
+      "prestations": "Prestations",
+      "recolter": "Récolter",
+      "enCours": "En cours…",
+      "pret": "Prêt dans",
+      "recuperer": "Récupérer",
+      "lancer": "Lancer",
+      "equipeTexte": "Chaque technicien libre peut partir en mission. Il faut aussi une voiture et deux pompes par mission.",
+      "confirmerEmbauche": "Oui, embaucher"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
@@ -216,6 +263,27 @@
     "absence": {
       "parti": "Tu es parti"
     },
-    "fermer": "Fermer"
+    "fermer": "Fermer",
+    "manque": {
+      "technicien": "un technicien libre",
+      "vehicule": "une voiture libre",
+      "pompes": "deux pompes libres"
+    },
+    "depart": {
+      "titre": "Ton entreprise",
+      "sous": "Tu démarres seul : un bureau de 12 m², une voiture, deux pompes.",
+      "region": "Ta région",
+      "ville": "Ta ville",
+      "nom": "Nom de ton entreprise",
+      "nomDefaut": "Les Bleus",
+      "difficulte": "Difficulté",
+      "bouton": "C’est parti !"
+    },
+    "mission": {
+      "poser": "Poser une pompe",
+      "poses": "Pompes posées",
+      "attendre": "Prochaine pompe dans",
+      "interieur": "Vue de l’intérieur"
+    }
   }
 }

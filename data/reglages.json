@@ -4,11 +4,18 @@
     "argent": 5000,
     "reputation": 1,
     "moral": 80,
-    "date": { "annee": 2027, "mois": 10, "jour": 4, "heure": 7, "minute": 30 },
+    "date": {
+      "annee": 2027,
+      "mois": 10,
+      "jour": 4,
+      "heure": 7,
+      "minute": 30
+    },
     "metier": "vlep",
     "pompesPretes": 2,
     "vehicule": "voiture_service",
-    "local": "bureau_12"
+    "local": "bureau_12",
+    "vehicules": 1
   },
   "temps": {
     "_note": "Un mois de jeu dure environ une journée réelle : 1 jour de jeu = 48 minutes réelles.",
@@ -20,48 +27,194 @@
   },
   "devis": {
     "niveaux": [
-      { "id": "bas", "nom": "Bas", "prixRelatif": 0.7, "chanceBase": 0.95, "delaiJours": 14, "delaiTexte": "Dans 2 semaines", "remarque": "Le client s'en souviendra" },
-      { "id": "normal", "nom": "Normal", "prixRelatif": 1.0, "chanceBase": 0.75, "delaiJours": 7, "delaiTexte": "La semaine prochaine", "remarque": "" },
-      { "id": "eleve", "nom": "Élevé", "prixRelatif": 1.4, "chanceBase": 0.35, "delaiJours": 3, "delaiTexte": "Dès jeudi", "remarque": "Passe si le client est pressé ou si tes étoiles sont hautes" }
+      {
+        "id": "bas",
+        "nom": "Bas",
+        "prixRelatif": 0.7,
+        "chanceBase": 0.95,
+        "delaiJours": 14,
+        "delaiTexte": "Dans 2 semaines",
+        "remarque": "Le client s'en souviendra"
+      },
+      {
+        "id": "normal",
+        "nom": "Normal",
+        "prixRelatif": 1,
+        "chanceBase": 0.75,
+        "delaiJours": 7,
+        "delaiTexte": "La semaine prochaine",
+        "remarque": ""
+      },
+      {
+        "id": "eleve",
+        "nom": "Élevé",
+        "prixRelatif": 1.4,
+        "chanceBase": 0.35,
+        "delaiJours": 3,
+        "delaiTexte": "Dès jeudi",
+        "remarque": "Passe si le client est pressé ou si tes étoiles sont hautes"
+      }
     ],
-    "bonusPriorite": { "prix": { "bas": 0.05, "normal": 0, "eleve": -0.15 }, "delai": { "bas": -0.25, "normal": 0, "eleve": 0.35 }, "qualite": { "bas": -0.1, "normal": 0.05, "eleve": 0.15 } },
+    "bonusPriorite": {
+      "prix": {
+        "bas": 0.05,
+        "normal": 0,
+        "eleve": -0.15
+      },
+      "delai": {
+        "bas": -0.25,
+        "normal": 0,
+        "eleve": 0.35
+      },
+      "qualite": {
+        "bas": -0.1,
+        "normal": 0.05,
+        "eleve": 0.15
+      }
+    },
     "bonusParEtoileReputation": 0.04,
     "chanceMin": 0.05,
     "chanceMax": 0.98,
     "reponseClientSecondes": 6
   },
   "paiement": {
-    "delaisJours": { "petite_entreprise": 30, "industrie": 45, "collectivite": 60, "hopital": 60, "grand_compte": 75 }
+    "delaisJours": {
+      "petite_entreprise": 30,
+      "industrie": 45,
+      "collectivite": 60,
+      "hopital": 60,
+      "grand_compte": 75
+    },
+    "_note": "Délai réel avant paiement, en minutes réelles (le client paie plus tard, sans faire attendre des heures).",
+    "minutesReelles": {
+      "petite_entreprise": 2,
+      "industrie": 3,
+      "collectivite": 5,
+      "hopital": 5,
+      "grand_compte": 6
+    }
   },
   "couts": {
-    "labo": { "vlep": { "parPrelevement": 150, "delaiJours": 14, "urgence": 0.4 }, "rejets": { "parCampagne": 250, "delaiJours": 14, "urgence": 0.4 } },
+    "labo": {
+      "vlep": {
+        "parPrelevement": 150,
+        "delaiJours": 14,
+        "urgence": 0.4
+      },
+      "rejets": {
+        "parCampagne": 250,
+        "delaiJours": 14,
+        "urgence": 0.4
+      }
+    },
     "deplacementRepasParTechnicienJour": 40,
-    "loyerMensuel": { "bureau_12": 400, "petit_local": 900, "agence": 1800 },
-    "vehiculeMensuel": { "voiture_service": 250, "camion": 500 },
-    "materiel": { "kit_vlep": 1000, "epi": 500, "kit_rejets": 6000, "voiture_service": 8000, "camion": 18000, "local_garage": 4000, "location_nacelle_jour": 400, "location_pompe_urgence": 250 }
+    "loyerMensuel": {
+      "bureau_12": 400,
+      "petit_local": 900,
+      "agence": 1800
+    },
+    "vehiculeMensuel": {
+      "voiture_service": 250,
+      "camion": 500
+    },
+    "materiel": {
+      "kit_vlep": 1000,
+      "epi": 500,
+      "kit_rejets": 6000,
+      "voiture_service": 8000,
+      "camion": 18000,
+      "local_garage": 4000,
+      "location_nacelle_jour": 400,
+      "location_pompe_urgence": 250
+    }
   },
   "salaires": {
-    "technicien": { "1": 1800, "2": 2100, "3": 2500, "4": 3000, "5": 3800 },
-    "ingenieur": { "3": 3500, "4": 4200, "5": 5000 }
+    "technicien": {
+      "1": 1800,
+      "2": 2100,
+      "3": 2500,
+      "4": 3000,
+      "5": 3800
+    },
+    "ingenieur": {
+      "3": 3500,
+      "4": 4200,
+      "5": 5000
+    }
   },
   "etoiles": {
-    "1": { "niveau": "Débutant", "vitesse": 0.8, "risqueErreur": 0.20, "reputationParMission": 0.04 },
-    "2": { "niveau": "Autonome", "vitesse": 0.9, "risqueErreur": 0.12, "reputationParMission": 0.05 },
-    "3": { "niveau": "Confirmé", "vitesse": 1.0, "risqueErreur": 0.08, "reputationParMission": 0.07 },
-    "4": { "niveau": "Expérimenté", "vitesse": 1.1, "risqueErreur": 0.04, "reputationParMission": 0.09 },
-    "5": { "niveau": "Expert", "vitesse": 1.2, "risqueErreur": 0.02, "reputationParMission": 0.12 }
+    "1": {
+      "niveau": "Débutant",
+      "vitesse": 0.8,
+      "risqueErreur": 0.2,
+      "reputationParMission": 0.04
+    },
+    "2": {
+      "niveau": "Autonome",
+      "vitesse": 0.9,
+      "risqueErreur": 0.12,
+      "reputationParMission": 0.05
+    },
+    "3": {
+      "niveau": "Confirmé",
+      "vitesse": 1,
+      "risqueErreur": 0.08,
+      "reputationParMission": 0.07
+    },
+    "4": {
+      "niveau": "Expérimenté",
+      "vitesse": 1.1,
+      "risqueErreur": 0.04,
+      "reputationParMission": 0.09
+    },
+    "5": {
+      "niveau": "Expert",
+      "vitesse": 1.2,
+      "risqueErreur": 0.02,
+      "reputationParMission": 0.12
+    }
   },
   "rapport": {
     "styles": [
-      { "id": "express", "nom": "Express", "dureeSecondes": 10, "qualite": "moyenne", "risqueContestation": 0.25, "reputation": 0.0, "texte": "Court. Qualité moyenne, risque de contestation élevé." },
-      { "id": "standard", "nom": "Standard", "dureeSecondes": 25, "qualite": "bonne", "risqueContestation": 0.06, "reputation": 0.05, "texte": "Moyen. Bonne qualité, risque faible." },
-      { "id": "soigne", "nom": "Soigné", "dureeSecondes": 50, "qualite": "excellente", "risqueContestation": 0.01, "reputation": 0.12, "texte": "Long. Excellente qualité, chance de recommandation." }
+      {
+        "id": "express",
+        "nom": "Express",
+        "dureeSecondes": 10,
+        "qualite": "moyenne",
+        "risqueContestation": 0.25,
+        "reputation": 0,
+        "texte": "Court. Qualité moyenne, risque de contestation élevé."
+      },
+      {
+        "id": "standard",
+        "nom": "Standard",
+        "dureeSecondes": 25,
+        "qualite": "bonne",
+        "risqueContestation": 0.06,
+        "reputation": 0.05,
+        "texte": "Moyen. Bonne qualité, risque faible."
+      },
+      {
+        "id": "soigne",
+        "nom": "Soigné",
+        "dureeSecondes": 50,
+        "qualite": "excellente",
+        "risqueContestation": 0.01,
+        "reputation": 0.12,
+        "texte": "Long. Excellente qualité, chance de recommandation."
+      }
     ]
   },
   "mission": {
-    "dureeSecondesParDefaut": 180,
+    "dureeSecondesParDefaut": 90,
     "vitesseVehicule": 9,
-    "dureeLaboSecondes": 45
+    "dureeLaboSecondes": 45,
+    "pose": {
+      "_note": "Mini-jeu facultatif : poser soi-même les pompes pendant la mission (fiche : « Mini-jeux facultatifs »).",
+      "intervalleSecondes": 3,
+      "gainTempsParPose": 0.12,
+      "bonusReputationParPose": 0.005
+    }
   },
   "tutoriel": {
     "_note": "Le tout premier client va vite pour que le joueur voie la boucle en 5 minutes (fiche : « Le tutoriel »).",
@@ -71,9 +224,24 @@
     "premierDevisToujoursAccepte": true
   },
   "difficulte": {
-    "debutant": { "nom": "Débutant", "texte": "Devis, mission, paiement. Fatigue et moral cachés, planning automatique.", "chanceBonus": 0.1, "imprevus": 0.5 },
-    "normal": { "nom": "Normal", "texte": "Planning à la main, fatigue, moral, traits, véhicules.", "chanceBonus": 0, "imprevus": 1 },
-    "expert": { "nom": "Expert", "texte": "Tout, plus une concurrence forte et des imprévus plus fréquents.", "chanceBonus": -0.08, "imprevus": 1.5 }
+    "debutant": {
+      "nom": "Débutant",
+      "texte": "Devis, mission, paiement. Fatigue et moral cachés, planning automatique.",
+      "chanceBonus": 0.1,
+      "imprevus": 0.5
+    },
+    "normal": {
+      "nom": "Normal",
+      "texte": "Planning à la main, fatigue, moral, traits, véhicules.",
+      "chanceBonus": 0,
+      "imprevus": 1
+    },
+    "expert": {
+      "nom": "Expert",
+      "texte": "Tout, plus une concurrence forte et des imprévus plus fréquents.",
+      "chanceBonus": -0.08,
+      "imprevus": 1.5
+    }
   },
   "absence": {
     "partConcurrentParHeure": 0.4,
@@ -82,5 +250,40 @@
   "affichage": {
     "qualiteParDefautMobile": "moyenne",
     "qualiteParDefautOrdinateur": "haute"
+  },
+  "rythme": {
+    "_note": "Fiche : « Jamais d’attente sans rien à faire ».",
+    "appelApresTutorielSecondes": [
+      12,
+      25
+    ],
+    "appelsSimultanesMax": 3
+  },
+  "prestations": {
+    "_note": "Petites prestations de l’agence (conseils au téléphone, prêt de matériel) : bulles de gains à toucher.",
+    "revenuParMinute": 30,
+    "bulleToutesLesSecondes": 20,
+    "plafondMinutes": 10,
+    "fideliteParMinute": 0.004
+  },
+  "charges": {
+    "_note": "Prélevées chaque jour de jeu : loyer, véhicules et salaires divisés par 30.",
+    "joursParMois": 30
+  },
+  "equipement": {
+    "pompe": {
+      "nom": "Pompe de prélèvement",
+      "prix": 500,
+      "texte": "Il en faut deux par mission."
+    },
+    "voiture": {
+      "nom": "Voiture de service",
+      "prix": 8000,
+      "texte": "Une mission de plus en même temps."
+    }
+  },
+  "recrutement": {
+    "_note": "Recruter : pas de frais d’embauche, le salaire tombe chaque jour.",
+    "candidatsVisibles": 2
   }
 }

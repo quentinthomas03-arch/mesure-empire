@@ -1,17 +1,20 @@
 // Interface : pastilles du haut, colonne de droite, gros bouton, bulles 3D, feuilles du bas, fenêtres.
 import * as THREE from 'three';
-import { formatArgent, dateDeJeu, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission } from '../logic/regles.js';
+import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission } from '../logic/regles.js';
 
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const remplir = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 const SAISON_PICTO = { hiver: '❄️', printemps: '🌱', ete: '☀️', automne: '🍂' };
+const ACTIONS = ['appel', 'aPlanifier', 'rapport', 'aEncaisser', 'pose', 'caisse', 'tache'];
 
 export class Interface {
   constructor({ jeu, D, moteur, ville, icones, version, options }) {
     this.jeu = jeu; this.D = D; this.T = D.textes; this.U = D.textes.ui; this.moteur = moteur; this.ville = ville; this.I = icones;
-    this.version = version; this.options = options; // { qualite, changerQualite(q), recommencer(), modeRapide(bool) }
+    this.version = version; this.options = options;
+    this.ctrl = null; this.interieur = null; // branchés par main.js
     this.racine = document.getElementById('ui'); this.ancres = document.getElementById('ancres');
-    this.bulles = new Map(); this.tapsVersion = 0;
+    this.bulles = new Map(); this.tapsVersion = 0; this.depuisMaj = 0;
     this.construire();
     this.brancher();
     this.majHaut(true);
@@ -48,6 +51,7 @@ export class Interface {
     this.modale = h('div', 'modale-fond'); R.appendChild(this.modale);
     this.toast = h('div', 'toast'); R.appendChild(this.toast);
     this.volants = h('div', 'volants'); R.appendChild(this.volants);
+    this.parole = h('div', 'parole'); this.ancres.appendChild(this.parole);
   }
 
   brancher() {
@@ -55,37 +59,48 @@ export class Interface {
     this.haut.querySelector('.p-argent').onclick = () => this.ouvrirStats();
     this.rail.onclick = (ev) => {
       const b = ev.target.closest('.carre'); if (!b) return;
-      ({ missions: () => this.ouvrirMissions(), evenement: () => this.ouvrirEvenement(), stats: () => this.ouvrirStats(), perso: () => this.ouvrirEquipe(), batiment: () => this.toucherBatiment('agence'), carte: () => this.ouvrirRegions() })[b.dataset.k]();
+      ({ missions: () => this.ouvrirMissions(), evenement: () => this.ouvrirEvenement(), stats: () => this.ouvrirStats(), perso: () => this.toucherBatiment('agence', 'equipe'), batiment: () => this.toucherBatiment('agence'), carte: () => this.ouvrirRegions() })[b.dataset.k]();
     };
     this.bouton.onclick = () => this.actionPrincipale();
     this.voile.onclick = () => this.fermerFeuille();
     this.gerard.onclick = () => this.gerard.classList.add('cache');
     const j = this.jeu, G = this.T.gerard;
-    j.on('appel', (a) => { this.direGerard(j.tutoriel ? G.premierAppel : G.appelSuivant); this.majBulles(); });
+    const peupler = () => this.interieur && this.interieur.peupler();
+    j.on('appel', () => { this.direGerard(j.tutoriel ? G.premierAppel : G.appelSuivant); this.majBulles(); });
     j.on('devisEnvoye', () => this.direGerard(this.T.aide.attenteReponse, 4));
-    j.on('devisAccepte', (a) => { this.direGerard(G.devisAccepte); this.majBulles(); if (j.e.drapeaux.planningAuto) j.lancerMission(a.id); });
+    j.on('devisAccepte', (a) => {
+      this.majBulles();
+      if (j.e.drapeaux.planningAuto && j.lancerMission(a.id)) return;
+      const m = j.manque();
+      this.direGerard(m ? remplir(G.bloque, { manque: this.U.manque[m] }) : G.devisAccepte);
+    });
     j.on('devisRefuse', () => { this.direGerard(G.devisRefuse); this.majBulles(); });
-    j.on('missionLancee', () => { this.direGerard(G.mission); this.majBulles(); });
-    j.on('missionFinie', () => { this.direGerard(G.labo); this.majBulles(); });
+    j.on('missionLancee', () => { this.direGerard(j.e.drapeaux.poseVue ? G.mission.split('.')[0] + '.' : G.mission, 7); j.e.drapeaux.poseVue = true; this.majBulles(); peupler(); });
+    j.on('pose', () => this.majBulles());
+    j.on('missionFinie', () => { this.direGerard(j.e.drapeaux.attenteLaboVue ? G.labo : G.attenteLabo, 7); j.e.drapeaux.attenteLaboVue = true; this.majBulles(); peupler(); });
     j.on('resultatsLabo', () => { this.direGerard(G.rapport); this.majBulles(); });
     j.on('redaction', () => this.majBulles());
     j.on('rapportEnvoye', () => { this.direGerard(G.rapportEnvoye); this.majBulles(); });
     j.on('paiement', () => { this.direGerard(G.paiement); this.majBulles(); });
-    j.on('encaisse', (d) => { this.direGerard(G.encaisse); this.majBulles(); });
+    j.on('encaisse', (d) => { this.direGerard(d.premier ? G.premierEncaisse : G.encaisse, d.premier ? 9 : 6); this.majBulles(); });
+    j.on('caisseAgence', () => { if (!j.e.drapeaux.caisseVue) { j.e.drapeaux.caisseVue = true; this.direGerard(G.caisse, 7); } this.majBulles(); });
+    j.on('tacheFinie', () => { if (!j.e.drapeaux.tacheVue) { j.e.drapeaux.tacheVue = true; this.direGerard(G.tache, 5); } this.majBulles(); });
+    j.on('tacheLancee', () => this.majBulles());
+    j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
+    j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
+    j.on('charges', (n) => this.flotter(`−${formatArgent(n)}`, 'perte'));
     j.on('argent', (d) => { if (d.delta < 0) this.flotter(`−${formatArgent(-d.delta)}`, 'perte'); });
   }
 
   // ---------- Haut de l'écran ----------
   majHaut(force) {
     const e = this.jeu.e;
-    const affiche = Math.round(this.argentAffiche ?? e.argent);
     const cible = e.argent;
     this.argentAffiche = force ? cible : (this.argentAffiche ?? cible) + (cible - (this.argentAffiche ?? cible)) * 0.15;
     if (Math.abs(cible - this.argentAffiche) < 1) this.argentAffiche = cible;
     const n = Math.round(this.argentAffiche);
     if (n !== this._n || force) { this.haut.querySelector('.montant').textContent = formatArgent(n); this._n = n; }
-    const gain = this.jeu.revenuParMinute();
-    const g = `+${formatArgent(gain)}${this.U.parMinute}`;
+    const g = `+${formatArgent(this.jeu.revenuParMinute())}${this.U.parMinute}`;
     if (g !== this._g) { this.haut.querySelector('.gain').textContent = g; this._g = g; }
     const d = this.jeu.date();
     const jt = d.texte, st = `${SAISON_PICTO[d.saison]} ${NOMS_SAISONS[d.saison]} · ${d.heureTexte}`;
@@ -93,32 +108,42 @@ export class Interface {
     if (st !== this._st) { this.haut.querySelector('.saison').textContent = st; this._st = st; }
     const r = e.reputation.toFixed(1).replace('.', ',');
     if (r !== this._r) { this.haut.querySelector('.rep').textContent = r; this._r = r; }
-    void affiche;
   }
 
   // ---------- Gros bouton et aide ----------
   majBouton() {
     const p = this.jeu.prochaineAction();
-    const libelle = this.U.action[p.etape] || this.U.action.rien;
-    const actif = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(p.etape);
-    const icone = { appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece' }[p.etape] || 'gerard';
+    const libelle = (p.etape === 'tache' && p.tache && this.jeu.etatTache(p.tache.id).etat === 'dispo') ? `${this.U.action.tache}` : (this.U.action[p.etape] || this.U.action.rien);
+    const actif = ACTIONS.includes(p.etape);
+    const icone = { appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
     const cle = libelle + actif;
     if (cle !== this._bouton) {
       this.bouton.innerHTML = `${this.img(icone)}<span>${esc(libelle)}</span>`;
-      this.bouton.classList.toggle('pulse', actif);
+      this.bouton.classList.toggle('pulse', actif && p.etape !== 'tache');
       this._bouton = cle;
     }
-    // Badge sur « Missions » : nombre d'affaires en cours.
     const n = this.jeu.affairesActives().length;
     const badge = this.rail.querySelector('[data-k="missions"] .badge');
-    badge.textContent = n || ''; badge.style.display = n ? '' : 'none';
+    badge.textContent = n || '';
+    const bA = this.rail.querySelector('[data-k="batiment"] .badge');
+    const aFaire = this.D.taches.taches.filter((T) => this.jeu.etatTache(T.id).etat === 'finie').length + (this.caissePleine() ? 1 : 0);
+    bA.textContent = aFaire || '';
   }
+
+  caissePleine() { const s = this.jeu.seuilBulleAgence(); return s > 0 && this.jeu.e.caisseAgence >= s; }
 
   actionPrincipale() {
     const p = this.jeu.prochaineAction();
-    if (p.affaire && ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(p.etape)) return this.agirSur(p.affaire);
+    if (p.etape === 'pose') return this.poser(p.affaire);
+    if (p.etape === 'caisse') return this.recolterAgence();
+    if (p.etape === 'tache') {
+      if (this.jeu.etatTache(p.tache.id).etat === 'finie') return this.recolterTache(p.tache.id);
+      return this.toucherBatiment('agence', 'taches');
+    }
+    if (p.etape === 'bloque') return this.toucherBatiment('agence', this.jeu.manque() === 'technicien' ? 'equipe' : 'materiel');
+    if (p.affaire && ACTIONS.includes(p.etape)) return this.agirSur(p.affaire);
     const aide = { reponse: 'attenteReponse', mission: 'enMission', labo: 'labo', redaction: 'redaction', attentePaiement: 'attentePaiement', rien: 'rien' }[p.etape] || 'rien';
-    this.direGerard(this.T.aide[aide] + (p.etape === 'rien' ? '' : ''), 5);
+    this.direGerard(this.T.aide[aide], 5);
   }
 
   agirSur(a) {
@@ -126,12 +151,13 @@ export class Interface {
     else if (a.etape === 'aPlanifier') this.ouvrirPlanning(a);
     else if (a.etape === 'rapport') this.ouvrirRapport(a);
     else if (a.etape === 'aEncaisser') this.encaisser(a);
+    else if (a.etape === 'mission') this.toucherBatiment(this.jeu.client(a.client).batiment || 'agence');
     else this.ouvrirMissions();
   }
 
   direGerard(texte, secondes = 6) {
     if (!texte) return;
-    this.gerard.querySelector('span').textContent = texte;
+    this.gerard.querySelector('span').textContent = remplir(texte, { nom: this.jeu.e.nomEntreprise || this.U.depart.nomDefaut });
     this.gerard.classList.remove('cache');
     clearTimeout(this._tg); this._tg = setTimeout(() => this.gerard.classList.add('cache'), secondes * 1000);
   }
@@ -160,24 +186,24 @@ export class Interface {
   majBulles() {
     const vues = new Set();
     const parLieu = new Map();
+    const ajoute = (lieu, item) => { if (!parLieu.has(lieu)) parLieu.set(lieu, []); parLieu.get(lieu).push(item); };
     for (const a of this.jeu.affairesActives()) {
-      if (a.etape === 'attentePaiement' || a.etape === 'mission' && false) { /* rien */ }
-      const lieu = this.lieuAffaire(a);
-      if (!parLieu.has(lieu)) parLieu.set(lieu, []);
-      parLieu.get(lieu).push(a);
+      if (a.etape === 'attentePaiement') continue; // le client paiera : rien à faire, pas de bulle
+      ajoute(this.lieuAffaire(a), { cle: a.id, type: 'affaire', affaire: a });
     }
+    if (this.caissePleine()) ajoute('agence', { cle: 'caisse', type: 'caisse' });
+    for (const T of this.D.taches.taches) if (this.jeu.etatTache(T.id).etat === 'finie') ajoute('agence', { cle: 'tache-' + T.id, type: 'tache', tache: T });
     for (const [lieu, liste] of parLieu) {
-      liste.forEach((a, i) => {
-        const cle = a.id;
-        vues.add(cle);
-        let b = this.bulles.get(cle);
+      liste.forEach((it, i) => {
+        vues.add(it.cle);
+        let b = this.bulles.get(it.cle);
         if (!b) {
-          b = { el: h('button', 'bulle'), pos: this.positionLieu(lieu), decal: i, affaire: a };
-          b.el.onclick = (ev) => { ev.stopPropagation(); this.agirSur(b.affaire); };
-          this.ancres.appendChild(b.el); this.bulles.set(cle, b);
+          b = { el: h('button', 'bulle'), cle: it.cle };
+          b.el.onclick = (ev) => { ev.stopPropagation(); this.toucherBulle(b); };
+          this.ancres.appendChild(b.el); this.bulles.set(it.cle, b);
           b.el.classList.add('nait');
         }
-        b.pos = this.positionLieu(lieu); b.decal = i; b.affaire = a;
+        Object.assign(b, it, { pos: this.positionLieu(lieu), decal: i });
         this.dessinerBulle(b);
       });
     }
@@ -185,41 +211,69 @@ export class Interface {
     this.majBouton();
   }
 
+  toucherBulle(b) {
+    if (b.type === 'caisse') return this.recolterAgence(b.el);
+    if (b.type === 'tache') return this.recolterTache(b.tache.id, b.el);
+    const a = b.affaire;
+    if (this.jeu.posePossible(a)) return this.poser(a, b.el);
+    this.agirSur(a);
+  }
+
   dessinerBulle(b) {
-    const a = b.affaire, U = this.U;
+    const U = this.U;
     let html = '', cls = 'bulle';
-    const enCours = ['reponse', 'mission', 'labo', 'redaction', 'attentePaiement'].includes(a.etape);
-    if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
-    else if (a.etape === 'aPlanifier') { html = `${this.img('voiture')}<span>${U.bulles.aPlanifier}</span>`; cls += ' action'; }
-    else if (a.etape === 'rapport') { html = `${this.img('rapport')}<span>${U.bulles.rapport}</span>`; cls += ' action'; }
-    else if (a.etape === 'aEncaisser') { html = `${this.img('piece')}<span>+${formatArgent(a.prix)}</span>`; cls += ' or'; }
-    else if (enCours) {
-      const ico = { reponse: 'telephone', mission: 'perso', labo: 'labo', redaction: 'rapport', attentePaiement: 'piece' }[a.etape];
-      html = `<i class="anneau"></i>${this.img(ico)}`; cls += ' attente';
+    let enCours = false;
+    if (b.type === 'caisse') { html = `${this.img('piece')}<span>+${formatArgent(this.jeu.e.caisseAgence)}</span>`; cls += ' vertb'; }
+    else if (b.type === 'tache') { html = `${this.img(b.tache.icone)}<span>${U.bulles.tache}</span>`; cls += ' vertb'; }
+    else {
+      const a = b.affaire;
+      enCours = ['reponse', 'mission', 'labo', 'redaction'].includes(a.etape);
+      if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
+      else if (a.etape === 'aPlanifier') { html = `${this.img('voiture')}<span>${U.bulles.aPlanifier}</span>`; cls += ' action'; }
+      else if (a.etape === 'rapport') { html = `${this.img('rapport')}<span>${U.bulles.rapport}</span>`; cls += ' action'; }
+      else if (a.etape === 'aEncaisser') { html = `${this.img('piece')}<span>+${formatArgent(a.prix)}</span>`; cls += ' or'; }
+      else if (a.etape === 'mission' && this.jeu.posePossible(a)) { html = `${this.img('labo')}<span>${U.bulles.pose} ${a.poses + 1}/${a.posesMax}</span>`; cls += ' action'; enCours = false; }
+      else if (enCours) {
+        const ico = { reponse: 'telephone', mission: 'perso', labo: 'labo', redaction: 'rapport' }[a.etape];
+        html = `<i class="anneau"></i>${this.img(ico)}`; cls += ' attente';
+      }
     }
-    const cle = a.etape + cls;
+    const cle = cls + html.length + html.slice(-24);
     if (b._cle !== cle) { b.el.className = cls; b.el.innerHTML = html; b._cle = cle; b.largeur = 0; }
     b.enCours = enCours;
   }
 
   // Appelé à chaque image : place les bulles sur l'écran et anime les anneaux de progression.
-  animer() {
+  animer(dt = 0.016) {
     this.majHaut(false);
+    if ((this.depuisMaj += dt) > 0.4) { this.depuisMaj = 0; this.majBulles(); }
     const t = this.jeu.e.t;
     for (const b of this.bulles.values()) {
       const p = this.moteur.versEcran(b.pos);
-      // Garder la bulle entière à l'écran (et hors de la colonne de boutons à droite).
       const demi = (b.largeur ||= b.el.offsetWidth || 60) / 2;
-      const x = Math.max(demi + 6, Math.min(innerWidth - demi - 76, p.x + b.decal * 58));
-      const y = Math.max(demi > 30 ? 120 : 110, p.y);
+      // Plusieurs bulles au même endroit : elles s'empilent vers le haut.
+      const x = Math.max(demi + 6, Math.min(innerWidth - demi - 76, p.x));
+      const y = Math.max(120 + b.decal * 54, p.y - b.decal * 54);
       b.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
       b.el.style.visibility = p.visible ? 'visible' : 'hidden';
-      if (b.enCours && b.affaire.fin != null) {
-        const k = Math.max(0, Math.min(1, 1 - (b.affaire.fin - t) / (b.affaire.duree || this.D.reglages.devis.reponseClientSecondes)));
+      if (b.enCours && b.affaire && b.affaire.fin != null) {
+        const k = Math.max(0, Math.min(1, 1 - (b.affaire.fin - t) / (b.affaire.duree || 1)));
         const an = b.el.querySelector('.anneau'); if (an) an.style.setProperty('--k', (k * 360).toFixed(0) + 'deg');
       }
     }
+    if (this.paroleDe) {
+      const p = this.moteur.versEcran(this.interieur.tete(this.paroleDe));
+      this.parole.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
+    }
     if (this.feuilleMaj) this.feuilleMaj();
+  }
+
+  // Bulle de parole d'une personne dans un intérieur.
+  parler(personne, texte) {
+    this.paroleDe = personne;
+    this.parole.innerHTML = `<b>${esc(personne.nom)}</b> ${esc(texte)}`;
+    this.parole.classList.add('vu');
+    clearTimeout(this._tp); this._tp = setTimeout(() => { this.parole.classList.remove('vu'); this.paroleDe = null; }, 3800);
   }
 
   flotter(texte, cls = '') {
@@ -228,27 +282,53 @@ export class Interface {
     setTimeout(() => e.remove(), 1600);
   }
 
-  encaisser(a) {
-    const b = this.bulles.get(a.id);
-    const depart = b ? b.el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
-    const montant = this.jeu.encaisser(a.id);
-    if (!montant) return;
-    // Pièces qui volent jusqu'à la pastille de l'argent.
+  pluieDePieces(depart, n = 8) {
     const cible = this.haut.querySelector('.p-argent img').getBoundingClientRect();
-    for (let i = 0; i < 8; i++) {
+    const r = depart ? depart.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+    for (let i = 0; i < n; i++) {
       const p = h('img', 'piece-vol'); p.src = this.I.piece;
-      const x0 = depart.left + depart.width / 2 + (Math.random() - 0.5) * 60, y0 = depart.top + depart.height / 2 + (Math.random() - 0.5) * 30;
+      const x0 = r.left + r.width / 2 + (Math.random() - 0.5) * 60, y0 = r.top + r.height / 2 + (Math.random() - 0.5) * 30;
       p.style.left = x0 + 'px'; p.style.top = y0 + 'px';
       this.volants.appendChild(p);
       setTimeout(() => { p.style.transform = `translate(${cible.left - x0}px, ${cible.top - y0}px) scale(.6)`; p.style.opacity = '0.3'; }, 30 + i * 55);
       setTimeout(() => p.remove(), 900 + i * 55);
     }
+  }
+
+  encaisser(a) {
+    const b = this.bulles.get(a.id);
+    const montant = this.jeu.encaisser(a.id);
+    if (!montant) return;
+    this.pluieDePieces(b && b.el, 8);
     this.flotter(`+${formatArgent(montant)}`, 'gainvol');
     this.fermerFeuille();
   }
 
+  recolterAgence(el) {
+    const g = this.jeu.recolterAgence();
+    if (!g) return;
+    this.pluieDePieces(el || this.bulles.get('caisse')?.el, 4);
+    this.flotter(`+${formatArgent(g)}`, 'gainvol');
+    this.majBulles();
+  }
+
+  recolterTache(id, el) {
+    const T = this.jeu.recolterTache(id);
+    if (T && T.effet.argent) this.pluieDePieces(el, 3);
+    this.majBulles();
+    if (this.feuilleMaj) this.feuilleMaj(true);
+  }
+
+  poser(a, el) {
+    if (!this.jeu.poserPompe(a.id)) return;
+    this.flotter(`${this.U.mission.poses} ${a.poses}/${a.posesMax}`, 'info');
+    if (el) { el.classList.remove('nait'); void el.offsetWidth; el.classList.add('nait'); }
+    this.majBulles();
+  }
+
   // ---------- Feuille du bas ----------
-  ouvrirFeuille({ icone, titre, sousTitre, corps, pied, maj }) {
+  ouvrirFeuille({ icone, titre, sousTitre, corps, pied, maj, garderInterieur }) {
+    if (!garderInterieur && this.interieur && this.interieur.id) this.fermerInterieur();
     this.feuille.innerHTML = `<div class="poignee"></div>
       <div class="f-tete">${icone ? this.img(icone, 'f-ico') : ''}<div class="f-titres"><div class="f-titre">${esc(titre)}</div>${sousTitre ? `<div class="f-sous">${sousTitre}</div>` : ''}</div><button class="f-fermer" aria-label="${this.U.fermer}">✕</button></div>
       <div class="f-corps"></div><div class="f-pied"></div>`;
@@ -257,9 +337,10 @@ export class Interface {
     const p = this.feuille.querySelector('.f-pied');
     if (pied) p.appendChild(pied); else p.remove();
     this.feuille.querySelector('.f-fermer').onclick = () => this.fermerFeuille();
-    this.feuille.classList.add('ouverte'); this.voile.classList.add('vu');
+    this.feuille.classList.add('ouverte');
+    this.voile.classList.toggle('vu', !garderInterieur);
+    this.voile.classList.toggle('transparent', !!garderInterieur);
     this.feuilleMaj = maj || null;
-    // Glisser vers le bas pour fermer.
     const poignee = this.feuille.querySelector('.poignee');
     let y0 = null;
     const tete = this.feuille.querySelector('.f-tete');
@@ -271,8 +352,47 @@ export class Interface {
   }
 
   fermerFeuille() {
-    this.feuille.classList.remove('ouverte'); this.voile.classList.remove('vu'); this.feuilleMaj = null;
+    this.feuille.classList.remove('ouverte'); this.voile.classList.remove('vu', 'transparent'); this.feuilleMaj = null;
     this.ville.selectionner(null);
+    this.fermerInterieur();
+  }
+
+  fermerInterieur() {
+    if (!this.interieur || !this.interieur.id) return;
+    this.interieur.fermer();
+    this.parole.classList.remove('vu'); this.paroleDe = null;
+    if (this.ctrl && this.vueAvant) this.ctrl.viser(this.vueAvant.cible, this.vueAvant.zoom);
+    this.vueAvant = null;
+  }
+
+  // Ouvre la vue en coupe d'un bâtiment et cadre la caméra dessus (au-dessus de la feuille).
+  ouvrirInterieur(id) {
+    if (!this.interieur || !this.interieur.existe(id)) return false;
+    const deja = this.interieur.id === id;
+    if (!this.interieur.ouvrir(id)) return false;
+    if (!deja && this.ctrl) {
+      if (!this.vueAvant) this.vueAvant = { cible: this.moteur.cible.clone(), zoom: this.moteur.zoom };
+      const b = this.ville.batiments.get(id).def;
+      const taille = Math.max(this.interieur.lx, this.interieur.lz);
+      const zoom = Math.min(this.ctrl.zoomMax, 33 / taille);
+      // Le bâtiment se place entre la barre du haut et la feuille du bas.
+      const haut = 96, bas = innerHeight * 0.52;
+      this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.x, 1, b.z), (innerWidth - 70) / 2, (haut + bas) / 2, zoom), zoom);
+    }
+    return true;
+  }
+
+  // Cible de caméra pour que le point p apparaisse en (ex, ey) à l'écran, au zoom donné.
+  cibleQuiMontre(p, ex, ey, zoom) {
+    const M = this.moteur, c0 = M.cible.clone(), z0 = M.zoom;
+    M.zoom = zoom; M.cible.set(p.x, 0, p.z); M.majCamera();
+    const s0 = M.versEcran(p.clone());
+    M.cible.x += 1; M.majCamera(); const sx = M.versEcran(p.clone());
+    M.cible.x -= 1; M.cible.z += 1; M.majCamera(); const sz = M.versEcran(p.clone());
+    M.cible.copy(c0); M.zoom = z0; M.majCamera();
+    const a = sx.x - s0.x, c = sx.y - s0.y, b = sz.x - s0.x, d = sz.y - s0.y;
+    const dx = ex - s0.x, dy = ey - s0.y, det = a * d - b * c;
+    return new THREE.Vector3(p.x + (d * dx - b * dy) / det, 0, p.z + (-c * dx + a * dy) / det);
   }
 
   boutonJaune(texte, f, actif = true) {
@@ -280,35 +400,45 @@ export class Interface {
   }
 
   // ---------- Toucher un bâtiment ----------
-  toucherBatiment(id) {
+  toucherBatiment(id, onglet) {
     if (!id) return;
     this.ville.selectionner(id);
-    if (id === 'agence') return this.ouvrirAgence();
+    if (id === 'agence') return this.ouvrirAgence(onglet);
     if (id === 'jaunes') return this.ouvrirFeuille({ icone: 'batiment', titre: this.T.lieux.agence_jaunes.nom, sousTitre: '', corps: `<p class="texte">${esc(this.T.lieux.agence_jaunes.texte)}</p>` });
     const lieu = this.T.lieux[id];
-    // Une affaire en cours chez ce client ?
     const a = this.jeu.affairesActives().find((x) => this.jeu.client(x.client).batiment === id);
-    if (a) {
-      if (['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape)) return this.agirSur(a);
-      return this.ouvrirAffaire(a);
-    }
-    if (lieu && lieu.bientot) return this.ouvrirFeuille({ icone: 'carte', titre: lieu.nom, sousTitre: this.U.bientot, corps: `<p class="texte">${esc(lieu.bientot)}</p>` });
-    if (lieu) return this.ouvrirFeuille({ icone: 'client', titre: lieu.nom, corps: `<p class="texte">${esc(this.T.aide.rien)}</p>` });
+    if (a && ['appel', 'aPlanifier', 'aEncaisser'].includes(a.etape)) return this.agirSur(a);
+    const interieur = this.ouvrirInterieur(id);
+    if (a) return this.ouvrirAffaire(a, interieur);
+    if (lieu && lieu.bientot) return this.ouvrirFeuille({ icone: 'carte', titre: lieu.nom, sousTitre: this.U.bientot, corps: `<p class="texte">${esc(lieu.bientot)}</p>`, garderInterieur: interieur });
+    if (lieu) return this.ouvrirFeuille({ icone: 'client', titre: lieu.nom, corps: `<p class="texte">${esc(this.T.aide.rien)}</p>`, garderInterieur: interieur });
     this.ville.selectionner(null);
   }
 
-  ouvrirAffaire(a) {
+  ouvrirAffaire(a, interieur = false) {
     const c = this.jeu.client(a.client);
     const corps = h('div');
+    let pied = null;
+    if (a.etape === 'mission') {
+      pied = h('div');
+      pied.appendChild(this.boutonJaune(this.U.mission.poser, () => this.poser(a)));
+    }
     const maj = () => {
       const reste = a.fin != null ? Math.max(0, Math.ceil(a.fin - this.jeu.e.t)) : null;
       const k = a.fin != null ? 1 - (a.fin - this.jeu.e.t) / (a.duree || 1) : 1;
+      let poses = '';
+      if (a.etape === 'mission') {
+        const attente = Math.max(0, Math.ceil(a.prochainePose - this.jeu.e.t));
+        poses = `<div class="pompes">${Array.from({ length: a.posesMax }, (_, i) => `<i class="${i < a.poses ? 'posee' : ''}"></i>`).join('')}<span>${this.U.mission.poses} ${a.poses}/${a.posesMax}${a.poses < a.posesMax && attente > 0 ? ` · ${this.U.mission.attendre} ${attente} s` : ''}</span></div>`;
+        const b = pied && pied.querySelector('.b-jaune'); if (b) b.disabled = !this.jeu.posePossible(a);
+      }
       corps.innerHTML = `<div class="ligne-etat"><b>${esc(this.U.etapes[a.etape])}</b>${reste != null ? `<span>${reste} s</span>` : ''}</div>
-        <div class="barre"><i style="width:${Math.round(Math.max(0, Math.min(1, k)) * 100)}%"></i></div>
+        <div class="barre"><i style="width:${Math.round(Math.max(0, Math.min(1, k)) * 100)}%"></i></div>${poses}
         <p class="texte">${esc(c.besoin || '')}</p>`;
+      if (a.etape === 'aEncaisser' || a.etape === 'rapport' || a.etape === 'labo') { this.feuilleMaj = null; }
     };
     maj();
-    this.ouvrirFeuille({ icone: 'client', titre: c.nom, sousTitre: `${esc(c.contact)} · ${formatArgent(a.prix)} €`, corps, maj });
+    this.ouvrirFeuille({ icone: 'client', titre: c.nom, sousTitre: `${esc(c.contact)} · ${formatArgent(a.prix)} €`, corps, pied, maj, garderInterieur: interieur });
   }
 
   // ---------- Devis ----------
@@ -341,17 +471,25 @@ export class Interface {
 
   // ---------- Planning ----------
   ouvrirPlanning(a) {
-    const c = this.jeu.client(a.client); const U = this.U.planning; const e = this.jeu.e;
+    const c = this.jeu.client(a.client); const U = this.U.planning; const j = this.jeu;
     const couts = coutsMission(this.D.reglages, c, 1);
-    const tech = this.D.techniciens.joueur;
-    const libre = this.jeu.equipeLibre(); const pompesOk = e.pompes >= 2;
-    const corps = `<div class="liste">
-      <div class="rangee">${this.img('perso', 'mini')}<div><small>${U.qui}</small><b>${esc(tech.prenom)} <span class="etoiles">${'★'.repeat(tech.etoiles)}</span></b></div><i class="ok">✓</i></div>
-      <div class="rangee">${this.img('voiture', 'mini')}<div><small>${U.vehicule}</small><b>${U.voiture}</b></div><i class="ok">✓</i></div>
-      <div class="rangee">${this.img('labo', 'mini')}<div><small>${U.materiel}</small><b>${Math.min(2, e.pompes)} / 2 ${U.pompes}</b></div><i class="${pompesOk ? 'ok' : 'non'}">${pompesOk ? '✓' : '!'}</i></div>
-      <div class="rangee">${this.img('piece', 'mini')}<div><small>${U.couts}</small><b>${U.repas} ${formatArgent(couts.deplacement)} € · ${U.labo} ${formatArgent(couts.labo)} €</b></div></div>
-    </div>${!libre ? `<p class="alerte">${U.occupe}</p>` : ''}${!pompesOk ? `<p class="alerte">${U.manquePompes}</p>` : ''}`;
-    const pied = this.boutonJaune(this.T.boutons.lancer, () => { this.jeu.lancerMission(a.id); this.fermerFeuille(); }, libre && pompesOk);
+    const libres = j.techniciensLibres();
+    let choix = libres[0] && libres[0].id;
+    const corps = h('div');
+    const pied = this.boutonJaune(this.T.boutons.lancer, () => { j.lancerMission(a.id, choix); this.fermerFeuille(); });
+    const maj = () => {
+      const voitures = j.vehiculesLibres(), pompes = j.pompesLibres();
+      const techs = libres.length ? libres.map((t) => `<button class="tech ${t.id === choix ? 'choisi' : ''}" data-t="${t.id}">${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></button>`).join('') : `<i class="non">!</i>`;
+      corps.innerHTML = `<div class="liste">
+        <div class="rangee">${this.img('perso', 'mini')}<div><small>${U.qui}</small><div class="techs">${techs}</div></div></div>
+        <div class="rangee">${this.img('voiture', 'mini')}<div><small>${U.vehicule}</small><b>${U.voiture} · ${voitures} ${this.U.agence.libres}</b></div><i class="${voitures > 0 ? 'ok' : 'non'}">${voitures > 0 ? '✓' : '!'}</i></div>
+        <div class="rangee">${this.img('labo', 'mini')}<div><small>${U.materiel}</small><b>${Math.max(0, pompes)} ${U.pompes} ${this.U.agence.libres} · 2 ${U.pompes}</b></div><i class="${pompes >= 2 ? 'ok' : 'non'}">${pompes >= 2 ? '✓' : '!'}</i></div>
+        <div class="rangee">${this.img('piece', 'mini')}<div><small>${U.couts}</small><b>${U.repas} ${formatArgent(couts.deplacement)} € · ${U.labo} ${formatArgent(couts.labo)} €</b></div></div>
+      </div>${!libres.length ? `<p class="alerte">${U.occupe}</p>` : ''}${voitures < 1 ? `<p class="alerte">${U.manqueVehicule}</p>` : ''}${pompes < 2 ? `<p class="alerte">${U.manquePompes}</p>` : ''}`;
+      corps.querySelectorAll('.tech').forEach((b) => b.onclick = () => { choix = b.dataset.t; maj(); });
+      pied.disabled = !!j.manque();
+    };
+    maj();
     this.ouvrirFeuille({ icone: 'missions', titre: U.titre, sousTitre: `${esc(c.nom)} · ${formatArgent(a.prix)} €`, corps, pied });
   }
 
@@ -370,32 +508,83 @@ export class Interface {
     this.ouvrirFeuille({ icone: 'rapport', titre: this.U.rapport.titre, sousTitre: esc(c.nom), corps, pied });
   }
 
-  // ---------- Agence ----------
-  ouvrirAgence() {
-    const e = this.jeu.e, U = this.U.agence, L = this.T.lieux.agence, R = this.D.reglages;
-    const tech = this.D.techniciens.joueur;
-    let qte = 1;
-    const prix = R.couts.materiel.kit_vlep;
+  // ---------- Agence : À faire, Équipe, Matériel ----------
+  ouvrirAgence(onglet = 'taches') {
+    const j = this.jeu, e = j.e, U = this.U.agence, L = this.T.lieux.agence, R = this.D.reglages;
+    const interieur = this.ouvrirInterieur('agence');
+    this.ville.selectionner('agence');
+    let tab = onglet;
+    let confirme = null; // achat ou embauche en attente de confirmation
     const corps = h('div');
-    const maj = () => {
-      const max = Math.max(1, Math.floor(e.argent / prix));
-      const n = qte === 'max' ? max : qte;
-      const progression = Math.min(1, e.stats.chiffre / 20000);
-      corps.innerHTML = `
-        <div class="niveau"><div><small>${U.niveau} 1 · ${esc(L.niveau)}</small><b>→ ${esc(L.suivant)}</b></div><div class="barre"><i style="width:${Math.round(progression * 100)}%"></i></div></div>
-        <div class="infos"><div><small>${U.revenu}</small><b class="vert">+${formatArgent(this.jeu.revenuParMinute())} €${this.U.parMinute}</b></div><div><small>${this.U.agence.pompes}</small><b>${e.pompes}</b></div></div>
-        <h4>${U.ameliorations}</h4>
-        <div class="segment">${[1, 10, 'max'].map((q) => `<button data-q="${q}" class="${q === qte ? 'choisi' : ''}">${q === 'max' ? U.max : '×' + q}</button>`).join('')}</div>
-        <div class="rangee">${this.img('labo', 'mini')}<div><b>${U.pompe}</b><small>${U.pompeTexte}</small></div><button class="b-acheter" ${e.argent < prix * n ? 'disabled' : ''}>${formatArgent(prix * n)} €</button></div>
-        <div class="rangee">${this.img('missions', 'mini')}<div><b>${U.planningAuto}</b><small>${U.planningAutoTexte}</small></div><label class="inter"><input type="checkbox" ${e.drapeaux.planningAuto ? 'checked' : ''}><i></i></label></div>
-        <h4>${U.technicien}</h4>
-        <div class="rangee">${this.img('perso', 'mini')}<div><b>${esc(tech.prenom)} <span class="etoiles">${'★'.repeat(tech.etoiles)}</span></b><small>${this.jeu.equipeLibre() ? U.dispo : U.enMission}</small></div></div>`;
-      corps.querySelectorAll('.segment button').forEach((b) => b.onclick = () => { qte = b.dataset.q === 'max' ? 'max' : +b.dataset.q; maj(); });
-      corps.querySelector('.b-acheter').onclick = () => { if (e.argent >= prix * n) { this.jeu.depenser(prix * n, U.pompe); e.pompes += n; maj(); } };
-      corps.querySelector('.inter input').onchange = (ev) => { e.drapeaux.planningAuto = ev.target.checked; };
+    const nb = (n) => formatArgent(n);
+    const vueTaches = () => {
+      const caisse = Math.floor(e.caisseAgence);
+      let html = `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div><button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button></div>`;
+      for (const T of this.D.taches.taches) {
+        const s = j.etatTache(T.id);
+        if (s.etat === 'impossible') continue;
+        let droite = '', barre = '';
+        if (s.etat === 'dispo') droite = `<button class="b-petit" data-lancer="${T.id}">${U.lancer}</button>`;
+        else if (s.etat === 'enCours') { droite = `<em class="chrono">${Math.ceil(s.reste)} s</em>`; barre = `<div class="barre"><i style="width:${Math.round((1 - s.reste / s.duree) * 100)}%"></i></div>`; }
+        else if (s.etat === 'finie') droite = `<button class="b-acheter vert-fond" data-recup="${T.id}">${U.recuperer}</button>`;
+        else droite = `<em class="chrono gris">${U.pret} ${Math.ceil(s.reste)} s</em>`;
+        html += `<div class="rangee">${this.img(T.icone, 'mini')}<div class="large"><b>${esc(T.nom)}</b><small>${esc(T.texte)}</small>${barre}</div>${droite}</div>`;
+      }
+      return html;
+    };
+    const vueEquipe = () => {
+      const enMission = new Map(j.enMission().map((a) => [a.tech, a]));
+      let html = `<p class="petit">${U.equipeTexte}</p>`;
+      for (const t of e.equipe) {
+        const a = enMission.get(t.id);
+        html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${a ? `${U.enMission} · ${esc(j.client(a.client).nom)}` : U.dispo}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}</small></div><i class="${a ? 'non' : 'ok'}">${a ? '…' : '✓'}</i></div>`;
+      }
+      html += `<h4>${U.candidats}</h4>`;
+      const cands = j.candidats();
+      if (!cands.length) html += `<p class="texte">${U.aucunCandidat}</p>`;
+      const traits = this.D.traits.traits;
+      for (const r of cands) {
+        const trait = (traits.find((x) => x.id === r.traitVisible) || {}).nom || '';
+        const sal = R.salaires.technicien[r.etoiles];
+        const conf = confirme === 'emb-' + r.id;
+        html += `<div class="rangee candidat">${this.img('client', 'mini')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span></b><small>${esc(trait)} · ${nb(sal)}${U.parMois}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
+          ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}">${U.embaucher}</button>`}</div>`;
+      }
+      html += `<div class="charges"><span>${U.charges}</span><b class="rouge">−${nb(j.chargesParJour())}${U.parJour}</b></div>`;
+      return html;
+    };
+    const vueMateriel = () => {
+      let html = '';
+      for (const [id, E] of Object.entries(R.equipement)) {
+        const a = id === 'pompe' ? `${e.pompes} · ${Math.max(0, j.pompesLibres())} ${U.libres}` : `${e.vehicules} · ${j.vehiculesLibres()} ${U.libres}`;
+        const conf = confirme === 'ach-' + id;
+        html += `<div class="rangee">${this.img(id === 'pompe' ? 'labo' : 'voiture', 'mini')}<div class="large"><b>${esc(E.nom)}</b><small>${U.tuAs} ${a}</small><small>${esc(E.texte)}</small></div>
+          ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-ach="${id}">${U.confirmer} · ${nb(E.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-ach="${id}" ${e.argent < E.prix ? 'disabled' : ''}>${nb(E.prix)} €</button>`}</div>`;
+      }
+      html += `<div class="rangee">${this.img('missions', 'mini')}<div><b>${U.planningAuto}</b><small>${U.planningAutoTexte}</small></div><label class="inter"><input type="checkbox" ${e.drapeaux.planningAuto ? 'checked' : ''}><i></i></label></div>`;
+      return html;
+    };
+    let derniere = '';
+    const maj = (force) => {
+      const contenu = tab === 'taches' ? vueTaches() : tab === 'equipe' ? vueEquipe() : vueMateriel();
+      const html = `<div class="segment onglets">${Object.entries(U.onglets).map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div><div class="liste">${contenu}</div>`;
+      if (html === derniere && !force) return;
+      derniere = html; corps.innerHTML = html;
+      corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; confirme = null; maj(); });
+      const on = (sel, f) => corps.querySelectorAll(sel).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); f(b); maj(true); });
+      on('[data-recolter]', (b) => this.recolterAgence(b));
+      on('[data-lancer]', (b) => j.lancerTache(b.dataset.lancer));
+      on('[data-recup]', (b) => this.recolterTache(b.dataset.recup, b));
+      on('[data-emb]', (b) => { confirme = 'emb-' + b.dataset.emb; });
+      on('[data-oui-emb]', (b) => { j.embaucher(b.dataset.ouiEmb); confirme = null; });
+      on('[data-ach]', (b) => { confirme = 'ach-' + b.dataset.ach; });
+      on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
+      on('[data-non]', () => { confirme = null; });
+      const inter = corps.querySelector('.inter input'); if (inter) inter.onchange = (ev) => { e.drapeaux.planningAuto = ev.target.checked; };
     };
     maj();
-    this.ouvrirFeuille({ icone: 'batiment', titre: L.nom, sousTitre: esc(this.T.jeu.slogan), corps });
+    const nom = e.nomEntreprise ? `${e.nomEntreprise}` : L.nom;
+    this.ouvrirFeuille({ icone: 'batiment', titre: nom, sousTitre: `${esc(L.niveau)}${e.ville ? ' · ' + esc(e.ville) : ''}`, corps, maj, garderInterieur: interieur });
   }
 
   // ---------- Missions ----------
@@ -403,7 +592,7 @@ export class Interface {
     const corps = h('div', 'liste');
     const maj = () => {
       const A = this.jeu.affairesActives();
-      const cle = A.map((a) => a.id + a.etape).join();
+      const cle = A.map((a) => a.id + a.etape + (this.jeu.posePossible(a) ? 'p' : '')).join();
       if (cle === corps.dataset.cle) {
         corps.querySelectorAll('[data-a]').forEach((el) => { const a = this.jeu.affaire(el.dataset.a); const i = el.querySelector('.barre i'); if (i && a.fin != null) i.style.width = Math.round(Math.max(0, Math.min(1, 1 - (a.fin - this.jeu.e.t) / (a.duree || 1))) * 100) + '%'; });
         return;
@@ -412,10 +601,12 @@ export class Interface {
       corps.innerHTML = A.length ? '' : `<p class="texte">${this.U.missions.vide}</p>`;
       for (const a of A) {
         const c = this.jeu.client(a.client);
-        const action = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape);
-        const r = h('div', 'rangee', `${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(this.U.etapes[a.etape])}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(this.U.action[a.etape])}</button>` : ''}`);
+        const pose = this.jeu.posePossible(a);
+        const action = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) || pose;
+        const lib = pose ? this.U.action.pose : this.U.action[a.etape];
+        const r = h('div', 'rangee', `${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(this.U.etapes[a.etape])}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
         r.dataset.a = a.id;
-        if (action) r.querySelector('button').onclick = () => this.agirSur(a);
+        if (action) r.querySelector('button').onclick = () => (pose ? this.poser(a) : this.agirSur(a));
         corps.appendChild(r);
       }
     };
@@ -427,7 +618,7 @@ export class Interface {
     const s = this.jeu.e.stats, U = this.U.stats;
     const corps = `<div class="tuiles">
       <div><small>${U.chiffre}</small><b class="vert">${formatArgent(s.chiffre)} €</b></div>
-      <div><small>${U.depenses}</small><b class="rouge">${formatArgent(s.depenses)} €</b></div>
+      <div><small>${U.depenses}</small><b class="rouge">${formatArgent(s.depenses + (s.charges || 0))} €</b></div>
       <div><small>${U.missions}</small><b>${s.missions}</b></div>
       <div><small>${U.devis}</small><b>${s.devisGagnes} / ${s.devis}</b></div>
       <div><small>${U.reputation}</small><b>${this.jeu.e.reputation.toFixed(2).replace('.', ',')} ★</b></div>
@@ -436,28 +627,21 @@ export class Interface {
   }
 
   ouvrirEvenement() {
-    const liste = this.D.anecdotes.anecdotes.filter((x) => /vlep|général|bureau/i.test(x.theme || ''));
-    const an = (liste.length ? liste : this.D.anecdotes.anecdotes)[Math.floor(Math.random() * (liste.length || this.D.anecdotes.anecdotes.length))];
+    const tous = this.D.anecdotes.anecdotes;
+    const liste = tous.filter((x) => /vlep|général|bureau/i.test(x.theme || ''));
+    const source = liste.length ? liste : tous;
+    const an = source[Math.floor(Math.random() * source.length)];
     const corps = `<p class="texte">${this.U.evenement.aucun}</p><div class="citation">${this.img('gerard', 'mini')}<p><small>${this.U.evenement.anecdote}</small><br>${esc(an.texte)}</p></div>`;
     this.ouvrirFeuille({ icone: 'evenement', titre: this.U.evenement.titre, corps });
   }
 
-  ouvrirEquipe() {
-    const t = this.D.techniciens, traits = this.D.traits.traits;
-    const nomTrait = (id) => (traits.find((x) => x.id === id) || {}).nom || id;
-    const corps = `<div class="liste">
-      <div class="rangee">${this.img('perso', 'mini')}<div><b>${esc(t.joueur.prenom)} <span class="etoiles">${'★'.repeat(t.joueur.etoiles)}</span></b><small>${t.joueur.traits.map(nomTrait).join(', ')} · ${this.jeu.equipeLibre() ? this.U.agence.dispo : this.U.agence.enMission}</small></div></div>
-      <div class="rangee">${this.img('gerard', 'mini')}<div><b>${esc(t.mentor.prenom)}</b><small>${this.U.equipe.mentor} · « ${esc(t.mentor.phrase)} »</small></div></div></div>`;
-    this.ouvrirFeuille({ icone: 'perso', titre: this.U.equipe.titre, corps });
-  }
-
   ouvrirRegions() {
-    const G = this.D.regions; const U = this.U.regions;
+    const G = this.D.regions; const U = this.U.regions; const maRegion = this.jeu.e.region || G.regionDepart;
     const corps = h('div');
     corps.innerHTML = `<div class="carte-regions"></div><p class="texte info-region"></p>`;
     const z = corps.querySelector('.carte-regions');
     for (const r of G.regions) {
-      const depart = r.id === G.regionDepart;
+      const depart = r.id === maRegion;
       const b = h('button', 'region' + (depart ? ' a-moi' : ''), `${depart ? '★' : '🔒'}<span>${esc(r.nom)}</span>`);
       b.style.left = r.x + '%'; b.style.top = r.y + '%';
       b.onclick = () => { corps.querySelector('.info-region').innerHTML = `<b>${esc(r.nom)}</b> · ${depart ? U.depart : `${U.verrou} · ${formatArgent(r.prix)} €`}<br><small>${esc(r.clients || '')}</small>`; };
@@ -484,11 +668,41 @@ export class Interface {
       catch { const t = h('textarea', 'copie'); t.value = rapport; corps.appendChild(t); t.select(); }
     };
     corps.querySelector('.b-reco').onclick = () => { if (confirm(U.recommencerConfirme)) this.options.recommencer(); };
-    // Mode rapide caché : toucher cinq fois le numéro de version.
     corps.querySelector('.version').onclick = () => {
       if (++this.tapsVersion >= 5) { this.tapsVersion = 0; const on = this.options.basculerRapide(); this.montrerToast(on ? U.rapideOn : U.rapideOff); }
     };
     this.ouvrirFeuille({ icone: 'reglages', titre: U.titre, corps });
+  }
+
+  // ---------- Départ : région, ville, nom de l'entreprise ----------
+  montrerDepart(fini) {
+    const G = this.D.regions, U = this.U.depart, R = this.D.reglages, e = this.jeu.e;
+    let region = G.regions.find((r) => r.id === G.regionDepart) || G.regions[0];
+    let diff = e.difficulte;
+    this.modale.innerHTML = `<div class="modale depart">
+      <img class="m-logo" src="${this.I.batiment}" alt="">
+      <div class="m-titre">${esc(U.titre)}</div>
+      <p class="m-sous">${esc(U.sous)}</p>
+      <label class="champ"><small>${esc(U.region)}</small><select class="s-region">${G.regions.map((r) => `<option value="${r.id}" ${r.id === region.id ? 'selected' : ''}>${esc(r.nom)}</option>`).join('')}</select></label>
+      <label class="champ"><small>${esc(U.ville)}</small><select class="s-ville"></select></label>
+      <label class="champ"><small>${esc(U.nom)}</small><input class="s-nom" maxlength="24" value="${esc(U.nomDefaut)}"></label>
+      <small class="champ-titre">${esc(U.difficulte)}</small>
+      <div class="segment s-diff">${Object.entries(R.difficulte).map(([k, d]) => `<button data-v="${k}" class="${diff === k ? 'choisi' : ''}">${esc(d.nom)}</button>`).join('')}</div>
+      <p class="petit diff-texte"></p>
+      <button class="b-jaune">${esc(U.bouton)}</button></div>`;
+    const m = this.modale;
+    const villes = () => { m.querySelector('.s-ville').innerHTML = region.villes.map((v) => `<option>${esc(v)}</option>`).join(''); };
+    const diffs = () => { m.querySelectorAll('.s-diff button').forEach((b) => b.classList.toggle('choisi', b.dataset.v === diff)); m.querySelector('.diff-texte').textContent = R.difficulte[diff].texte; };
+    villes(); diffs();
+    m.querySelector('.s-region').onchange = (ev) => { region = G.regions.find((r) => r.id === ev.target.value); villes(); };
+    m.querySelectorAll('.s-diff button').forEach((b) => b.onclick = () => { diff = b.dataset.v; diffs(); });
+    m.classList.add('vu');
+    m.querySelector('.b-jaune').onclick = () => {
+      const nom = m.querySelector('.s-nom').value.trim() || U.nomDefaut;
+      this.jeu.choisirDepart({ region: region.id, ville: m.querySelector('.s-ville').value, nomEntreprise: nom, difficulte: diff });
+      m.classList.remove('vu');
+      fini && fini();
+    };
   }
 
   // ---------- Pendant ton absence ----------

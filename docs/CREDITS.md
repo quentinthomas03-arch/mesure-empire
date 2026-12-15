@@ -13,6 +13,7 @@ Chaque dossier de `assets/models/` contient le `License.txt` d'origine.
 | `cars` | Car Kit | 3.1 |
 | `characters` | Mini Characters | 1.0 |
 | `nature` | Nature Kit | 2.1 |
+| `furniture` | Furniture Kit | 2.0 |
 
 Licence : Creative Commons Zero — http://creativecommons.org/publicdomain/zero/1.0/
 Les modèles sont recolorés dans le jeu (teintes des équipes, gris réchauffés).

@@ -5,7 +5,8 @@ export const CLE = 'mesure-empire-sauvegarde';
 
 // Chaque migration fait passer une sauvegarde de la version n à n+1.
 export const MIGRATIONS = {
-  // 1: (s) => { s.nouveauChamp = 0; s.version = 2; return s; }
+  // v2 : équipe, véhicules, petites tâches, caisse de l'agence, choix du départ.
+  1: (s) => { s.version = 2; return s; }
 };
 
 export function migrer(s, D) {

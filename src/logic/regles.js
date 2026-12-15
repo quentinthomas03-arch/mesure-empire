@@ -41,6 +41,8 @@ export function secondesParJourDeJeu(R) { return R.temps.minutesReellesParJourDe
 
 export function delaiPaiementSecondes(R, client, tutoriel) {
   if (tutoriel) return R.tutoriel.delaiPaiementSecondes;
+  const m = R.paiement.minutesReelles?.[client.type];
+  if (m != null) return m * 60;
   const jours = R.paiement.delaisJours[client.type] ?? 45;
   return jours * secondesParJourDeJeu(R);
 }

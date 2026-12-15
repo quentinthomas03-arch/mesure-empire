@@ -18,7 +18,8 @@ export class Scenario {
   }
 
   async partir(a) {
-    if (!this.voiture || this.etat !== 'garee') return;
+    if (!this.voiture || this.etat !== 'garee') return; // une seule voiture animée : les autres missions partent hors champ
+    this.affaireId = a.id;
     const c = this.jeu.client(a.client);
     const { pts, dehors } = this.itineraire(c, 'aller');
     const o = this.voiture.objet, p = this.voiture.place;
@@ -31,7 +32,7 @@ export class Scenario {
   }
 
   async revenir(a) {
-    if (!this.voiture) return;
+    if (!this.voiture || a.id !== this.affaireId) return;
     if (this.etat === 'route') { this.retourDemande = a; return; }
     if (this.etat !== 'site') return;
     const c = this.jeu.client(a.client);
@@ -42,7 +43,7 @@ export class Scenario {
     this.etat = 'route';
     await this.trafic.trajet(o, [...pts, [p.x, p.z]], this.v.camera.vitesseMission || 8, dehors);
     o.scale.setScalar(1);
-    this.etat = 'garee';
+    this.etat = 'garee'; this.affaireId = null;
   }
 
   // Le technicien descend de la voiture et fait des allers-retours sur le site.

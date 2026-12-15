@@ -1,0 +1,522 @@
+{
+  "_note": "Intérieurs vus en coupe (maison de poupée) quand on touche un bâtiment. Fiche : « La vue agence », « Référence visuelle : son intérieur est visible ». Coordonnées en mètres depuis le centre du bâtiment, axes du monde (murs du fond côté -x et -z). Meubles : pack Kenney Furniture Kit (CC0).",
+  "echelleMeubles": 2.15,
+  "interieurs": {
+    "agence": {
+      "sol": "#d8b48c",
+      "murs": "#f5f0e6",
+      "plinthe": "#2F7DF6",
+      "hauteurMur": 3.6,
+      "fenetres": [
+        {
+          "mur": "fond",
+          "x": -0.3,
+          "largeur": 2.4
+        },
+        {
+          "mur": "gauche",
+          "z": 1.2,
+          "largeur": 2.2
+        }
+      ],
+      "tapis": [
+        {
+          "x": 0.9,
+          "z": 2.4,
+          "lx": 3.4,
+          "lz": 3.2,
+          "couleur": "#a8c8ff"
+        }
+      ],
+      "meubles": [
+        {
+          "m": "desk",
+          "x": -1.9,
+          "z": -4.15,
+          "rot": 0
+        },
+        {
+          "m": "computerScreen",
+          "x": -1.9,
+          "z": -4.35,
+          "y": 0.82,
+          "rot": 0
+        },
+        {
+          "m": "chairDesk",
+          "x": -1.9,
+          "z": -3.05,
+          "rot": 180
+        },
+        {
+          "m": "desk",
+          "x": 1.3,
+          "z": -4.15,
+          "rot": 0
+        },
+        {
+          "m": "laptop",
+          "x": 1.1,
+          "z": -4.25,
+          "y": 0.82,
+          "rot": 0
+        },
+        {
+          "m": "chairDesk",
+          "x": 1.3,
+          "z": -3.05,
+          "rot": 180
+        },
+        {
+          "m": "pottedPlant",
+          "x": 3.3,
+          "z": -4.4,
+          "rot": 0
+        },
+        {
+          "m": "plantSmall1",
+          "x": -1.2,
+          "z": -4.25,
+          "y": 0.82,
+          "rot": 0
+        },
+        {
+          "m": "bookcaseClosedWide",
+          "x": -3.7,
+          "z": -2.6,
+          "rot": 90
+        },
+        {
+          "m": "bookcaseOpen",
+          "x": -3.75,
+          "z": -0.6,
+          "rot": 90
+        },
+        {
+          "m": "cardboardBoxClosed",
+          "x": -3.2,
+          "z": 3.3,
+          "rot": 10
+        },
+        {
+          "m": "cardboardBoxClosed",
+          "x": -3.25,
+          "z": 3.3,
+          "y": 0.6,
+          "rot": -15
+        },
+        {
+          "m": "cardboardBoxOpen",
+          "x": -2.4,
+          "z": 3.9,
+          "rot": 30
+        },
+        {
+          "m": "tableRound",
+          "x": 0.9,
+          "z": 2.4,
+          "rot": 0
+        },
+        {
+          "m": "chair",
+          "x": -0.3,
+          "z": 2.4,
+          "rot": 90
+        },
+        {
+          "m": "chair",
+          "x": 2.1,
+          "z": 2.4,
+          "rot": -90
+        },
+        {
+          "m": "kitchenBar",
+          "x": 3.25,
+          "z": -1.4,
+          "rot": -90
+        },
+        {
+          "m": "kitchenBar",
+          "x": 3.25,
+          "z": -0.5,
+          "rot": -90
+        },
+        {
+          "m": "kitchenCoffeeMachine",
+          "x": 3.3,
+          "z": -1.3,
+          "y": 0.9,
+          "rot": -90
+        },
+        {
+          "m": "kitchenFridgeSmall",
+          "x": 3.3,
+          "z": 0.6,
+          "rot": -90
+        },
+        {
+          "m": "coatRackStanding",
+          "x": 3.2,
+          "z": 4.2,
+          "rot": 0
+        },
+        {
+          "m": "trashcan",
+          "x": -0.4,
+          "z": -4.4,
+          "rot": 0
+        }
+      ],
+      "places": [
+        {
+          "x": -1.9,
+          "z": -3.25,
+          "rot": 180,
+          "anim": "sit",
+          "y": -0.05
+        },
+        {
+          "x": 1.3,
+          "z": -3.25,
+          "rot": 180,
+          "anim": "sit",
+          "y": -0.05
+        },
+        {
+          "x": -2.9,
+          "z": -1.6,
+          "rot": -90,
+          "anim": "interact-right"
+        },
+        {
+          "x": -0.2,
+          "z": 2.4,
+          "rot": 90,
+          "anim": "sit",
+          "y": -0.05
+        },
+        {
+          "x": 1.8,
+          "z": 0.2,
+          "rot": 160,
+          "anim": "idle"
+        }
+      ],
+      "gerard": {
+        "x": 2.3,
+        "z": -0.9,
+        "rot": 250,
+        "anim": "idle"
+      },
+      "masquer": [
+        "annexe_agence"
+      ]
+    },
+    "fonderie": {
+      "sol": "#b9b3aa",
+      "murs": "#e9e2d6",
+      "plinthe": "#ffb400",
+      "hauteurMur": 4.4,
+      "fenetres": [
+        {
+          "mur": "fond",
+          "x": 3.5,
+          "largeur": 4
+        },
+        {
+          "mur": "gauche",
+          "z": 2,
+          "largeur": 3
+        }
+      ],
+      "tapis": [
+        {
+          "x": 0,
+          "z": 4.2,
+          "lx": 16,
+          "lz": 0.25,
+          "couleur": "#ffc83d"
+        },
+        {
+          "x": 0,
+          "z": -1.2,
+          "lx": 16,
+          "lz": 0.25,
+          "couleur": "#ffc83d"
+        }
+      ],
+      "blocs": [
+        {
+          "x": -5.6,
+          "z": -4.3,
+          "lx": 4.4,
+          "ly": 3.4,
+          "lz": 3.4,
+          "couleur": "#5b5f66",
+          "arrondi": 0.35
+        },
+        {
+          "x": -5.6,
+          "z": -2.55,
+          "lx": 2,
+          "ly": 1.3,
+          "lz": 0.1,
+          "couleur": "#ff7a1a",
+          "emissif": true,
+          "y": 0.6
+        },
+        {
+          "x": -5.6,
+          "z": -4.3,
+          "lx": 1.3,
+          "ly": 1.6,
+          "lz": 1.3,
+          "couleur": "#4a4d53",
+          "y": 3.4
+        },
+        {
+          "x": 1.2,
+          "z": -4.6,
+          "lx": 8.5,
+          "ly": 0.9,
+          "lz": 1.3,
+          "couleur": "#7d838c",
+          "arrondi": 0.15
+        },
+        {
+          "x": 1.2,
+          "z": -4.6,
+          "lx": 8.5,
+          "ly": 0.08,
+          "lz": 1,
+          "couleur": "#3c3f44",
+          "y": 0.9
+        },
+        {
+          "x": -1.4,
+          "z": -4.6,
+          "lx": 0.9,
+          "ly": 0.45,
+          "lz": 0.8,
+          "couleur": "#e85d2a",
+          "emissif": true,
+          "y": 0.98
+        },
+        {
+          "x": 2.6,
+          "z": -4.6,
+          "lx": 0.9,
+          "ly": 0.45,
+          "lz": 0.8,
+          "couleur": "#c9561f",
+          "y": 0.98
+        },
+        {
+          "x": 3.2,
+          "z": 1.6,
+          "lx": 1.4,
+          "ly": 0.7,
+          "lz": 1.4,
+          "couleur": "#9c7b56",
+          "arrondi": 0.12
+        },
+        {
+          "x": 5,
+          "z": 1.6,
+          "lx": 1.4,
+          "ly": 0.7,
+          "lz": 1.4,
+          "couleur": "#9c7b56",
+          "arrondi": 0.12
+        },
+        {
+          "x": 6.8,
+          "z": 1.6,
+          "lx": 1.4,
+          "ly": 0.7,
+          "lz": 1.4,
+          "couleur": "#9c7b56",
+          "arrondi": 0.12
+        },
+        {
+          "x": 3.2,
+          "z": -0.2,
+          "lx": 1.4,
+          "ly": 0.7,
+          "lz": 1.4,
+          "couleur": "#a88560",
+          "arrondi": 0.12
+        },
+        {
+          "x": 5,
+          "z": -0.2,
+          "lx": 1.4,
+          "ly": 0.7,
+          "lz": 1.4,
+          "couleur": "#a88560",
+          "arrondi": 0.12
+        },
+        {
+          "x": -7.4,
+          "z": 2.6,
+          "lx": 1.6,
+          "ly": 0.25,
+          "lz": 1.6,
+          "couleur": "#b98a52"
+        },
+        {
+          "x": -7.4,
+          "z": 5,
+          "lx": 1.6,
+          "ly": 0.25,
+          "lz": 1.6,
+          "couleur": "#b98a52"
+        }
+      ],
+      "meubles": [
+        {
+          "m": "cardboardBoxClosed",
+          "x": -7.6,
+          "z": 2.4,
+          "y": 0.25,
+          "rot": 0,
+          "s": 1.4
+        },
+        {
+          "m": "cardboardBoxClosed",
+          "x": -7.1,
+          "z": 2.9,
+          "y": 0.25,
+          "rot": 20,
+          "s": 1.4
+        },
+        {
+          "m": "cardboardBoxClosed",
+          "x": -7.4,
+          "z": 2.6,
+          "y": 0.62,
+          "rot": 40,
+          "s": 1.4
+        },
+        {
+          "m": "cardboardBoxOpen",
+          "x": -7.4,
+          "z": 5,
+          "y": 0.25,
+          "rot": -10,
+          "s": 1.4
+        },
+        {
+          "m": "bookcaseClosed",
+          "x": 7.9,
+          "z": -4.8,
+          "rot": -90
+        },
+        {
+          "m": "table",
+          "x": 6.6,
+          "z": -4.9,
+          "rot": 0
+        },
+        {
+          "m": "laptop",
+          "x": 6.5,
+          "z": -5,
+          "y": 0.72,
+          "rot": 0
+        },
+        {
+          "m": "trashcan",
+          "x": -2.6,
+          "z": 5.6,
+          "rot": 0
+        }
+      ],
+      "ouvriers": [
+        {
+          "modele": "character-worker",
+          "x": -3.1,
+          "z": -2,
+          "rot": -120,
+          "anim": "interact-right"
+        },
+        {
+          "modele": "character-male-d",
+          "x": 2.7,
+          "z": -3.3,
+          "rot": 180,
+          "anim": "holding-both"
+        },
+        {
+          "modele": "character-worker",
+          "x": 4.1,
+          "z": 0.8,
+          "rot": 30,
+          "anim": "pick-up"
+        },
+        {
+          "modele": "character-female-c",
+          "x": 6.6,
+          "z": -3.9,
+          "rot": 180,
+          "anim": "interact-left"
+        }
+      ],
+      "vaEtVient": [
+        {
+          "modele": "character-worker",
+          "de": [
+            -6.5,
+            3.4
+          ],
+          "a": [
+            6.5,
+            3.4
+          ],
+          "vitesse": 1.6
+        }
+      ],
+      "technicien": {
+        "x": -1.2,
+        "z": 0.9,
+        "rot": 210,
+        "anim": "interact-right"
+      },
+      "postes": [
+        [
+          -3.2,
+          -0.6
+        ],
+        [
+          0.4,
+          -2.6
+        ],
+        [
+          5.8,
+          3.2
+        ],
+        [
+          -5.4,
+          0.6
+        ]
+      ],
+      "masquer": [
+        "fonderie_hall",
+        "fonderie_cuve2"
+      ]
+    }
+  },
+  "couleursMeubles": {
+    "_note": "Teintes des matières du pack (sinon trop pâles).",
+    "wood": "#c08a5a",
+    "woodDark": "#7d5232",
+    "metal": "#cfd7de",
+    "metalDark": "#454d57",
+    "metalMedium": "#7c8893",
+    "metalLight": "#eef2f5",
+    "carpet": "#2F7DF6",
+    "carpetWhite": "#f2f4f7",
+    "plant": "#3daa58",
+    "glass": "#9fd0ff"
+  }
+}

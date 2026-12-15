@@ -187,3 +187,39 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 .flotte { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); font-size: 30px; font-weight: 900; color: #1fa64a; text-shadow: 0 3px 0 #fff, 0 0 12px #fff; animation: monte 1.6s ease-out forwards; }
 .flotte.perte { color: #e0463c; font-size: 20px; top: calc(var(--haut) + 64px); left: 28%; }
 @keyframes monte { from { opacity: 0; translate: 0 20px; } 15% { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -60px; } }
+
+/* ---------- 0.2 : agence en onglets, bulles vertes, pompes, départ, paroles ---------- */
+.voile.transparent { opacity: 0; pointer-events: auto; }
+.bulle.vertb { background: linear-gradient(#eaffef, #b8f5c8); color: #13863a; font-weight: 900; box-shadow: 0 4px 0 #7fd697, 0 6px 14px rgba(0,0,0,.18); }
+.bulle.vertb::after { border-top-color: #b8f5c8; }
+.onglets { margin-bottom: 10px; }
+.rangee .large { flex: 1; }
+.rangee small.phrase { font-style: italic; color: #6a7590; }
+.b-acheter.vert-fond { background: linear-gradient(#5fd68a, #2fb862); box-shadow: 0 3px 0 #1f8f48; color: #fff; }
+.chrono { font-style: normal; font-weight: 900; color: var(--bleu); font-size: 14px; white-space: nowrap; }
+.chrono.gris { color: #a3acbd; font-size: 12px; }
+.confirmer { display: flex; gap: 6px; align-items: center; }
+.b-gris { width: 40px; height: 40px; border-radius: 14px; background: #e9edf4; color: #56627a; font-weight: 900; font-size: 16px; }
+.charges { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 16px; padding: 10px 14px; font-weight: 800; color: #56627a; }
+.techs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.tech { height: 34px; padding: 0 10px; border-radius: 12px; background: #e9edf4; font-weight: 900; color: var(--nuit); border: 2px solid transparent; }
+.pompes { display: flex; align-items: center; gap: 6px; margin: 10px 0 2px; }
+.pompes i { width: 22px; height: 30px; border-radius: 7px; background: #e3e8f1; box-shadow: inset 0 -3px 0 rgba(0,0,0,.08); }
+.pompes i.posee { background: linear-gradient(#5aa0ff, #2F7DF6); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
+.pompes span { margin-left: 6px; font-weight: 800; color: #56627a; font-size: 13px; }
+.flotte.info { font-size: 17px; color: var(--nuit); background: #fff; padding: 8px 14px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.15); top: 30%; white-space: nowrap; }
+.parole { position: absolute; left: 0; top: 0; max-width: 210px; background: #fff; border-radius: 16px; padding: 8px 12px; font-size: 13px; font-weight: 700; color: #3a4660; box-shadow: 0 4px 14px rgba(0,0,0,.18); opacity: 0; transition: opacity .25s; pointer-events: none; }
+.parole b { color: var(--bleu); display: block; font-size: 11px; }
+.parole::after { content: ''; position: absolute; bottom: -8px; left: 50%; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: #fff; }
+.parole.vu { opacity: 1; }
+.modale.depart { text-align: left; }
+.modale.depart .m-titre, .modale.depart .m-sous { text-align: center; }
+.m-logo { width: 84px; height: 84px; display: block; margin: -4px auto 0; }
+.champ { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.champ small, .champ-titre { font-size: 12px; font-weight: 900; color: var(--gris); display: block; margin-top: 10px; }
+.champ select, .champ input { height: 46px; border-radius: 14px; border: 2px solid #dde3ee; background: #fff; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 800; color: var(--nuit); }
+.modale.depart .segment { margin-top: 4px; }
+.modale.depart .b-jaune { margin-top: 12px; }
+.voile.transparent + .feuille { max-height: 48vh; }
+.confirmer { flex-direction: row; flex-wrap: nowrap; }
+.confirmer .b-petit { white-space: nowrap; }

@@ -1,0 +1,61 @@
+{
+  "_note": "Petites tâches à l’agence pendant les attentes (fiche : « relancer un devis, ranger le camion, former quelqu’un »). Durées en secondes réelles.",
+  "taches": [
+    {
+      "id": "cafe",
+      "nom": "Faire le café",
+      "icone": "gerard",
+      "duree": 4,
+      "recharge": 50,
+      "effet": {
+        "moral": 4
+      },
+      "texte": "Le moral remonte."
+    },
+    {
+      "id": "demarcher",
+      "nom": "Démarcher au téléphone",
+      "icone": "telephone",
+      "duree": 8,
+      "recharge": 70,
+      "effet": {
+        "appel": true
+      },
+      "texte": "Un client va appeler."
+    },
+    {
+      "id": "ranger",
+      "nom": "Ranger le matériel",
+      "icone": "missions",
+      "duree": 5,
+      "recharge": 40,
+      "effet": {
+        "argent": 80
+      },
+      "texte": "Tu retrouves un débitmètre qu’on croyait perdu."
+    },
+    {
+      "id": "relancer",
+      "nom": "Relancer une facture",
+      "icone": "piece",
+      "duree": 5,
+      "recharge": 45,
+      "condition": "attentePaiement",
+      "effet": {
+        "paiementPlusTot": 0.4
+      },
+      "texte": "Le client va payer plus tôt."
+    },
+    {
+      "id": "etalonner",
+      "nom": "Étalonner les pompes",
+      "icone": "labo",
+      "duree": 7,
+      "recharge": 90,
+      "effet": {
+        "reputation": 0.02
+      },
+      "texte": "Pompes au carré. Les clients le sentent."
+    }
+  ]
+}
