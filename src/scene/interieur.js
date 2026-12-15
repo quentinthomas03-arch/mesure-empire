@@ -70,6 +70,7 @@ export class Interieur {
       if (k.emissif) this.lueurs.push(m);
     }
     for (const mb of def.meubles || []) {
+      if (mb.si && (this.jeu.e.pieces?.[mb.si.piece] || 1) < mb.si.min) continue; // décor gagné avec les étoiles
       const url = A.chemin('furniture', mb.m); if (!A.estCharge(url)) continue;
       g.add(this.objet(url, (this.I.echelleMeubles || 2.1) * (mb.s || 1), mb.x, solY + (mb.y || 0), mb.z, mb.rot || 0));
     }
@@ -147,6 +148,9 @@ export class Interieur {
       this.affaire = a; this.posesVues = n;
     } else { this.affaire = null; this.posesVues = 0; }
   }
+
+  // Après une amélioration : on reconstruit la vue (nouveau décor).
+  reconstruire() { const id = this.id; if (!id) return; this.fermer(); this.ouvrir(id); }
 
   fermer() {
     if (!this.groupe) return;

@@ -274,16 +274,34 @@
     "pompe": {
       "nom": "Pompe de prélèvement",
       "prix": 500,
-      "texte": "Il en faut deux par mission."
+      "texte": "Il en faut deux par mission.",
+      "metier": "vlep"
     },
     "voiture": {
       "nom": "Voiture de service",
       "prix": 8000,
       "texte": "Une mission de plus en même temps."
+    },
+    "kit_rejets": {
+      "nom": "Kit rejets",
+      "prix": 6000,
+      "texte": "Lignes, analyseurs, gaz étalons. Un kit pour deux techniciens.",
+      "metier": "rejets"
     }
   },
   "recrutement": {
     "_note": "Recruter : pas de frais d’embauche, le salaire tombe chaque jour.",
     "candidatsVisibles": 2
+  },
+  "boost": {
+    "_note": "Coup de boost gratuit (bouton doré) : tout va deux fois plus vite et les prestations doublent. Pas de pub, juste une recharge.",
+    "dureeSecondes": 90,
+    "rechargeSecondes": 600,
+    "multiplicateur": 2
+  },
+  "departRejets": {
+    "_note": "Fiche : « Avec les rejets, tu démarres à deux : toi et un technicien », un camion, un kit rejets.",
+    "kitsRejets": 1,
+    "pompes": 0
   }
 }

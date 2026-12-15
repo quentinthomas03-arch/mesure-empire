@@ -1,5 +1,19 @@
 # Journal des versions
 
+## 0.3.0 — le scénario de la fiche, objectifs et ambiance
+
+Retour : « choix entre VLEP et rejets au début, pas mal de choses non respectées dans le script ».
+
+- Départ : choix du métier, VLEP (seul, voiture, 2 pompes) ou rejets atmosphériques (à deux avec Bastien, camion, kit rejets). Les missions rejets partent à deux.
+- Premier lundi : trois clients appellent en même temps, on n'en prend qu'un, les Jaunes prennent les deux autres.
+- Scènes à choix du chapitre 1, en carte au centre de l'écran : imprévus des six premiers clients, rapport incomplet, première recrue (Sonia ou Lucas) et sa bourde, guerre des prix (contrat annuel), deuxième métier, recrue suivante, VLEP offerte, qui monte dans le camion, l'argent, déjeuner des Verts. Certaines conséquences arrivent plus tard.
+- Objectifs : trois à la fois (commercial, équipe, matériel), prime à récupérer.
+- Pièces de l'agence à étoiles (bureaux, atelier, pause, bureau du chef), avec du mobilier qui apparaît.
+- Bouton ×2 doré : tout va deux fois plus vite pendant 90 secondes.
+- Lumière selon l'heure et la saison, ombres de nuages.
+- Liste des écarts restants avec la fiche : docs/ecarts-fiche.md.
+- Sauvegarde version 4 (parties précédentes reprises).
+
 ## 0.2.0 — plus de rythme, intérieurs, équipe
 
 Retours du premier essai sur iPhone : trop d'attente au début, achat de pompes sans le vouloir, pas de recrutement, pas de choix de départ, pas d'intérieurs.

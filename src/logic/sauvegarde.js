@@ -6,7 +6,11 @@ export const CLE = 'mesure-empire-sauvegarde';
 // Chaque migration fait passer une sauvegarde de la version n à n+1.
 export const MIGRATIONS = {
   // v2 : équipe, véhicules, petites tâches, caisse de l'agence, choix du départ.
-  1: (s) => { s.version = 2; return s; }
+  1: (s) => { s.version = 2; return s; },
+  // v3 : pièces à étoiles, objectifs, coup de boost, compteurs de poses et de petits boulots.
+  2: (s) => { s.stats = { poses: 0, taches: 0, ...s.stats }; s.version = 3; return s; },
+  // v4 : scènes du chapitre 1, deuxième métier, kits rejets, contrats.
+  3: (s) => { s.metiers = s.metiers || [s.metier || 'vlep']; s.version = 4; return s; }
 };
 
 export function migrer(s, D) {

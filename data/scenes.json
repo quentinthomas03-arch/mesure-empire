@@ -1,39 +1,806 @@
 {
-  "_note": "Scènes à choix du chapitre 1 et leurs effets (argent, réputation, moral, drapeaux). Les drapeaux sont gardés dans la sauvegarde. Réserve : pas encore jouées dans le premier livrable.",
+  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat).",
+  "contrat": {
+    "dureeSecondes": 1800,
+    "_note": "Un contrat annuel se paie en continu pendant 30 minutes réelles."
+  },
   "scenes": [
     {
-      "id": "imprevu_fonderie", "chapitre": 1, "declencheur": { "client": "fonderie_kessler", "pendant": "mission" },
-      "texte": "Le support d'épaule glisse. Plouf. La pompe plonge dans la cuve.", "gerard": "Moi, à mon époque, on attachait ça.",
+      "id": "imprevu_menuiserie",
+      "metier": "vlep",
+      "declencheur": {
+        "type": "mission",
+        "client": "menuiserie_dubois",
+        "moment": 0.4
+      },
+      "titre": "Menuiserie Dubois",
+      "texte": "M. Dubois, à 11 h : « Kevin a la gastro. Il emporte votre pompe ? »",
       "choix": [
-        { "id": "revenir", "texte": "Le dire et revenir", "reponse": "Lundi, 7 h. Pas 7 h 05.", "effets": { "reputation": 0.1, "jours": 1 }, "drapeau": "fonderie_honnete" },
-        { "id": "seul_salarie", "texte": "Finir avec un seul salarié", "reponse": "Ça, c'est du prestataire ! Il ne sait pas encore.", "effets": { "qualiteRapport": -1 }, "drapeau": "fonderie_rapport_fragile" },
-        { "id": "louer_jaunes", "texte": "Louer chez les Jaunes", "reponse": "Bien sûr qu'on vous dépanne. On peut faire une photo ?", "effets": { "argent": -250 }, "drapeau": "loue_chez_jaunes" }
+        {
+          "id": "collegue",
+          "texte": "Équiper un collègue",
+          "reponse": "« Moi je veux bien, mais je fais surtout la compta. »",
+          "effets": {
+            "incomplet": true
+          }
+        },
+        {
+          "id": "revenir",
+          "texte": "Revenir demain",
+          "reponse": "« Une journée de plus ? Bon. Au moins vous ne trichez pas. »",
+          "effets": {
+            "dureeMission": 20,
+            "reputation": 0.1
+          }
+        },
+        {
+          "id": "demi",
+          "texte": "Garder la demi-mesure",
+          "reponse": "« Quatre heures pour dire si mon gars respire bien huit ? »",
+          "effets": {
+            "incomplet": true,
+            "plusTard": {
+              "apres": 150,
+              "reputation": -0.1,
+              "texte": "M. Dubois conteste la demi-mesure. −réputation"
+            }
+          }
+        }
       ]
     },
     {
-      "id": "rapport_incomplet", "chapitre": 1, "declencheur": { "missionIncomplete": true },
-      "texte": "Une seule mesure. Tu vas conclure quoi ? Que Momo va bien ?",
+      "id": "imprevu_hopital",
+      "metier": "vlep",
+      "declencheur": {
+        "type": "mission",
+        "client": "hopital_mirabelles",
+        "moment": 0.4
+      },
+      "titre": "Hôpital des Mirabelles",
+      "texte": "La pompe bipe en pleine réunion de service. Vingt blouses se retournent.",
       "choix": [
-        { "id": "ecrire", "texte": "L'écrire et proposer un retour", "reponse": "Honnête. Payé en retard, mais honnête.", "effets": { "paiementRetardJours": 15, "reputationPlusTard": 1 }, "drapeau": "rapport_honnete" },
-        { "id": "conclure", "texte": "Conclure pour tout l'atelier", "reponse": "Joli rapport. Il tiendra jusqu'au premier qui le lit.", "effets": { "reputationPlusTard": -2 }, "drapeau": "rapport_incomplet_conclu" },
-        { "id": "reprogrammer", "texte": "Reprogrammer avant d'envoyer", "reponse": "À 9 h 40, la RH réquisitionne Kevin pour le sapin de Noël.", "effets": { "reputationPlusTard": 1 }, "drapeau": "rapport_reprogramme" }
+        {
+          "id": "excuser",
+          "texte": "S’excuser et relancer",
+          "reponse": "« Merci. C’est la première chose qui s’arrête de sonner ici. »",
+          "effets": {}
+        },
+        {
+          "id": "couper",
+          "texte": "Couper la pompe",
+          "reponse": "« Silence parfait. Mesure à refaire. »",
+          "effets": {
+            "dureeMission": 25
+          }
+        },
+        {
+          "id": "plaisanter",
+          "texte": "Plaisanter",
+          "reponse": "« Rassurez-vous, elle ne demande pas de RTT. » La cadre hésite à sourire.",
+          "effets": {
+            "hasard": {
+              "chance": 0.5,
+              "oui": {
+                "reputation": 0.12,
+                "texte": "Elle rit. +réputation"
+              },
+              "non": {
+                "reputation": -0.08,
+                "texte": "Elle ne rit pas. −réputation"
+              }
+            }
+          }
+        }
       ]
     },
     {
-      "id": "premiere_recrue", "chapitre": 1, "declencheur": { "missionsTerminees": 3 },
-      "texte": "Sonia, quatre étoiles, excellente, râleuse. Lucas, deux étoiles, travailleur, tête en l'air.", "gerard": "Moi, je prenais celui qui apportait les croissants.",
+      "id": "imprevu_fonderie",
+      "metier": "vlep",
+      "declencheur": {
+        "type": "mission",
+        "client": "fonderie_kessler",
+        "moment": 0.4
+      },
+      "titre": "Fonderie Kessler",
+      "texte": "Le support d’épaule glisse. Plouf. La pompe plonge dans la cuve.",
+      "gerard": "Moi, à mon époque, on attachait ça.",
       "choix": [
-        { "id": "sonia", "texte": "Embaucher Sonia", "effets": { "recrue": "sonia" }, "drapeau": "recrue_sonia" },
-        { "id": "lucas", "texte": "Embaucher Lucas", "effets": { "recrue": "lucas" }, "drapeau": "recrue_lucas" }
+        {
+          "id": "revenir",
+          "texte": "Le dire et revenir",
+          "reponse": "« Lundi, 7 h. Pas 7 h 05. »",
+          "effets": {
+            "reputation": 0.1,
+            "dureeMission": 20
+          },
+          "drapeau": "fonderie_honnete"
+        },
+        {
+          "id": "seul",
+          "texte": "Finir avec un seul salarié",
+          "reponse": "« Ça, c’est du prestataire ! » Il ne sait pas encore.",
+          "effets": {
+            "incomplet": true
+          },
+          "drapeau": "fonderie_rapport_fragile"
+        },
+        {
+          "id": "jaunes",
+          "texte": "Louer chez les Jaunes (−250 €)",
+          "reponse": "« Bien sûr qu’on vous dépanne. On peut faire une photo ? »",
+          "effets": {
+            "argent": -250
+          },
+          "drapeau": "loue_chez_jaunes"
+        }
       ]
     },
     {
-      "id": "guerre_des_prix", "chapitre": 1, "declencheur": { "missionsTerminees": 5 },
-      "texte": "Contrat annuel, 9 000 €. Les Jaunes me proposent 6 500.",
+      "id": "imprevu_chaufferie",
+      "metier": "rejets",
+      "declencheur": {
+        "type": "mission",
+        "client": "mairie_chaufferie",
+        "moment": 0.4
+      },
+      "titre": "Chaufferie de la mairie",
+      "texte": "La nacelle monte à 8 m, la cheminée en fait 12.",
       "choix": [
-        { "id": "aligner", "texte": "S'aligner", "reponse": "Vous voyez, quand vous voulez !", "effets": { "contrat": 6500 }, "drapeau": "prix_casses" },
-        { "id": "rester", "texte": "Rester à 9 000", "reponse": "Montrez-moi pourquoi.", "effets": { "contratSiEtoiles": { "etoiles": 3, "montant": 9000 } }, "drapeau": "prix_tenus" },
-        { "id": "garanti", "texte": "8 000 et délai garanti", "reponse": "Garanti ? J'ai un calendrier et de la mémoire.", "effets": { "contrat": 8000, "penaliteSiRetard": true }, "drapeau": "delai_garanti" }
+        {
+          "id": "nacelle",
+          "texte": "Louer une autre nacelle (−400 €)",
+          "reponse": "« Elle arrive. La facture est déjà là. »",
+          "effets": {
+            "argent": -400
+          }
+        },
+        {
+          "id": "echelle",
+          "texte": "Tenter l’échelle",
+          "reponse": "« Non. » Le responsable sécurité n’a même pas levé les yeux. Journée perdue.",
+          "effets": {
+            "dureeMission": 30
+          }
+        },
+        {
+          "id": "reporter",
+          "texte": "Reporter",
+          "reponse": "« Le maire voulait la photo ce matin. »",
+          "effets": {
+            "dureeMission": 20,
+            "reputation": -0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "imprevu_peinture",
+      "metier": "rejets",
+      "declencheur": {
+        "type": "mission",
+        "client": "atelier_peinture",
+        "moment": 0.4
+      },
+      "titre": "Atelier de peinture Lacroix",
+      "texte": "« La ligne ? Ah, on l’a arrêtée pour le ménage. »",
+      "choix": [
+        {
+          "id": "attendre",
+          "texte": "Attendre",
+          "reponse": "« Elle repart à 15 h. Vous aimez le café de distributeur ? »",
+          "effets": {
+            "dureeMission": 20
+          }
+        },
+        {
+          "id": "quandmeme",
+          "texte": "Mesurer quand même",
+          "reponse": "« Excellents résultats. Forcément, rien ne tourne. »",
+          "effets": {
+            "incomplet": true
+          }
+        },
+        {
+          "id": "facturer",
+          "texte": "Reporter et facturer une part",
+          "reponse": "« Vous facturez le ménage, maintenant ? »",
+          "effets": {
+            "prixFacteur": 0.5,
+            "reputation": -0.05
+          }
+        }
+      ]
+    },
+    {
+      "id": "imprevu_incinerateur",
+      "metier": "rejets",
+      "declencheur": {
+        "type": "mission",
+        "client": "incinerateur",
+        "moment": 0.4
+      },
+      "titre": "Incinérateur du Val",
+      "texte": "Un nuage noir arrive. Il ne vient pas de la cheminée.",
+      "choix": [
+        {
+          "id": "attendre",
+          "texte": "Attendre l’éclaircie",
+          "reponse": "« L’éclaircie est prévue. La pénalité aussi. »",
+          "effets": {
+            "hasard": {
+              "chance": 0.5,
+              "oui": {
+                "texte": "L’éclaircie arrive à temps."
+              },
+              "non": {
+                "argent": -500,
+                "texte": "Pénalité de retard : −500 €"
+              }
+            }
+          }
+        },
+        {
+          "id": "reporter",
+          "texte": "Reporter",
+          "reponse": "« Raisonnable. Cher, mais raisonnable. »",
+          "effets": {
+            "dureeMission": 30,
+            "reputation": 0.05
+          }
+        },
+        {
+          "id": "insister",
+          "texte": "Insister",
+          "reponse": "Le chef de site : « Vous descendez. Tout de suite. »",
+          "effets": {
+            "reputation": -0.15
+          }
+        }
+      ]
+    },
+    {
+      "id": "rapport_incomplet",
+      "declencheur": {
+        "type": "rapportIncomplet"
+      },
+      "titre": "Le rapport incomplet",
+      "texte": "Une seule mesure. Tu vas conclure quoi ?",
+      "gerard": "Que Momo va bien ?",
+      "repetable": true,
+      "choix": [
+        {
+          "id": "ecrire",
+          "texte": "L’écrire et proposer un retour",
+          "reponse": "« Honnête. Payé en retard, mais honnête. »",
+          "effets": {
+            "paiementRetard": 2,
+            "plusTard": {
+              "apres": 200,
+              "reputation": 0.2,
+              "texte": "Le client a apprécié ton honnêteté. +réputation"
+            }
+          },
+          "drapeau": "rapport_honnete"
+        },
+        {
+          "id": "conclure",
+          "texte": "Conclure pour tout l’atelier",
+          "reponse": "« Joli rapport. Il tiendra jusqu’au premier qui le lit. »",
+          "effets": {
+            "plusTard": {
+              "apres": 240,
+              "reputation": -0.4,
+              "texte": "« Allô ? C’est l’inspection. » −réputation"
+            }
+          },
+          "drapeau": "rapport_incomplet_conclu"
+        },
+        {
+          "id": "reprogrammer",
+          "texte": "Reprogrammer avant d’envoyer",
+          "reponse": "À 9 h 40, la RH réquisitionne Kevin pour le sapin de Noël. Tu reviendras.",
+          "effets": {
+            "refaireLabo": 40,
+            "plusTard": {
+              "apres": 180,
+              "reputation": 0.15,
+              "texte": "Mesure complète, client ravi : +réputation"
+            }
+          },
+          "drapeau": "rapport_reprogramme"
+        }
+      ]
+    },
+    {
+      "id": "premiere_recrue",
+      "declencheur": {
+        "type": "missions",
+        "n": 2
+      },
+      "titre": "La première recrue",
+      "texte": "Sonia, quatre étoiles, excellente, râleuse. Lucas, deux étoiles, travailleur, tête en l’air.",
+      "gerard": "Moi, je prenais celui qui apportait les croissants.",
+      "choix": [
+        {
+          "id": "sonia",
+          "texte": "Embaucher Sonia (3 000 €/mois)",
+          "reponse": "« Le café des Jaunes est mauvais. Je ne dis pas que le vôtre est bon. »",
+          "effets": {
+            "recrue": "sonia"
+          }
+        },
+        {
+          "id": "lucas",
+          "texte": "Embaucher Lucas (2 100 €/mois)",
+          "reponse": "« J’ai oublié mes chaussures. Mais je suis là. »",
+          "effets": {
+            "recrue": "lucas"
+          }
+        },
+        {
+          "id": "attendre",
+          "texte": "Rester seul pour l’instant",
+          "reponse": "Gérard : « Prudent. Les Jaunes, eux, embauchent. »",
+          "effets": {}
+        }
+      ]
+    },
+    {
+      "id": "bourde_sonia",
+      "declencheur": {
+        "type": "missionDe",
+        "recrue": "sonia"
+      },
+      "titre": "Sonia",
+      "texte": "Sonia dit au client : « Votre atelier est une honte. »",
+      "choix": [
+        {
+          "id": "recadrer",
+          "texte": "La recadrer",
+          "reponse": "« D’accord. Votre atelier est une petite honte. »",
+          "effets": {
+            "moral": -10
+          }
+        },
+        {
+          "id": "rapports",
+          "texte": "L’envoyer sur les rapports",
+          "reponse": "« Enfin. J’ai déjà trouvé onze fautes dans le tien. »",
+          "effets": {
+            "reputation": 0.08
+          },
+          "drapeau": "sonia_rapports"
+        },
+        {
+          "id": "laisser",
+          "texte": "La laisser faire",
+          "reponse": "Le client, après un silence…",
+          "effets": {
+            "hasard": {
+              "chance": 0.5,
+              "oui": {
+                "reputation": 0.15,
+                "texte": "« Personne n’osait le dire. » +réputation"
+              },
+              "non": {
+                "reputation": -0.1,
+                "texte": "Le client claque la porte. −réputation"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bourde_lucas",
+      "declencheur": {
+        "type": "missionDe",
+        "recrue": "lucas"
+      },
+      "titre": "Lucas",
+      "texte": "Lucas a oublié ses prélèvements sur le toit de la voiture.",
+      "choix": [
+        {
+          "id": "binome",
+          "texte": "Le mettre en binôme",
+          "reponse": "« Je regarde comment tu fais. » Il note même quand tu éternues. Il gagne une étoile.",
+          "effets": {
+            "etoileRecrue": "lucas"
+          }
+        },
+        {
+          "id": "checklist",
+          "texte": "Une check-list",
+          "reponse": "Ligne 6 : « REGARDE LE TOIT. »",
+          "effets": {
+            "argent": 300,
+            "plusTard": {
+              "apres": 200,
+              "chance": 0.35,
+              "reputation": -0.05,
+              "texte": "Lucas a sauté la ligne 6. −réputation"
+            }
+          }
+        },
+        {
+          "id": "savon",
+          "texte": "Lui passer un savon",
+          "reponse": "« Je comprends. » Il repart, et oublie la voiture.",
+          "effets": {
+            "moral": -15
+          }
+        }
+      ]
+    },
+    {
+      "id": "guerre_des_prix",
+      "declencheur": {
+        "type": "missions",
+        "n": 4
+      },
+      "titre": "La guerre des prix",
+      "texte": "Le client : « Contrat annuel, 9 000 €. Les Jaunes me proposent 6 500. »",
+      "choix": [
+        {
+          "id": "aligner",
+          "texte": "S’aligner à 6 500 €",
+          "reponse": "« Vous voyez, quand vous voulez ! »",
+          "effets": {
+            "contrat": {
+              "montant": 6500
+            }
+          },
+          "drapeau": "prix_casses"
+        },
+        {
+          "id": "rester",
+          "texte": "Rester à 9 000 €",
+          "reponse": "« Montrez-moi pourquoi. » Tes étoiles répondent pour toi.",
+          "effets": {
+            "contratSiReputation": {
+              "min": 2,
+              "montant": 9000,
+              "perdu": "Pas assez d’étoiles : les Jaunes signent."
+            }
+          },
+          "drapeau": "prix_tenus"
+        },
+        {
+          "id": "garanti",
+          "texte": "8 000 € et délai garanti",
+          "reponse": "« Garanti ? J’ai un calendrier et de la mémoire. »",
+          "effets": {
+            "contrat": {
+              "montant": 8000
+            },
+            "plusTard": {
+              "apres": 300,
+              "chance": 0.35,
+              "argent": -1500,
+              "texte": "Un retard sur le contrat : pénalité −1 500 €"
+            }
+          },
+          "drapeau": "delai_garanti"
+        }
+      ]
+    },
+    {
+      "id": "deuxieme_metier_rejets",
+      "metier": "vlep",
+      "declencheur": {
+        "type": "missions",
+        "n": 6
+      },
+      "titre": "Le deuxième métier",
+      "texte": "Le client montre sa cheminée : « Les rejets aussi, vous faites ? »",
+      "choix": [
+        {
+          "id": "lancer",
+          "texte": "Se lancer (kit rejets 6 000 €)",
+          "reponse": "Gérard : « Il te restera de quoi payer le café. » Les clients rejets vont appeler.",
+          "effets": {
+            "metier": {
+              "id": "rejets",
+              "prix": 6000
+            }
+          },
+          "condition": {
+            "argentMin": 6000
+          }
+        },
+        {
+          "id": "verts",
+          "texte": "Sous-traiter aux Verts (+600 €)",
+          "reponse": "« Avec plaisir. Quel charmant client. Comment s’appelle-t-il ? »",
+          "effets": {
+            "argent": 600
+          },
+          "drapeau": "verts_client"
+        },
+        {
+          "id": "refuser",
+          "texte": "Refuser et renforcer la VLEP",
+          "reponse": "« Prudent. J’ai été prudent, une fois. Un mardi. »",
+          "effets": {
+            "moral": 5
+          },
+          "drapeau": "jaunes_chez_client"
+        }
+      ]
+    },
+    {
+      "id": "deuxieme_metier_vlep",
+      "metier": "rejets",
+      "declencheur": {
+        "type": "missions",
+        "n": 6
+      },
+      "titre": "Le deuxième métier",
+      "texte": "Le client montre son atelier : « Et la VLEP ? »",
+      "choix": [
+        {
+          "id": "lancer",
+          "texte": "Se lancer (kit VLEP 1 000 €)",
+          "reponse": "Gérard : « Il te restera de quoi payer le café. » Les clients VLEP vont appeler.",
+          "effets": {
+            "metier": {
+              "id": "vlep",
+              "prix": 1000
+            }
+          },
+          "condition": {
+            "argentMin": 1000
+          }
+        },
+        {
+          "id": "verts",
+          "texte": "Sous-traiter aux Verts (+300 €)",
+          "reponse": "« Avec plaisir. Quel charmant client. Comment s’appelle-t-il ? »",
+          "effets": {
+            "argent": 300
+          },
+          "drapeau": "verts_client"
+        },
+        {
+          "id": "refuser",
+          "texte": "Refuser et renforcer les rejets",
+          "reponse": "« Prudent. J’ai été prudent, une fois. Un mardi. »",
+          "effets": {
+            "moral": 5
+          },
+          "drapeau": "jaunes_chez_client"
+        }
+      ]
+    },
+    {
+      "id": "recrue_suivante",
+      "declencheur": {
+        "type": "missions",
+        "n": 8
+      },
+      "titre": "La recrue suivante",
+      "texte": "Trois candidats attendent dans le couloir.",
+      "choix": [
+        {
+          "id": "sonia",
+          "texte": "Sonia ★★★★",
+          "reponse": "« Le café des Jaunes est mauvais. Je ne dis pas que le vôtre est bon. »",
+          "effets": {
+            "recrue": "sonia"
+          },
+          "condition": {
+            "pasDansEquipe": "sonia"
+          }
+        },
+        {
+          "id": "karim",
+          "texte": "Karim ★★★, lève-tôt",
+          "reponse": "À 6 h devant l’usine. À 8 h, le gardien le prend pour un squatteur.",
+          "effets": {
+            "recrue": "karim"
+          },
+          "condition": {
+            "pasDansEquipe": "karim"
+          }
+        },
+        {
+          "id": "jules",
+          "texte": "Jules ★, ambitieux",
+          "reponse": "« Ravi. C’est lequel, mon bureau ? Le tien, il est pris ? »",
+          "effets": {
+            "recrue": "jules"
+          },
+          "condition": {
+            "pasDansEquipe": "jules"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vlep_offerte",
+      "declencheur": {
+        "type": "missions",
+        "n": 10
+      },
+      "titre": "« La VLEP offerte »",
+      "texte": "Le client : « Les Jaunes m’offrent la VLEP si je leur prends le reste. Vous faites quoi, vous ? »",
+      "choix": [
+        {
+          "id": "pack",
+          "texte": "Proposer le pack complet (−2 000 €)",
+          "reponse": "« Tout chez vous ? Montrez-moi vos étoiles. »",
+          "effets": {
+            "argent": -2000,
+            "contratSiReputation": {
+              "min": 3,
+              "montant": 15000,
+              "perdu": "Trop peu d’étoiles : le client hésite et signe chez les Jaunes."
+            }
+          },
+          "condition": {
+            "argentMin": 2000
+          },
+          "drapeau": "pack_complet"
+        },
+        {
+          "id": "verts",
+          "texte": "S’allier aux Verts",
+          "reponse": "Les Verts : « Moitié-moitié. On se fait confiance, hein ? »",
+          "effets": {
+            "contrat": {
+              "montant": 6000
+            }
+          },
+          "drapeau": "alliance_verts"
+        },
+        {
+          "id": "lacher",
+          "texte": "Lâcher le client, viser l’hôpital",
+          "reponse": "Gérard : « Les marchés publics, c’est lent. Mais ça paie. »",
+          "effets": {
+            "plusTard": {
+              "apres": 300,
+              "argent": 3000,
+              "reputation": 0.1,
+              "texte": "L’hôpital te confie son marché : +3 000 €"
+            }
+          },
+          "drapeau": "vise_hopital"
+        }
+      ]
+    },
+    {
+      "id": "qui_monte",
+      "declencheur": {
+        "type": "equipe",
+        "n": 3
+      },
+      "titre": "Qui monte dans le camion ?",
+      "texte": "Grosse mission demain. Deux places dans le véhicule, trois volontaires.",
+      "gerard": "Moi, je montais toujours devant.",
+      "choix": [
+        {
+          "id": "novice",
+          "texte": "Toi et le novice",
+          "reponse": "Il pose mille questions. Il retient tout. Les devis s’empilent sur ton bureau.",
+          "effets": {
+            "moral": 5,
+            "plusTard": {
+              "apres": 120,
+              "reputation": -0.05,
+              "texte": "Un devis est resté sans réponse : −réputation"
+            }
+          }
+        },
+        {
+          "id": "confirme",
+          "texte": "Toi et le confirmé",
+          "reponse": "Mission carrée. Le novice, seul à l’agence, a « rangé » le stock.",
+          "effets": {
+            "reputation": 0.08,
+            "moral": -5
+          }
+        },
+        {
+          "id": "deux",
+          "texte": "Les deux salariés",
+          "reponse": "Tu vends pendant ce temps. Eux découvrent que la nacelle est trop courte.",
+          "effets": {
+            "argent": 800,
+            "hasard": {
+              "chance": 0.6,
+              "oui": {
+                "texte": "Ils s’en sortent sans toi."
+              },
+              "non": {
+                "reputation": -0.1,
+                "texte": "Mission reportée, client agacé : −réputation"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "l_argent",
+      "declencheur": {
+        "type": "argent",
+        "min": 15000
+      },
+      "titre": "L’argent",
+      "texte": "Le compte affiche enfin un joli chiffre. Gérard a déjà des idées.",
+      "gerard": "À mon époque, on achetait une plante.",
+      "choix": [
+        {
+          "id": "local",
+          "texte": "Local avec garage (−4 000 €)",
+          "reponse": "Plus de place, un vrai garage. Le carton jamais ouvert suit le déménagement.",
+          "effets": {
+            "argent": -4000,
+            "moral": 15,
+            "piece": "atelier"
+          },
+          "condition": {
+            "argentMin": 4000
+          }
+        },
+        {
+          "id": "recrue",
+          "texte": "Une recrue de plus",
+          "reponse": "Plus de missions. Le bureau est plein, la machine à café aussi.",
+          "effets": {
+            "recrueSuivante": true,
+            "moral": -8
+          }
+        },
+        {
+          "id": "matelas",
+          "texte": "Garder le matelas",
+          "reponse": "« Prudent. Les imprévus, eux, ne préviennent pas. »",
+          "effets": {
+            "moral": 3
+          },
+          "drapeau": "matelas"
+        }
+      ]
+    },
+    {
+      "id": "dejeuner_verts",
+      "declencheur": {
+        "type": "missions",
+        "n": 12
+      },
+      "titre": "Le déjeuner des Verts",
+      "texte": "Les Verts t’invitent à déjeuner. « Entre concurrents honnêtes. »",
+      "choix": [
+        {
+          "id": "aller",
+          "texte": "Y aller",
+          "reponse": "Bon repas. Ils repartent avec deux de tes clients en tête.",
+          "effets": {
+            "argent": 500,
+            "reputation": -0.05
+          },
+          "drapeau": "entraide_verts"
+        },
+        {
+          "id": "refuser",
+          "texte": "Refuser",
+          "reponse": "« Dommage. On s’en souviendra. » Ils ont l’air sincères. C’est inquiétant.",
+          "effets": {
+            "moral": 3
+          },
+          "drapeau": "verts_vexes"
+        },
+        {
+          "id": "tete_en_lair",
+          "texte": "Envoyer le plus tête en l’air",
+          "reponse": "Rien ne fuite. Il rentre avec leur parapluie.",
+          "effets": {
+            "moral": 5
+          },
+          "drapeau": "parapluie_verts"
+        }
       ]
     }
   ]

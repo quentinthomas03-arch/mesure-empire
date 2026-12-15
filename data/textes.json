@@ -14,7 +14,7 @@
     "rejetsBientot": "Les rejets arrivent dans une prochaine version."
   },
   "gerard": {
-    "premierAppel": "Le téléphone sonne. Touche la fonderie, c'est ton premier client.",
+    "premierAppel": "Trois clients appellent. Choisis-en un : touche une bulle « Appel ! ».",
     "devis": "Prix bas : ils signent, mais ils s'en souviendront. Prix élevé : il faut être pressé ou célèbre.",
     "devisAccepte": "Signé. Maintenant, il faut y aller. Avec les pompes, de préférence.",
     "devisRefuse": "Les Jaunes l'ont eu. À mon époque, on rappelait. Le prochain viendra.",
@@ -35,7 +35,14 @@
     "embauche": "{prenom} arrive. Avec deux techniciens, deux missions en même temps.",
     "premierEncaisse": "Premier client payé ! D’autres vont appeler. Bientôt, il te faudra du renfort : touche l’agence, onglet Équipe.",
     "bloque": "Mission signée, mais il manque {manque}. Touche l’agence.",
-    "charges": "Loyer, voiture et salaires : {n} € par jour. La vie d’entreprise."
+    "charges": "Loyer, voiture et salaires : {n} € par jour. La vie d’entreprise.",
+    "objectif": "Objectif atteint ! Touche « Objectifs » pour la prime. Moi, à mon époque, on avait une médaille en chocolat.",
+    "piece": "{nom} : {etoiles} étoiles. Ça a de l’allure.",
+    "boost": "Coup de boost ! Tout le monde court. Même moi.",
+    "boostPret": "Le coup de boost est prêt : le bouton doré à droite.",
+    "premierLundi": "Trois appels, une semaine. Les deux autres ne vont pas t’attendre.",
+    "jaunesPrennent": "Les Jaunes ont pris {clients}. Ils grossissent avec ce qu’on leur laisse.",
+    "plusTard": "Tu te souviens ? {texte}"
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -102,7 +109,8 @@
       "stats": "Stats",
       "perso": "Équipe",
       "batiment": "Agence",
-      "carte": "Régions"
+      "carte": "Régions",
+      "objectifs": "Objectifs"
     },
     "parMinute": "/min",
     "reputation": "Réputation",
@@ -129,7 +137,9 @@
       "pose": "Poser une pompe",
       "caisse": "Récolter l’agence",
       "tache": "Petit boulot à l’agence",
-      "bloque": "Il manque du monde"
+      "bloque": "Il manque du monde",
+      "objectif": "Objectif atteint !",
+      "scene": "Décision à prendre"
     },
     "bulles": {
       "appel": "Appel !",
@@ -164,7 +174,11 @@
       "occupe": "Tous tes techniciens sont en mission.",
       "manquePompes": "Il faut deux pompes.",
       "technicien": "Technicien",
-      "manqueVehicule": "Toutes les voitures sont parties."
+      "manqueVehicule": "Toutes les voitures sont parties.",
+      "manqueKit": "Il faut un kit rejets libre.",
+      "kit": "kit rejets",
+      "deuxTechs": "Les rejets se font à deux.",
+      "kits": "kits rejets"
     },
     "rapport": {
       "titre": "Écrire le rapport",
@@ -187,7 +201,7 @@
       "onglets": {
         "taches": "À faire",
         "equipe": "Équipe",
-        "materiel": "Matériel"
+        "ameliorer": "Améliorer"
       },
       "candidats": "Candidats",
       "salaire": "Salaire",
@@ -210,7 +224,11 @@
       "recuperer": "Récupérer",
       "lancer": "Lancer",
       "equipeTexte": "Chaque technicien libre peut partir en mission. Il faut aussi une voiture et deux pompes par mission.",
-      "confirmerEmbauche": "Oui, embaucher"
+      "confirmerEmbauche": "Oui, embaucher",
+      "pieces": "Pièces de l’agence",
+      "materielTitre": "Matériel",
+      "ameliorerBouton": "Améliorer",
+      "libre": "libre"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
@@ -267,23 +285,52 @@
     "manque": {
       "technicien": "un technicien libre",
       "vehicule": "une voiture libre",
-      "pompes": "deux pompes libres"
+      "pompes": "deux pompes libres",
+      "kit": "un kit rejets libre",
+      "techniciens2": "deux techniciens libres"
     },
     "depart": {
       "titre": "Ton entreprise",
-      "sous": "Tu démarres seul : un bureau de 12 m², une voiture, deux pompes.",
+      "sous": "Ton agence : un bureau de 12 m², une cafetière et un carton jamais ouvert.",
       "region": "Ta région",
       "ville": "Ta ville",
       "nom": "Nom de ton entreprise",
       "nomDefaut": "Les Bleus",
       "difficulte": "Difficulté",
-      "bouton": "C’est parti !"
+      "bouton": "C’est parti !",
+      "metier": "Ton métier",
+      "vlep": "VLEP",
+      "vlepTexte": "Une voiture, deux pompes et toi.",
+      "rejets": "Rejets atmosphériques",
+      "rejetsTexte": "Un camion, un collègue et un kit qui coûte un bras."
     },
     "mission": {
       "poser": "Poser une pompe",
       "poses": "Pompes posées",
       "attendre": "Prochaine pompe dans",
       "interieur": "Vue de l’intérieur"
+    },
+    "objectifs": {
+      "titre": "Objectifs",
+      "sous": "Trois au choix, dans l’ordre que tu veux.",
+      "recuperer": "Récupérer",
+      "prime": "Prime",
+      "bravo": "Objectif atteint !",
+      "tousFaits": "Tous les objectifs de ce chapitre sont faits. Bravo !"
+    },
+    "boost": {
+      "nom": "Coup de boost",
+      "pret": "×2",
+      "texte": "Pendant 90 s, tout va deux fois plus vite et les prestations doublent.",
+      "actif": "Boost !",
+      "bientot": "Prochain boost dans",
+      "tuto": "Le boost s’ouvre après le premier client."
+    },
+    "scene": {
+      "continuer": "Continuer",
+      "indisponible": "Pas assez d’argent",
+      "imprevu": "Imprévu",
+      "decision": "Décision"
     }
   }
 }

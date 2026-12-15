@@ -1,0 +1,46 @@
+{
+  "_note": "Pièces de l’agence, de 1 à 5 étoiles (fiche : « La vue agence »). effet par étoile au-delà de la première. prix = prixBase × facteur^(étoiles-1).",
+  "facteurPrix": 2.3,
+  "pieces": [
+    {
+      "id": "bureaux",
+      "nom": "Bureaux",
+      "icone": "rapport",
+      "effet": "redaction",
+      "parEtoile": 0.15,
+      "texte": "Rapports plus vite : −{p} % de temps",
+      "drole": "Un seul écran marche correctement.",
+      "prixBase": 600
+    },
+    {
+      "id": "atelier",
+      "nom": "Atelier matériel",
+      "icone": "labo",
+      "effet": "mission",
+      "parEtoile": 0.08,
+      "texte": "Missions plus courtes : −{p} %",
+      "drole": "« Qui a pris le débitmètre ? »",
+      "prixBase": 900
+    },
+    {
+      "id": "pause",
+      "nom": "Salle de pause",
+      "icone": "gerard",
+      "effet": "recharge",
+      "parEtoile": 0.15,
+      "texte": "Petits boulots plus souvent : −{p} % d’attente",
+      "drole": "La machine à café en panne fait chuter le moral.",
+      "prixBase": 500
+    },
+    {
+      "id": "chef",
+      "nom": "Bureau du chef",
+      "icone": "stats",
+      "effet": "prestations",
+      "parEtoile": 0.3,
+      "texte": "Prestations : +{p} %",
+      "drole": "La plante verte survit mal.",
+      "prixBase": 1200
+    }
+  ]
+}

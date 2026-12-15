@@ -1,0 +1,154 @@
+{
+  "_note": "Objectifs : toujours 3 au choix, un par famille (fiche : « Liberté guidée »). type = ce qu'on compte ; cible = valeur à atteindre ; prime en euros.",
+  "familles": {
+    "commercial": "Commercial",
+    "equipe": "Équipe",
+    "materiel": "Matériel"
+  },
+  "objectifs": [
+    {
+      "id": "c1",
+      "famille": "commercial",
+      "texte": "Signer 2 devis",
+      "type": "devisGagnes",
+      "cible": 2,
+      "prime": 800
+    },
+    {
+      "id": "c2",
+      "famille": "commercial",
+      "texte": "Faire 10 000 € de chiffre",
+      "type": "chiffre",
+      "cible": 10000,
+      "prime": 1500
+    },
+    {
+      "id": "c3",
+      "famille": "commercial",
+      "texte": "Atteindre 1,5 étoile de réputation",
+      "type": "reputation",
+      "cible": 1.5,
+      "prime": 2000
+    },
+    {
+      "id": "c4",
+      "famille": "commercial",
+      "texte": "Signer 10 devis",
+      "type": "devisGagnes",
+      "cible": 10,
+      "prime": 4000
+    },
+    {
+      "id": "c5",
+      "famille": "commercial",
+      "texte": "Faire 50 000 € de chiffre",
+      "type": "chiffre",
+      "cible": 50000,
+      "prime": 8000
+    },
+    {
+      "id": "c6",
+      "famille": "commercial",
+      "texte": "Atteindre 3 étoiles de réputation",
+      "type": "reputation",
+      "cible": 3,
+      "prime": 15000
+    },
+    {
+      "id": "e1",
+      "famille": "equipe",
+      "texte": "Faire 3 petits boulots à l’agence",
+      "type": "taches",
+      "cible": 3,
+      "prime": 300
+    },
+    {
+      "id": "e2",
+      "famille": "equipe",
+      "texte": "Poser 6 pompes sur site",
+      "type": "poses",
+      "cible": 6,
+      "prime": 700
+    },
+    {
+      "id": "e3",
+      "famille": "equipe",
+      "texte": "Recruter un technicien",
+      "type": "equipe",
+      "cible": 2,
+      "prime": 1500
+    },
+    {
+      "id": "e4",
+      "famille": "equipe",
+      "texte": "Réussir 8 missions",
+      "type": "missions",
+      "cible": 8,
+      "prime": 3000
+    },
+    {
+      "id": "e5",
+      "famille": "equipe",
+      "texte": "Avoir 3 techniciens",
+      "type": "equipe",
+      "cible": 3,
+      "prime": 5000
+    },
+    {
+      "id": "e6",
+      "famille": "equipe",
+      "texte": "Poser 50 pompes sur site",
+      "type": "poses",
+      "cible": 50,
+      "prime": 8000
+    },
+    {
+      "id": "m1",
+      "famille": "materiel",
+      "texte": "Améliorer une pièce de l’agence",
+      "type": "etoilesPieces",
+      "cible": 5,
+      "prime": 500
+    },
+    {
+      "id": "m2",
+      "famille": "materiel",
+      "texte": "Avoir 4 pompes",
+      "type": "pompes",
+      "cible": 4,
+      "prime": 800
+    },
+    {
+      "id": "m3",
+      "famille": "materiel",
+      "texte": "Totaliser 8 étoiles de pièces",
+      "type": "etoilesPieces",
+      "cible": 8,
+      "prime": 2000
+    },
+    {
+      "id": "m4",
+      "famille": "materiel",
+      "texte": "Avoir 2 voitures",
+      "type": "vehicules",
+      "cible": 2,
+      "prime": 4000
+    },
+    {
+      "id": "m5",
+      "famille": "materiel",
+      "texte": "Avoir 8 pompes",
+      "type": "pompes",
+      "cible": 8,
+      "prime": 5000
+    },
+    {
+      "id": "m6",
+      "famille": "materiel",
+      "texte": "Totaliser 16 étoiles de pièces",
+      "type": "etoilesPieces",
+      "cible": 16,
+      "prime": 12000
+    }
+  ]
+}

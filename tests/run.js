@@ -41,14 +41,20 @@ test('appel → devis → mission → labo → rapport → paiement → encaisse
   const vus = [];
   jeu.on('*', (n) => vus.push(n));
   avancer(jeu, 9);
-  const a = jeu.e.affaires[0];
-  vrai(a && a.client === 'fonderie_kessler' && a.etape === 'appel', 'premier appel = fonderie');
+  egal(jeu.e.affaires.length, 3, 'premier lundi : trois appels :');
+  const a = jeu.e.affaires.find((x) => x.client === 'fonderie_kessler');
+  vrai(a && a.etape === 'appel', 'la fonderie appelle');
   vrai(jeu.envoyerDevis(a.id, 'eleve'), 'devis envoyé');
+  egal(jeu.e.affaires.filter((x) => x.parJaunes).length, 2, 'les Jaunes prennent les deux autres :');
   avancer(jeu, D.reglages.devis.reponseClientSecondes + 0.5);
   egal(a.etape, 'aPlanifier', 'premier devis toujours accepté :');
   vrai(jeu.lancerMission(a.id), 'mission lancée');
   vrai(!jeu.lancerMission(a.id), 'pas deux fois');
-  avancer(jeu, D.reglages.tutoriel.dureeMissionSecondes + 0.5);
+  avancer(jeu, D.reglages.tutoriel.dureeMissionSecondes * 0.5);
+  egal(jeu.e.scene && jeu.e.scene.id, 'imprevu_fonderie', 'imprévu à la fonderie :');
+  const fin = a.fin; avancer(jeu, 3); egal(Math.round(a.fin - fin), 3, 'mission en pause pendant la scène :');
+  vrai(jeu.choisir('jaunes'), 'choix'); egal(jeu.e.scene, null);
+  avancer(jeu, D.reglages.tutoriel.dureeMissionSecondes * 0.5 + 3.5);
   egal(a.etape, 'labo');
   avancer(jeu, D.reglages.tutoriel.dureeLaboSecondes + 0.5);
   egal(a.etape, 'rapport');
@@ -60,7 +66,7 @@ test('appel → devis → mission → labo → rapport → paiement → encaisse
   const avant = jeu.e.argent;
   egal(jeu.encaisser(a.id), 3640);
   egal(jeu.e.argent, avant + 3640);
-  egal(jeu.e.argent, 5000 - 40 - 600 + 3640, 'solde final :');
+  egal(jeu.e.argent, 5000 - 40 - 250 - 600 + 3640, 'solde final :');
   vrai(jeu.e.drapeaux.tutorielFini, 'tutoriel terminé');
   vrai(jeu.e.reputation > 1, 'réputation en hausse');
   vrai(jeu.e.prochainAppel > jeu.e.t, 'prochain appel planifié');
@@ -91,8 +97,8 @@ test('champ manquant complété, version future refusée, texte abîmé refusé'
 });
 test('absence : gains au coffre, plafonnés à 8 h', () => {
   const jeu = new Jeu(D, nouvelEtat(D));
-  avancer(jeu, 9); const a = jeu.e.affaires[0];
-  jeu.envoyerDevis(a.id, 'normal'); avancer(jeu, 7); jeu.lancerMission(a.id); avancer(jeu, 45); jeu.rediger(a.id, 'express'); avancer(jeu, 11);
+  avancer(jeu, 9); const a = jeu.e.affaires.find((x) => x.client === 'fonderie_kessler');
+  jeu.envoyerDevis(a.id, 'normal'); avancer(jeu, 7); jeu.lancerMission(a.id); avancer(jeu, 15); jeu.choisir('revenir'); avancer(jeu, 60); jeu.rediger(a.id, 'express'); avancer(jeu, 11);
   egal(a.etape, 'attentePaiement');
   const argent = jeu.e.argent;
   const r = jeu.simulerAbsence(20 * 3600);
@@ -140,6 +146,77 @@ test('après le tutoriel, les appels arrivent vite', () => {
 });
 test('le paiement arrive en minutes réelles', () => {
   egal(R.delaiPaiementSecondes(D.reglages, kessler, false), 180);
+});
+
+console.log('Objectifs, pièces, boost');
+test('3 objectifs au choix, prime récupérée une seule fois', () => {
+  const jeu = finTuto(); const v = jeu.objectifsVisibles(); egal(v.length, 3);
+  egal(v.filter((o) => o.fini).length, 0);
+  jeu.e.argent = 5000; jeu.acheter('pompe'); jeu.acheter('pompe');
+  const m = jeu.objectifsVisibles().find((o) => o.id === 'm2'); vrai(!m, 'm1 passe avant m2');
+  jeu.e.pieces.bureaux = 2; const m1 = jeu.objectifsVisibles().find((o) => o.id === 'm1'); vrai(m1 && m1.fini, 'm1 fini');
+  const av = jeu.e.argent; egal(jeu.recupererObjectif('m1'), 500); egal(jeu.e.argent, av + 500);
+  egal(jeu.recupererObjectif('m1'), 0, 'deux fois :');
+  egal(jeu.objectifsVisibles().find((o) => o.famille === 'materiel').id, 'm2');
+  egal(jeu.prochaineAction().etape, 'objectif', 'm2 (4 pompes) déjà atteint :');
+});
+test('pièce à étoiles : prix croissant, effet, plafond 5', () => {
+  const jeu = finTuto(); jeu.e.argent = 100000;
+  egal(jeu.prixPiece('bureaux'), 600); vrai(jeu.ameliorerPiece('bureaux')); egal(jeu.prixPiece('bureaux'), 1380);
+  egal(Math.round(jeu.bonus('redaction') * 100), 15);
+  for (let i = 0; i < 5; i++) jeu.ameliorerPiece('bureaux'); egal(jeu.e.pieces.bureaux, 5);
+  const a = { id: 'r', client: 'fonderie_kessler', etape: 'rapport' }; jeu.e.affaires.push(a);
+  jeu.rediger('r', 'standard'); egal(Math.round(a.duree * 10) / 10, 10, '25 s − 60 % :');
+});
+test('coup de boost : deux fois plus vite, puis recharge', () => {
+  const jeu = finTuto(); const rev = jeu.revenuPassifParMinute();
+  const a = { id: 'b', client: 'fonderie_kessler', etape: 'labo', fin: jeu.e.t + 20, duree: 20 }; jeu.e.affaires.push(a);
+  vrai(jeu.activerBoost()); egal(jeu.revenuPassifParMinute(), rev * 2);
+  avancer(jeu, 10.2); egal(a.etape, 'rapport', 'labo fini en 10 s :');
+  vrai(!jeu.activerBoost(), 'pas deux fois'); avancer(jeu, 90); vrai(!jeu.boostActif(), 'fini');
+});
+
+console.log('Départ et scénario');
+test('départ rejets : à deux, camion, kit ; trois clients rejets', () => {
+  const jeu = new Jeu(D, nouvelEtat(D));
+  jeu.choisirDepart({ region: 'grand_est', ville: 'Metz', nomEntreprise: 'T', metier: 'rejets' });
+  egal(jeu.e.equipe.length, 2); egal(jeu.e.kitsRejets, 1);
+  avancer(jeu, 9);
+  egal(jeu.e.affaires.map((a) => jeu.client(a.client).metier).join(), 'rejets,rejets,rejets');
+  const a = jeu.e.affaires[0]; jeu.envoyerDevis(a.id, 'normal'); avancer(jeu, 7);
+  egal(jeu.manque(a), null); vrai(jeu.lancerMission(a.id)); egal(a.techs.length, 2, 'deux techniciens :');
+  egal(jeu.techniciensLibres().length, 0); egal(jeu.kitsLibres(), 0);
+});
+test('rapport incomplet : scène, puis paiement retardé si honnête', () => {
+  const jeu = finTuto();
+  const a = { id: 'i', client: 'menuiserie_dubois', etape: 'rapport', prix: 1300, incomplet: true }; jeu.e.affaires.push(a);
+  jeu.tick(0.1); egal(jeu.e.scene && jeu.e.scene.id, 'rapport_incomplet');
+  jeu.choisir('ecrire'); jeu.rediger('i', 'express'); avancer(jeu, 10.5);
+  egal(a.etape, 'attentePaiement'); egal(Math.round(a.duree), 120 * 2, 'paiement deux fois plus long :');
+  egal(jeu.e.plusTard.length, 1, 'conséquence plus tard');
+});
+test('première recrue après 2 missions, puis sa bourde', () => {
+  const jeu = finTuto(); jeu.e.stats.missions = 2; jeu.tick(0.1);
+  egal(jeu.e.scene.id, 'premiere_recrue'); jeu.choisir('lucas'); vrai(jeu.e.equipe.some((t) => t.id === 'lucas'));
+  jeu.e.drapeaux.missionFaite_lucas = true; jeu.tick(0.1); egal(jeu.e.scene.id, 'bourde_lucas');
+  jeu.choisir('binome'); egal(jeu.e.equipe.find((t) => t.id === 'lucas').etoiles, 3);
+});
+test('guerre des prix : contrat payé en continu', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push('premiere_recrue'); jeu.e.stats.missions = 4; jeu.tick(0.1);
+  egal(jeu.e.scene.id, 'guerre_des_prix'); const r0 = jeu.revenuPassifParMinute(); jeu.choisir('aligner');
+  egal(jeu.revenuPassifParMinute() - r0, Math.round(6500 / 30), 'contrat sur 30 min :');
+});
+test('deuxième métier : pas de bouton « se lancer » sans argent', () => {
+  const jeu = finTuto(); jeu.e.scenesVues.push('premiere_recrue', 'guerre_des_prix'); jeu.e.stats.missions = 6; jeu.e.argent = 1000; jeu.tick(0.1);
+  egal(jeu.e.scene.id, 'deuxieme_metier_rejets'); egal(jeu.choisir('lancer'), null); jeu.choisir('verts'); egal(jeu.e.argent, 1600);
+});
+
+test('scènes 8 et 9 : équipe de trois, puis l’argent', () => {
+  const jeu = finTuto(); jeu.e.argent = 20000; jeu.tick(0.1);
+  egal(jeu.e.scene.id, 'l_argent'); const p = jeu.e.pieces.atelier || 1; jeu.choisir('local');
+  egal(jeu.e.argent, 16000); egal(jeu.e.pieces.atelier, p + 1);
+  jeu.embaucher('sonia', true); jeu.embaucher('lucas', true); jeu.tick(0.1);
+  egal(jeu.e.scene.id, 'qui_monte'); jeu.choisir('confirme'); egal(jeu.e.scene, null);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

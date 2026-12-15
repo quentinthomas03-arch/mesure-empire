@@ -9,6 +9,7 @@ import { Trafic } from './scene/trafic.js';
 import { Fumee } from './scene/fumee.js';
 import { Scenario } from './scene/scenario.js';
 import { Interieur, listeModelesInterieurs } from './scene/interieur.js';
+import { Ambiance } from './scene/ambiance.js';
 import { Jeu, nouvelEtat } from './logic/jeu.js';
 import * as Sauvegarde from './logic/sauvegarde.js';
 import { genererIcones } from './ui/icones.js';
@@ -37,6 +38,7 @@ async function demarrer() {
   ville.construire();
   const foule = new Foule(moteur, ville, v, v.pietons.nombre[options.qualite] || 20);
   const trafic = new Trafic(moteur, ville, v);
+  const ambiance = new Ambiance(moteur, v.ambiance, v.taille, options.qualite);
   const fumee = new Fumee(moteur, ville.fumees, options.qualite === 'economie' ? 14 : 26);
   for (let k = 0; k < 120; k++) trafic.animer(0.25); // la ville est déjà animée à l'ouverture
 
@@ -64,16 +66,18 @@ async function demarrer() {
   ctrl.cibles = ville.cliquables;
   ui.ctrl = ctrl;
 
+  if (jeu.e.scene) setTimeout(() => ui.montrerScene(), 800);
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.
   for (const a of jeu.affairesActives()) if (a.etape === 'mission') scenario.partir(a);
 
   // ---------- Boucle ----------
-  let depuisSauvegarde = 0;
+  let depuisSauvegarde = 0, depuisAmbiance = 1;
   moteur.miseAJour.push((dt, t) => {
     const vitesse = options.rapide ? D.reglages.temps.vitesseModeRapide : 1;
     if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse);
     ctrl.animer(); ctrl.animerVisee(dt);
-    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t);
+    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ambiance.animer(dt);
+    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); }
     ui.animer(dt);
     if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; enregistrer(); }
   });
@@ -97,12 +101,12 @@ async function demarrer() {
   ui.majBulles();
   progres(1);
   $('chargement').classList.add('fini');
-  const intro = () => { if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.gerard.depart + ' ' + D.textes.intro.gerard, 9); jeu.e.drapeaux.introVue = true; } };
+  const intro = () => { if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.intro.gerard + ' ' + (jeu.e.metier === 'rejets' ? D.textes.intro.choixRejets : D.textes.intro.choixVlep), 9); jeu.e.drapeaux.introVue = true; } };
   if (!jeu.e.drapeaux.departChoisi) ui.montrerDepart(() => { intro(); enregistrer(); });
   else if (absence > 60) revenir(absence);
   else intro();
 
-  window.__interieur = interieur; window.__jeu = jeu; window.__ui = ui; window.__moteur = moteur; window.__ville = ville; window.__options = options;
+  window.__interieur = interieur; window.__ambiance = ambiance; window.__jeu = jeu; window.__ui = ui; window.__moteur = moteur; window.__ville = ville; window.__options = options;
   if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js');
 }
 
