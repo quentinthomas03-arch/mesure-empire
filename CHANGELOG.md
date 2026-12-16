@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.20.0 — conseils de Gérard
+
+- textes.conseils : 17 conseils, un par écran, affichés une fois (drapeaux.conseils), jamais pendant le tutoriel ; les parties déjà avancées les reçoivent aussi.
+- Réglages : « Revoir les conseils de Gérard » remet les drapeaux à zéro.
+- Corrigé : la bulle de Gérard était cachée sous les feuilles ouvertes ; elle se place maintenant juste au-dessus (placerGerard).
+
 ## 0.19.0 — corrections des pièces et des objectifs, halo de nuit
 
 - Pièces ajoutées en 0.8.0 (stock, réunion, labo) absentes des anciennes sauvegardes : e.pieces[id]++ donnait NaN (argent pris, étoiles bloquées, objectif « étoiles des pièces » jamais atteint). niveauPiece() partout ; au chargement, pièce absente = 1, null (NaN enregistré) = 2.

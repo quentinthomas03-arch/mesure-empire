@@ -210,6 +210,7 @@ export class Interface {
 
   // Détail des charges : ce que coûte l'agence chaque mois et chaque minute.
   ouvrirCharges() {
+    this.conseil('charges');
     const j = this.jeu, U = this.U.charges;
     const corps = h('div');
     const maj = () => {
@@ -225,6 +226,7 @@ export class Interface {
   }
 
   ouvrirParts() {
+    this.conseil('parts');
     const p = this.jeu.e.parts, U = this.U.parts, C = this.D.reglages.parts.couleurs, d = this.jeu.e.drapeaux;
     const ordre = ['bleus', 'jaunes', 'verts', 'rouges', 'independants'];
     const corps = `<p class="petit">${esc(U.zone)}</p>
@@ -287,6 +289,18 @@ export class Interface {
     else this.ouvrirMissions();
   }
 
+  // Conseil de Gérard : une seule fois par écran, jamais pendant le tutoriel (textes : data/textes.json → conseils).
+  conseil(id) {
+    const j = this.jeu, C = this.T.conseils || {}; if (j.tutoriel || !C[id]) return;
+    const vus = j.e.drapeaux.conseils || (j.e.drapeaux.conseils = {}); if (vus[id]) return;
+    vus[id] = true; this.direGerard(C[id], Math.min(12, 5 + C[id].length / 25));
+  }
+  // Feuille ouverte : la bulle de Gérard passe juste au-dessus de la feuille (sinon elle serait cachée dessous).
+  placerGerard() {
+    const g = this.gerard, sur = !g.classList.contains('cache') && this.feuille.classList.contains('ouverte') && !this.modale.classList.contains('vu');
+    g.classList.toggle('sur-feuille', sur);
+    if (sur) { const haut = this.feuille.getBoundingClientRect().top; g.style.top = Math.max(8, Math.round(haut - g.offsetHeight - 16)) + 'px'; } else if (g.style.top) g.style.top = '';
+  }
   direGerard(texte, secondes = 6) {
     if (!texte) return;
     this.gerard.querySelector('span').textContent = remplir(texte, { nom: this.jeu.e.nomEntreprise || this.U.depart.nomDefaut });
@@ -462,6 +476,7 @@ export class Interface {
 
   animer(dt = 0.016) {
     this.majHaut(false);
+    this.placerGerard();
     this.majDoigt();
     this.majLoupe();
     const fige = this.doigtSurEcran();
@@ -524,6 +539,7 @@ export class Interface {
 
   // ---------- Objectifs ----------
   ouvrirObjectifs() {
+    this.conseil('objectifs');
     const j = this.jeu, U = this.U.objectifs, O = this.D.objectifs;
     const corps = h('div');
     let derniere = '';
@@ -769,6 +785,7 @@ export class Interface {
 
   // ---------- Devis ----------
   ouvrirDevis(a) {
+    this.conseil('devis');
     const c = this.jeu.client(a.client); const R = this.D.reglages; const U = this.U.devis;
     this.ville.selectionner(c.batiment && this.ville.batiments.has(c.batiment) ? c.batiment : null);
     let choix = 'normal';
@@ -811,6 +828,7 @@ export class Interface {
 
   // ---------- Planning de l'équipe : une file de missions par technicien ----------
   ouvrirPlanningEquipe() {
+    this.conseil('planningEquipe');
     const j = this.jeu, U = this.U.planningEquipe, PL = this.D.reglages.planning, SECT = PL.secteurs;
     let choisie = null;
     const corps = h('div');
@@ -859,6 +877,7 @@ export class Interface {
 
   // ---------- Quartiers ----------
   ouvrirQuartier(id) {
+    this.conseil('quartier');
     const j = this.jeu, q = j.quartier(id), U = this.U.quartier; if (!q) return;
     const b = this.ville.batiments.get('q_' + id);
     if (b) this.ctrl.viser(new THREE.Vector3(b.def.x, 0, b.def.z + 6), Math.max(this.moteur.zoom, 0.8));
@@ -881,6 +900,7 @@ export class Interface {
 
   // ---------- Appels d'offres ----------
   ouvrirAO() {
+    this.conseil('ao');
     const j = this.jeu, ao = j.aoActuel(); if (!ao) return;
     if (ao.etat === 'resultat') return this.montrerResultatAO();
     const A = this.D.appelsOffres, U = this.U.ao, lot = j.lotAO(ao.lot), c = j.client(lot.client);
@@ -924,6 +944,7 @@ export class Interface {
 
   // ---------- Planning ----------
   ouvrirPlanning(a) {
+    this.conseil('planning');
     const c = this.jeu.client(a.client); const U = this.U.planning; const j = this.jeu;
     const couts = coutsMission(this.D.reglages, c, 1);
     const libres = j.techniciensLibres();
@@ -949,6 +970,7 @@ export class Interface {
 
   // ---------- Rapport ----------
   ouvrirRapport(a) {
+    this.conseil('rapport');
     const j = this.jeu, c = j.client(a.client); const R = this.D.reglages, U = this.U.redaction;
     let choix = 'standard';
     const libres = j.redacteursLibres();
@@ -1106,6 +1128,7 @@ export class Interface {
     };
     let derniere = '';
     const maj = (force) => {
+      this.conseil('agence_' + tab);
       const contenu = tab === 'taches' ? vueTaches() : tab === 'equipe' ? vueEquipe() : tab === 'demarcher' ? vueDemarcher() : vueMateriel();
       void 0;
       const html = `<div class="segment onglets">${Object.entries(U.onglets).map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div><div class="liste">${contenu}</div>`;
@@ -1143,6 +1166,7 @@ export class Interface {
 
   // ---------- Missions ----------
   ouvrirMissions(vue = this._vueMissions || 'liste') {
+    if (vue !== 'planning') this.conseil('missions');
     this._vueMissions = vue;
     if (vue === 'planning' && !this.jeu.tutoriel) return this.ouvrirPlanningEquipe();
     const corps = h('div', 'liste');
@@ -1172,6 +1196,7 @@ export class Interface {
   }
 
   ouvrirStats() {
+    this.conseil('stats');
     const s = this.jeu.e.stats, U = this.U.stats;
     const corps = `<div class="tuiles">
       <div><small>${U.chiffre}</small><b class="vert">${formatArgent(s.chiffre)} €</b></div>
@@ -1193,6 +1218,7 @@ export class Interface {
   }
 
   ouvrirRegions() {
+    this.conseil('regions');
     const G = this.D.regions; const U = this.U.regions; const maRegion = this.jeu.e.region || G.regionDepart;
     const corps = h('div');
     corps.innerHTML = `<div class="carte-regions"></div><p class="texte info-region"></p>`;
@@ -1214,6 +1240,7 @@ export class Interface {
       <h4>${U.difficulte}</h4><div class="segment s-diff">${Object.entries(R.difficulte).map(([k, d]) => `<button data-v="${k}" class="${e.difficulte === k ? 'choisi' : ''}">${esc(d.nom)}</button>`).join('')}</div>
       <p class="petit">${esc(R.difficulte[e.difficulte].texte)}</p>
       <h4>${U.qualite}</h4><div class="segment s-qual">${Object.entries(U.qualites).map(([k, n]) => `<button data-v="${k}" class="${this.options.qualite === k ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div>
+      <button class="b-ligne b-conseils">💡 ${U.revoirConseils}</button>
       <button class="b-ligne b-bug">🐞 ${U.bug}</button>
       <button class="b-ligne b-reco">↺ ${U.recommencer}</button>
       <p class="version">${U.version} ${esc(this.version)}</p>`;
@@ -1224,6 +1251,7 @@ export class Interface {
       try { await navigator.clipboard.writeText(rapport); this.montrerToast(U.bugCopie); }
       catch { const t = h('textarea', 'copie'); t.value = rapport; corps.appendChild(t); t.select(); }
     };
+    corps.querySelector('.b-conseils').onclick = () => { e.drapeaux.conseils = {}; this.montrerToast(U.conseilsRemis); };
     corps.querySelector('.b-reco').onclick = () => { if (confirm(U.recommencerConfirme)) this.options.recommencer(); };
     corps.querySelector('.version').onclick = () => {
       if (++this.tapsVersion >= 5) { this.tapsVersion = 0; const on = this.options.basculerRapide(); this.montrerToast(on ? U.rapideOn : U.rapideOff); }

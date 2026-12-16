@@ -385,3 +385,6 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 
 /* Accréditations */
 .rangee.verrou { background: #f3f5f9; } .rangee.verrou .mini { filter: grayscale(1); opacity: .6; } small.rouge { color: #c8392f; font-weight: 700; }
+
+/* Bulle de Gérard au-dessus d'une feuille ouverte */
+.gerard.sur-feuille { position: fixed; left: 50%; margin-left: calc(min(92vw, 380px) / -2); z-index: 26; }

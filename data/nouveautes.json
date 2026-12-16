@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.20.0",
+      "points": [
+        "Gérard donne un conseil la première fois que tu ouvres chaque écran (agence, objectifs, missions, devis, rapport…).",
+        "Réglages → « Revoir les conseils de Gérard » pour les réentendre.",
+        "La bulle de Gérard reste visible au-dessus des fenêtres ouvertes."
+      ]
+    },
+    {
       "version": "0.19.0",
       "points": [
         "Corrigé : le Stock de matériel, la Salle de réunion et le Coin labo gagnent bien leurs étoiles. Un achat perdu à cause de ce défaut est rendu.",

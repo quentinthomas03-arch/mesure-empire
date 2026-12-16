@@ -525,5 +525,11 @@ test('sauvegarde ancienne : pièces manquantes complétées, achat perdu (NaN) r
   egal(r.pieces.reunion, 1); egal(r.pieces.labo, 2);
 });
 
+console.log('Conseils de Gérard');
+test('chaque onglet de l’agence a son conseil', () => {
+  for (const k of Object.keys(D.textes.ui.agence.onglets)) vrai(D.textes.conseils['agence_' + k], 'conseil agence_' + k);
+  for (const k of ['objectifs', 'missions', 'devis', 'rapport', 'planning']) vrai(D.textes.conseils[k], 'conseil ' + k);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

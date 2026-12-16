@@ -374,7 +374,9 @@
       "rapideOn": "Mode rapide activé (×30).",
       "rapideOff": "Mode rapide désactivé.",
       "recommencer": "Recommencer la partie",
-      "recommencerConfirme": "Toute la partie sera effacée. Recommencer ?"
+      "recommencerConfirme": "Toute la partie sera effacée. Recommencer ?",
+      "revoirConseils": "Revoir les conseils de Gérard",
+      "conseilsRemis": "Gérard redonnera ses conseils à la prochaine ouverture de chaque écran."
     },
     "absence": {
       "parti": "Tu es parti"
@@ -634,5 +636,24 @@
     "Mme Ferrand",
     "M. Rivière",
     "Mme Lebel"
-  ]
+  ],
+  "conseils": {
+    "_note": "Conseils de Gérard : affichés une seule fois, la première fois qu’on ouvre chaque écran (jamais pendant le tutoriel). Réglages → « Revoir les conseils » les remet à zéro.",
+    "agence_taches": "Ici, les petits boulots de l’agence. Un toucher, quelques euros. Utile quand personne n’est en mission.",
+    "agence_equipe": "Ton équipe. Un technicien fatigué fait des erreurs, un mécontent finit par partir. Forme-les : chaque étoile accélère tout.",
+    "agence_ameliorer": "Améliorer : ton local, les pièces de l’agence (chaque étoile aide pour de bon), et plus bas les accréditations pour ouvrir de nouveaux métiers.",
+    "agence_demarcher": "Démarcher : un déjeuner fait appeler un client tout de suite, le mailing vise un secteur, le salon fait sonner le téléphone. Et en plein été, un intérimaire sauve la mise.",
+    "objectifs": "En haut, trois défis du jour : réussis-les avant la fin de la journée. En bas, les objectifs, à ton rythme. Quand c’est vert, touche « Récupérer ».",
+    "missions": "Toutes tes affaires. La vue Planning montre qui fait quoi : touche un technicien pour lui donner une mission en file.",
+    "planningEquipe": "Deux missions du même secteur à la suite, c’est une tournée : moins de route, moins de fatigue.",
+    "stats": "Tes chiffres. Si les dépenses montent plus vite que le chiffre, regarde les salaires et le loyer.",
+    "regions": "Les autres régions. On n’y va pas tout de suite : d’abord, prendre la ville aux Jaunes.",
+    "devis": "Le devis : moins cher, tu signes plus souvent ; plus cher, tu gagnes plus. Regarde l’humeur du client avant de choisir.",
+    "rapport": "Le rapport : choisis qui l’écrit et qui le relit. Une relecture coûte du temps mais évite les contestations.",
+    "planning": "Choisis qui part. Plus il a d’étoiles, plus la mission va vite.",
+    "quartier": "Un nouveau quartier : de nouveaux clients, mais il faut payer pour l’ouvrir.",
+    "ao": "Un appel d’offres : plusieurs bureaux répondent. Le prix compte, ta réputation aussi.",
+    "charges": "Ce que coûte l’agence chaque minute. Ça tombe même quand tu ne fais rien.",
+    "parts": "La part de la ville de chaque bureau. Quand les Jaunes passent sous la barre, tu peux les racheter."
+  }
 }
