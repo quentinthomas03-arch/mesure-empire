@@ -513,5 +513,17 @@ test('chaque client a un bâtiment qui existe et un métier connu', () => {
   egal(new Set(D.clients.clients.map((c) => c.batiment)).size, D.clients.clients.length, 'un client par bâtiment');
 });
 
+console.log('Pièces ajoutées après la création de la partie');
+test('une pièce absente de la sauvegarde monte bien d’une étoile', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 50000; delete jeu.e.pieces.stock;
+  vrai(jeu.ameliorerPiece('stock')); egal(jeu.e.pieces.stock, 2); vrai(jeu.ameliorerPiece('stock')); egal(jeu.e.pieces.stock, 3);
+  jeu.e.pieces.labo = NaN; vrai(Number.isFinite(jeu.valeur('etoilesPieces')), 'objectif étoiles des pièces calculable');
+});
+test('sauvegarde ancienne : pièces manquantes complétées, achat perdu (NaN) rendu', () => {
+  const jeu = finTuto(); delete jeu.e.pieces.reunion; jeu.e.pieces.labo = NaN;
+  const s = JSON.parse(serialiser(jeu.e)); const r = deserialiser(JSON.stringify(s), D);
+  egal(r.pieces.reunion, 1); egal(r.pieces.labo, 2);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

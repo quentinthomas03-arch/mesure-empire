@@ -6,11 +6,12 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'; // exemples three.js (MIT)
 import { setEnvMap } from './assets.js';
 
 export const QUALITES = {
-  haute: { pixelRatio: 2, ombre: 2048, ao: true, flou: true, ombresChaqueImage: 1 },
-  moyenne: { pixelRatio: 1.6, ombre: 1536, ao: false, flou: true, ombresChaqueImage: 1 },
+  haute: { pixelRatio: 2, ombre: 2048, ao: true, flou: true, halo: true, ombresChaqueImage: 1 },
+  moyenne: { pixelRatio: 1.6, ombre: 1536, ao: false, flou: true, halo: true, ombresChaqueImage: 1 },
   economie: { pixelRatio: 1.1, ombre: 1024, ao: false, flou: false, ombresChaqueImage: 3 }
 };
 
@@ -115,11 +116,26 @@ export class Moteur {
       this.composer.addPass(ao);
       this.passeAO = ao;
     }
+    // Halo des lumières la nuit (fenêtres, lampadaires) : éteint le jour pour ne rien coûter.
+    this.passeHalo = null;
+    if (this.q.halo) {
+      const w = this.conteneur.clientWidth || window.innerWidth, h = this.conteneur.clientHeight || window.innerHeight;
+      this.passeHalo = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0, 0.5, 0.82);
+      this.passeHalo.enabled = false; this.composer.addPass(this.passeHalo);
+      if (this._nuit) this.nuit(this._nuit, true);
+    }
     // Toujours présente (étalonnage) ; le flou maquette seulement si la qualité le permet.
     this.passeFlou = new ShaderPass(TiltShift);
     if (!this.q.flou) this.passeFlou.uniforms.force.value = 0;
     this.composer.addPass(this.passeFlou);
     this.composer.addPass(new OutputPass());
+  }
+
+  // k de 0 (jour) à 1 (pleine nuit).
+  nuit(k, force) {
+    if (!force && this._nuit !== undefined && Math.abs(this._nuit - k) < 0.01) return;
+    this._nuit = k; const p = this.passeHalo; if (!p) return;
+    p.enabled = k > 0.05; p.strength = 0.75 * k;
   }
 
   redimensionner() {

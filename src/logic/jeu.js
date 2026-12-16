@@ -1015,7 +1015,7 @@ export class Jeu {
   piece(id) { return this.D.pieces.pieces.find((p) => p.id === id); }
   bonus(effet, metier) {
     const p = (this.D.pieces?.pieces || []).find((x) => x.effet === effet);
-    let b = p ? ((this.e.pieces?.[p.id] || 1) - 1) * p.parEtoile : 0;
+    let b = p ? (this.niveauPiece(p.id) - 1) * p.parEtoile : 0;
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
   }
@@ -1109,11 +1109,13 @@ export class Jeu {
     const t = { id: 'interim_' + n, prenom: K.prenoms[(n - 1) % K.prenoms.length], etoiles: K.etoiles, traits: [], modele: K.modele, phrase: 'Je commence où ?', interim: this.e.t + K.dureeSecondes };
     this.e.equipe.push(t); this.emettre('interimArrive', t); return t;
   }
-  prixPiece(id) { const p = this.piece(id); return Math.round(p.prixBase * Math.pow(this.D.pieces.facteurPrix, (this.e.pieces[id] || 1) - 1) / 10) * 10; }
+  // Une pièce ajoutée après la création de la partie n'a pas encore de niveau : elle vaut 1 étoile.
+  niveauPiece(id) { const n = (this.e.pieces || {})[id]; return Number.isFinite(n) && n >= 1 ? n : 1; }
+  prixPiece(id) { const p = this.piece(id); return Math.round(p.prixBase * Math.pow(this.D.pieces.facteurPrix, this.niveauPiece(id) - 1) / 10) * 10; }
   ameliorerPiece(id) {
-    const p = this.piece(id); if (!p || this.e.pieces[id] >= 5) return false;
+    const p = this.piece(id); const n = this.niveauPiece(id); if (!p || n >= 5) return false;
     const prix = this.prixPiece(id); if (this.e.argent < prix) return false;
-    this.depenser(prix, p.nom); this.e.pieces[id]++;
+    this.depenser(prix, p.nom); this.e.pieces[id] = n + 1;
     this.emettre('piece', { piece: p, etoiles: this.e.pieces[id] });
     return true;
   }
@@ -1123,7 +1125,7 @@ export class Jeu {
     const e = this.e;
     if (type in e.stats) return e.stats[type];
     if (type === 'equipe') return e.equipe.length;
-    if (type === 'etoilesPieces') return Object.values(e.pieces).reduce((s, n) => s + n - 1, 0); // étoiles gagnées, pas les étoiles de départ
+    if (type === 'etoilesPieces') return (this.D.pieces?.pieces || []).reduce((s, p) => s + this.niveauPiece(p.id) - 1, 0); // étoiles gagnées, pas les étoiles de départ
     return e[type] ?? 0;
   }
   objectifsVisibles() {

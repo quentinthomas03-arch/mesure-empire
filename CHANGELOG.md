@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.19.0 — corrections des pièces et des objectifs, halo de nuit
+
+- Pièces ajoutées en 0.8.0 (stock, réunion, labo) absentes des anciennes sauvegardes : e.pieces[id]++ donnait NaN (argent pris, étoiles bloquées, objectif « étoiles des pièces » jamais atteint). niveauPiece() partout ; au chargement, pièce absente = 1, null (NaN enregistré) = 2.
+- Feuille Objectifs : plantage à la mise à jour (variable inexistante) qui empêchait « Récupérer » — corrigé en 0.17.0, vérifié au clic.
+- Icône de la salle de réunion (objectifs → etoile).
+- Halo des lumières la nuit : UnrealBloomPass des exemples three.js (MIT), qualités haute et moyenne, éteint le jour.
+
 ## 0.18.0 — accréditations
 
 - reglages.accreditations : aération (8 000 €, réputation 3, 12 missions), radon (11 000 €, 3,5, 20), bruit (15 000 €, 4, 30). Section en tête de l'onglet Améliorer, cadenas tant que les conditions manquent.

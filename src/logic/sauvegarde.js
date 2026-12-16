@@ -27,6 +27,9 @@ export function migrer(s, D) {
   // Champs ajoutés sans changer de version : on complète avec les valeurs de départ.
   const base = nouvelEtat(D);
   for (const k of Object.keys(base)) if (s[k] === undefined) s[k] = base[k];
+  // Pièces ajoutées après la création de la partie. « null » (NaN enregistré) = un achat payé mais perdu (ancien défaut) : on rend l'étoile.
+  s.pieces = s.pieces || {};
+  for (const k of Object.keys(base.pieces || {})) { const n = s.pieces[k]; if (n === undefined) s.pieces[k] = 1; else if (!Number.isFinite(n)) s.pieces[k] = 2; }
   return s;
 }
 

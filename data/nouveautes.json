@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.19.0",
+      "points": [
+        "Corrigé : le Stock de matériel, la Salle de réunion et le Coin labo gagnent bien leurs étoiles. Un achat perdu à cause de ce défaut est rendu.",
+        "Corrigé : « Récupérer » fonctionne de nouveau sur les objectifs atteints.",
+        "La nuit, les fenêtres et les lampadaires brillent d’un léger halo."
+      ]
+    },
+    {
       "version": "0.18.0",
       "points": [
         "Accréditations : débloque l’Aération, le Radon puis le Bruit dans Agence → Améliorer (réputation et missions nécessaires).",

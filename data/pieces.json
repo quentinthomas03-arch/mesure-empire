@@ -55,7 +55,7 @@
     {
       "id": "reunion",
       "nom": "Salle de réunion",
-      "icone": "objectifs",
+      "icone": "etoile",
       "effet": "formation",
       "parEtoile": 0.15,
       "texte": "Formations plus courtes : −{p} %",

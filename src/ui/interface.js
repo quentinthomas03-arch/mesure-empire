@@ -1050,7 +1050,7 @@ export class Interface {
         ${!LS ? '' : confL ? `<div class="confirmer"><button class="b-petit" data-oui-local>${U.confirmer} · ${nb(LS.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-local ${e.argent < LS.prix ? 'disabled' : ''}>${nb(LS.prix)} €</button>`}</div>`;
       html += `<h4>${U.pieces}</h4>`;
       for (const p of this.D.pieces.pieces) {
-        const n = e.pieces[p.id] || 1, prix = j.prixPiece(p.id);
+        const n = j.niveauPiece(p.id), prix = j.prixPiece(p.id);
         const effet = remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) });
         html += `<div class="rangee">${this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small><small class="phrase">${esc(p.drole)}</small></div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
       }
