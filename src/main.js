@@ -64,6 +64,7 @@ async function demarrer() {
     options: Object.assign(options, {
       changerQualite: (q) => { localStorage.setItem('me-qualite', q); moteur.appliquerQualite(q); },
       recommencer: () => { Sauvegarde.effacer(); enregistrerBloque = true; location.reload(); },
+      demenager: (etat) => { Sauvegarde.enregistrer(etat); enregistrerBloque = true; location.reload(); },
       basculerRapide: () => (options.rapide = !options.rapide)
     })
   });

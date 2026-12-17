@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.23.0 — prestige : réseau d'agences
+
+- reglages.prestige : après jaunes_absorbes et avec le prix de la région en caisse, ouvrirRegion() prépare une nouvelle partie dans la 1re ville de la région ; e.reseau garde les agences précédentes.
+- Bonus par agence : prix des devis +15 %, rendement jeu fermé +5 points, +5 000 € au départ.
+- Gardés : nom, difficulté, métiers, jalons, conseils déjà lus, scènes d'histoire déjà vues (prestige.scenesGardees) et leurs choix. Rejoués : recrues, rachat des Jaunes. Pas de tutoriel ni d'intro ; Gérard accueille dans le réseau.
+- Gérants disponibles dès la 1re mission dans une nouvelle région.
+- Carte « Ton empire » : régions ouvrables en jaune, fiche de région, confirmation, réseau et bonus ; Gérard signale la carte après le rachat.
+
 ## 0.22.0 — jalons et formation des gérants
 
 - reglages.jalons : seuils 10/25/50/100/200/400/800 missions par métier ; +6 % de vitesse et +5 % de prix par jalon. e.parMetier compté à chaque fin de mission ; Gérard annonce le jalon.

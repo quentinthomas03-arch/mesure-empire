@@ -84,7 +84,9 @@
     "gerant": "{prenom}, {role}, prend son poste. Une chose de moins à faire toi-même.",
     "premierGerant": "Tu passes ton temps au téléphone. Embauche une secrétaire : Agence → Équipe → Gérants. Elle répondra même quand tu n’es pas là.",
     "jalon": "Jalon atteint en {metier} : {n} missions ! Ces missions iront plus vite et se vendront plus cher.",
-    "gerantForme": "{prenom} passe au niveau {n}. L’agence tournera mieux quand tu n’es pas là."
+    "gerantForme": "{prenom} passe au niveau {n}. L’agence tournera mieux quand tu n’es pas là.",
+    "prestige": "Nouvelle agence, nouvelle ville ! Les Jaunes du coin ne te connaissent pas encore. Ton réseau, lui, te suit : devis plus chers, et l’agence tourne mieux quand tu n’es pas là.",
+    "prestigeDispo": "La ville est à nous. Regarde la carte (bouton Régions) : tu peux ouvrir une agence ailleurs et repartir plus fort."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -371,7 +373,20 @@
     "regions": {
       "titre": "Ton empire",
       "depart": "Ta région",
-      "verrou": "À conquérir"
+      "verrou": "À conquérir",
+      "reseau": "Ton réseau",
+      "reseauVide": "Une seule agence pour l’instant.",
+      "bonus": "Chaque agence du réseau : devis +{p} %, jeu fermé +{r} points, {a} € au départ. Pour toujours.",
+      "bonusActuel": "Bonus du réseau : devis +{p} % · jeu fermé +{r} points",
+      "ouvrir": "Ouvrir une agence ici",
+      "prix": "{prix} €",
+      "avantRachat": "D’abord, rachète les Jaunes dans ta ville.",
+      "pasAssez": "Il te faut {prix} € en caisse.",
+      "ouverte": "Agence ouverte",
+      "confirme": "Ouvrir l’agence de {region} à {ville} ? Tu recommences dans cette ville (argent, équipe, parts), mais tu gardes ton nom, tes jalons, tes accréditations et le bonus du réseau, pour toujours.",
+      "confirmer": "Ouvrir",
+      "annuler": "Pas encore",
+      "difficulte": "difficulté {d}"
     },
     "reglages": {
       "titre": "Réglages",
@@ -679,7 +694,7 @@
     "missions": "Toutes tes affaires. La vue Planning montre qui fait quoi : touche un technicien pour lui donner une mission en file.",
     "planningEquipe": "Deux missions du même secteur à la suite, c’est une tournée : moins de route, moins de fatigue.",
     "stats": "Tes chiffres. Si les dépenses montent plus vite que le chiffre, regarde les salaires et le loyer.",
-    "regions": "Les autres régions. On n’y va pas tout de suite : d’abord, prendre la ville aux Jaunes.",
+    "regions": "Ton empire. Une fois les Jaunes rachetés, ouvre une agence dans une autre région : tu recommences la ville, mais avec un bonus pour toujours.",
     "devis": "Le devis : moins cher, tu signes plus souvent ; plus cher, tu gagnes plus. Regarde l’humeur du client avant de choisir.",
     "rapport": "Le rapport : choisis qui l’écrit et qui le relit. Une relecture coûte du temps mais évite les contestations.",
     "planning": "Choisis qui part. Plus il a d’étoiles, plus la mission va vite.",

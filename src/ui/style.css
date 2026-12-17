@@ -392,3 +392,12 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 /* Gérants */
 .rangee.gerant-pris { background: linear-gradient(#f2fbf5, #e3f6ea); }
 .modale .bl-liste { margin-top: 4px; } .modale .alerte { margin: 0 0 10px; }
+
+/* Prestige : régions qu'on peut ouvrir */
+.carte-regions .region.possible { background: #ffd23f; color: #3a2a00; box-shadow: 0 0 0 3px rgba(255, 210, 63, .45); animation: pulse-region 1.6s ease-in-out infinite; }
+.carte-regions .region.choisie { outline: 3px solid #1d4ed8; outline-offset: 2px; z-index: 2; }
+@keyframes pulse-region { 50% { box-shadow: 0 0 0 7px rgba(255, 210, 63, .15); } }
+.info-region { margin-top: 10px; }
+.info-region .b-acheter { width: 100%; margin-top: 8px; }
+.info-region .confirmer { display: flex; gap: 8px; margin-top: 8px; }
+.info-region .confirmer button { flex: 1; padding: 12px 10px; white-space: nowrap; }

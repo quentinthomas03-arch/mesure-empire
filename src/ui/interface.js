@@ -120,6 +120,7 @@ export class Interface {
     j.on('redaction', () => this.majBulles());
     j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
     j.on('jalon', (x) => { const m = this.D.metiers.metiers.find((y) => y.id === x.metier); this.direGerard(remplir(this.T.gerard.jalon, { metier: m ? m.nom : x.metier, n: x.n }), 7); this.confettis(this.rail || document.body); });
+    j.on('absorbe', (camp) => { if (camp === 'jaunes') setTimeout(() => this.direGerard(this.T.gerard.prestigeDispo, 9), 8000); });
     j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
@@ -347,9 +348,10 @@ export class Interface {
   }
 
   majBulles() {
+    if (this.jeu.e.drapeaux.prestigeArrivee && !this.modale.classList.contains('vu')) { this.jeu.e.drapeaux.prestigeArrivee = false; this.direGerard(this.T.gerard.prestige, 10); }
     // Gérard pousse vers les gérants dès qu'ils sont disponibles (une fois, hors fenêtre ouverte).
     { const j = this.jeu, d = j.e.drapeaux, G = (this.D.reglages.gerants || {}).liste || [];
-      if (!j.tutoriel && !d.conseilGerants && !Object.keys(j.e.gerants || {}).length && G.some((g) => j.e.stats.missions >= (g.missionsMin || 0)) && !this.modale.classList.contains('vu') && !j.e.scene) {
+      if (!j.tutoriel && !d.conseilGerants && !Object.keys(j.e.gerants || {}).length && G.some((g) => j.e.stats.missions >= j.missionsMinGerant(g)) && !this.modale.classList.contains('vu') && !j.e.scene) {
         d.conseilGerants = true; this.direGerard(this.T.gerard.premierGerant, 10);
       } }
     const vues = new Set();
@@ -1061,7 +1063,7 @@ export class Interface {
       if (GL.length && !j.tutoriel) {
         html += `<h4>${U.gerantsTitre}</h4><p class="petit">${esc(U.gerantsAide)}</p>`;
         for (const G of GL) {
-          const pris = j.aGerant(G.id), ok = e.stats.missions >= (G.missionsMin || 0), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
+          const pris = j.aGerant(G.id), ok = e.stats.missions >= j.missionsMinGerant(G), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
           const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
           html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : 'telephone', 'mini')}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal + ' · ' + esc(U.gerantPas) : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
             ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : '🔒'}</button>`}</div>`;
@@ -1254,20 +1256,41 @@ export class Interface {
     this.ouvrirFeuille({ icone: 'evenement', titre: this.U.evenement.titre, corps });
   }
 
-  ouvrirRegions() {
+  ouvrirRegions(choisie) {
     this.conseil('regions');
-    const G = this.D.regions; const U = this.U.regions; const maRegion = this.jeu.e.region || G.regionDepart;
+    const j = this.jeu, e = j.e, G = this.D.regions, U = this.U.regions, P = this.D.reglages.prestige;
     const corps = h('div');
-    corps.innerHTML = `<div class="carte-regions"></div><p class="texte info-region"></p>`;
-    const z = corps.querySelector('.carte-regions');
+    const reseau = e.reseau || [];
+    const nomR = (id) => (G.regions.find((x) => x.id === id) || {}).nom || id;
+    corps.innerHTML = `<div class="carte-regions"></div><div class="info-region"></div>
+      <h4>${U.reseau}</h4>
+      <p class="petit">${reseau.length ? reseau.map((a) => `★ ${esc(nomR(a.region))}${a.ville ? ' · ' + esc(a.ville) : ''}`).join('<br>') + `<br>★ <b>${esc(nomR(e.region))}${e.ville ? ' · ' + esc(e.ville) : ''}</b>` : esc(U.reseauVide)}</p>
+      ${reseau.length ? `<p class="petit"><b>${remplir(U.bonusActuel, { p: Math.round((j.bonusReseau('prix') - 1) * 100), r: Math.round((j.bonusReseau('rendement') - 1) * 100) })}</b></p>` : ''}
+      ${P ? `<p class="petit">${remplir(U.bonus, { p: Math.round(P.prixParAgence * 100), r: Math.round(P.rendementParAgence * 100), a: formatArgent(P.argentParAgence) })}</p>` : ''}`;
+    const z = corps.querySelector('.carte-regions'), info = corps.querySelector('.info-region');
+    let confirme = false;
+    const montrer = (r) => {
+      const et = j.etatRegion(r.id);
+      let bas = '';
+      if (et === 'ouverte') bas = `<p class="petit">★ ${r.id === e.region ? U.depart : U.ouverte}</p>`;
+      else if (et === 'possible' && confirme) bas = `<p class="petit">${esc(remplir(U.confirme, { region: r.nom, ville: r.villes[0] }))}</p><div class="confirmer"><button class="b-petit b-oui-region">${U.confirmer}</button><button class="b-gris b-non-region">${U.annuler}</button></div>`;
+      else if (et === 'possible') bas = `<button class="b-acheter b-ouvrir-region">${U.ouvrir}<small>${formatArgent(r.prix)} €</small></button>`;
+      else bas = `<p class="petit">🔒 ${et === 'avantRachat' ? U.avantRachat : remplir(U.pasAssez, { prix: formatArgent(r.prix) })}</p>`;
+      info.innerHTML = `<div class="rangee"><div class="large"><b>${esc(r.nom)}</b><br><small>${esc(r.clients || '')}${r.difficulte ? ' · ' + esc(remplir(U.difficulte, { d: r.difficulte.toLowerCase() })) : ''}</small></div></div>${bas}`;
+      const b1 = info.querySelector('.b-ouvrir-region'); if (b1) b1.onclick = () => { confirme = true; montrer(r); };
+      const b2 = info.querySelector('.b-non-region'); if (b2) b2.onclick = () => { confirme = false; montrer(r); };
+      const b3 = info.querySelector('.b-oui-region'); if (b3) b3.onclick = () => { const n = j.ouvrirRegion(r.id); if (n && this.options.demenager) this.options.demenager(n); };
+      for (const x of z.children) x.classList.toggle('choisie', x.dataset.r === r.id);
+    };
     for (const r of G.regions) {
-      const depart = r.id === maRegion;
-      const b = h('button', 'region' + (depart ? ' a-moi' : ''), `${depart ? '★' : '🔒'}<span>${esc(r.nom)}</span>`);
-      b.style.left = r.x + '%'; b.style.top = r.y + '%';
-      b.onclick = () => { corps.querySelector('.info-region').innerHTML = `<b>${esc(r.nom)}</b> · ${depart ? U.depart : `${U.verrou} · ${formatArgent(r.prix)} €`}<br><small>${esc(r.clients || '')}</small>`; };
+      const et = j.etatRegion(r.id);
+      const b = h('button', 'region' + (et === 'ouverte' ? ' a-moi' : et === 'possible' ? ' possible' : ''), `${et === 'ouverte' ? '★' : et === 'possible' ? '＋' : '🔒'}<span>${esc(r.nom)}</span>`);
+      b.dataset.r = r.id; b.style.left = r.x + '%'; b.style.top = r.y + '%';
+      b.onclick = () => { confirme = false; montrer(r); };
       z.appendChild(b);
     }
     this.ouvrirFeuille({ icone: 'carte', titre: U.titre, corps });
+    montrer(G.regions.find((r) => r.id === choisie) || G.regions.find((r) => j.etatRegion(r.id) === 'possible') || G.regions.find((r) => r.id === e.region) || G.regions[0]);
   }
 
   ouvrirReglages() {

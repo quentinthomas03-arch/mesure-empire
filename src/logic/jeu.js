@@ -55,7 +55,8 @@ export function nouvelEtat(D, options = {}) {
     encaissements: [],            // { t, montant } pour le revenu par minute
     stats: { devis: 0, devisGagnes: 0, missions: 0, chiffre: 0, depenses: 0, charges: 0, poses: 0, taches: 0, retards: 0, contestations: 0, soignes: 0, relus: 0 },
     derniereVisite: null,
-    numeroAffaire: 0
+    numeroAffaire: 0,
+    reseau: []                    // agences déjà ouvertes avant celle-ci : { region, ville, missions }
   };
 }
 
@@ -1026,9 +1027,37 @@ export class Jeu {
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
   }
+  // ---------- Prestige : réseau d'agences ----------
+  bonusReseau(type) {
+    const P = this.R.prestige, n = (this.e.reseau || []).length; if (!P || !n) return 1;
+    return 1 + n * (type === 'prix' ? P.prixParAgence : P.rendementParAgence);
+  }
+  etatRegion(id) {
+    const e = this.e, r = this.D.regions.regions.find((x) => x.id === id); if (!r) return 'inconnue';
+    if (id === e.region || (e.reseau || []).some((a) => a.region === id)) return 'ouverte';
+    if (!e.drapeaux.jaunes_absorbes) return 'avantRachat';
+    if (e.argent < r.prix) return 'pasAssez';
+    return 'possible';
+  }
+  // Renvoie l'état de la nouvelle partie (le jeu courant n'est pas modifié).
+  ouvrirRegion(id) {
+    if (this.etatRegion(id) !== 'possible') return null;
+    const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
+    const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
+    n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
+    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) } });
+    n.argent += n.reseau.length * P.argentParAgence;
+    n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
+    // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
+    const gardees = (P.scenesGardees || []).filter((id) => (e.scenesVues || []).includes(id));
+    n.scenesVues = [...gardees];
+    for (const s of D.scenes.scenes.filter((x) => gardees.includes(x.id))) for (const m of JSON.stringify(s).matchAll(/"drapeau":"([^"]+)"/g)) if (e.drapeaux[m[1]] != null) n.drapeaux[m[1]] = e.drapeaux[m[1]];
+    n.prochainAppel = 25;
+    return n;
+  }
   // ---------- Jalons par métier ----------
   niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
-  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; return Math.round(R.prixDevis(this.R, c, niveau) * k / 10) * 10; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; return Math.round(R.prixDevis(this.R, c, niveau) * k * this.bonusReseau('prix') / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
   niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
   prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }
@@ -1040,12 +1069,13 @@ export class Jeu {
   rendementAbsence() {
     const base = this.R.temps.rendementAbsence || 1, F = (this.R.gerants || {}).formation;
     const plus = F ? Object.keys(this.e.gerants || {}).reduce((s, id) => s + (this.niveauGerant(id) - 1) * F.rendementParNiveau, 0) : 0;
-    return Math.min(1, base + plus);
+    return Math.min(1, base + plus + (this.bonusReseau('rendement') - 1));
   }
   gerant(id) { return ((this.R.gerants || {}).liste || []).find((g) => g.id === id); }
   aGerant(id) { return !!(this.e.gerants || {})[id]; }
+  missionsMinGerant(G) { return (this.e.reseau || []).length ? Math.min(1, G.missionsMin || 0) : (G.missionsMin || 0); }
   embaucherGerant(id) {
-    const G = this.gerant(id); if (!G || this.aGerant(id) || this.tutoriel || this.e.stats.missions < (G.missionsMin || 0)) return false;
+    const G = this.gerant(id); if (!G || this.aGerant(id) || this.tutoriel || this.e.stats.missions < this.missionsMinGerant(G)) return false;
     (this.e.gerants || (this.e.gerants = {}))[id] = true; this.emettre('gerant', G); return true;
   }
   // Quand tu joues, un gérant attend « laisseSecondes » avant d'agir ; en ton absence, il agit tout de suite.

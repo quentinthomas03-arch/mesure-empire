@@ -742,5 +742,26 @@
     ],
     "vitesseParJalon": 0.06,
     "prixParJalon": 0.05
+  },
+  "prestige": {
+    "_note": "Prestige (inspiré des « investisseurs » d’AdVenture Capitalist) : une fois les Jaunes rachetés, tu ouvres une agence dans une autre région (prix de la région dans regions.json). La ville recommence, mais chaque agence du réseau donne pour toujours : prix des devis +prixParAgence, rendement jeu fermé +rendementParAgence, argent de départ +argentParAgence. Les jalons des métiers, le nom et les accréditations sont gardés ; les gérants sont disponibles dès la première mission. scenesGardees : scènes d’histoire déjà vues qui ne reviennent pas dans la nouvelle ville (avec les choix faits) ; les recrues et le rachat des Jaunes, eux, se rejouent.",
+    "prixParAgence": 0.15,
+    "rendementParAgence": 0.05,
+    "argentParAgence": 5000,
+    "scenesGardees": [
+      "guerre_des_prix",
+      "deuxieme_metier_rejets",
+      "deuxieme_metier_vlep",
+      "vlep_offerte",
+      "qui_monte",
+      "l_argent",
+      "dejeuner_verts",
+      "imprevu_menuiserie",
+      "imprevu_hopital",
+      "imprevu_fonderie",
+      "imprevu_chaufferie",
+      "imprevu_peinture",
+      "imprevu_incinerateur"
+    ]
   }
 }

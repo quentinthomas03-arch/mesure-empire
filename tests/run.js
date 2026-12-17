@@ -576,5 +576,31 @@ test('former un gérant améliore le rendement jeu fermé, jusqu’au niveau 3',
   vrai(!jeu.formerGerant('qualite'), 'pas embauchée');
 });
 
+console.log('Prestige');
+test('prestige : verrouillé avant le rachat des Jaunes, puis il faut le prix de la région', () => {
+  const jeu = finTuto(); const r = D.regions.regions.find((x) => x.id !== jeu.e.region);
+  egal(jeu.etatRegion(jeu.e.region), 'ouverte'); egal(jeu.etatRegion(r.id), 'avantRachat'); egal(jeu.ouvrirRegion(r.id), null);
+  jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = r.prix - 1; egal(jeu.etatRegion(r.id), 'pasAssez');
+  jeu.e.argent = r.prix; egal(jeu.etatRegion(r.id), 'possible');
+});
+test('prestige : nouvelle ville, on garde nom, métiers, jalons ; bonus pour toujours', () => {
+  const jeu = finTuto(); const r = D.regions.regions.find((x) => x.id !== jeu.e.region);
+  jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = r.prix + 99999; jeu.e.metiers = ['vlep', 'aeration']; jeu.e.parMetier = { vlep: 30 }; jeu.e.stats.missions = 120; jeu.e.scenesVues = ['l_argent', 'premiere_recrue', 'rachat_jaunes']; jeu.e.drapeaux.matelas = true;
+  const c = D.clients.clients.find((x) => x.metier === 'vlep'); const p0 = jeu.prixDevis(c, 'normal'), r0 = jeu.rendementAbsence();
+  const n = jeu.ouvrirRegion(r.id); vrai(n, 'ouverte');
+  egal(n.region, r.id); egal(n.ville, r.villes[0]); egal(n.nomEntreprise, 'Test'); egal(n.reseau.length, 1); egal(n.reseau[0].missions, 120);
+  egal(n.metiers.join(), 'vlep,aeration'); egal(n.parMetier.vlep, 30); egal(n.stats.missions, 0); vrai(!n.drapeaux.jaunes_absorbes, 'Jaunes à racheter');
+  egal(n.argent, D.reglages.depart.argent + D.reglages.prestige.argentParAgence);
+  const j2 = new Jeu(D, n); vrai(j2.prixDevis(c, 'normal') > p0, 'devis plus chers'); vrai(j2.rendementAbsence() > r0, 'rendement'); vrai(!j2.tutoriel, 'pas de tutoriel');
+  j2.e.stats.missions = 1; vrai(j2.embaucherGerant('comptable'), 'gérants dès la 1re mission');
+  egal(j2.etatRegion(jeu.e.region), 'ouverte', 'ancienne région dans le réseau');
+  egal(n.scenesVues.join(), 'l_argent', 'histoire gardée, recrues et rachat rejoués'); egal(n.drapeaux.matelas, true);
+});
+test('prestige : la sauvegarde garde le réseau', () => {
+  const jeu = finTuto(); const r = D.regions.regions.find((x) => x.id !== jeu.e.region);
+  jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = r.prix; const n = jeu.ouvrirRegion(r.id);
+  const s = deserialiser(serialiser(n), D); egal(s.reseau.length, 1); egal(s.region, r.id);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.23.0",
+      "points": [
+        "Ton empire grandit : une fois les Jaunes rachetés, ouvre une agence dans une autre région (bouton Régions).",
+        "Tu recommences la ville, mais ton réseau te suit pour toujours : devis +15 %, agence plus efficace jeu fermé, 5 000 € de plus au départ, à chaque agence.",
+        "Tu gardes ton nom, tes métiers et tes jalons ; les gérants sont disponibles dès la première mission."
+      ]
+    },
+    {
       "version": "0.22.0",
       "points": [
         "Jalons des métiers (en bas des Objectifs) : à 10, 25, 50, 100… missions d’un métier, ses missions vont plus vite et se vendent plus cher, pour toujours.",
