@@ -90,7 +90,8 @@
     "combo": "Combo découvert : « {nom} » ! {texte}",
     "etoileVille": "Étoile gagnée {a}{ville} : {texte} ! Tes devis valent un peu plus, partout, pour toujours.",
     "semaine": "Nouvelle semaine : « {nom} ». {texte} Objectif : {objectif}, prime {prime} €.",
-    "semaineFinie": "Objectif de la semaine atteint ! Ta prime t’attend dans Objectifs."
+    "semaineFinie": "Objectif de la semaine atteint ! Ta prime t’attend dans Objectifs.",
+    "fidelite": "{client} passe à {n} étoile{s} de fidélité : ce client te fait de plus en plus confiance. Ses devis valent {p} % de plus."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -730,6 +731,18 @@
       "fait": "Prime récupérée",
       "prime": "Prime {p} €{r}",
       "rep": " et +{r} ★"
+    },
+    "album": {
+      "titre": "Album des clients",
+      "compte": "{n} / {total} rencontrés",
+      "inconnu": "???",
+      "indice": "Pas encore client",
+      "missions": "{n} missions",
+      "prochaine": "prochaine ★ à {n}",
+      "max": "fidèle pour toujours",
+      "effet": "devis +{p} %",
+      "aide": "Plus tu sers un client, plus il te fait confiance : devis plus chers et signature plus facile.",
+      "reste": "+ {n} clients à rencontrer"
     }
   },
   "auditeurs": [

@@ -980,5 +980,25 @@
         "reputation": 0.2
       }
     ]
+  },
+  "fidelite": {
+    "_note": "Album des clients (inspiré de Kairosoft) : chaque client servi gagne des étoiles de fidélité selon le nombre de missions payées. Chaque palier : devis plus chers pour ce client (prix) et signature plus facile (chance, en points). Gardé après un prestige.",
+    "paliers": [
+      {
+        "n": 2,
+        "prix": 0.05,
+        "chance": 0.03
+      },
+      {
+        "n": 5,
+        "prix": 0.1,
+        "chance": 0.06
+      },
+      {
+        "n": 10,
+        "prix": 0.15,
+        "chance": 0.1
+      }
+    ]
   }
 }

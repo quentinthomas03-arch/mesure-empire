@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.30.0",
+      "points": [
+        "Album des clients (dans Stats) : chaque client gagne des étoiles de fidélité à 2, 5 et 10 missions payées.",
+        "Un client fidèle paie ses devis plus cher (jusqu’à +15 %) et signe plus facilement. Ses étoiles s’affichent quand il appelle."
+      ]
+    },
+    {
       "version": "0.29.0",
       "points": [
         "Un événement chaque semaine (change le lundi) : grand appel d’offres, salon de la prévention, canicule, campagne de l’inspection du travail, semaine de la qualité, portes ouvertes.",

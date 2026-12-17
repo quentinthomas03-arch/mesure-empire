@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.30.0 — album des clients
+
+- reglages.fidelite : paliers 2 / 5 / 10 missions (prix +5/10/15 %, signature +3/6/10 points). e.parClient compté à l'encaissement, gardé au prestige.
+- Album dans Stats, étoiles dans l'appel et la fiche affaire, annonce de Gérard.
+
 ## 0.29.0 — événement de la semaine
 
 - reglages.semaines : 6 événements tournants (semaine du calendrier). Effet via regle() (mêmes clés que les régions), objectif compté depuis le début de la semaine, prime + réputation.

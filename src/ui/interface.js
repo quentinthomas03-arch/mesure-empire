@@ -125,6 +125,7 @@ export class Interface {
     j.on('etoileVille', (x) => { this.direGerard(remplir(this.T.gerard.etoileVille, { ville: j.e.ville || '', a: 'à ', texte: x.texte.charAt(0).toLowerCase() + x.texte.slice(1) }), 8); this.confettis(this.rail || document.body); });
     j.on('semaine', (ev) => setTimeout(() => this.direGerard(remplir(this.T.gerard.semaine, { nom: ev.nom, texte: ev.texte, objectif: ev.objectifTexte.toLowerCase(), prime: formatArgent(ev.prime) }), 10), 4000));
     j.on('semaineFinie', () => { this.direGerard(this.T.gerard.semaineFinie, 7); this.confettis(this.rail || document.body); });
+    j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7); });
     j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
@@ -827,7 +828,7 @@ export class Interface {
       if (a.etape === 'aEncaisser' || a.etape === 'rapport' || a.etape === 'labo') { this.feuilleMaj = null; }
     };
     maj();
-    this.ouvrirFeuille({ icone: 'client', titre: c.nom, sousTitre: `${esc(c.contact)} · ${formatArgent(a.prix)} €`, corps, pied, maj, garderInterieur: interieur });
+    this.ouvrirFeuille({ icone: 'client', titre: c.nom, sousTitre: `${esc(c.contact)} · ${formatArgent(a.prix)} €${this.jeu.etoilesClient(c.id) ? ' · <span class="fid">' + this.etoilesTexte(c.id) + '</span>' : ''}`, corps, pied, maj, garderInterieur: interieur });
   }
 
   // ---------- Devis ----------
@@ -857,7 +858,7 @@ export class Interface {
     };
     maj();
     const pied = this.boutonJaune(this.T.boutons.envoyerDevis, () => { this.jeu.envoyerDevis(a.id, choix); this.fermerFeuille(); this.majBulles(); });
-    this.ouvrirFeuille({ icone: 'telephone', titre: c.nom, sousTitre: esc(c.contact), corps, pied });
+    this.ouvrirFeuille({ icone: 'telephone', titre: c.nom, sousTitre: esc(c.contact) + (this.jeu.etoilesClient(c.id) ? ' · <span class="fid">' + this.etoilesTexte(c.id) + '</span>' : ''), corps, pied });
   }
 
   etiquetteContrat(a) {
@@ -1259,6 +1260,21 @@ export class Interface {
     this.ouvrirFeuille({ icone: 'missions', titre: this.U.missions.titre, corps: enveloppe, maj });
   }
 
+  etoilesTexte(id) { const L = (this.D.reglages.fidelite || {}).paliers || [], k = this.jeu.etoilesClient(id); return L.length ? '★'.repeat(k) + '<i>' + '★'.repeat(L.length - k) + '</i>' : ''; }
+  vueAlbum() {
+    const j = this.jeu, U = this.U.album, P = j.e.parClient || {}, L = (this.D.reglages.fidelite || {}).paliers || []; if (!L.length) return '';
+    const cs = this.D.clients.clients, vus = cs.filter((c) => P[c.id]);
+    const tri = [...vus].sort((a, b) => P[b.id] - P[a.id]).concat(cs.filter((c) => !P[c.id]));
+    let html = `<h4>${U.titre} <small>${remplir(U.compte, { n: vus.length, total: cs.length })}</small></h4><p class="petit">${esc(U.aide)}</p><div class="liste album">`;
+    for (const c of tri) {
+      if (!P[c.id]) continue;
+      const k = j.etoilesClient(c.id), pal = j.palierClient(c.id), suiv = L[k];
+      const info = [remplir(U.missions, { n: P[c.id] }), pal ? remplir(U.effet, { p: Math.round(pal.prix * 100) }) : '', suiv ? remplir(U.prochaine, { n: suiv.n }) : U.max].filter(Boolean).join(' · ');
+      html += `<div class="rangee album-client">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><br><small>${info}</small></div><span class="album-etoiles">${'★'.repeat(k)}<i>${'★'.repeat(L.length - k)}</i></span></div>`;
+    }
+    const reste = cs.length - vus.length;
+    return html + (reste ? `<div class="rangee verrou combo-inconnu"><b>${U.inconnu}</b><small>${remplir(U.reste, { n: reste })}</small></div>` : '') + '</div>';
+  }
   vueCombos() {
     const L = (this.D.reglages.combos || {}).liste || [], C = this.jeu.e.combos || {}, U = this.U.combos; if (!L.length) return '';
     const effet = (k) => [k.duree ? remplir(U.effetDuree, { p: Math.round((1 - k.duree) * 100) }) : '', k.prime ? remplir(U.effetPrime, { p: Math.round(k.prime * 100) }) : ''].filter(Boolean).join(' · ');
@@ -1277,7 +1293,7 @@ export class Interface {
       <div><small>${U.missions}</small><b>${s.missions}</b></div>
       <div><small>${U.devis}</small><b>${s.devisGagnes} / ${s.devis}</b></div>
       <div><small>${U.reputation}</small><b>${this.jeu.e.reputation.toFixed(2).replace('.', ',')} ★</b></div>
-      <div><small>${this.U.agence.pompes}</small><b>${this.jeu.e.pompes}</b></div></div>` + this.vueCombos();
+      <div><small>${this.U.agence.pompes}</small><b>${this.jeu.e.pompes}</b></div></div>` + this.vueAlbum() + this.vueCombos();
     this.ouvrirFeuille({ icone: 'stats', titre: U.titre, corps });
   }
 

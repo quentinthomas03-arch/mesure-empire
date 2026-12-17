@@ -288,7 +288,7 @@ export class Jeu {
     const a = this.affaire(id); if (!a || a.etape !== 'appel') return false;
     const c = this.client(a.client);
     a.niveau = niveau; a.prix = this.prixDevis(c, niveau);
-    a.chance = Math.max(0.05, Math.min(0.97, R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte) + (this.tutoriel ? 0 : this.regle('chance', 0))));
+    a.chance = Math.max(0.05, Math.min(0.97, R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte) + (this.tutoriel ? 0 : this.regle('chance', 0) + ((this.palierClient(c.id) || {}).chance || 0))));
     a.etape = 'reponse'; a.duree = this.R.devis.reponseClientSecondes; a.fin = this.e.t + a.duree;
     this.e.stats.devis++;
     this.emettre('devisEnvoye', a);
@@ -450,6 +450,7 @@ export class Jeu {
     this.e.encaissements.push({ t: this.e.t, montant: a.prix });
     if (this.e.encaissements.length > 200) this.e.encaissements.shift();
     if (!this.e.clientsFideles.some((c) => c.client === a.client)) this.e.clientsFideles.push({ client: a.client, prix: a.prix });
+    this.compterClient(a.client);
     if (a.contrat) this.missionContratFaite(a);
     const premier = this.tutoriel;
     if (premier) { this.e.drapeaux.tutorielFini = true; this.planifierAppel(9); }
@@ -1058,6 +1059,14 @@ export class Jeu {
     this.e.semaine.recupere = true; this.e.argent += s.prime; if (s.reputation) this.e.reputation = Math.min(5, Math.round((this.e.reputation + s.reputation) * 100) / 100);
     this.emettre('argent', { delta: s.prime, motif: s.nom }); return s.prime;
   }
+  // ---------- Album des clients (reglages.fidelite) ----------
+  compterClient(id) {
+    const P = this.e.parClient || (this.e.parClient = {}), avant = this.etoilesClient(id);
+    P[id] = (P[id] || 0) + 1; const apres = this.etoilesClient(id);
+    if (apres > avant && !this.tutoriel) this.emettre('fidelite', { client: id, etoiles: apres, palier: this.palierClient(id) });
+  }
+  etoilesClient(id) { const L = (this.R.fidelite || {}).paliers || [], n = (this.e.parClient || {})[id] || 0; return L.filter((p) => n >= p.n).length; }
+  palierClient(id) { const L = (this.R.fidelite || {}).paliers || [], k = this.etoilesClient(id); return k ? L[k - 1] : null; }
   // ---------- Étoiles de la ville (reglages.etoilesVille) ----------
   etoilesVille() {
     const L = (this.R.etoilesVille || {}).liste || [], e = this.e;
@@ -1154,7 +1163,7 @@ export class Jeu {
     const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
-    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) } });
+    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) } });
     n.argent += n.reseau.length * P.argentParAgence;
     n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
@@ -1166,7 +1175,7 @@ export class Jeu {
   }
   // ---------- Jalons par métier ----------
   niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
-  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; return Math.round(R.prixDevis(this.R, c, niveau) * k * this.bonusReseau('prix') * this.regle('prix', 1) * pm * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * this.regle('prix', 1) * pm * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
   niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
   prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }
