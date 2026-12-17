@@ -686,7 +686,7 @@
         "laisseSecondes": 20,
         "texte": "Décroche et envoie un devis au prix normal.",
         "drole": "Elle connaît tous les clients par leur prénom. Et leur chien.",
-        "missionsMin": 3,
+        "missionsMin": 1,
         "elle": true
       },
       {
@@ -697,7 +697,7 @@
         "laisseSecondes": 15,
         "texte": "Lance les missions signées dès qu’un technicien est libre.",
         "drole": "Son agenda a des couleurs. Beaucoup de couleurs.",
-        "missionsMin": 3,
+        "missionsMin": 2,
         "elle": false
       },
       {
@@ -719,7 +719,7 @@
         "laisseSecondes": 10,
         "texte": "Encaisse les paiements et ramasse la caisse de l’agence.",
         "drole": "Il range les factures par couleur de stylo.",
-        "missionsMin": 15,
+        "missionsMin": 8,
         "elle": false
       }
     ],

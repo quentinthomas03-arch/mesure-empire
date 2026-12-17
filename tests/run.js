@@ -652,5 +652,10 @@ test('point du jour : région ouvrable et formation abordable remontent', () => 
   const ids = jeu.prioritesDuJour().map((p) => p.id); vrai(ids.includes('region') || ids.includes('formation'), ids.join());
 });
 
+test('pastille /min : 10 min de jeu et 5 000 € encaissés donnent ~500 €/min, pas 83', () => {
+  const jeu = finTuto(); jeu.e.t = 5000; jeu.debutSession = 4400; jeu.e.encaissements = [{ t: 4500, montant: 2500 }, { t: 4900, montant: 2500 }];
+  const r = jeu.revenuParMinute() - Math.round(jeu.revenuPassifParMinute()); vrai(r >= 495 && r <= 505, 'r=' + r);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

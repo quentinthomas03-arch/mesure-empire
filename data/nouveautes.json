@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.27.2",
+      "points": [
+        "Corrigé : le revenu par minute en haut de l’écran était sous-estimé au début de chaque partie (il restait rouge alors que tu gagnais de l’argent).",
+        "Les gérants arrivent plus tôt : la secrétaire dès la première mission, le chef de projet à 2, la qualité à 3, le comptable à 8. Moins de clics dès le début."
+      ]
+    },
+    {
       "version": "0.27.1",
       "points": [
         "Corrigé : après une mise à jour, la fenêtre des nouveautés cachait le bilan de ton absence et l’argent du coffre restait bloqué. Maintenant : le bilan d’abord, puis les nouveautés, puis le point de Gérard."

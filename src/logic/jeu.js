@@ -64,6 +64,7 @@ export class Jeu {
   constructor(D, etat = null) {
     this.D = D; this.R = D.reglages;
     this.e = etat || nouvelEtat(D);
+    this.debutSession = this.e.t; // pour la moyenne du revenu par minute
     this.ecouteurs = new Map();
     this.absence = false;
   }
@@ -1298,10 +1299,12 @@ export class Jeu {
   }
 
   // Revenu moyen par minute : prestations de l'agence + paiements de la dernière heure.
+  // Moyenne des encaissements sur la dernière heure… ou depuis l'ouverture du jeu si c'est plus court (10 min au moins),
+  // sinon le chiffre est sous-estimé et la pastille reste rouge alors que tu gagnes de l'argent.
   revenuParMinute() {
-    const t0 = this.e.t - 3600;
+    const fenetre = Math.min(3600, Math.max(600, this.e.t - (this.debutSession ?? 0))), t0 = this.e.t - fenetre;
     const s = this.e.encaissements.filter((x) => x.t >= t0).reduce((m, x) => m + x.montant, 0);
-    return Math.round(this.revenuPassifParMinute() + s / 60);
+    return Math.round(this.revenuPassifParMinute() + s / (fenetre / 60));
   }
 
   // ---------- Absence ----------

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.27.2 — revenu par minute juste, gérants plus tôt
+
+- revenuParMinute() : moyenne sur la dernière heure ou depuis l'ouverture du jeu (10 min au moins) ; avant, divisée par 60 min même après 10 min de jeu.
+- gerants.missionsMin : 1 / 2 / 3 / 8 (au lieu de 3 / 3 / 3 / 15).
+
 ## 0.27.1 — coffre bloqué après une mise à jour
 
 - montrerNouveautes() attend que la fenêtre ouverte (bilan d'absence) soit fermée ; enchaînement bilan → Récolter → nouveautés → point de Gérard.
