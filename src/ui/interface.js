@@ -1,6 +1,7 @@
 // Interface : pastilles du haut, colonne de droite, gros bouton, bulles 3D, feuilles du bas, fenêtres.
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission } from '../logic/regles.js';
+import { exporterCode, importerCode } from '../logic/sauvegarde.js';
 
 // Met à jour un bloc sans recréer ce qui n'a pas changé : un bouton touché pendant que les chiffres
 // bougent reste le même élément, donc le toucher n'est jamais perdu.
@@ -1405,6 +1406,9 @@ export class Interface {
       <h4>${U.difficulte}</h4><div class="segment s-diff">${Object.entries(R.difficulte).map(([k, d]) => `<button data-v="${k}" class="${e.difficulte === k ? 'choisi' : ''}">${esc(d.nom)}</button>`).join('')}</div>
       <p class="petit">${esc(R.difficulte[e.difficulte].texte)}</p>
       <h4>${U.qualite}</h4><div class="segment s-qual">${Object.entries(U.qualites).map(([k, n]) => `<button data-v="${k}" class="${this.options.qualite === k ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div>
+      <h4>${U.sauvegardeTitre}</h4><p class="petit">${esc(U.sauvegardeAide)}</p>
+      <button class="b-ligne b-export">💾 ${U.exporter}</button>
+      <button class="b-ligne b-import">📥 ${U.importer}</button><div class="zone-import"></div>
       <button class="b-ligne b-conseils">💡 ${U.revoirConseils}</button>
       <button class="b-ligne b-bug">🐞 ${U.bug}</button>
       <button class="b-ligne b-reco">↺ ${U.recommencer}</button>
@@ -1415,6 +1419,20 @@ export class Interface {
       const rapport = JSON.stringify({ version: this.version, appareil: navigator.userAgent, ecran: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, qualite: this.options.qualite, fps: this.moteur.fps, sauvegarde: e }, null, 1);
       try { await navigator.clipboard.writeText(rapport); this.montrerToast(U.bugCopie); }
       catch { const t = h('textarea', 'copie'); t.value = rapport; corps.appendChild(t); t.select(); }
+    };
+    corps.querySelector('.b-export').onclick = async () => {
+      const code = exporterCode(e);
+      try { await navigator.clipboard.writeText(code); this.montrerToast(U.exporte); }
+      catch { const z = corps.querySelector('.zone-import'); z.innerHTML = ''; const t = h('textarea', 'copie'); t.value = code; t.readOnly = true; z.appendChild(t); t.select(); }
+    };
+    corps.querySelector('.b-import').onclick = () => {
+      const z = corps.querySelector('.zone-import');
+      z.innerHTML = `<p class="petit">${esc(U.importerAide)}</p><textarea class="copie" placeholder="ME1.…"></textarea><button class="b-petit b-import-ok">${U.importerOk}</button>`;
+      z.querySelector('.b-import-ok').onclick = () => {
+        const etat = importerCode(z.querySelector('textarea').value, this.D);
+        if (!etat) { this.montrerToast(U.importerFaux); return; }
+        if (confirm(U.importerConfirme)) this.options.demenager(etat);
+      };
     };
     corps.querySelector('.b-conseils').onclick = () => { e.drapeaux.conseils = {}; this.montrerToast(U.conseilsRemis); };
     corps.querySelector('.b-reco').onclick = () => { if (confirm(U.recommencerConfirme)) this.options.recommencer(); };

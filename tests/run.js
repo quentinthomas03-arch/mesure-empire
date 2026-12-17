@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { FICHIERS } from '../src/data.js';
 import { Jeu, nouvelEtat, VERSION_SAUVEGARDE } from '../src/logic/jeu.js';
 import * as R from '../src/logic/regles.js';
-import { serialiser, deserialiser, MIGRATIONS } from '../src/logic/sauvegarde.js';
+import { serialiser, deserialiser, MIGRATIONS, exporterCode, importerCode } from '../src/logic/sauvegarde.js';
 globalThis.__moisReel = 10; // les tests ne dépendent pas du vrai mois (sapin de Noël)
 
 const D = {};
@@ -737,6 +737,15 @@ test('fin : treize régions ouvertes et Jaunes rachetés dans la dernière → s
   for (const r of D.regions.regions) { if (j.etatRegion(r.id) === 'ouverte') continue; j.e.drapeaux.jaunes_absorbes = true; j.e.argent = 1e9; j = new Jeu(D, j.ouvrirRegion(r.id)); j.e.drapeaux.tutorielFini = true; }
   vrai(j.empireComplet()); j.majEtoilesVille(); vrai(!j.e.drapeaux.empire_complet, 'pas avant le rachat');
   j.e.drapeaux.jaunes_absorbes = true; j.majEtoilesVille(); vrai(j.e.drapeaux.empire_complet); vrai(D.scenes.scenes.some((s) => s.id === 'empire_complet'));
+});
+
+console.log('Code de partie');
+test('code de partie : aller-retour fidèle (accents compris), dernière visite remise à maintenant, codes faux refusés', () => {
+  const jeu = finTuto(); jeu.e.nomEntreprise = 'Les Bleus d’Épinal'; jeu.e.argent = 123456; jeu.e.derniereVisite = 1;
+  const code = exporterCode(jeu.e); vrai(code.startsWith('ME1.'));
+  const e2 = importerCode(' ' + code + '\n', D, 999); vrai(!!e2); egal(e2.nomEntreprise, 'Les Bleus d’Épinal'); egal(e2.argent, 123456); egal(e2.derniereVisite, 999);
+  egal(importerCode('bonjour', D), null); egal(importerCode('ME1.abc', D), null); egal(importerCode('ME1.' + btoa('{"a":1}'), D), null);
+  egal(importerCode(code.slice(0, -10), D), null, 'tronqué');
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

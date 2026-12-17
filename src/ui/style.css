@@ -473,3 +473,5 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 .et-reseau { color: #f5b400; letter-spacing: 1px; }
 .et-reseau i { font-style: normal; color: #d9d2bb; }
 .empire-complet { background: linear-gradient(135deg, #2f7df6, #5b5bd6); color: #fff; font-weight: 900; border-radius: 14px; padding: 8px 12px; text-align: center; }
+.zone-import textarea { width: 100%; min-height: 70px; margin: 6px 0; font-size: 12px; }
+.zone-import .b-import-ok { width: 100%; }

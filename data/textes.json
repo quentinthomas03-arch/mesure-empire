@@ -422,7 +422,16 @@
       "recommencer": "Recommencer la partie",
       "recommencerConfirme": "Toute la partie sera effacée. Recommencer ?",
       "revoirConseils": "Revoir les conseils de Gérard",
-      "conseilsRemis": "Gérard redonnera ses conseils à la prochaine ouverture de chaque écran."
+      "conseilsRemis": "Gérard redonnera ses conseils à la prochaine ouverture de chaque écran.",
+      "sauvegardeTitre": "Ta partie",
+      "sauvegardeAide": "Sur iPhone, ajoute le jeu à l’écran d’accueil : sinon Safari peut effacer ta partie après quelques jours sans y jouer. Garde aussi un code de ta partie, dans Notes par exemple.",
+      "exporter": "Copier le code de ma partie",
+      "exporte": "Code copié : colle-le dans Notes pour le garder.",
+      "importer": "Charger une partie depuis un code",
+      "importerAide": "Colle ici le code (il commence par ME1.) :",
+      "importerOk": "Charger cette partie",
+      "importerConfirme": "Remplacer la partie actuelle par celle du code ? La partie actuelle sera perdue.",
+      "importerFaux": "Ce code n’est pas valide. Vérifie qu’il est complet."
     },
     "absence": {
       "parti": "Tu es parti",

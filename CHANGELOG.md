@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.34.0 — protéger sa partie
+
+- sauvegarde.js : exporterCode / importerCode (« ME1. » + JSON base64 UTF-8, validation, dernière visite remise à maintenant).
+- Réglages : copier le code, charger depuis un code (confirmation), conseil écran d'accueil. main.js : navigator.storage.persist().
+
 ## 0.33.0 — l'empire est complet
 
 - drapeau empire_complet (toutes les régions ouvertes + jaunes_absorbes), scène empire_complet (scenes.json) avec écran de fin.

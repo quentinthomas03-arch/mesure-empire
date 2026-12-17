@@ -50,3 +50,24 @@ export function enregistrer(etat, stockage = globalThis.localStorage) {
   try { stockage.setItem(CLE, serialiser(etat)); return true; } catch { return false; }
 }
 export function effacer(stockage = globalThis.localStorage) { stockage.removeItem(CLE); }
+
+// Code de partie (copier-coller) : protège la partie si le navigateur efface ses données.
+// « ME1. » + JSON en base64 (UTF-8). À l'import, la dernière visite est remise à maintenant :
+// un vieux code ne donne pas de gains d'absence.
+const PREFIXE = 'ME1.';
+export function exporterCode(etat) {
+  const octets = new TextEncoder().encode(JSON.stringify(etat));
+  let bin = ''; for (let i = 0; i < octets.length; i += 0x8000) bin += String.fromCharCode(...octets.subarray(i, i + 0x8000));
+  return PREFIXE + btoa(bin);
+}
+export function importerCode(code, D, maintenant = Date.now()) {
+  try {
+    const t = String(code || '').replace(/\s+/g, '');
+    if (!t.startsWith(PREFIXE)) return null;
+    const bin = atob(t.slice(PREFIXE.length)), octets = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const brut = JSON.parse(new TextDecoder().decode(octets));
+    if (!brut || typeof brut !== 'object' || !Array.isArray(brut.equipe) || !brut.stats) return null;
+    const etat = migrer(brut, D); if (!etat) return null;
+    etat.derniereVisite = maintenant; return etat;
+  } catch { return null; }
+}

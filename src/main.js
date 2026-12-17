@@ -143,6 +143,8 @@ async function demarrer() {
   else if (absence > 60) revenir(absence);
   else intro();
   // Après une mise à jour : les nouveautés, une seule fois (pas pour une toute nouvelle partie).
+  // Demande au navigateur de ne pas effacer la partie quand il manque de place (sans effet si refusé).
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { /* rien */ }
   const vue = localStorage.getItem('me-version-vue');
   if (vue && vue !== version && jeu.e.drapeaux.departChoisi) ui.montrerNouveautes(version);
   localStorage.setItem('me-version-vue', version);

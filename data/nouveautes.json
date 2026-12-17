@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.34.0",
+      "points": [
+        "Réglages › Ta partie : copie le code de ta partie (garde-le dans Notes) et recharge-la si besoin, même sur un autre téléphone.",
+        "Conseil : ajoute le jeu à l’écran d’accueil de l’iPhone, sinon Safari peut effacer ta partie après quelques jours sans y jouer."
+      ]
+    },
+    {
       "version": "0.33.0",
       "points": [
         "Une vraie fin : quand les treize régions sont ouvertes et les Jaunes rachetés dans la dernière, Gérard a une surprise pour toi.",
