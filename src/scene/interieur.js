@@ -194,7 +194,8 @@ export class Interieur {
       const p = this.personne(t.modele, T.x, T.z, T.rot, T.anim, 0, t.prenom, null);
       if (p) p.tech = t;
       const n = Math.min(a.poses || 0, (def.postes || []).length);
-      for (let i = 0; i < n; i++) this.groupeGens.add(pompe(def.postes[i][0], this.solY, def.postes[i][1], this.geos));
+      const metier = (j.client(a.client) || {}).metier;
+      for (let i = 0; i < n; i++) this.groupeGens.add(instrument(metier, def.postes[i][0], this.solY, def.postes[i][1], this.geos));
       this.affaire = a; this.posesVues = n;
     } else { this.affaire = null; this.posesVues = 0; }
   }
@@ -239,6 +240,33 @@ export class Interieur {
   tete(p) { const v = new THREE.Vector3(); p.objet.getWorldPosition(v); v.y += 1.9; return v; }
 }
 
+// L'appareil posé dépend du métier : pompe (VLEP), sonde de cheminée (rejets), sonomètre (bruit), dosimètre (radon), cône anémomètre (aération).
+export function instrument(metier, x, y, z, geos) {
+  if (metier === 'vlep' || !metier) return pompe(x, y, z, geos);
+  const g = new THREE.Group(), mat = (c, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  const geo = (G) => { geos.push(G); return G; };
+  const ajout = (G, m, px, py, pz) => { const o = new THREE.Mesh(geo(G), m); o.position.set(px, py, pz); o.castShadow = true; g.add(o); return o; };
+  const trepied = (h) => { const pied = geo(new THREE.CylinderGeometry(0.03, 0.03, h, 6)); for (const [dx, dz] of [[0.25, 0], [-0.13, 0.22], [-0.13, -0.22]]) { const p = new THREE.Mesh(pied, mat('#59606b', 0.6)); p.position.set(dx * 0.5, h / 2 - 0.02, dz * 0.5); p.rotation.set(dz * 0.4, 0, -dx * 0.4); g.add(p); } };
+  if (metier === 'bruit') {
+    trepied(1.3);
+    ajout(new RoundedBoxGeometry(0.12, 0.34, 0.08, 2, 0.03), mat('#2b2f36', 0.4), 0, 1.45, 0);
+    ajout(new THREE.CylinderGeometry(0.02, 0.025, 0.16, 8), mat('#9aa3ad', 0.3), 0, 1.7, 0);
+    ajout(new THREE.SphereGeometry(0.06, 12, 10), mat('#f2c94c', 0.9), 0, 1.8, 0); // bonnette
+  } else if (metier === 'radon') {
+    ajout(new RoundedBoxGeometry(0.3, 0.18, 0.3, 2, 0.04), mat('#eef1f5', 0.5), 0, 0.09, 0);
+    ajout(new THREE.CylinderGeometry(0.09, 0.09, 0.05, 16), mat('#2F7DF6', 0.4), 0, 0.2, 0);
+    ajout(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 6), mat('#e0463c', 0.4), 0.11, 0.29, 0.11); // antenne de la balise
+  } else if (metier === 'aeration') {
+    trepied(1.1);
+    const cone = ajout(new THREE.CylinderGeometry(0.06, 0.26, 0.36, 16, 1, true), mat('#f4f6f8', 0.5), 0, 1.35, 0); cone.material.side = THREE.DoubleSide;
+    ajout(new RoundedBoxGeometry(0.16, 0.1, 0.08, 2, 0.02), mat('#2F7DF6', 0.4), 0, 1.6, 0);
+  } else { // rejets : sonde inox sur pied et boîtier
+    ajout(new RoundedBoxGeometry(0.4, 0.3, 0.26, 2, 0.05), mat('#e8833a', 0.5), 0, 0.15, 0);
+    const sonde = ajout(new THREE.CylinderGeometry(0.025, 0.025, 1.4, 8), mat('#c9ced6', 0.25), 0, 1.0, 0); sonde.rotation.z = 0.35;
+    ajout(new THREE.TorusGeometry(0.05, 0.015, 6, 14), mat('#2b2f36', 0.5), -0.2, 0.32, 0);
+  }
+  g.position.set(x, y, z); return g;
+}
 function pompe(x, y, z, geos) {
   const g = new THREE.Group();
   const corps = new RoundedBoxGeometry(0.34, 0.42, 0.22, 2, 0.06); geos.push(corps);

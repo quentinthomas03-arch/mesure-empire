@@ -748,5 +748,34 @@ test('code de partie : aller-retour fidèle (accents compris), dernière visite 
   egal(importerCode(code.slice(0, -10), D), null, 'tronqué');
 });
 
+console.log('Coffre et prix des régions');
+test('coffre : l’absence ne rapporte pas plus que sa capacité ; agrandir coûte et augmente ; gardé au prestige', () => {
+  const jeu = finTuto(); sansScenes(jeu); const cap = jeu.capaciteCoffre(); vrai(cap > 0);
+  jeu.e.coffre = 0; jeu.absence = true; jeu.e.coffre = cap * 3; jeu.absence = false;
+  const r = jeu.simulerAbsence(60); vrai(jeu.e.coffre <= cap, 'plafonné'); vrai(r.perdu > 0, 'perdu signalé');
+  jeu.e.argent = 1e7; const p = jeu.prochainCoffre(); vrai(jeu.agrandirCoffre()); egal(jeu.capaciteCoffre(), p.capacite);
+  jeu.e.drapeaux.jaunes_absorbes = true; const reg = D.regions.regions.find((x) => jeu.etatRegion(x.id) === 'possible'); const j2 = new Jeu(D, jeu.ouvrirRegion(reg.id)); egal(j2.capaciteCoffre(), p.capacite);
+});
+test('prix des régions : grandit avec le réseau', () => {
+  const jeu = finTuto(); const r = D.regions.regions.find((x) => x.prix > 0); const p0 = jeu.prixRegion(r);
+  jeu.e.reseau = [{ region: 'a' }, { region: 'b' }]; vrai(jeu.prixRegion(r) > p0 * 2);
+});
+
+console.log('Offensives des rivaux');
+test('offensive : se déclenche en jeu ouvert, gagnée avec assez de missions (prime + points), perdue sinon ; chrono figé hors ligne', () => {
+  const F = D.reglages.offensives;
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.parts.jaunes = 40; jeu.e.offensiveDans = 1; jeu.hasard = () => 0;
+  let ev = []; jeu.on('offensive', (x) => ev.push(x.fin));
+  jeu.majOffensive(2); const O = jeu.offensive(); vrai(!!O, 'démarrée'); egal(O.camp, 'jaunes'); egal(ev[0], null);
+  jeu.absence = true; jeu.tick(5); jeu.absence = false; egal(jeu.offensive().reste, O.duree, 'figé hors ligne');
+  const a0 = jeu.e.argent, b0 = jeu.e.parts.bleus; jeu.e.stats.missions += O.missions; jeu.majOffensive(1);
+  egal(jeu.offensive(), null); egal(ev[1], 'gagnee'); vrai(jeu.e.argent >= a0 + O.prime, 'prime'); vrai(jeu.e.parts.bleus > b0, 'points');
+  const j2 = finTuto(); sansScenes(j2); j2.e.parts.jaunes = 40; j2.e.parts.bleus = 20; j2.e.offensiveDans = 1; j2.hasard = () => 0; j2.majOffensive(2);
+  const b1 = j2.e.parts.bleus; j2.majOffensive(F.liste[0].duree + 1); egal(j2.offensive(), null); vrai(j2.e.parts.bleus < b1, 'perdue');
+});
+test('un camp racheté ne reprend plus de parts', () => {
+  const jeu = finTuto(); jeu.e.drapeaux.jaunes_absorbes = true; const j0 = jeu.e.parts.jaunes; egal(jeu.deplacerParts('jaunes', { bleus: 1 }, 5), 0); egal(jeu.e.parts.jaunes, j0);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

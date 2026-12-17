@@ -600,6 +600,39 @@
       "interactif": true,
       "enseigne": "LYCÉE DES MÉTIERS",
       "quartier": "ouest"
+    },
+    {
+      "id": "atelier_weiss",
+      "modele": "industrial/building-a",
+      "x": -3,
+      "z": -77,
+      "rot": 0,
+      "echelle": 6.5,
+      "interactif": true,
+      "enseigne": "DÉCOUPE WEISS",
+      "quartier": "nord"
+    },
+    {
+      "id": "labo_arnaud",
+      "modele": "industrial/building-j",
+      "x": 15.5,
+      "z": -52,
+      "rot": -90,
+      "echelle": 8,
+      "interactif": true,
+      "enseigne": "LABORATOIRES ARNAUD",
+      "quartier": "nord"
+    },
+    {
+      "id": "ecole",
+      "modele": "commercial/building-i",
+      "x": -58,
+      "z": -20,
+      "rot": 0,
+      "echelle": 8,
+      "interactif": true,
+      "enseigne": "ÉCOLE DE LA TILLERAIE",
+      "quartier": "ouest"
     }
   ],
   "parcelles": [],

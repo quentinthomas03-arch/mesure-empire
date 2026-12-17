@@ -59,7 +59,7 @@ export class Interface {
     // Jauge des parts de marché de la ville (fiche : une jauge aux couleurs des quatre camps).
     this.jauge = h('button', 'jauge-parts');
     this.jauge.innerHTML = `<span class="j-zone">${esc(this.U.parts.court)}</span><span class="j-barre"></span><span class="j-part"></span>`;
-    this.jauge.onclick = () => this.ouvrirParts();
+    this.jauge.onclick = () => (this.jeu.offensive() ? this.ouvrirOffensive() : this.ouvrirParts());
     this.haut.querySelector('[data-charges]').onclick = () => this.ouvrirCharges();
     R.appendChild(this.jauge);
 
@@ -126,6 +126,13 @@ export class Interface {
     j.on('etoileVille', (x) => { this.direGerard(remplir(this.T.gerard.etoileVille, { ville: j.e.ville || '', a: 'à ', texte: x.texte.charAt(0).toLowerCase() + x.texte.slice(1) }), 8, true); this.confettis(this.rail || document.body); });
     j.on('semaine', (ev) => setTimeout(() => this.direGerard(remplir(this.T.gerard.semaine, { nom: ev.nom, texte: ev.texte, objectif: ev.objectifTexte.toLowerCase(), prime: formatArgent(ev.prime) }), 10, true), 4000));
     j.on('semaineFinie', () => { this.direGerard(this.T.gerard.semaineFinie, 7, true); this.confettis(this.rail || document.body); });
+    j.on('offensive', ({ O, fin, g }) => {
+      const camp = this.U.parts.camps[O.camp], T = this.T.gerard;
+      if (!fin) this.direGerard(remplir(T.offensive, { camp, m: O.missions, min: Math.round(O.duree / 60) }), 6, true);
+      else if (fin === 'gagnee') { this.direGerard(remplir(T.offensiveGagnee, { camp, p: formatArgent(this.jeu.primeOffensive(O)) }), 6, true); this.confettis(); }
+      else this.direGerard(remplir(T.offensivePerdue, { camp, g: (g || 0).toFixed(1).replace('.', ',') }), 6, true);
+      this._jauge = null; this.majJauge();
+    });
     j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7, true); });
     j.on('deco', (x) => { this.direGerard(remplir(this.T.gerard.deco, { nom: x.nom, n: j.reposMoral() }), 6, true); this.confettis(); this.interieur && this.interieur.reconstruire(); });
     const nomMetier = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
@@ -197,11 +204,22 @@ export class Interface {
 
   majJauge() {
     const p = this.jeu.e.parts; if (!p) return;
+    const O = this.jeu.offensive();
+    this.jauge.classList.toggle('attaque', !!O);
+    this.jauge.querySelector('.j-zone').textContent = O ? remplir(this.U.offensive.court, { n: O.fait, m: O.missions }) : this.U.parts.court;
     const cle = Object.values(p).map((x) => x.toFixed(1)).join('|');
     if (cle === this._jauge) return; this._jauge = cle;
     const C = this.D.reglages.parts.couleurs, ordre = ['bleus', 'jaunes', 'verts', 'rouges', 'independants'];
     this.jauge.querySelector('.j-barre').innerHTML = ordre.map((c) => `<i style="width:${p[c]}%;background:${C[c]}"></i>`).join('');
     this.jauge.querySelector('.j-part').textContent = `${Math.round(p.bleus)} %`;
+  }
+  ouvrirOffensive() {
+    const O = this.jeu.offensive(); if (!O) return this.ouvrirParts();
+    const U = this.U.offensive, camp = this.U.parts.camps[O.camp], C = this.D.reglages.parts.couleurs[O.camp];
+    const mm = Math.floor(O.reste / 60), ss = String(Math.max(0, Math.floor(O.reste % 60))).padStart(2, '0');
+    this.ouvrirFeuille({ icone: 'stats', titre: '⚔ ' + U.titre, corps: `<div class="carte-offensive" style="--camp:${C}"><b>${esc(O.titre)}</b><p>${esc(O.texte)}</p>
+      <div class="rangee"><div class="large"><b>${esc(remplir(U.objectif, { m: O.missions }))}</b><div class="barre"><i style="width:${Math.round(O.fait / O.missions * 100)}%"></i></div><small>${O.fait} / ${O.missions} · ${esc(remplir(U.reste, { t: mm + ':' + ss }))}</small></div></div>
+      <p class="petit">✅ ${esc(remplir(U.gain, { g: String(O.gain).replace('.', ','), p: formatArgent(O.prime) }))}<br>❌ ${esc(remplir(U.perte, { camp, g: String(O.perte).replace('.', ',') }))}<br>⏸ ${esc(U.pause)}</p></div>` });
   }
   // Fiche de l'agence des Jaunes : où en est la conquête, comment avancer, et le rachat quand c'est possible.
   ouvrirJaunes() {
@@ -1179,6 +1197,11 @@ export class Interface {
         const effet = n > 1 ? remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) }) : remplir(U.pieceProchaine, { effet: remplir(p.texte, { p: Math.round(p.parEtoile * 100) }) });
         html += `<div class="rangee">${this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small><small class="phrase">${esc(p.drole)}</small></div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
       }
+      if (this.D.reglages.coffre) {
+        const pc = j.prochainCoffre(), confC = confirme === 'coffre';
+        html += `<h4>${U.coffreTitre}</h4><div class="rangee">${this.img('coffre', 'mini')}<div class="large"><b>${U.coffreTitre}</b><small>${remplir(U.coffreTexte, { c: nb(j.capaciteCoffre()) })}${pc ? ' · ' + remplir(U.coffreSuivant, { c: nb(pc.capacite) }) : ''}</small></div>
+          ${!pc ? `<em class="chrono">${U.coffreMax}</em>` : confC ? `<div class="confirmer"><button class="b-petit" data-oui-coffre>${U.confirmer} · ${nb(pc.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-coffre ${e.argent < pc.prix ? 'disabled' : ''}>${nb(pc.prix)} €</button>`}</div>`;
+      }
       html += `<h4>${U.materielTitre}</h4>`;
       for (const [id, E] of Object.entries(R.equipement)) {
         if (E.metier && !e.metiers.includes(E.metier)) continue;
@@ -1248,6 +1271,8 @@ export class Interface {
       on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
       on('[data-non]', () => { confirme = null; });
       on('[data-amel]', (b) => { confirme = 'amel-' + b.dataset.amel; });
+      on('[data-coffre]', () => { confirme = 'coffre'; });
+      on('[data-oui-coffre]', () => { if (j.agrandirCoffre()) { this.montrerToast(remplir(U.coffreTexte, { c: nb(j.capaciteCoffre()) })); this.confettis(); } confirme = null; });
       on('[data-deco]', (b) => { confirme = 'deco-' + b.dataset.deco; });
       on('[data-oui-deco]', (b) => { j.acheterDeco(b.dataset.ouiDeco); confirme = null; });
       { const dd = corps.querySelector('details.deco'); if (dd) dd.ontoggle = () => { this._decoOuvert = dd.open; }; }
@@ -1379,8 +1404,8 @@ export class Interface {
       let bas = '';
       if (et === 'ouverte') bas = `<p class="petit">★ ${r.id === e.region ? U.depart : U.ouverte}</p>`;
       else if (et === 'possible' && confirme) bas = `<p class="petit">${esc(remplir(U.confirme, { region: r.nom, ville: r.villes[0] }))}</p><div class="confirmer"><button class="b-petit b-oui-region">${U.confirmer}</button><button class="b-gris b-non-region">${U.annuler}</button></div>`;
-      else if (et === 'possible') bas = `<button class="b-acheter b-ouvrir-region">${U.ouvrir}<small>${formatArgent(r.prix)} €</small></button>`;
-      else bas = `<p class="petit">🔒 ${et === 'avantRachat' ? U.avantRachat : remplir(U.pasAssez, { prix: formatArgent(r.prix) })}</p>`;
+      else if (et === 'possible') bas = `<button class="b-acheter b-ouvrir-region">${U.ouvrir}<small>${formatArgent(j.prixRegion(r))} €</small></button>`;
+      else bas = `<p class="petit">🔒 ${et === 'avantRachat' ? U.avantRachat : remplir(U.pasAssez, { prix: formatArgent(j.prixRegion(r)) })}</p>`;
       const rg = r.regles ? `<div class="regles-region"><p><b class="atout">${U.atout}</b> ${esc(r.regles.atout.texte)}</p><p><b class="contrainte">${U.contrainte}</b> ${esc(r.regles.contrainte.texte)}</p></div>` : `<p class="petit">${esc(U.sansRegle)}</p>`;
       info.innerHTML = `<div class="rangee"><div class="large"><b>${esc(r.nom)}</b><br><small>${esc(r.clients || '')}${r.difficulte ? ' · ' + esc(remplir(U.difficulte, { d: r.difficulte.toLowerCase() })) : ''}</small></div></div>${rg}${bas}`;
       const b1 = info.querySelector('.b-ouvrir-region'); if (b1) b1.onclick = () => { confirme = true; montrer(r); };
@@ -1537,7 +1562,7 @@ export class Interface {
   montrerAbsence(secondes, gain, r = {}) {
     const T = this.T.absence, UA = this.U.absence;
     const ligne = (nom, val, cls = '') => `<div class="bl-ligne"><span>${esc(nom)}</span><b class="${cls}">${val}</b></div>`;
-    const detail = r.charges != null ? `<div class="bl-liste">${ligne(UA.devis, r.devis)}${ligne(UA.missions, r.missions)}${ligne(UA.encaisse, '+' + formatArgent(Math.round(r.encaisse)) + ' €', 'vert')}${ligne(UA.charges, '−' + formatArgent(r.charges) + ' €', 'rouge')}${r.frais ? ligne(UA.frais, '−' + formatArgent(r.frais) + ' €', 'rouge') : ''}${ligne(UA.net, (gain >= 0 ? '+' : '−') + formatArgent(Math.abs(gain)) + ' €', gain >= 0 ? 'vert' : 'rouge')}</div>${r.gerants ? '' : `<p class="alerte">${esc(UA.conseil)}</p>`}` : '';
+    const detail = r.charges != null ? `<div class="bl-liste">${ligne(UA.devis, r.devis)}${ligne(UA.missions, r.missions)}${ligne(UA.encaisse, '+' + formatArgent(Math.round(r.encaisse)) + ' €', 'vert')}${ligne(UA.charges, '−' + formatArgent(r.charges) + ' €', 'rouge')}${r.frais ? ligne(UA.frais, '−' + formatArgent(r.frais) + ' €', 'rouge') : ''}${ligne(UA.net, (gain >= 0 ? '+' : '−') + formatArgent(Math.abs(gain)) + ' €', gain >= 0 ? 'vert' : 'rouge')}</div>${r.gerants ? '' : `<p class="alerte">${esc(UA.conseil)}</p>`}${r.perdu > 0 ? `<p class="alerte">${esc(remplir(UA.perdu, { p: formatArgent(r.perdu) }))}</p>` : ''}` : '';
     const hres = Math.floor(secondes / 3600), min = Math.round((secondes % 3600) / 60);
     const duree = hres ? `${hres} h ${String(min).padStart(2, '0')}` : `${min} min`;
     this.modale.innerHTML = `<div class="modale">

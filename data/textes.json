@@ -96,7 +96,10 @@
     "diplomeDebut": "{prenom} part passer son diplôme {metier}. Retour dans quelques minutes.",
     "diplome": "{prenom} a son diplôme {metier} ! Ses missions {metier} iront plus vite, et ses rapports seront plus solides.",
     "diplomeDebutToi": "Tu pars passer ton diplôme {metier}. Je garde la boutique, reviens vite.",
-    "diplomeToi": "Te voilà diplômé en {metier} ! Tes missions {metier} iront plus vite, et tes rapports seront plus solides."
+    "diplomeToi": "Te voilà diplômé en {metier} ! Tes missions {metier} iront plus vite, et tes rapports seront plus solides.",
+    "offensive": "Les {camp} attaquent ! {m} missions en {min} min et on les renvoie chez eux.",
+    "offensiveGagnee": "Repoussés ! Les {camp} rentrent bredouilles, et on touche {p} €.",
+    "offensivePerdue": "Trop tard : les {camp} ont pris {g} points de ville. On se rattrapera."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -347,7 +350,11 @@
       "gerantNiveau": "Niveau {n}",
       "gerantFormer": "Former",
       "gerantRendement": "Jeu fermé : l’agence tourne à {r} %",
-      "pieceProchaine": "Prochaine étoile : {effet}"
+      "pieceProchaine": "Prochaine étoile : {effet}",
+      "coffreTitre": "Coffre de l’agence",
+      "coffreTexte": "Garde ce que les gérants gagnent quand le jeu est fermé : jusqu’à {c} €.",
+      "coffreSuivant": "Agrandir : {c} €",
+      "coffreMax": "Le plus grand coffre de France."
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
@@ -443,7 +450,8 @@
       "charges": "Charges payées",
       "net": "Résultat",
       "conseil": "Sans gérant, l’agence s’arrête quand tu pars : embauche-en dans Agence → Équipe.",
-      "frais": "Frais de mission (labo, route)"
+      "frais": "Frais de mission (labo, route)",
+      "perdu": "Coffre plein : {p} € n’ont pas pu être gardés. Agrandis-le dans Agence › Améliorer."
     },
     "fermer": "Fermer",
     "manque": {
@@ -731,7 +739,9 @@
       "aujourdhui": "{h}",
       "ok": "C’est parti",
       "semaine": "Cette semaine, « {nom} » : {objectif} ({v} / {n}).",
-      "semainePrete": "L’objectif de la semaine est atteint : récupère {prime} €."
+      "semainePrete": "L’objectif de la semaine est atteint : récupère {prime} €.",
+      "coffre": "Ton coffre a débordé ({p} € perdus) : agrandis-le pour {prix} €.",
+      "coffreBientot": "Ton coffre ({c} €) se remplit vite : l’agrandir coûte {prix} €."
     },
     "etoilesVille": {
       "titre": "Étoiles {de}{ville}",
@@ -774,6 +784,16 @@
       "places": "{n} / {max} diplômes",
       "plein": "Plus de place : une étoile de plus en ouvre une autre.",
       "choisirToi": "Quel diplôme veux-tu passer ?"
+    },
+    "offensive": {
+      "court": "⚔ {n}/{m}",
+      "titre": "Attaque en cours",
+      "objectif": "Termine {m} missions avant la fin du chrono",
+      "reste": "Il reste {t}",
+      "gain": "Réussi : +{g} points de ville et {p} € de prime.",
+      "perte": "Raté : les {camp} te prennent {g} points.",
+      "pause": "Le chrono s’arrête quand tu fermes le jeu.",
+      "fermer": "Au travail"
     }
   },
   "auditeurs": [

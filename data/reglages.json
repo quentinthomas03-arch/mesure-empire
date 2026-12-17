@@ -281,7 +281,9 @@
   },
   "absence": {
     "partConcurrentParHeure": 0.4,
-    "partConcurrentMax": 3
+    "partConcurrentMax": 3,
+    "partsBleus": 0.15,
+    "_note": " partsBleus : part de marché gagnée par les Bleus pendant l’absence (les gérants font tourner l’agence, la conquête se fait quand tu joues)."
   },
   "affichage": {
     "qualiteParDefautMobile": "moyenne",
@@ -766,7 +768,9 @@
       "imprevu_chaufferie",
       "imprevu_peinture",
       "imprevu_incinerateur"
-    ]
+    ],
+    "partsDifficulteParAgence": 0.25,
+    "prixRegionFacteur": 1.45
   },
   "combos": {
     "_note": "Combinaisons (inspirées des jeux Kairosoft) : au départ d’une mission, chaque combo dont les conditions sont remplies s’applique. Conditions possibles : trait (du technicien principal), priorite / type / metier (du client), habitueMin (missions du technicien chez ce client), specialisteMin (missions du technicien dans ce métier), etoilesMin, duoMin (missions faites ensemble par les deux techniciens). Effets : duree (× durée), prime (part du prix ajoutée par le client). La première fois, Gérard l’annonce et le combo entre dans le carnet (Stats). indice : ce que le carnet montre tant qu’il n’est pas découvert.",
@@ -1054,5 +1058,101 @@
     "placesBase": 1,
     "etoilesParPlace": 2,
     "placesMax": 3
+  },
+  "coffre": {
+    "_note": "Coffre de l’agence (inspiré du coffre d’Idle Miner) : ce que les gérants gagnent jeu fermé s’y accumule, jusqu’à sa capacité ; au-delà, c’est perdu. On l’agrandit dans Agence › Améliorer. Gardé après un prestige. Chaque agrandissement coûte environ deux absences à coffre plein.",
+    "niveaux": [
+      {
+        "capacite": 20000,
+        "prix": 0
+      },
+      {
+        "capacite": 40000,
+        "prix": 40000
+      },
+      {
+        "capacite": 70000,
+        "prix": 90000
+      },
+      {
+        "capacite": 120000,
+        "prix": 160000
+      },
+      {
+        "capacite": 200000,
+        "prix": 280000
+      },
+      {
+        "capacite": 350000,
+        "prix": 480000
+      },
+      {
+        "capacite": 600000,
+        "prix": 800000
+      },
+      {
+        "capacite": 1000000,
+        "prix": 1400000
+      }
+    ]
+  },
+  "offensives": {
+    "_note": "Offensives des rivaux : de temps en temps (temps de jeu ouvert seulement), un camp attaque. Tu as « duree » secondes pour terminer « missions » missions. Réussi : tu prends « gain » points au camp et touches la prime (×(1 + primeParAgence × agences du réseau)). Raté : il te prend « perte » points. Le chrono s’arrête quand le jeu est fermé. « apres » : seulement une fois les Jaunes rachetés ; sinon seulement avant.",
+    "premiereApres": 1500,
+    "intervalle": [
+      2400,
+      3600
+    ],
+    "primeParAgence": 0.5,
+    "liste": [
+      {
+        "id": "jaunes_prix",
+        "camp": "jaunes",
+        "apres": false,
+        "titre": "Les Jaunes cassent les prix",
+        "texte": "Ils appellent tes clients avec des devis à −30 %. Montre que tu livres vite et bien.",
+        "missions": 3,
+        "duree": 600,
+        "gain": 2,
+        "perte": 2,
+        "prime": 2500
+      },
+      {
+        "id": "jaunes_affiches",
+        "camp": "jaunes",
+        "apres": false,
+        "titre": "Les Jaunes placardent la ville",
+        "texte": "Des affiches « Mesures pas chères » sur tous les chantiers. Réponds sur le terrain.",
+        "missions": 4,
+        "duree": 780,
+        "gain": 2.5,
+        "perte": 2,
+        "prime": 3500
+      },
+      {
+        "id": "verts_salon",
+        "camp": "verts",
+        "apres": true,
+        "titre": "Les Verts tiennent salon",
+        "texte": "Stand au salon de la prévention, café offert. Signe et livre avant eux.",
+        "missions": 4,
+        "duree": 720,
+        "gain": 3,
+        "perte": 3,
+        "prime": 6000
+      },
+      {
+        "id": "rouges_grands_comptes",
+        "camp": "rouges",
+        "apres": true,
+        "titre": "Les Rouges visent tes grands comptes",
+        "texte": "Leur commercial appelle tes meilleurs clients un par un. Livre vite pour les garder.",
+        "missions": 5,
+        "duree": 900,
+        "gain": 4,
+        "perte": 4,
+        "prime": 10000
+      }
+    ]
   }
 }

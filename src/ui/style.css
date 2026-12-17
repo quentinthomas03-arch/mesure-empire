@@ -475,3 +475,9 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 .empire-complet { background: linear-gradient(135deg, #2f7df6, #5b5bd6); color: #fff; font-weight: 900; border-radius: 14px; padding: 8px 12px; text-align: center; }
 .zone-import textarea { width: 100%; min-height: 70px; margin: 6px 0; font-size: 12px; }
 .zone-import .b-import-ok { width: 100%; }
+.jauge-parts.attaque { background: rgba(140, 24, 24, .9); box-shadow: 0 0 0 2px #ff6b5e; animation: attaque 1.6s ease-in-out infinite; }
+.jauge-parts.attaque .j-zone { opacity: 1; color: #fff; }
+@keyframes attaque { 50% { box-shadow: 0 0 0 4px rgba(255, 107, 94, .45); } }
+.carte-offensive > b { display: block; font-size: 18px; color: var(--camp); filter: brightness(.8); }
+.carte-offensive > p { margin: 6px 0 10px; }
+.carte-offensive .petit { margin-top: 10px; line-height: 1.6; }

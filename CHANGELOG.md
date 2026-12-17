@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 0.35.0 — équilibrage sur une semaine, coffre, offensives des rivaux
+
+- Simulation d’une semaine réelle (3 sessions de 15 min par jour) : avant, toute la France tombait en 6 jours.
+- reglages.coffre : gains hors ligne plafonnés par le coffre, 8 niveaux ; le surplus perdu ne compte ni dans le chiffre ni dans les frais de gestion.
+- reglages.absence.partsBleus (0,15) ; prestige.partsDifficulteParAgence (0,25) et prixRegionFacteur (1,45).
+- Devis perdus jeu fermé : comptés dans le plafond de reprise des Jaunes (ils reprenaient jusqu’à 7 points par nuit).
+- Un camp racheté ne reprend plus jamais de parts.
+- reglages.offensives : attaques chronométrées des Jaunes, Verts, Rouges (jauge rouge, fiche, Gérard).
+- Appareil du métier devant le client en ville, anneau bleu animé ; instruments par métier dans les intérieurs.
+- 3 bâtiments et 3 clients (radon, bruit, aération) ; quartiers déjà ouverts : les nouvelles entreprises construisent leurs locaux.
+
 ## 0.34.0 — protéger sa partie
 
 - sauvegarde.js : exporterCode / importerCode (« ME1. » + JSON base64 UTF-8, validation, dernière visite remise à maintenant).

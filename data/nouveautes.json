@@ -5,6 +5,16 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.35.0",
+      "points": [
+        "Coffre de l’agence : ce que tes gérants gagnent jeu fermé s’y accumule. Agrandis-le dans Agence › Améliorer.",
+        "Les rivaux attaquent : quand la jauge Ville devient rouge, termine les missions demandées avant la fin du chrono pour toucher la prime.",
+        "Chaque région ouverte rend la suivante plus chère et plus disputée : l’empire se construit sur plusieurs semaines.",
+        "En ville, chaque mission se voit : l’appareil du métier (pompe, sonomètre, dosimètre, cône…) devant le client.",
+        "Trois nouvelles entreprises dans les zones Nord et Ouest : une école (radon), un atelier de découpe (bruit), un laboratoire (aération)."
+      ]
+    },
+    {
       "version": "0.34.0",
       "points": [
         "Réglages › Ta partie : copie le code de ta partie (garde-le dans Notes) et recharge-la si besoin, même sur un autre téléphone.",

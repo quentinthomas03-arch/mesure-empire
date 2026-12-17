@@ -122,6 +122,7 @@ export class Jeu {
     if (e.scene) { const a = this.affaire(e.scene.affaire); if (a && a.fin != null) a.fin += dt; }
     for (const p of e.plusTard.filter((x) => e.t >= x.t)) { e.plusTard.splice(e.plusTard.indexOf(p), 1); if (this.appliquer(p.effets, null) !== null) this.emettre('plusTard', p); }
     this.majParts(dt);
+    if (!this.absence) this.majOffensive(dt);
     // Coup de boost : les chronos des affaires et des petits boulots avancent plus vite.
     if (this.boostActif()) {
       const plus = dt * (this.R.boost.multiplicateur - 1);
@@ -848,6 +849,12 @@ export class Jeu {
       const cle = 'quartierDispo_' + q.id;
       if (!this.e.drapeaux[cle] && this.quartierOuvrable(q.id)) { this.e.drapeaux[cle] = true; this.emettre('quartierDispo', q); }
     }
+    // Quartier déjà ouvert mais nouvelle entreprise arrivée (mise à jour du jeu) : elle construit ses locaux à son tour.
+    for (const id of this.quartiersE()) {
+      const q = this.quartier(id); if (!q) continue; const C = this.chantiersE();
+      const nouveaux = this.D.clients.clients.filter((c) => { const b = this.batimentDef(c.batiment); return b && b.quartier === id && !C[c.batiment]; });
+      nouveaux.forEach((c, i) => { const debut = this.e.t + 3 + i * (q.ecartChantiers || 40); C[c.batiment] = { debut, fin: debut + (q.chantierSecondes || 60), client: c.id }; });
+    }
     for (const [id, ch] of Object.entries(this.chantiersE())) {
       if (ch.fini || this.e.t < ch.fin) continue;
       ch.fini = true;
@@ -1003,7 +1010,11 @@ export class Jeu {
   // ---------- Parts de marché (fiche : « Comment les parts de marché bougent ») ----------
   // Prend « points » aux camps de « depuis » (pondérés) et les donne à « vers ».
   deplacerParts(vers, depuis, points) {
-    const p = this.e.parts; if (!p || points <= 0) return 0;
+    const p = this.e.parts; if (!p || points <= 0 || this.e.drapeaux[vers + '_absorbes']) return 0;
+    if (vers === 'bleus') { // jeu fermé : les gérants gardent les clients, la conquête se fait en jouant ; chaque agence du réseau rend la suivante plus dure
+      points *= (this.absence ? (this.R.absence.partsBleus ?? 1) : 1) / (1 + ((this.R.prestige || {}).partsDifficulteParAgence || 0) * (this.e.reseau || []).length);
+      if (points <= 0) return 0;
+    }
     const min = (c) => (c === 'bleus' ? this.R.parts.bleusMin : 0);
     const total = Object.entries(depuis).reduce((s, [c, w]) => s + (p[c] > min(c) ? w : 0), 0);
     let donne = 0;
@@ -1024,7 +1035,12 @@ export class Jeu {
   }
   clientPerdu() {
     if (this.e.drapeaux.jaunes_absorbes) return;
-    this.deplacerParts('jaunes', { independants: 1, bleus: 0.3 }, this.R.parts.clientPerduVersJaunes);
+    let pts = this.R.parts.clientPerduVersJaunes;
+    if (this.absence) { // jeu fermé : les devis perdus comptent dans le plafond de reprise des Jaunes (parts.absence.max)
+      pts = Math.min(pts, this.R.parts.absence.max - (this._repris || 0)); if (pts <= 0) return;
+      this._repris = (this._repris || 0) + this.deplacerParts('jaunes', { independants: 1, bleus: 0.3 }, pts); return;
+    }
+    this.deplacerParts('jaunes', { independants: 1, bleus: 0.3 }, pts);
   }
   majParts(dt) {
     const P = this.R.parts, e = this.e; if (!e.parts || e.drapeaux.jaunes_absorbes || this.tutoriel) return;
@@ -1037,6 +1053,35 @@ export class Jeu {
     }
     const r = e.reputation - P.reputation.seuil;
     if (r > 0) this.deplacerParts('bleus', { jaunes: 1 }, r * P.reputation.parMinute * dt / 60);
+  }
+  // ---------- Offensives des rivaux (reglages.offensives) ----------
+  offensive() { const o = this.e.offensive; if (!o) return null; const O = (this.R.offensives.liste || []).find((x) => x.id === o.id); return O ? { ...O, reste: o.reste, fait: Math.min(O.missions, this.e.stats.missions - o.depart), prime: this.primeOffensive(O) } : null; }
+  primeOffensive(O) { const F = this.R.offensives; return Math.round(O.prime * (1 + (F.primeParAgence || 0) * (this.e.reseau || []).length) / 100) * 100; }
+  majOffensive(dt) {
+    const F = this.R.offensives, e = this.e; if (!F || !e.parts || this.tutoriel || !e.drapeaux.tutorielFini) return;
+    const o = e.offensive;
+    if (o) {
+      const O = this.offensive(); if (!O) { e.offensive = null; return; }
+      o.reste -= dt;
+      if (O.fait >= O.missions) {
+        e.offensive = null; const g = this.deplacerParts('bleus', { [O.camp]: 1 }, O.gain);
+        e.argent += O.prime; e.stats.chiffre += O.prime; this.emettre('argent', { delta: O.prime, motif: 'Offensive' });
+        this.emettre('offensive', { O, fin: 'gagnee', g }); this.emettre('parts', g);
+      } else if (o.reste <= 0) {
+        e.offensive = null; const g = this.deplacerParts(O.camp, { bleus: 1 }, O.perte);
+        this.emettre('offensive', { O, fin: 'perdue', g });
+      }
+      return;
+    }
+    if (e.offensiveDans == null) e.offensiveDans = F.premiereApres;
+    if ((e.offensiveDans -= dt) > 0) return;
+    const [a, b] = F.intervalle; e.offensiveDans = a + Math.round(this.hasard() * (b - a));
+    const rach = !!e.drapeaux.jaunes_absorbes;
+    const L = F.liste.filter((x) => !!x.apres === rach && !e.drapeaux[x.camp + '_absorbes'] && (e.parts[x.camp] || 0) >= 2);
+    if (!L.length) return;
+    const O = L[Math.floor(this.hasard() * L.length)];
+    e.offensive = { id: O.id, reste: O.duree, depart: e.stats.missions };
+    this.emettre('offensive', { O: this.offensive(), fin: null });
   }
   absorber(camp) {
     const e = this.e;
@@ -1115,6 +1160,8 @@ export class Jeu {
     if (this.tutoriel) return [];
     const e = this.e, L = [];
     const o = this.objectifsVisibles().find((x) => x.fini); if (o) L.push({ id: 'objectif', ecran: 'objectifs', icone: 'objectifs', v: { nom: o.nom || o.texte || '' } });
+    const pc = this.prochainCoffre();
+    if (pc && this.e.argent >= pc.prix && this.e.derniereAbsencePerdu > 0) L.push({ id: 'coffre', ecran: 'agence:ameliorer', icone: 'coffre', v: { p: R.formatArgent(this.e.derniereAbsencePerdu), prix: R.formatArgent(pc.prix) } });
     const sm = this.etatSemaine();
     if (sm && sm.fait && !sm.recupere) L.push({ id: 'semainePrete', ecran: 'objectifs', icone: 'objectifs', v: { prime: sm.prime } });
     const ds = this.defisDuJour(); if (ds.some((d) => d.fait && !d.recupere)) L.push({ id: 'defiPret', ecran: 'objectifs', icone: 'etoile' });
@@ -1181,16 +1228,18 @@ export class Jeu {
     const e = this.e, r = this.D.regions.regions.find((x) => x.id === id); if (!r) return 'inconnue';
     if (id === e.region || (e.reseau || []).some((a) => a.region === id)) return 'ouverte';
     if (!e.drapeaux.jaunes_absorbes) return 'avantRachat';
-    if (e.argent < r.prix) return 'pasAssez';
+    if (e.argent < this.prixRegion(r)) return 'pasAssez';
     return 'possible';
   }
   // Renvoie l'état de la nouvelle partie (le jeu courant n'est pas modifié).
+  // Le prix d'une région grandit avec le réseau (reglages.prestige.prixRegionFacteur).
+  prixRegion(r) { const f = (this.R.prestige || {}).prixRegionFacteur || 1; return Math.round(r.prix * Math.pow(f, (this.e.reseau || []).length) / 1000) * 1000; }
   ouvrirRegion(id) {
     if (this.etatRegion(id) !== 'possible') return null;
     const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
-    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) } });
+    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
     n.argent += n.reseau.length * P.argentParAgence;
     n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
@@ -1406,11 +1455,25 @@ export class Jeu {
     while (reste > 0) { const pas = Math.min(5, reste); this.tick(pas); reste -= pas; }
     this.absence = false;
     this.e.coffre = Math.round(this.e.coffre);
+    // Coffre plein : le surplus est perdu (reglages.coffre).
+    const cap = this.capaciteCoffre(); let perdu = 0;
+    if (cap != null && this.e.coffre > cap) { perdu = this.e.coffre - cap; this.e.coffre = cap; this.e.stats.chiffre = Math.max(this.e.chiffreFacture || 0, this.e.stats.chiffre - perdu); } // perdu : ni chiffre, ni frais de gestion
+    this.e.derniereAbsencePerdu = perdu;
+    // Frais de gestion du retour : calculés sur ce que le coffre a vraiment gardé, pas sur tout le chiffre de la nuit.
+    if (this.e.chiffreFacture != null) this.e.chiffreFacture += Math.max(0, (this.e.stats.chiffre - (S0.chiffre || 0)) - Math.max(0, this.e.coffre - Math.round(avant)));
     const d = (k) => (this.e.stats[k] || 0) - (S0[k] || 0);
     const gain = this.e.coffre - Math.round(avant);
-    return { secondes: s, gain, missions: d('missions'), devis: d('devisGagnes'), encaisse: gain + d('charges') + d('depenses'), charges: d('charges'), frais: d('depenses'), gerants: Object.keys(this.e.gerants || {}).length };
+    return { secondes: s, gain, perdu, missions: d('missions'), devis: d('devisGagnes'), encaisse: gain + d('charges') + d('depenses'), charges: d('charges'), frais: d('depenses'), gerants: Object.keys(this.e.gerants || {}).length };
   }
 
+  // ---------- Coffre (reglages.coffre) ----------
+  niveauCoffre() { return this.e.coffreNiveau || 0; }
+  capaciteCoffre() { const N = (this.R.coffre || {}).niveaux; return N ? N[Math.min(this.niveauCoffre(), N.length - 1)].capacite : null; }
+  prochainCoffre() { const N = (this.R.coffre || {}).niveaux; return N && N[this.niveauCoffre() + 1] || null; }
+  agrandirCoffre() {
+    const p = this.prochainCoffre(); if (!p || this.e.argent < p.prix) return false;
+    this.depenser(p.prix, 'Coffre'); this.e.coffreNiveau = this.niveauCoffre() + 1; this.emettre('coffre', p); return true;
+  }
   recolter() { const g = Math.round(this.e.coffre); this.e.argent += g; this.e.coffre = 0; this.emettre('argent', { delta: g, motif: 'Coffre' }); return g; }
 
   // ---------- Aide « Que faire maintenant ? » ----------
