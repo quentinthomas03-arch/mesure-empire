@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.22.0",
+      "points": [
+        "Jalons des métiers (en bas des Objectifs) : à 10, 25, 50, 100… missions d’un métier, ses missions vont plus vite et se vendent plus cher, pour toujours.",
+        "Former les gérants (niveau 2 puis 3) : l’agence tourne mieux quand le jeu est fermé."
+      ]
+    },
+    {
       "version": "0.21.0",
       "points": [
         "Gérants (Agence → Équipe) : Martine répond aux appels, Karim lance les missions, Hélène fait rédiger les rapports, Bernard encaisse. Ils travaillent même quand le jeu est fermé.",

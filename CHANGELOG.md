@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.22.0 — jalons et formation des gérants
+
+- reglages.jalons : seuils 10/25/50/100/200/400/800 missions par métier ; +6 % de vitesse et +5 % de prix par jalon. e.parMetier compté à chaque fin de mission ; Gérard annonce le jalon.
+- jeu.prixDevis() applique les jalons (devis et cartes de choix).
+- reglages.gerants.formation : niveau 2 (6 000 €) et 3 (18 000 €), +5 points de rendement d'absence par niveau, plafond 100 %.
+- Écran Agence → Équipe : étoiles et bouton Former des gérants, rendement jeu fermé affiché.
+- Rythme de partie inchangé (Jaunes rachetés vers 139 min en simulation).
+
 ## 0.21.0 — gérants et jeu « idle »
 
 - reglages.gerants : secrétaire, chef de projet, responsable qualité (dès 3 missions), comptable (15) ; sans frais d'embauche, salaire dans les charges. majGerants() dans tick : devis normal, lancement, rédaction standard, encaissement ; quand on joue, ils laissent quelques secondes au joueur.

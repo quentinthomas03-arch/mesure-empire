@@ -119,6 +119,8 @@ export class Interface {
     j.on('resultatsLabo', () => { this.direGerard(G.rapport); this.majBulles(); });
     j.on('redaction', () => this.majBulles());
     j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
+    j.on('jalon', (x) => { const m = this.D.metiers.metiers.find((y) => y.id === x.metier); this.direGerard(remplir(this.T.gerard.jalon, { metier: m ? m.nom : x.metier, n: x.n }), 7); this.confettis(this.rail || document.body); });
+    j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
     j.on('defiFait', (d) => { this.direGerard(remplir(G.defiFait, { texte: d.texte }), 6); this.majBulles(); });
@@ -544,6 +546,17 @@ export class Interface {
   }
 
   // ---------- Objectifs ----------
+  vueJalons() {
+    const j = this.jeu, J = this.D.reglages.jalons, U = this.U.jalons; if (!J || j.tutoriel) return '';
+    let html = `<h4>${U.titre}</h4><p class="petit">${esc(U.aide)}</p><div class="liste">`;
+    for (const id of j.e.metiers || [j.e.metier]) {
+      const m = this.D.metiers.metiers.find((x) => x.id === id); if (!m) continue;
+      const n = (j.e.parMetier || {})[id] || 0, niv = j.niveauJalon(id), seuil = J.seuils[niv], prec = J.seuils[niv - 1] || 0;
+      const k = seuil ? (n - prec) / (seuil - prec) : 1;
+      html += `<div class="rangee objectif">${this.img('etoile', 'mini')}<div class="large"><b>${esc(m.nom)} <span class="etoiles">${'★'.repeat(niv)}</span></b><div class="barre"><i style="width:${Math.round(Math.min(1, k) * 100)}%"></i></div><small>${seuil ? remplir(U.suivant, { n, seuil }) : U.max} · ${!niv ? U.aucun : remplir(U.effet, { v: Math.round(niv * J.vitesseParJalon * 100), p: Math.round(niv * J.prixParJalon * 100) })}</small></div></div>`;
+    }
+    return html + '</div>';
+  }
   ouvrirObjectifs() {
     this.conseil('objectifs');
     const j = this.jeu, U = this.U.objectifs, O = this.D.objectifs;
@@ -562,13 +575,14 @@ export class Interface {
         html += '</div><h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
       }
       html += `<p class="petit">${esc(U.sous)}</p><div class="liste">`;
+      const jalonsHtml = this.vueJalons();
       if (!liste.length) html += `<p class="texte">${esc(U.tousFaits)}</p>`;
       for (const o of liste) {
         const k = Math.min(1, o.valeur / o.cible);
         const v = o.type === 'reputation' ? o.valeur.toFixed(1).replace('.', ',') : formatArgent(Math.min(o.valeur, o.cible));
         html += `<div class="rangee objectif ${o.fini ? 'fini' : ''}">${this.img(o.fini ? 'coffre' : 'etoile', 'mini')}<div class="large"><small>${esc(O.familles[o.famille])}</small><b>${esc(o.texte)}</b><div class="barre"><i style="width:${Math.round(k * 100)}%"></i></div><small>${v} / ${o.type === 'reputation' ? String(o.cible).replace('.', ',') : formatArgent(o.cible)} · ${U.prime} ${formatArgent(o.prime)} €</small></div>${o.fini ? `<button class="b-acheter vert-fond" data-obj="${o.id}">${U.recuperer}</button>` : ''}</div>`;
       }
-      html += '</div>';
+      html += '</div>' + jalonsHtml;
       if (html === derniere && !force) return;
       derniere = html; remplacerDoux(corps, html);
       corps.querySelectorAll('[data-defi]').forEach((b) => b.onclick = () => {
@@ -805,7 +819,7 @@ export class Interface {
       const ch = chanceDevis(R, c, n.id, this.jeu.e.reputation, this.jeu.e.difficulte);
       const tuto = this.jeu.tutoriel && R.tutoriel.premierDevisToujoursAccepte && !this.jeu.e.drapeaux.premierDevis;
       const k = tuto ? 3 : Math.min(3, Math.floor(ch * 4));
-      const carte = h('button', 'carte-choix', `<small>${esc(n.nom)}</small><b>${formatArgent(prixDevis(R, c, n.id))} €</b><span>${esc(n.delaiTexte)}</span>
+      const carte = h('button', 'carte-choix', `<small>${esc(n.nom)}</small><b>${formatArgent(this.jeu.prixDevis(c, n.id))} €</b><span>${esc(n.delaiTexte)}</span>
         <div class="jauge j${k}"><i></i><i></i><i></i><i></i></div><em>${U.chances[k]}</em>`);
       carte.onclick = () => { choix = n.id; maj(); };
       carte.dataset.id = n.id; zone.appendChild(carte); return carte;
@@ -1047,11 +1061,12 @@ export class Interface {
       if (GL.length && !j.tutoriel) {
         html += `<h4>${U.gerantsTitre}</h4><p class="petit">${esc(U.gerantsAide)}</p>`;
         for (const G of GL) {
-          const pris = j.aGerant(G.id), ok = e.stats.missions >= (G.missionsMin || 0), conf = confirme === 'ger-' + G.id;
+          const pris = j.aGerant(G.id), ok = e.stats.missions >= (G.missionsMin || 0), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
           const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
-          html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : 'telephone', 'mini')}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal + ' · ' + esc(U.gerantPas) : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
-            ${pris ? `<em class="chrono">${U.gerantEmbauche}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : '🔒'}</button>`}</div>`;
+          html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : 'telephone', 'mini')}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal + ' · ' + esc(U.gerantPas) : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
+            ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : '🔒'}</button>`}</div>`;
         }
+        if (Object.keys(e.gerants || {}).length) html += `<p class="petit">${remplir(U.gerantRendement, { r: Math.round(j.rendementAbsence() * 100) })}</p>`;
         html += `<h4>${U.onglets.equipe}</h4>`;
       }
       html += `<p class="petit">${U.equipeTexte}</p>`;
@@ -1170,6 +1185,8 @@ export class Interface {
       on('[data-oui-pro]', (b) => { j.prospecter(b.dataset.ouiPro, b.dataset.sect); confirme = null; });
       on('[data-interim]', () => { confirme = 'interim'; });
       on('[data-ger]', (b) => { confirme = 'ger-' + b.dataset.ger; });
+      on('[data-gf]', (b) => { confirme = 'gf-' + b.dataset.gf; });
+      on('[data-oui-gf]', (b) => { if (j.formerGerant(b.dataset.ouiGf)) this.confettis(b); confirme = null; });
       on('[data-oui-ger]', (b) => { if (j.embaucherGerant(b.dataset.ouiGer)) this.confettis(b); confirme = null; });
       on('[data-oui-interim]', () => { j.appelerInterim(); confirme = null; });
       on('[data-form]', (b) => { confirme = 'form-' + b.dataset.form; });

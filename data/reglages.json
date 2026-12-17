@@ -718,6 +718,29 @@
         "drole": "Il range les factures par couleur de stylo.",
         "missionsMin": 15
       }
-    ]
+    ],
+    "formation": {
+      "_note": "Former un gérant (niveau 1 à 3) : chaque niveau gagné ajoute « rendementParNiveau » au rendement de l’agence quand le jeu est fermé (plafonné à 1). prix[n] = prix pour passer du niveau n à n+1.",
+      "prix": {
+        "1": 6000,
+        "2": 18000
+      },
+      "rendementParNiveau": 0.05,
+      "niveauMax": 3
+    }
+  },
+  "jalons": {
+    "_note": "Jalons par métier (inspiré d’AdVenture Capitalist) : à chaque seuil de missions terminées dans un métier, ses missions vont plus vite et se vendent plus cher. Cumulés.",
+    "seuils": [
+      10,
+      25,
+      50,
+      100,
+      200,
+      400,
+      800
+    ],
+    "vitesseParJalon": 0.06,
+    "prixParJalon": 0.05
   }
 }

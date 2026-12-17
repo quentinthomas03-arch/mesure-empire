@@ -555,5 +555,26 @@ test('quand tu joues, la secrétaire te laisse le temps de répondre', () => {
   jeu.tick(5); egal(a.etape, 'appel', 'pas tout de suite'); for (let i = 0; i < 30; i++) jeu.tick(1); vrai(a.etape !== 'appel', 'devis envoyé par Martine');
 });
 
+console.log('Jalons et formation des gérants');
+test('jalon : à 10 missions du métier, missions plus rapides et devis plus chers', () => {
+  const jeu = finTuto(); const c = D.clients.clients.find((x) => x.metier === 'vlep');
+  const p0 = jeu.prixDevis(c, 'normal'), b0 = jeu.bonus('mission', 'vlep');
+  jeu.e.parMetier = { vlep: 10 }; egal(jeu.niveauJalon('vlep'), 1);
+  vrai(jeu.prixDevis(c, 'normal') > p0, 'prix'); vrai(jeu.bonus('mission', 'vlep') > b0, 'vitesse');
+  egal(jeu.niveauJalon('rejets'), 0, 'chaque métier a ses jalons');
+});
+test('jalon : compté à la fin de chaque mission, annoncé au passage du seuil', () => {
+  const jeu = finTuto(); let annonce = null; jeu.on('jalon', (x) => { annonce = x; });
+  const c = D.clients.clients.find((x) => x.metier === 'vlep'); jeu.e.parMetier = { vlep: 9 };
+  const a = { id: 'J1', client: c.id, etape: 'mission', prix: 1000 }; jeu.e.affaires.push(a); jeu.finMission(a);
+  egal(jeu.e.parMetier.vlep, 10); vrai(annonce && annonce.metier === 'vlep', 'annonce');
+});
+test('former un gérant améliore le rendement jeu fermé, jusqu’au niveau 3', () => {
+  const jeu = finTuto(); jeu.e.stats.missions = 5; jeu.e.argent = 100000; jeu.embaucherGerant('secretaire');
+  const r0 = jeu.rendementAbsence(); vrai(jeu.formerGerant('secretaire')); egal(jeu.niveauGerant('secretaire'), 2);
+  vrai(jeu.rendementAbsence() > r0); vrai(jeu.formerGerant('secretaire')); vrai(!jeu.formerGerant('secretaire'), 'niveau max');
+  vrai(!jeu.formerGerant('qualite'), 'pas embauchée');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

@@ -82,7 +82,7 @@ export class Jeu {
 
   depenser(montant, motif) {
     // En ton absence, tout passe par le coffre : le bilan du retour est complet et l'argent ne baisse pas en cachette.
-    if (this.absence) { montant = Math.round(montant * (this.R.temps.rendementAbsence || 1)); this.e.coffre -= montant; } else this.e.argent -= montant;
+    if (this.absence) { montant = Math.round(montant * this.rendementAbsence()); this.e.coffre -= montant; } else this.e.argent -= montant;
     this.e.stats.depenses += montant;
     this.emettre('argent', { delta: -montant, motif });
   }
@@ -153,7 +153,7 @@ export class Jeu {
     // Prestations de l'agence : un peu d'argent chaque seconde.
     const P = this.R.prestations;
     const parSec = this.revenuPassifParMinute() / 60;
-    if (this.absence) e.coffre += parSec * dt * (this.R.temps.rendementAbsence || 1);
+    if (this.absence) e.coffre += parSec * dt * this.rendementAbsence();
     else {
       const avant = e.caisseAgence;
       e.caisseAgence = Math.min(this.revenuPassifParMinute() * P.plafondMinutes, e.caisseAgence + parSec * dt);
@@ -209,7 +209,7 @@ export class Jeu {
   chargesParMinute() { const K = this.R.charges; return Math.round(this.detailCharges().total / (K.joursOuvresParMois || 21) / (K.secondesParJourOuvre || 150) * 60); }
   chargesParJour() { return this.chargesParMinute(); } // ancien nom
   prelever(secondes) {
-    const c = Math.round(this.chargesParMinute() * secondes / 60 * (this.absence ? (this.R.temps.rendementAbsence || 1) : 1));
+    const c = Math.round(this.chargesParMinute() * secondes / 60 * (this.absence ? this.rendementAbsence() : 1));
     this.e.stats.charges += c;
     if (this.absence) this.e.coffre -= c; // l'absence rend un gain net
     else { const avant = this.e.argent; this.e.argent -= c; this.emettre('charges', c); if (avant >= 0 && this.e.argent < 0) this.emettre('decouvert', this.e.argent); }
@@ -282,7 +282,7 @@ export class Jeu {
   envoyerDevis(id, niveau) {
     const a = this.affaire(id); if (!a || a.etape !== 'appel') return false;
     const c = this.client(a.client);
-    a.niveau = niveau; a.prix = R.prixDevis(this.R, c, niveau);
+    a.niveau = niveau; a.prix = this.prixDevis(c, niveau);
     a.chance = R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte);
     a.etape = 'reponse'; a.duree = this.R.devis.reponseClientSecondes; a.fin = this.e.t + a.duree;
     this.e.stats.devis++;
@@ -364,6 +364,7 @@ export class Jeu {
     const c = this.client(a.client);
     this.depenser(R.coutsMission(this.R, c, 1).labo, 'Laboratoire');
     this.e.stats.missions++;
+    { const m = this.metierDe(a).id, P = this.e.parMetier || (this.e.parMetier = {}); const n0 = this.niveauJalon(m); P[m] = (P[m] || 0) + 1; if (this.niveauJalon(m) > n0 && !this.absence) this.emettre('jalon', { metier: m, n: P[m] }); }
     for (const id of this.techsDe(a)) this.e.drapeaux['missionFaite_' + id] = true;
     this.progresser(a);
     if (this.R.planning && !this.tutoriel) {
@@ -437,7 +438,7 @@ export class Jeu {
   encaisser(id) {
     const a = this.affaire(id); if (!a || a.etape !== 'aEncaisser') return 0;
     a.etape = 'fini';
-    if (this.absence) this.e.coffre += a.prix * (this.R.temps.rendementAbsence || 1); else this.e.argent += a.prix;
+    if (this.absence) this.e.coffre += a.prix * this.rendementAbsence(); else this.e.argent += a.prix;
     this.e.stats.chiffre += a.prix;
     this.e.encaissements.push({ t: this.e.t, montant: a.prix });
     if (this.e.encaissements.length > 200) this.e.encaissements.shift();
@@ -1021,10 +1022,26 @@ export class Jeu {
   bonus(effet, metier) {
     const p = (this.D.pieces?.pieces || []).find((x) => x.effet === effet);
     let b = p ? (this.niveauPiece(p.id) - 1) * p.parEtoile : 0;
+    if (effet === 'mission' && metier && this.R.jalons) b += this.niveauJalon(metier) * this.R.jalons.vitesseParJalon;
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
   }
+  // ---------- Jalons par métier ----------
+  niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; return Math.round(R.prixDevis(this.R, c, niveau) * k / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
+  niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
+  prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }
+  formerGerant(id) {
+    const F = (this.R.gerants || {}).formation, n = this.niveauGerant(id), prix = this.prixFormationGerant(id);
+    if (!F || !n || n >= F.niveauMax || prix == null || this.e.argent < prix) return false;
+    this.depenser(prix, 'Formation'); this.e.gerants[id] = n + 1; this.emettre('gerantForme', { G: this.gerant(id), n: n + 1 }); return true;
+  }
+  rendementAbsence() {
+    const base = this.R.temps.rendementAbsence || 1, F = (this.R.gerants || {}).formation;
+    const plus = F ? Object.keys(this.e.gerants || {}).reduce((s, id) => s + (this.niveauGerant(id) - 1) * F.rendementParNiveau, 0) : 0;
+    return Math.min(1, base + plus);
+  }
   gerant(id) { return ((this.R.gerants || {}).liste || []).find((g) => g.id === id); }
   aGerant(id) { return !!(this.e.gerants || {})[id]; }
   embaucherGerant(id) {

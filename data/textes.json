@@ -82,7 +82,9 @@
     "defiFait": "Défi réussi : « {texte} ». La prime t’attend dans Objectifs.",
     "accreditation": "Accréditation {nom} obtenue ! De nouveaux clients vont appeler.",
     "gerant": "{prenom}, {role}, prend son poste. Une chose de moins à faire toi-même.",
-    "premierGerant": "Tu passes ton temps au téléphone. Embauche une secrétaire : Agence → Équipe → Gérants. Elle répondra même quand tu n’es pas là."
+    "premierGerant": "Tu passes ton temps au téléphone. Embauche une secrétaire : Agence → Équipe → Gérants. Elle répondra même quand tu n’es pas là.",
+    "jalon": "Jalon atteint en {metier} : {n} missions ! Ces missions iront plus vite et se vendront plus cher.",
+    "gerantForme": "{prenom} passe au niveau {n}. L’agence tournera mieux quand tu n’es pas là."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -329,7 +331,10 @@
       "gerantSalaire": "{s} €/mois",
       "gerantCondition": "Après {n} missions",
       "gerantEmbaucher": "Embaucher",
-      "gerantPas": "Pas de frais d’embauche, seulement le salaire."
+      "gerantPas": "Pas de frais d’embauche, seulement le salaire.",
+      "gerantNiveau": "Niveau {n}",
+      "gerantFormer": "Former",
+      "gerantRendement": "Jeu fermé : l’agence tourne à {r} %"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
@@ -649,6 +654,14 @@
         "Belle journée, l’équipe est contente.",
         "Journée parfaite. Gérard en a la larme à l’œil."
       ]
+    },
+    "jalons": {
+      "titre": "Jalons des métiers",
+      "aide": "Chaque palier de missions rend le métier plus rapide et mieux payé, pour toujours.",
+      "suivant": "{n} / {seuil} missions",
+      "effet": "Missions −{v} % de temps · prix +{p} %",
+      "max": "Tous les jalons atteints",
+      "aucun": "premier bonus au prochain palier"
     }
   },
   "auditeurs": [
@@ -662,7 +675,7 @@
     "agence_equipe": "Ton équipe, et en haut les gérants : la secrétaire, le chef de projet et la responsable qualité font tourner l’agence quand tu n’es pas là. Sans eux, tout s’arrête dès que tu fermes le jeu.",
     "agence_ameliorer": "Améliorer : ton local, les pièces de l’agence (chaque étoile aide pour de bon), et plus bas les accréditations pour ouvrir de nouveaux métiers.",
     "agence_demarcher": "Démarcher : un déjeuner fait appeler un client tout de suite, le mailing vise un secteur, le salon fait sonner le téléphone. Et en plein été, un intérimaire sauve la mise.",
-    "objectifs": "En haut, trois défis du jour : réussis-les avant la fin de la journée. En bas, les objectifs, à ton rythme. Quand c’est vert, touche « Récupérer ».",
+    "objectifs": "En haut, trois défis du jour. Ensuite les objectifs, à ton rythme. Tout en bas, les jalons : plus tu fais de missions d’un métier, plus il rapporte.",
     "missions": "Toutes tes affaires. La vue Planning montre qui fait quoi : touche un technicien pour lui donner une mission en file.",
     "planningEquipe": "Deux missions du même secteur à la suite, c’est une tournée : moins de route, moins de fatigue.",
     "stats": "Tes chiffres. Si les dépenses montent plus vite que le chiffre, regarde les salaires et le loyer.",
