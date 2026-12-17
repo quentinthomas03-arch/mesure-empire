@@ -732,5 +732,12 @@ test('étoiles de ville : une ancienne agence du réseau reçoit l’étoile du 
   let n = 0; jeu.on('etoileVille', () => n++); jeu.majEtoilesVille(); egal(n, 0); egal(jeu.etoilesReseau(), 1);
 });
 
+test('fin : treize régions ouvertes et Jaunes rachetés dans la dernière → scène empire complet', () => {
+  let j = finTuto(); sansScenes(j);
+  for (const r of D.regions.regions) { if (j.etatRegion(r.id) === 'ouverte') continue; j.e.drapeaux.jaunes_absorbes = true; j.e.argent = 1e9; j = new Jeu(D, j.ouvrirRegion(r.id)); j.e.drapeaux.tutorielFini = true; }
+  vrai(j.empireComplet()); j.majEtoilesVille(); vrai(!j.e.drapeaux.empire_complet, 'pas avant le rachat');
+  j.e.drapeaux.jaunes_absorbes = true; j.majEtoilesVille(); vrai(j.e.drapeaux.empire_complet); vrai(D.scenes.scenes.some((s) => s.id === 'empire_complet'));
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

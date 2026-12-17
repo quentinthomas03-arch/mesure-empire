@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.33.0 — l'empire est complet
+
+- drapeau empire_complet (toutes les régions ouvertes + jaunes_absorbes), scène empire_complet (scenes.json) avec écran de fin.
+- jeu.empireComplet() ; carte des régions : bandeau « Toute la France est bleue » et compteur d'étoiles n / 39.
+
 ## 0.32.4 — finitions
 
 - majEtoilesVille : étoile « rachat » rétroactive pour chaque agence de e.reseau (sans annonce).

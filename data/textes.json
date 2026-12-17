@@ -401,7 +401,8 @@
       "atout": "Atout",
       "contrainte": "Contrainte",
       "sansRegle": "Ta région de départ : pas d’atout, pas de contrainte.",
-      "reglesIci": "Ici"
+      "reglesIci": "Ici",
+      "complet": "Toute la France est bleue · étoiles de ville : {n} / {total}"
     },
     "reglages": {
       "titre": "Réglages",

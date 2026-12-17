@@ -1364,6 +1364,7 @@ export class Interface {
       <h4>${U.reseau}</h4>
       <p class="petit">${reseau.length ? reseau.map((a) => `${etR(a.region)} ${esc(nomR(a.region))}${a.ville ? ' · ' + esc(a.ville) : ''}`).join('<br>') + `<br>${etR(e.region)} <b>${esc(nomR(e.region))}${e.ville ? ' · ' + esc(e.ville) : ''}</b>` : esc(U.reseauVide)}</p>
       ${reseau.length ? `<p class="petit"><b>${remplir(U.bonusActuel, { p: Math.round((j.bonusReseau('prix') - 1) * 100), r: Math.round((j.bonusReseau('rendement') - 1) * 100) })}</b></p>` : ''}
+      ${j.empireComplet() ? `<p class="empire-complet">${remplir(U.complet, { n: j.etoilesReseau(), total: G.regions.length * nEt })}</p>` : ''}
       ${P ? `<p class="petit">${remplir(U.bonus, { p: Math.round(P.prixParAgence * 100), r: Math.round(P.rendementParAgence * 100), a: formatArgent(P.argentParAgence) })}</p>` : ''}`;
     const z = corps.querySelector('.carte-regions'), info = corps.querySelector('.info-region');
     if (G.carte) {

@@ -1104,6 +1104,10 @@ export class Jeu {
     // Parties d'avant les étoiles : une agence du réseau a forcément racheté les Jaunes (sans annonce).
     for (const r of e.reseau || []) { const l = G[r.region] || (G[r.region] = []); if (!l.includes('rachat')) l.push('rachat'); }
     for (const x of this.etoilesVille()) if (x.fait && !deja.includes(x.id)) { deja.push(x.id); this.emettre('etoileVille', x); }
+    // Fin : toutes les régions ouvertes et les Jaunes rachetés dans la dernière.
+    if (!e.drapeaux.empire_complet && e.drapeaux.jaunes_absorbes && (e.reseau || []).length >= this.D.regions.regions.length - 1 && this.empireComplet()) e.drapeaux.empire_complet = true;
+  }
+  empireComplet() { return this.D.regions.regions.every((r) => this.etatRegion(r.id) === 'ouverte');
   }
   etoilesReseau() { return Object.values(this.e.etoilesGagnees || {}).reduce((s, l) => s + l.length, 0); }
   // ---------- Le point du jour : les 3 choses les plus utiles à faire en revenant ----------

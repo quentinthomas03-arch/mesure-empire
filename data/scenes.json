@@ -1913,6 +1913,41 @@
           }
         }
       ]
+    },
+    {
+      "id": "empire_complet",
+      "declencheur": {
+        "type": "drapeau",
+        "drapeau": "empire_complet"
+      },
+      "titre": "Toute la France est bleue",
+      "texte": "Treize agences, de Lille à Ajaccio. Gérard arrive avec un carton de croissants et une carte de France entièrement coloriée au feutre bleu. « Je l’ai faite moi-même. Ça déborde un peu sur la Belgique. »",
+      "choix": [
+        {
+          "id": "fete",
+          "texte": "Fêter ça avec toutes les équipes",
+          "reponse": "Visio géante avec les treize agences. Le son coupe à Brest, la Corse arrive avec du fromage. Personne n’oubliera.",
+          "effets": {
+            "moral": 30
+          },
+          "drapeau": "fin_fete"
+        },
+        {
+          "id": "gerard",
+          "texte": "Encadrer la carte de Gérard",
+          "reponse": "Elle trône dans l’entrée. La Belgique bleue fait sourire tous les clients. Gérard fait semblant de ne pas être ému.",
+          "effets": {
+            "moral": 15
+          },
+          "drapeau": "fin_carte"
+        }
+      ],
+      "fin": {
+        "titre": "L’empire est complet",
+        "sousTitre": "Treize agences, une seule couleur",
+        "gerard": "Il te reste des étoiles à aller chercher dans chaque ville. Moi, je prends ma retraite. Enfin, presque.",
+        "bouton": "Continuer"
+      }
     }
   ],
   "variantes": {

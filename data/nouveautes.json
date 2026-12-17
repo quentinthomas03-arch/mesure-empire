@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.33.0",
+      "points": [
+        "Une vraie fin : quand les treize régions sont ouvertes et les Jaunes rachetés dans la dernière, Gérard a une surprise pour toi.",
+        "Ensuite, la carte compte tes étoiles de ville sur les 39 possibles : de quoi continuer."
+      ]
+    },
+    {
       "version": "0.32.4",
       "points": [
         "Carte des régions : chaque agence de ton réseau affiche ses étoiles de ville. Les régions ouvertes avant les étoiles reçoivent celle du rachat des Jaunes.",
