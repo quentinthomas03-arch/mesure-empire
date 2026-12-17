@@ -461,3 +461,12 @@ details.deco summary::-webkit-details-marker { display: none; }
 details.deco summary::after { content: '›'; font-size: 22px; font-weight: 900; color: #2f7df6; transition: transform .2s; }
 details.deco[open] summary::after { transform: rotate(90deg); }
 details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700; }
+/* Diplômes des techniciens */
+.ligne-diplomes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -4px 0 8px 52px; }
+.diplome { background: #eef4ff; color: #1d4ed8; border-radius: 10px; padding: 2px 8px; font-size: 12px; font-weight: 800; }
+.diplome.encours { background: #fff4d6; color: #a86b00; }
+.b-diplome { border: 0; background: #fff; color: #2f7df6; border: 2px solid #cfe0ff; border-radius: 10px; padding: 3px 9px; font: inherit; font-size: 12px; font-weight: 900; }
+.b-diplome:disabled { opacity: .45; }
+.diplome-plein { color: #8a93a8; font-size: 11px; }
+.choix-diplome { background: #f4f8ff; border-radius: 14px; padding: 8px 10px; margin: -2px 0 10px; }
+.choix-diplome > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }

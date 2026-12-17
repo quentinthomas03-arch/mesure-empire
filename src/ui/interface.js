@@ -127,6 +127,9 @@ export class Interface {
     j.on('semaineFinie', () => { this.direGerard(this.T.gerard.semaineFinie, 7); this.confettis(this.rail || document.body); });
     j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7); });
     j.on('deco', (x) => { this.direGerard(remplir(this.T.gerard.deco, { nom: x.nom, n: j.reposMoral() }), 6); this.confettis(); this.interieur && this.interieur.reconstruire(); });
+    const nomMetier = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
+    j.on('diplomeDebut', ({ tech, metier }) => this.direGerard(remplir(this.T.gerard[tech.joueur ? 'diplomeDebutToi' : 'diplomeDebut'], { prenom: tech.prenom, metier: nomMetier(metier) }), 5));
+    j.on('diplome', ({ tech, metier }) => { this.direGerard(remplir(this.T.gerard[tech.joueur ? 'diplomeToi' : 'diplome'], { prenom: tech.prenom, metier: nomMetier(metier) }), 7); this.confettis(); this.feuilleMaj && this.feuilleMaj(true); });
     j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
@@ -1120,6 +1123,17 @@ export class Interface {
           : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
           : `<button class="b-acheter" data-form="${t.id}" ${e.argent < prix ? 'disabled' : ''}>${U.former}<small>${nb(prix)} €</small></button>`;
         html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}${t.mecontent >= 1 || j.sousPaye(t) ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.mecontent)}</span>` : ''}${t.fatigue >= (this.D.reglages.planning || {}).fatigueHaute ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.fatigue)}</span>` : ''}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
+        if (!j.tutoriel && this.D.reglages.diplomes) {
+          const UD = this.U.diplomes, dips = t.diplomes || [], places = j.placesDiplome(t), prixD = j.prixDiplome(t), nomM = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
+          let ligne = dips.map((m) => `<span class="diplome">🎓 ${esc(nomM(m))}</span>`).join('') + (t.diplomeEnCours ? `<span class="diplome encours">🎓 ${esc(nomM(t.diplomeEnCours))}…</span>` : '');
+          const choix = e.metiers.filter((m) => !dips.includes(m));
+          if (dips.length < places && prixD != null && choix.length && !t.diplomeEnCours) ligne += confirme === 'dip-' + t.id ? '' : `<button class="b-diplome" data-dip="${t.id}" ${enForm || a ? 'disabled' : ''}>${UD.ajouter} · ${nb(prixD)} €</button>`;
+          else if (dips.length >= places && dips.length < (this.D.reglages.diplomes.placesMax || 3)) ligne += `<small class="diplome-plein">${UD.plein}</small>`;
+          if (ligne) html += `<div class="ligne-diplomes">${ligne}</div>`;
+          if (confirme === 'dip-' + t.id) {
+            html += `<div class="choix-diplome"><small>${esc(t.joueur ? UD.choisirToi : remplir(UD.choisir, { prenom: t.prenom }))} ${esc(UD.effet)}</small><div>${choix.map((m) => `<button class="b-petit" data-oui-dip="${t.id}|${m}" ${j.peutDiplomer(t, m) ? '' : 'disabled'}>${esc(nomM(m))}</button>`).join('')}<button class="b-gris" data-non>✕</button></div></div>`;
+          }
+        }
       }
       const Lc = j.localDef(), plein = j.placesLibres() <= 0;
       html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${Lc.places} ${U.places}</small></h4>`;
@@ -1233,6 +1247,8 @@ export class Interface {
       on('[data-oui-interim]', () => { j.appelerInterim(); confirme = null; });
       on('[data-form]', (b) => { confirme = 'form-' + b.dataset.form; });
       on('[data-oui-form]', (b) => { j.former(b.dataset.ouiForm); confirme = null; });
+      on('[data-dip]', (b) => { confirme = 'dip-' + b.dataset.dip; });
+      on('[data-oui-dip]', (b) => { const [tid, m] = b.dataset.ouiDip.split('|'); j.passerDiplome(tid, m); confirme = null; });
       on('[data-local]', () => { confirme = 'local'; });
       on('[data-oui-local]', () => { j.demenager(); confirme = null; });
       on('[data-piece]', (b) => { if (j.ameliorerPiece(b.dataset.piece)) this.confettis(b); });

@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.32.0",
+      "points": [
+        "Diplômes des techniciens (Agence › Équipe) : un diplôme par métier, VLEP, aération, bruit…",
+        "Sur son métier, un technicien diplômé fait ses missions 15 % plus vite et ses rapports sont deux fois moins contestés. Une place de diplôme au départ, une de plus toutes les deux étoiles (trois au plus)."
+      ]
+    },
+    {
       "version": "0.31.0",
       "points": [
         "Déco de l’agence (Agence › À faire) : radio, plantes, tapis, tabourets, coin lecture. Chaque objet apparaît dans les bureaux.",

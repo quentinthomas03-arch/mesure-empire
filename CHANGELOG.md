@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.32.0 — diplômes des techniciens
+
+- reglages.diplomes : prix 4 000 / 9 000 / 16 000 €, 240 s d'absence, durée ×0,85 et risque de contestation ×0,5 sur le métier. Places 1 + étoiles/2 (max 3).
+- jeu : placesDiplome, prixDiplome, aDiplome, peutDiplomer, passerDiplome ; fin de formation distingue diplôme et étoile.
+- Agence › Équipe : badges 🎓, bouton + Diplôme, choix du métier ; phrases de Gérard propres au joueur.
+
 ## 0.31.0 — déco de l'agence
 
 - reglages.deco : 5 objets (2 000 à 15 000 €), +3 à +5 sur le moral au repos (60 → 80). jeu.reposMoral(), acheterDeco().

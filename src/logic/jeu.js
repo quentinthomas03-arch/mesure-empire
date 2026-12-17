@@ -145,7 +145,11 @@ export class Jeu {
       else if (a.etape === 'redaction') this.rapportEnvoye(a);
       else if (a.etape === 'attentePaiement') this.paiementRecu(a);
     }
-    for (const t of e.equipe) if (t.formationFin && e.t >= t.formationFin) { t.formationFin = 0; this.gagnerEtoile(t, 'formation'); }
+    for (const t of e.equipe) if (t.formationFin && e.t >= t.formationFin) {
+      t.formationFin = 0;
+      if (t.diplomeEnCours) { (t.diplomes || (t.diplomes = [])).push(t.diplomeEnCours); this.emettre('diplome', { tech: t, metier: t.diplomeEnCours }); t.diplomeEnCours = null; }
+      else this.gagnerEtoile(t, 'formation');
+    }
     if (!this.tutoriel) this.majGerants();
     if (!e.scene && !this.absence) this.verifierScenes();
     // Petites tâches terminées.
@@ -346,6 +350,7 @@ export class Jeu {
     a.etape = 'mission'; a.tech = tech.id; a.techs = techs.map((t) => t.id); a.debutMission = this.e.t;
     const vitesse = (this.R.etoiles[tech.etoiles] || {}).vitesse || 1;
     a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission', this.metierDe(a).id)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
+    if (this.aDiplome(tech, this.metierDe(a).id)) { a.duree *= this.R.diplomes.duree; a.diplome = true; }
     if (PL && !this.tutoriel) { if (a.tournee) a.duree *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) { a.duree *= PL.fatigueLenteur; a.fatigue = true; } }
     for (const id of a.techs) { const t = this.e.equipe.find((x) => x.id === id); if (t) this.retirerDeFile(a.id); }
     if (!this.tutoriel) this.appliquerCombos(a, techs);
@@ -419,7 +424,7 @@ export class Jeu {
     const RL = (this.R.equipe || {}).relecture || {}, relu = !!a.relecteur;
     // Contestation : le style, le technicien et une mesure incomplète font le risque (jamais au premier client).
     const K = this.R.rapport.contestation;
-    const risque = this.tutoriel ? 0 : Math.max(0, (this.e.moral < this.R.moral.bas ? this.R.moral.risqueBas : 0) + (this.e.t < (this.e.vigilanceJusqua || 0) ? -0.05 : 0)) + s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0) + (a.fatigue ? (this.R.planning || {}).fatigueRisque || 0 : 0);
+    const risque = (a.diplome ? this.R.diplomes.risque : 1) * (this.tutoriel ? 0 : Math.max(0, (this.e.moral < this.R.moral.bas ? this.R.moral.risqueBas : 0) + (this.e.t < (this.e.vigilanceJusqua || 0) ? -0.05 : 0)) + s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0) + (a.fatigue ? (this.R.planning || {}).fatigueRisque || 0 : 0));
     let gain;
     const risqueFinal = relu ? risque * (RL.risqueFacteur || 1) : risque;
     if (relu && tech.etoiles < 5) { tech.xp = (tech.xp || 0) + (RL.xpRedacteur || 0); if (tech.xp >= this.missionsPourEtoile(tech)) { tech.xp = 0; this.gagnerEtoile(tech, 'tutorat'); } }
@@ -529,6 +534,21 @@ export class Jeu {
     t.formationFin = this.e.t + this.R.formation.dureeSecondes * (1 - this.bonus('formation'));
     this.emettre('formation', t);
     return true;
+  }
+  // ---------- Diplômes des techniciens (reglages.diplomes) ----------
+  placesDiplome(t) { const P = this.R.diplomes; return P ? Math.min(P.placesMax, P.placesBase + Math.floor((t.etoiles || 0) / P.etoilesParPlace)) : 0; }
+  prixDiplome(t) { const P = this.R.diplomes; return P ? P.prix[(t.diplomes || []).length] ?? null : null; }
+  aDiplome(t, metier) { return !!(t && (t.diplomes || []).includes(metier)); }
+  peutDiplomer(t, metier) {
+    const prix = t && this.prixDiplome(t);
+    return !!(t && prix != null && !this.tutoriel && this.e.metiers.includes(metier) && !this.aDiplome(t, metier) && (t.diplomes || []).length < this.placesDiplome(t)
+      && !(t.formationFin > this.e.t) && this.techniciensLibres().includes(t) && this.e.argent >= prix);
+  }
+  passerDiplome(id, metier) {
+    const t = this.e.equipe.find((x) => x.id === id); if (!this.peutDiplomer(t, metier)) return false;
+    this.depenser(this.prixDiplome(t), 'Diplôme');
+    t.diplomeEnCours = metier; t.formationFin = this.e.t + this.R.diplomes.dureeSecondes * (1 - this.bonus('formation'));
+    this.emettre('diplomeDebut', { tech: t, metier }); return true;
   }
   dureeEtalonnage() { return this.R.etalonnage.dureeSecondes * (1 + this.bonus('etalonnage')); }
   facteurMoral() { const M = this.R.moral, m = this.e.moral; return m >= M.haut ? M.facteurHaut : m < M.bas ? M.facteurBas : 1; }

@@ -1040,5 +1040,19 @@
         "repos": 5
       }
     ]
+  },
+  "diplomes": {
+    "_note": "Diplômes des techniciens (inspiré des qualifications de Two Point Hospital) : un diplôme par métier, payé et passé comme une formation (le technicien est absent). Sur ce métier : missions plus courtes (duree) et risque de contestation réduit (risque). Places : placesBase + 1 par etoilesParPlace étoiles, au plus placesMax. prix[n] = prix du (n+1)-ième diplôme.",
+    "prix": [
+      4000,
+      9000,
+      16000
+    ],
+    "dureeSecondes": 240,
+    "duree": 0.85,
+    "risque": 0.5,
+    "placesBase": 1,
+    "etoilesParPlace": 2,
+    "placesMax": 3
   }
 }

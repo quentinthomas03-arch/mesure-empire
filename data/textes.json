@@ -92,7 +92,11 @@
     "semaine": "Nouvelle semaine : « {nom} ». {texte} Objectif : {objectif}, prime {prime} €.",
     "semaineFinie": "Objectif de la semaine atteint ! Ta prime t’attend dans Objectifs.",
     "fidelite": "{client} passe à {n} étoile{s} de fidélité : ce client te fait de plus en plus confiance. Ses devis valent {p} % de plus.",
-    "deco": "« {nom} » est installé. L’équipe a l’air contente : le moral remonte maintenant jusqu’à {n}."
+    "deco": "« {nom} » est installé. L’équipe a l’air contente : le moral remonte maintenant jusqu’à {n}.",
+    "diplomeDebut": "{prenom} part passer son diplôme {metier}. Retour dans quelques minutes.",
+    "diplome": "{prenom} a son diplôme {metier} ! Ses missions {metier} iront plus vite, et ses rapports seront plus solides.",
+    "diplomeDebutToi": "Tu pars passer ton diplôme {metier}. Je garde la boutique, reviens vite.",
+    "diplomeToi": "Te voilà diplômé en {metier} ! Tes missions {metier} iront plus vite, et tes rapports seront plus solides."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -751,6 +755,14 @@
       "effet": "moral +{n}",
       "achete": "Installé",
       "repos": "Moral au repos : {n}"
+    },
+    "diplomes": {
+      "ajouter": "+ Diplôme",
+      "choisir": "Quel diplôme pour {prenom} ?",
+      "effet": "Sur ce métier : missions 15 % plus courtes, rapports deux fois moins contestés.",
+      "places": "{n} / {max} diplômes",
+      "plein": "Plus de place : une étoile de plus en ouvre une autre.",
+      "choisirToi": "Quel diplôme veux-tu passer ?"
     }
   },
   "auditeurs": [

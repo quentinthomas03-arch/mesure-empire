@@ -709,5 +709,23 @@ test('déco : achetée une fois, relève le moral au repos, missions plus rapide
   const pauvre = finTuto(); pauvre.e.argent = 0; vrai(!pauvre.acheterDeco('radio'));
 });
 
+console.log('Diplômes des techniciens');
+test('diplôme : payé, technicien absent, puis missions du métier plus courtes ; places selon les étoiles', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 1e6; const t = jeu.e.equipe[0]; const m = jeu.e.metiers[0];
+  t.etoiles = 1; egal(jeu.placesDiplome(t), 1); t.etoiles = 4; egal(jeu.placesDiplome(t), 3);
+  t.etoiles = 1; vrai(jeu.passerDiplome(t.id, m)); vrai(!jeu.peutDiplomer(t, m), 'absent'); vrai(t.formationFin > jeu.e.t);
+  let fini = 0; jeu.on('diplome', () => fini++); avancer(jeu, D.reglages.diplomes.dureeSecondes + 2); egal(fini, 1); vrai(jeu.aDiplome(t, m)); egal(t.etoiles, 1, 'pas d’étoile en plus');
+  vrai(!jeu.peutDiplomer(t, m), 'déjà'); egal(jeu.placesDiplome(t), 1);
+});
+
+test('diplôme : la même mission est 15 % plus courte avec le diplôme du métier', () => {
+  const duree = (avec) => {
+    const jeu = finTuto(); sansScenes(jeu); jeu.e.moral = 60; jeu.e.prochainAppel = 0; jeu.tick(0.1);
+    const a = jeu.e.affaires[0]; const t = jeu.e.equipe[0]; if (avec) t.diplomes = [jeu.metierDe(a).id];
+    a.etape = 'aPlanifier'; vrai(jeu.lancerMission(a.id), 'lancée'); return [a.duree, !!a.diplome];
+  };
+  const [d0, f0] = duree(false), [d1, f1] = duree(true); vrai(!f0 && f1); vrai(Math.abs(d1 / d0 - D.reglages.diplomes.duree) < 0.01, d1 / d0);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);
