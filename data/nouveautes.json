@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.31.0",
+      "points": [
+        "Déco de l’agence (Agence › À faire) : radio, plantes, tapis, tabourets, coin lecture. Chaque objet apparaît dans les bureaux.",
+        "Une agence agréable, c’est une équipe qui récupère mieux : le moral remonte plus haut entre deux missions, et au-dessus de 70 les missions vont plus vite."
+      ]
+    },
+    {
       "version": "0.30.0",
       "points": [
         "Album des clients (dans Stats) : chaque client gagne des étoiles de fidélité à 2, 5 et 10 missions payées.",

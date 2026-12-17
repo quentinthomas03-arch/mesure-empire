@@ -151,7 +151,8 @@ export class Jeu {
     // Petites tâches terminées.
     for (const [id, s] of Object.entries(e.taches)) if (s.etat === 'enCours' && e.t >= s.fin) { s.etat = 'finie'; if (this.absence) this.recolterTache(id); else this.emettre('tacheFinie', id); }
     // Le moral remonte doucement vers le niveau de repos.
-    if (e.moral < this.R.moral.repos) e.moral = Math.min(this.R.moral.repos, e.moral + this.R.moral.remonteParMinute * dt / 60);
+    const repos = this.reposMoral();
+    if (e.moral < repos) e.moral = Math.min(repos, e.moral + this.R.moral.remonteParMinute * dt / 60);
     // Prestations de l'agence : un peu d'argent chaque seconde.
     const P = this.R.prestations;
     const parSec = this.revenuPassifParMinute() / 60;
@@ -1280,6 +1281,14 @@ export class Jeu {
   }
   // ---------- Équipements spéciaux, prospection, saisons, intérim ----------
   amelioration(id) { return ((this.R.ameliorations || {}).liste || []).find((x) => x.id === id); }
+  // ---------- Déco de l'agence (reglages.deco) ----------
+  decoListe() { return (this.R.deco || {}).liste || []; }
+  reposMoral() { const D = this.e.deco || {}; return Math.min(100, this.R.moral.repos + this.decoListe().filter((x) => D[x.id]).reduce((s, x) => s + x.repos, 0)); }
+  acheterDeco(id) {
+    const x = this.decoListe().find((d) => d.id === id), D = this.e.deco || (this.e.deco = {});
+    if (!x || D[id] || this.e.argent < x.prix) return false;
+    this.depenser(x.prix, x.nom); D[id] = true; this.emettre('deco', x); return true;
+  }
   acheterAmelioration(id) {
     const A = this.amelioration(id); const E = this.e.ameliorations || (this.e.ameliorations = {});
     if (!A || E[id] || this.e.argent < A.prix) return false;

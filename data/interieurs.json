@@ -299,6 +299,80 @@
             "piece": "atelier",
             "min": 4
           }
+        },
+        {
+          "m": "radio",
+          "x": 3.3,
+          "z": 0.6,
+          "y": 1.29,
+          "rot": -90,
+          "si": {
+            "deco": "radio"
+          }
+        },
+        {
+          "m": "pottedPlant",
+          "x": 3.3,
+          "z": 1.9,
+          "rot": 0,
+          "si": {
+            "deco": "plantes"
+          }
+        },
+        {
+          "m": "pottedPlant",
+          "x": -0.6,
+          "z": 4.2,
+          "rot": 40,
+          "si": {
+            "deco": "plantes"
+          }
+        },
+        {
+          "m": "rugRectangle",
+          "x": -0.3,
+          "z": -3.2,
+          "rot": 0,
+          "si": {
+            "deco": "tapis"
+          }
+        },
+        {
+          "m": "stoolBar",
+          "x": 2.5,
+          "z": -1.4,
+          "rot": 90,
+          "si": {
+            "deco": "tabourets"
+          }
+        },
+        {
+          "m": "stoolBar",
+          "x": 2.5,
+          "z": -0.5,
+          "rot": 90,
+          "si": {
+            "deco": "tabourets"
+          }
+        },
+        {
+          "m": "loungeChair",
+          "x": 2.75,
+          "z": 3.25,
+          "rot": -135,
+          "si": {
+            "deco": "lecture"
+          },
+          "s": 0.85
+        },
+        {
+          "m": "lampRoundFloor",
+          "x": 1.9,
+          "z": 4.2,
+          "rot": 0,
+          "si": {
+            "deco": "lecture"
+          }
         }
       ],
       "places": [

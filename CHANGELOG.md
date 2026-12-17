@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.31.0 — déco de l'agence
+
+- reglages.deco : 5 objets (2 000 à 15 000 €), +3 à +5 sur le moral au repos (60 → 80). jeu.reposMoral(), acheterDeco().
+- interieurs.json : meubles si.deco, placés sans chevauchement (vérifié par boîtes englobantes).
+- Agence › À faire : section repliable sous la jauge de moral, repère du repos sur la jauge.
+
 ## 0.30.0 — album des clients
 
 - reglages.fidelite : paliers 2 / 5 / 10 missions (prix +5/10/15 %, signature +3/6/10 points). e.parClient compté à l'encaissement, gardé au prestige.

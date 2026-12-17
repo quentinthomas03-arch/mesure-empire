@@ -700,5 +700,14 @@ test('fidélité : étoiles à 2 / 5 / 10 missions, devis plus chers, annoncé, 
   const r = D.regions.regions.find((x) => x.id !== jeu.e.region); jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = r.prix; const nv = jeu.ouvrirRegion(r.id); vrai(!!nv, 'prestige'); const j2 = new Jeu(D, nv); egal(j2.etoilesClient(c.id), 3);
 });
 
+console.log('Déco de l’agence');
+test('déco : achetée une fois, relève le moral au repos, missions plus rapides au calme', () => {
+  const jeu = finTuto(); sansScenes(jeu); const r0 = jeu.reposMoral(); jeu.e.argent = 1e6;
+  for (const x of jeu.decoListe()) { vrai(jeu.acheterDeco(x.id), x.id); vrai(!jeu.acheterDeco(x.id), 'une fois'); }
+  vrai(jeu.reposMoral() >= D.reglages.moral.haut + 5, 'repos ' + jeu.reposMoral()); vrai(jeu.reposMoral() > r0);
+  jeu.e.moral = 50; for (let i = 0; i < 40; i++) jeu.tick(60); egal(Math.round(jeu.e.moral), jeu.reposMoral()); egal(jeu.etatMoral(), 'haut');
+  const pauvre = finTuto(); pauvre.e.argent = 0; vrai(!pauvre.acheterDeco('radio'));
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

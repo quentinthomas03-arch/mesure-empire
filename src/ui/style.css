@@ -452,3 +452,12 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .album-etoiles i { font-style: normal; color: #e2dcc6; }
 .fid { color: #f5b400; letter-spacing: 1px; }
 .fid i { font-style: normal; color: #d9d2bb; }
+/* Déco de l'agence */
+.jauge-moral .barre { position: relative; }
+.jauge-moral .barre s { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: #1d2b4f; border-radius: 2px; opacity: .55; }
+details.deco { background: #fff; border-radius: 16px; padding: 8px 12px; margin: 8px 0 12px; box-shadow: 0 2px 0 #e3e8f2; }
+details.deco summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; padding: 4px 0; }
+details.deco summary::-webkit-details-marker { display: none; }
+details.deco summary::after { content: '›'; font-size: 22px; font-weight: 900; color: #2f7df6; transition: transform .2s; }
+details.deco[open] summary::after { transform: rotate(90deg); }
+details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700; }

@@ -1000,5 +1000,45 @@
         "chance": 0.1
       }
     ]
+  },
+  "deco": {
+    "_note": "Déco de l’agence (inspiré de Two Point Hospital) : chaque objet acheté apparaît dans les bureaux (data/interieurs.json, meubles avec si.deco) et relève le niveau de repos du moral (reglages.moral.repos + repos). Au-dessus de moral.haut, missions plus rapides.",
+    "liste": [
+      {
+        "id": "radio",
+        "nom": "Une radio",
+        "texte": "Un peu de musique en rédigeant les rapports.",
+        "prix": 2000,
+        "repos": 3
+      },
+      {
+        "id": "plantes",
+        "nom": "Des plantes vertes",
+        "texte": "Deux grandes plantes : l’agence respire.",
+        "prix": 4000,
+        "repos": 4
+      },
+      {
+        "id": "tapis",
+        "nom": "Un grand tapis",
+        "texte": "Sous les bureaux : moins de bruit, plus de confort.",
+        "prix": 7000,
+        "repos": 4
+      },
+      {
+        "id": "tabourets",
+        "nom": "Des tabourets au bar",
+        "texte": "On boit le café ensemble, on se raconte les missions.",
+        "prix": 10000,
+        "repos": 4
+      },
+      {
+        "id": "lecture",
+        "nom": "Un coin lecture",
+        "texte": "Un fauteuil et une lampe pour souffler entre deux missions.",
+        "prix": 15000,
+        "repos": 5
+      }
+    ]
   }
 }

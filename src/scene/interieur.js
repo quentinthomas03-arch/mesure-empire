@@ -70,7 +70,8 @@ export class Interieur {
       if (k.emissif) this.lueurs.push(m);
     }
     for (const mb of def.meubles || []) {
-      if (mb.si && (this.jeu.e.pieces?.[mb.si.piece] || 1) < mb.si.min) continue; // décor gagné avec les étoiles
+      if (mb.si && mb.si.piece && (this.jeu.e.pieces?.[mb.si.piece] || 1) < mb.si.min) continue; // décor gagné avec les étoiles
+      if (mb.si && mb.si.deco && !(this.jeu.e.deco || {})[mb.si.deco]) continue; // déco achetée
       const url = A.chemin('furniture', mb.m); if (!A.estCharge(url)) continue;
       g.add(this.objet(url, (this.I.echelleMeubles || 2.1) * (mb.s || 1), mb.x, solY + (mb.y || 0), mb.z, mb.rot || 0));
     }

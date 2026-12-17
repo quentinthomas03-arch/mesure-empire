@@ -126,6 +126,7 @@ export class Interface {
     j.on('semaine', (ev) => setTimeout(() => this.direGerard(remplir(this.T.gerard.semaine, { nom: ev.nom, texte: ev.texte, objectif: ev.objectifTexte.toLowerCase(), prime: formatArgent(ev.prime) }), 10), 4000));
     j.on('semaineFinie', () => { this.direGerard(this.T.gerard.semaineFinie, 7); this.confettis(this.rail || document.body); });
     j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7); });
+    j.on('deco', (x) => { this.direGerard(remplir(this.T.gerard.deco, { nom: x.nom, n: j.reposMoral() }), 6); this.confettis(); this.interieur && this.interieur.reconstruire(); });
     j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
@@ -1067,7 +1068,17 @@ export class Interface {
       const caisse = Math.floor(e.caisseAgence);
       let html = `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div><button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button></div>`;
       const em = j.etatMoral();
-      html += `<div class="jauge-moral m-${em}"><div><b>${U.moral}</b><small>${U.moralEtats[em]}</small></div><div class="barre"><i style="width:${Math.round(e.moral)}%"></i></div></div>`;
+      html += `<div class="jauge-moral m-${em}"><div><b>${U.moral}</b><small>${U.moralEtats[em]}</small></div><div class="barre"><i style="width:${Math.round(e.moral)}%"></i><s style="left:${j.reposMoral()}%"></s></div></div>`;
+      if (!j.tutoriel && j.decoListe().length) {
+        const UD = this.U.deco, DL = j.decoListe(), Dp = e.deco || {}, achat = DL.find((x) => !Dp[x.id]);
+        html += `<details class="deco" ${this._decoOuvert ? 'open' : ''}><summary><b>${UD.titre}</b><small>${DL.filter((x) => Dp[x.id]).length} / ${DL.length} · ${remplir(UD.repos, { n: j.reposMoral() })}</small></summary><p class="petit">${esc(remplir(UD.aide, { h: R.moral.haut }))}</p>`;
+        for (const x of DL) {
+          const pris = Dp[x.id], conf = confirme === 'deco-' + x.id;
+          html += `<div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(x.nom)}</b><small>${esc(x.texte)} · ${remplir(UD.effet, { n: x.repos })}</small></div>
+            ${pris ? `<em class="chrono">${UD.achete}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-deco="${x.id}">${U.confirmer} · ${nb(x.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-deco="${x.id}" ${e.argent < x.prix ? 'disabled' : ''}>${nb(x.prix)} €</button>`}</div>`;
+        }
+        html += '</details>';
+      }
       const et = j.etalonne(), reste = Math.ceil(((e.etalonneJusqua || 0) - e.t) / 60);
       html += `<div class="etat-etal ${et ? 'etal-ok' : 'etal-non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: reste })}` : `! ${U.nonEtalonne}`}</div>`;
       for (const T of this.D.taches.taches) {
@@ -1206,6 +1217,9 @@ export class Interface {
       on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
       on('[data-non]', () => { confirme = null; });
       on('[data-amel]', (b) => { confirme = 'amel-' + b.dataset.amel; });
+      on('[data-deco]', (b) => { confirme = 'deco-' + b.dataset.deco; });
+      on('[data-oui-deco]', (b) => { j.acheterDeco(b.dataset.ouiDeco); confirme = null; });
+      { const dd = corps.querySelector('details.deco'); if (dd) dd.ontoggle = () => { this._decoOuvert = dd.open; }; }
       on('[data-acc]', (b) => { confirme = 'acc-' + b.dataset.acc; });
       on('[data-oui-acc]', (b) => { const ok = j.acheterAccreditation(b.dataset.ouiAcc); confirme = null; if (ok) { this.confettis(b); } });
       on('[data-oui-amel]', (b) => { if (j.acheterAmelioration(b.dataset.ouiAmel)) this.montrerToast(`${j.amelioration(b.dataset.ouiAmel).nom} ✓`); confirme = null; });
