@@ -122,14 +122,14 @@ export class Interface {
     j.on('jalon', (x) => { const m = this.D.metiers.metiers.find((y) => y.id === x.metier); this.direGerard(remplir(this.T.gerard.jalon, { metier: m ? m.nom : x.metier, n: x.n }), 7); this.confettis(this.rail || document.body); });
     j.on('absorbe', (camp) => { if (camp === 'jaunes') setTimeout(() => this.direGerard(this.T.gerard.prestigeDispo, 9), 8000); });
     j.on('combo', (k) => setTimeout(() => { this.direGerard(remplir(this.T.gerard.combo, { nom: k.nom, texte: k.texte }), 9); this.confettis(this.rail || document.body); }, 2500));
-    j.on('etoileVille', (x) => { this.direGerard(remplir(this.T.gerard.etoileVille, { ville: j.e.ville || '', a: 'à ', texte: x.texte.charAt(0).toLowerCase() + x.texte.slice(1) }), 8); this.confettis(this.rail || document.body); });
-    j.on('semaine', (ev) => setTimeout(() => this.direGerard(remplir(this.T.gerard.semaine, { nom: ev.nom, texte: ev.texte, objectif: ev.objectifTexte.toLowerCase(), prime: formatArgent(ev.prime) }), 10), 4000));
-    j.on('semaineFinie', () => { this.direGerard(this.T.gerard.semaineFinie, 7); this.confettis(this.rail || document.body); });
-    j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7); });
-    j.on('deco', (x) => { this.direGerard(remplir(this.T.gerard.deco, { nom: x.nom, n: j.reposMoral() }), 6); this.confettis(); this.interieur && this.interieur.reconstruire(); });
+    j.on('etoileVille', (x) => { this.direGerard(remplir(this.T.gerard.etoileVille, { ville: j.e.ville || '', a: 'à ', texte: x.texte.charAt(0).toLowerCase() + x.texte.slice(1) }), 8, true); this.confettis(this.rail || document.body); });
+    j.on('semaine', (ev) => setTimeout(() => this.direGerard(remplir(this.T.gerard.semaine, { nom: ev.nom, texte: ev.texte, objectif: ev.objectifTexte.toLowerCase(), prime: formatArgent(ev.prime) }), 10, true), 4000));
+    j.on('semaineFinie', () => { this.direGerard(this.T.gerard.semaineFinie, 7, true); this.confettis(this.rail || document.body); });
+    j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7, true); });
+    j.on('deco', (x) => { this.direGerard(remplir(this.T.gerard.deco, { nom: x.nom, n: j.reposMoral() }), 6, true); this.confettis(); this.interieur && this.interieur.reconstruire(); });
     const nomMetier = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
     j.on('diplomeDebut', ({ tech, metier }) => this.direGerard(remplir(this.T.gerard[tech.joueur ? 'diplomeDebutToi' : 'diplomeDebut'], { prenom: tech.prenom, metier: nomMetier(metier) }), 5));
-    j.on('diplome', ({ tech, metier }) => { this.direGerard(remplir(this.T.gerard[tech.joueur ? 'diplomeToi' : 'diplome'], { prenom: tech.prenom, metier: nomMetier(metier) }), 7); this.confettis(); this.feuilleMaj && this.feuilleMaj(true); });
+    j.on('diplome', ({ tech, metier }) => { this.direGerard(remplir(this.T.gerard[tech.joueur ? 'diplomeToi' : 'diplome'], { prenom: tech.prenom, metier: nomMetier(metier) }), 7, true); this.confettis(); this.feuilleMaj && this.feuilleMaj(true); });
     j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
@@ -314,8 +314,18 @@ export class Interface {
     g.classList.toggle('sur-feuille', sur);
     if (sur) { const haut = this.feuille.getBoundingClientRect().top; g.style.top = Math.max(8, Math.round(haut - g.offsetHeight - 16)) + 'px'; } else if (g.style.top) g.style.top = '';
   }
-  direGerard(texte, secondes = 6) {
+  // important : annonce qui reste au moins quelques secondes ; les phrases ordinaires arrivées pendant ce temps attendent leur tour.
+  direGerard(texte, secondes = 6, important = false) {
     if (!texte) return;
+    const now = performance.now();
+    if (!important && this._gImpJusqua > now) {
+      this._fileG = [...(this._fileG || []).slice(-1), [texte, secondes]];
+      clearTimeout(this._tFile);
+      const vider = () => { const x = (this._fileG || []).shift(); if (!x) return; this.direGerard(x[0], x[1]); if (this._fileG.length) this._tFile = setTimeout(vider, 3500); };
+      this._tFile = setTimeout(vider, this._gImpJusqua - now);
+      return;
+    }
+    if (important) this._gImpJusqua = now + Math.min(secondes, 6) * 1000;
     this.gerard.querySelector('span').textContent = remplir(texte, { nom: this.jeu.e.nomEntreprise || this.U.depart.nomDefaut });
     this.gerard.classList.remove('cache');
     clearTimeout(this._tg); this._tg = setTimeout(() => this.gerard.classList.add('cache'), secondes * 1000);
@@ -594,15 +604,18 @@ export class Interface {
     const maj = (force) => {
       const liste = j.objectifsVisibles();
       const UD = this.U.defis, defis = j.tutoriel ? [] : j.defisDuJour();
-      let html = j.tutoriel ? '' : this.vueSemaine() + this.vueEtoilesVille();
+      let html = '';
+      const blocs = j.tutoriel ? '' : this.vueSemaine() + this.vueEtoilesVille();
       if (defis.length) {
         html += `<h4>${UD.titre}</h4><p class="petit">${esc(UD.aide)}</p><div class="liste">`;
         for (const d of defis) {
           const k = Math.min(1, d.valeur / d.n), v = d.type === 'chiffre' ? `${formatArgent(d.valeur)} / ${formatArgent(d.n)} €` : `${d.valeur} / ${d.n}`;
           html += `<div class="rangee objectif ${d.fait && !d.recupere ? 'fini' : ''} ${d.recupere ? 'recupere' : ''}">${this.img(d.fait ? 'coffre' : 'evenement', 'mini')}<div class="large"><b>${esc(d.texte)}</b><div class="barre"><i style="width:${Math.round(k * 100)}%"></i></div><small>${v} · ${U.prime} ${formatArgent(d.prime)} €</small></div>${d.recupere ? `<em class="chrono">${UD.fait}</em>` : d.fait ? `<button class="b-acheter vert-fond" data-defi="${d.id}">${UD.recuperer}</button>` : ''}</div>`;
         }
-        html += '</div><h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
+        html += '</div>';
       }
+      html += blocs;
+      if (defis.length || blocs) html += '<h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
       html += `<p class="petit">${esc(U.sous)}</p><div class="liste">`;
       const jalonsHtml = this.vueJalons();
       if (!liste.length) html += `<p class="texte">${esc(U.tousFaits)}</p>`;

@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.32.2",
+      "points": [
+        "Les annonces importantes de Gérard (événement de la semaine, étoiles, diplômes…) restent affichées quelques secondes au lieu d’être effacées par la phrase suivante.",
+        "Objectifs : les défis du jour reviennent en haut."
+      ]
+    },
+    {
       "version": "0.32.1",
       "points": [
         "Équilibrage : la fidélité des clients rapportait trop vite. Étoiles à 3, 8 et 15 missions, devis jusqu’à +10 %."

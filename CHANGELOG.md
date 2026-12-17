@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.32.2 — Gérard ne se coupe plus la parole
+
+- direGerard(texte, s, important) : une annonce importante tient au moins 6 s, les phrases ordinaires arrivées pendant ce temps passent après (deux au plus).
+- Objectifs : défis du jour, puis semaine et étoiles de la ville, puis objectifs ; conseil de Gérard mis à jour.
+
 ## 0.32.1 — équilibrage de la fidélité
 
 - reglages.fidelite : paliers 3 / 8 / 15 (prix +3/6/10 %, signature +2/4/6 points). La simulation de rythme repasse de 117 à ~120-140 min pour absorber les Jaunes (bruit ±15 min).
