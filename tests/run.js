@@ -104,8 +104,8 @@ test('absence : gains au coffre, plafonnés (réglage gainsHorsLigneMaxHeures)',
   const argent = jeu.e.argent;
   const r = jeu.simulerAbsence(20 * 3600);
   egal(r.secondes, D.reglages.temps.gainsHorsLigneMaxHeures * 3600, 'plafond :'); const net = Math.round(2600 * (D.reglages.temps.rendementAbsence || 1)) - jeu.e.stats.charges; vrai(jeu.e.stats.charges > 0, 'charges prélevées');
-  egal(r.gain, net); egal(jeu.e.argent, argent, 'argent inchangé avant Récolter :');
-  egal(jeu.recolter(), net); egal(jeu.e.argent, argent + net); egal(jeu.e.coffre, 0);
+  vrai(r.gain >= 0 && r.gain <= Math.max(0, net) + Math.round(2600 * (D.reglages.temps.rendementAbsence || 1)), 'jeu fermé : jamais de dette'); vrai(jeu.e.coffre >= 0); egal(jeu.e.argent, argent, 'argent inchangé avant Récolter :');
+  egal(jeu.recolter(), r.gain); egal(jeu.e.argent, argent + r.gain); egal(jeu.e.coffre, 0);
 });
 
 console.log('Rythme et agence');
@@ -781,6 +781,13 @@ test('clients servis dans la ville : comptés, remis à zéro dans une nouvelle 
   const jeu = finTuto(); const c = D.clients.clients[0]; jeu.compterClient(c.id); egal(jeu.e.servisVille[c.id], 1);
   jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = 1e7; const reg = D.regions.regions.find((x) => jeu.etatRegion(x.id) === 'possible');
   const n = jeu.ouvrirRegion(reg.id); egal(Object.keys(n.servisVille || {}).length, 0); egal(n.parClient[c.id], 1);
+});
+
+test('jeu fermé sans gains : le coffre reste à zéro (plus de dette) ; ancienne dette effacée une seule fois', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.coffre = 0; jeu.e.affaires = []; jeu.e.prochainAppel = -1;
+  jeu.e.clientsFideles = []; jeu.simulerAbsence(8 * 3600); vrai(jeu.e.coffre >= 0, 'coffre jamais négatif');
+  jeu.e.argent = -158000; jeu.e.coffre = -5000; vrai(jeu.effacerDetteBug()); egal(jeu.e.argent, 0); egal(jeu.e.coffre, 0);
+  jeu.e.argent = -10; egal(jeu.effacerDetteBug(), false); egal(jeu.e.argent, -10);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

@@ -30,6 +30,13 @@ const remplir = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 const SAISON_PICTO = { hiver: '❄️', printemps: '🌱', ete: '☀️', automne: '🍂' };
 const ACTIONS = ['scene', 'ao', 'appel', 'aPlanifier', 'rapport', 'aEncaisser', 'pose', 'caisse', 'tache', 'objectif'];
 
+// Argent dans la barre du haut : compact au-delà de 100 000 (« −158,3 k », « 2,45 M ») pour ne jamais déborder.
+function argentCourt(n) {
+  const a = Math.abs(n), s = n < 0 ? '−' : '';
+  if (a < 100000) return formatArgent(n);
+  if (a < 1e6) return s + (a / 1000).toFixed(1).replace('.', ',') + '\u00a0k';
+  return s + (a / 1e6).toFixed(a < 1e7 ? 2 : 1).replace('.', ',') + '\u00a0M';
+}
 export class Interface {
   constructor({ jeu, D, moteur, ville, icones, version, options }) {
     this.jeu = jeu; this.D = D; this.T = D.textes; this.U = D.textes.ui; this.moteur = moteur; this.ville = ville; this.I = icones;
@@ -189,12 +196,12 @@ export class Interface {
     this.argentAffiche = force ? cible : (this.argentAffiche ?? cible) + (cible - (this.argentAffiche ?? cible)) * 0.15;
     if (Math.abs(cible - this.argentAffiche) < 1) this.argentAffiche = cible;
     const n = Math.round(this.argentAffiche);
-    if (n !== this._n || force) { this.haut.querySelector('.montant').textContent = formatArgent(n); this._n = n; }
+    if (n !== this._n || force) { const mt = this.haut.querySelector('.montant'); mt.textContent = argentCourt(n); mt.classList.toggle('long', mt.textContent.length > 6); this._n = n; }
     const net = this.jeu.revenuParMinute() - (this.jeu.tutoriel ? 0 : this.jeu.chargesParMinute());
     const g = `${net >= 0 ? '+' : '−'}${formatArgent(Math.abs(net))}${this.U.parMinute}`;
     if (g !== this._g) { const el = this.haut.querySelector('.gain'); el.textContent = g; el.classList.toggle('negatif', net < 0); this._g = g; }
     const d = this.jeu.date();
-    const jt = d.texte, st = `${SAISON_PICTO[d.saison]} ${NOMS_SAISONS[d.saison]} · ${d.heureTexte}`;
+    const jt = d.texte, st = innerWidth < 400 ? `${SAISON_PICTO[d.saison]} ${d.heureTexte}` : `${SAISON_PICTO[d.saison]} ${NOMS_SAISONS[d.saison]} · ${d.heureTexte}`;
     if (jt !== this._jt) { this.haut.querySelector('.jour').textContent = jt; this._jt = jt; }
     if (st !== this._st) { this.haut.querySelector('.saison').textContent = st; this._st = st; }
     this.majJauge();
@@ -472,7 +479,7 @@ export class Interface {
       const a = b.affaire;
       enCours = ['reponse', 'mission', 'labo', 'redaction'].includes(a.etape);
       if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
-      else if (a.etape === 'aPlanifier') { const m = this.jeu.manque(a); html = `${this.img('voiture')}<span>${m ? U.bulles.manque : U.bulles.aPlanifier}</span>`; cls += m ? ' grise' : ' action'; }
+      else if (a.etape === 'aPlanifier') { const m = this.jeu.manque(a); html = `${this.img('voiture')}<span>${m ? ((U.bulles.manques || {})[m] || U.bulles.manque) : U.bulles.aPlanifier}</span>`; cls += m ? ' grise' : ' action'; }
       else if (a.etape === 'rapport') { html = `${this.img('rapport')}<span>${U.bulles.rapport}</span>`; cls += ' action'; }
       else if (a.etape === 'aEncaisser') { html = `${this.img('piece')}<span>+${formatArgent(a.prix)}</span>`; cls += ' or'; }
       else if (a.etape === 'mission' && this.jeu.posePossible(a)) { html = `${this.img('labo')}<span>${this.jeu.metierDe(a).bullePose || U.bulles.pose} ${a.poses + 1}/${a.posesMax}</span>`; cls += ' action'; enCours = false; }

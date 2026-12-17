@@ -222,7 +222,7 @@ export class Jeu {
   prelever(secondes) {
     const c = Math.round(this.chargesParMinute() * secondes / 60 * (this.absence ? this.rendementAbsence() : 1));
     this.e.stats.charges += c;
-    if (this.absence) this.e.coffre -= c; // l'absence rend un gain net
+    if (this.absence) this.e.coffre = Math.max(0, this.e.coffre - c); // jeu fermé : jamais de dette, les charges ne mangent que les gains
     else { const avant = this.e.argent; this.e.argent -= c; this.emettre('charges', c); if (avant >= 0 && this.e.argent < 0) this.emettre('decouvert', this.e.argent); }
   }
 
@@ -1474,6 +1474,11 @@ export class Jeu {
   agrandirCoffre() {
     const p = this.prochainCoffre(); if (!p || this.e.argent < p.prix) return false;
     this.depenser(p.prix, 'Coffre'); this.e.coffreNiveau = this.niveauCoffre() + 1; this.emettre('coffre', p); return true;
+  }
+  // 0.37 : un bug laissait le coffre passer sous zéro jeu fermé et creusait une dette. Une seule fois : ardoise effacée.
+  effacerDetteBug() {
+    const e = this.e; if (e.drapeaux.detteEffacee) return false; e.drapeaux.detteEffacee = true;
+    const avait = e.argent < 0 || e.coffre < 0; if (e.coffre < 0) e.coffre = 0; if (e.argent < 0) e.argent = 0; return avait;
   }
   recolter() { const g = Math.round(this.e.coffre); this.e.argent += g; this.e.coffre = 0; this.emettre('argent', { delta: g, motif: 'Coffre' }); return g; }
 

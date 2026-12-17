@@ -99,7 +99,8 @@
     "diplomeToi": "Te voilà diplômé en {metier} ! Tes missions {metier} iront plus vite, et tes rapports seront plus solides.",
     "offensive": "Les {camp} attaquent ! {m} missions en {min} min et on les renvoie chez eux.",
     "offensiveGagnee": "Repoussés ! Les {camp} rentrent bredouilles, et on touche {p} €.",
-    "offensivePerdue": "Trop tard : les {camp} ont pris {g} points de ville. On se rattrapera."
+    "offensivePerdue": "Trop tard : les {camp} ont pris {g} points de ville. On se rattrapera.",
+    "detteEffacee": "Un bug creusait une dette quand le jeu était fermé. C’est réparé, et j’ai effacé l’ardoise : on repart de zéro."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -216,7 +217,14 @@
       "aPlanifier": "Planifier",
       "pose": "Poser",
       "tache": "Fini !",
-      "manque": "Il manque…"
+      "manque": "Il manque…",
+      "manques": {
+        "vehicule": "Il manque une voiture",
+        "pompes": "Il manque des pompes",
+        "technicien": "Il manque un technicien",
+        "techniciens2": "Il faut 2 techniciens",
+        "kit": "Il manque le matériel"
+      }
     },
     "devis": {
       "titre": "Nouveau devis",

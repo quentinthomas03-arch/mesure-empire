@@ -37,6 +37,16 @@ async function demarrer() {
   };
   options.lisibilite(localStorage.getItem('me-texte-grand') === '1', localStorage.getItem('me-daltonien') === '1');
   const moteur = new Moteur($('scene3d'), options.qualite);
+  // iPhone, app lancée depuis l'écran d'accueil : iOS donne parfois une hauteur trop courte (bande vide en bas).
+  // On cale alors la scène et l'interface sur la hauteur réelle de l'écran.
+  const pleinEcran = () => {
+    const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const portrait = innerHeight >= innerWidth, H = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+    const court = app && H - innerHeight > 2;
+    for (const id of ['scene3d', 'ancres', 'ui']) { const el = $(id); el.style.bottom = court ? 'auto' : ''; el.style.height = court ? H + 'px' : ''; }
+    if (moteur.redimensionner && (moteur.hauteur || 0) !== $('scene3d').clientHeight) moteur.redimensionner();
+  };
+  pleinEcran(); addEventListener('resize', pleinEcran); addEventListener('orientationchange', () => setTimeout(pleinEcran, 300)); setInterval(pleinEcran, 2000);
   // La sauvegarde est lue tôt : la ville s'habille aux couleurs de sa région.
   let etat = params.has('nouvelle') ? null : Sauvegarde.charger(D);
   const regionId = (etat && etat.region) || D.regions.regionDepart;
@@ -104,6 +114,7 @@ async function demarrer() {
   // Agence des Jaunes rachetée : elle passe aux couleurs des Bleus.
   const repeindre = () => { if (jeu.e.drapeaux.jaunes_absorbes) ville.repeindre('jaunes', 'bleus', D.textes.ui.parts.enseigneRachat); };
   repeindre(); jeu.on('absorbe', repeindre);
+  if (jeu.effacerDetteBug()) setTimeout(() => ui.direGerard(D.textes.gerard.detteEffacee, 8, true), 4000);
   // La ville bleuit avec nos clients : fanions sur les toits (voir ville.majFanions).
   const majFanions = () => {
     const n = new Map();

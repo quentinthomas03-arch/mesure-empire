@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.37.0 — correctifs iPhone (retour de Quentin)
+
+- Absence : le coffre ne descend plus sous zéro (les charges ne mangent que les gains) ; dette due au bug effacée une fois (drapeau detteEffacee).
+- Plein écran iPhone (app écran d’accueil) : scène et interface calées sur screen.height quand iOS donne une hauteur trop courte.
+- Barre du haut : montant compact au-delà de 100 000, sans retour à la ligne ; heure sans nom de saison sous 400 px.
+- Bulles « Il manque… » explicites (ui.bulles.manques).
+
 ## 0.36.0 — la ville bleuit, lisibilité
 
 - e.servisVille (remis à zéro au prestige) ; ville.majFanions : fanion bleu animé sur le toit des clients servis, boule dorée si fidèle.

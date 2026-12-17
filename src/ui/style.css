@@ -486,3 +486,6 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 .rangee.lisib > .segment { display: flex; flex-direction: row; flex: 0 0 auto; width: auto; margin: 0; }
 .rangee.lisib .segment button { flex: 0 0 auto; }
 .rangee.lisib .segment button { padding: 6px 12px; }
+.p-argent .montant, .p-argent .gain { white-space: nowrap; }
+.p-argent .montant.long { font-size: 15.5px; letter-spacing: 0; }
+@media (max-width: 420px) { .p-argent { flex: 1.25; padding-right: 8px; } .p-date { flex: 1.1; } }

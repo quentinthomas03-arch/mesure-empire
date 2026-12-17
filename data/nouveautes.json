@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.37.0",
+      "points": [
+        "Corrigé : jeu fermé, l’agence ne peut plus creuser de dette. Si ta partie était dans le rouge à cause de ce bug, l’ardoise est effacée.",
+        "Sur iPhone : l’écran remplit toute la hauteur, la barre du haut ne déborde plus (grands montants écrits « 158,3 k »).",
+        "Les bulles disent ce qui manque : « Il manque une voiture », « Il manque un technicien »…"
+      ]
+    },
+    {
       "version": "0.36.0",
       "points": [
         "La ville bleuit : un fanion bleu flotte sur le toit de chaque client servi dans la ville, avec une boule dorée s’il est fidèle.",
