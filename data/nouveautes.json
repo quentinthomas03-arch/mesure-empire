@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.27.1",
+      "points": [
+        "Corrigé : après une mise à jour, la fenêtre des nouveautés cachait le bilan de ton absence et l’argent du coffre restait bloqué. Maintenant : le bilan d’abord, puis les nouveautés, puis le point de Gérard."
+      ]
+    },
+    {
       "version": "0.27.0",
       "points": [
         "Au retour, après Récolter : le point de Gérard. Les trois choses les plus utiles à faire aujourd’hui (un gérant à embaucher, un objectif à récupérer, une pièce à améliorer, une région à ouvrir…), en un toucher.",

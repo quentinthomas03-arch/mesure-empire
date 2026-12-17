@@ -315,10 +315,12 @@ export class Interface {
 
   montrerNouveautes(version) {
     const N = this.D.nouveautes; if (!N) return;
+    // Une autre fenêtre est ouverte (le bilan d'absence, avec son bouton Récolter) : les nouveautés passent après.
+    if (this.modale.classList.contains('vu')) { this._nouveautesApres = version; return; }
     const v = N.versions.find((x) => x.version === version) || N.versions[0];
     this.modale.innerHTML = `<div class="modale scene nouveautes"><div class="s-tete">${this.img('gerard', 'mini')}<div><small>${esc(N.titre)}</small><div class="m-titre">Version ${esc(v.version)}</div></div></div>
       <ul class="liste-nouveautes">${v.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul><div class="s-choix"></div></div>`;
-    this.modale.querySelector('.s-choix').appendChild(this.boutonJaune(N.bouton, () => this.modale.classList.remove('vu')));
+    this.modale.querySelector('.s-choix').appendChild(this.boutonJaune(N.bouton, () => { this.modale.classList.remove('vu'); if (this._pointApres) { this._pointApres = false; setTimeout(() => this.montrerPointJour(), 500); } }));
     this.modale.classList.add('vu');
   }
   miseAJourDispo(installer) {
@@ -1448,7 +1450,7 @@ export class Interface {
       const g = this.jeu.recolter();
       this.modale.classList.remove('vu');
       if (g > 0) this.flotter(`+${formatArgent(g)}`, 'gainvol');
-      setTimeout(() => this.montrerPointJour(), 700);
+      setTimeout(() => { const v = this._nouveautesApres; if (v) { this._nouveautesApres = null; this._pointApres = true; this.montrerNouveautes(v); } else this.montrerPointJour(); }, 700);
     };
   }
 

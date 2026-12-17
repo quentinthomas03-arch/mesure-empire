@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.27.1 — coffre bloqué après une mise à jour
+
+- montrerNouveautes() attend que la fenêtre ouverte (bilan d'absence) soit fermée ; enchaînement bilan → Récolter → nouveautés → point de Gérard.
+
 ## 0.27.0 — le point de Gérard
 
 - jeu.prioritesDuJour() : objectif atteint, défi réussi, gérant disponible, région ou quartier ouvrable, formation et pièce abordables, défis restants, jalon proche (3 au plus).
