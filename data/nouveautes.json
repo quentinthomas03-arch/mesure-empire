@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.32.3",
+      "points": [
+        "Corrigé : « Objectif atteint ! » ouvrait les Objectifs sans montrer la prime à récupérer (elle était plus bas). L’écran va maintenant directement au bouton Récupérer."
+      ]
+    },
+    {
       "version": "0.32.2",
       "points": [
         "Les annonces importantes de Gérard (événement de la semaine, étoiles, diplômes…) restent affichées quelques secondes au lieu d’être effacées par la phrase suivante.",

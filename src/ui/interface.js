@@ -641,6 +641,8 @@ export class Interface {
     };
     maj();
     this.ouvrirFeuille({ icone: 'etoile', titre: U.titre, corps, maj });
+    // Une récompense à récupérer : on la montre directement (sinon elle est cachée sous les défis et la semaine).
+    setTimeout(() => { const c = corps.querySelector('.objectif.fini, .b-semaine, [data-defi], [data-obj]'); if (c) (c.closest('.rangee') || c).scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 400);
   }
 
   // Bulle de parole d'une personne dans un intérieur.

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.32.3 — la prime à récupérer est visible
+
+- ouvrirObjectifs : défilement automatique vers le premier objectif, défi ou prime de la semaine à récupérer.
+
 ## 0.32.2 — Gérard ne se coupe plus la parole
 
 - direGerard(texte, s, important) : une annonce importante tient au moins 6 s, les phrases ordinaires arrivées pendant ce temps passent après (deux au plus).
