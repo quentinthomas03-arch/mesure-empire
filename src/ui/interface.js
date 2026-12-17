@@ -121,6 +121,7 @@ export class Interface {
     j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
     j.on('jalon', (x) => { const m = this.D.metiers.metiers.find((y) => y.id === x.metier); this.direGerard(remplir(this.T.gerard.jalon, { metier: m ? m.nom : x.metier, n: x.n }), 7); this.confettis(this.rail || document.body); });
     j.on('absorbe', (camp) => { if (camp === 'jaunes') setTimeout(() => this.direGerard(this.T.gerard.prestigeDispo, 9), 8000); });
+    j.on('combo', (k) => setTimeout(() => { this.direGerard(remplir(this.T.gerard.combo, { nom: k.nom, texte: k.texte }), 9); this.confettis(this.rail || document.body); }, 2500));
     j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
@@ -796,7 +797,9 @@ export class Interface {
         poses = `<div class="pompes">${Array.from({ length: a.posesMax }, (_, i) => `<i class="${i < a.poses ? 'posee' : ''}"></i>`).join('')}<span>${this.jeu.metierDe(a).unitePose || this.U.mission.poses} ${a.poses}/${a.posesMax}${a.poses < a.posesMax && attente > 0 ? ` · ${this.U.mission.attendre} ${attente} s` : ''}</span></div>`;
         const b = pied && pied.querySelector('.b-jaune'); if (b) b.disabled = !this.jeu.posePossible(a);
       }
-      corps.innerHTML = `<div class="ligne-etat"><b>${esc(this.U.etapes[a.etape])}</b>${reste != null ? `<span>${reste} s</span>` : ''}</div>
+      const L = (this.D.reglages.combos || {}).liste || [];
+      const cb = (a.combos || []).map((id) => L.find((k) => k.id === id)).filter(Boolean).map((k) => `<span class="badge-combo">★ ${esc(k.nom)}</span>`).join('');
+      corps.innerHTML = (cb ? `<div class="combos-mission">${cb}</div>` : '') + `<div class="ligne-etat"><b>${esc(this.U.etapes[a.etape])}</b>${reste != null ? `<span>${reste} s</span>` : ''}</div>
         <div class="barre"><i style="width:${Math.round(Math.max(0, Math.min(1, k)) * 100)}%"></i></div>${poses}
         <p class="texte">${esc(c.besoin || '')}</p>`;
       if (a.etape === 'aEncaisser' || a.etape === 'rapport' || a.etape === 'labo') { this.feuilleMaj = null; }
@@ -1234,6 +1237,15 @@ export class Interface {
     this.ouvrirFeuille({ icone: 'missions', titre: this.U.missions.titre, corps: enveloppe, maj });
   }
 
+  vueCombos() {
+    const L = (this.D.reglages.combos || {}).liste || [], C = this.jeu.e.combos || {}, U = this.U.combos; if (!L.length) return '';
+    const effet = (k) => [k.duree ? remplir(U.effetDuree, { p: Math.round((1 - k.duree) * 100) }) : '', k.prime ? remplir(U.effetPrime, { p: Math.round(k.prime * 100) }) : ''].filter(Boolean).join(' · ');
+    let html = `<h4>${U.titre} <small>${remplir(U.compte, { n: L.filter((k) => C[k.id]).length, total: L.length })}</small></h4><div class="liste combos">`;
+    for (const k of L) html += C[k.id]
+      ? `<div class="rangee combo-trouve"><div class="large"><b>${esc(k.nom)}</b> <small class="combo-effet">${effet(k)}</small><br><small>${esc(k.texte)}</small></div><em class="chrono">${remplir(U.fois, { n: C[k.id] })}</em></div>`
+      : `<div class="rangee verrou combo-inconnu"><b>${U.inconnu}</b><small>${esc(k.indice)}</small></div>`;
+    return html + '</div>';
+  }
   ouvrirStats() {
     this.conseil('stats');
     const s = this.jeu.e.stats, U = this.U.stats;
@@ -1243,7 +1255,7 @@ export class Interface {
       <div><small>${U.missions}</small><b>${s.missions}</b></div>
       <div><small>${U.devis}</small><b>${s.devisGagnes} / ${s.devis}</b></div>
       <div><small>${U.reputation}</small><b>${this.jeu.e.reputation.toFixed(2).replace('.', ',')} ★</b></div>
-      <div><small>${this.U.agence.pompes}</small><b>${this.jeu.e.pompes}</b></div></div>`;
+      <div><small>${this.U.agence.pompes}</small><b>${this.jeu.e.pompes}</b></div></div>` + this.vueCombos();
     this.ouvrirFeuille({ icone: 'stats', titre: U.titre, corps });
   }
 

@@ -86,7 +86,8 @@
     "jalon": "Jalon atteint en {metier} : {n} missions ! Ces missions iront plus vite et se vendront plus cher.",
     "gerantForme": "{prenom} passe au niveau {n}. L’agence tournera mieux quand tu n’es pas là.",
     "prestige": "Nouvelle agence, nouvelle ville ! Ton réseau te suit : devis plus chers, agence plus efficace quand tu n’es pas là. Mais ici, les règles changent : {atout} Attention : {contrainte}",
-    "prestigeDispo": "La ville est à nous. Regarde la carte (bouton Régions) : tu peux ouvrir une agence ailleurs et repartir plus fort."
+    "prestigeDispo": "La ville est à nous. Regarde la carte (bouton Régions) : tu peux ouvrir une agence ailleurs et repartir plus fort.",
+    "combo": "Combo découvert : « {nom} » ! {texte}"
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -681,6 +682,15 @@
       "effet": "Missions −{v} % de temps · prix +{p} %",
       "max": "Tous les jalons atteints",
       "aucun": "premier bonus au prochain palier"
+    },
+    "combos": {
+      "titre": "Carnet des combos",
+      "compte": "{n} / {total} découverts",
+      "inconnu": "???",
+      "fois": "{n} fois",
+      "actifs": "Combo",
+      "effetDuree": "mission −{p} %",
+      "effetPrime": "prime +{p} %"
     }
   },
   "auditeurs": [
@@ -697,7 +707,7 @@
     "objectifs": "En haut, trois défis du jour. Ensuite les objectifs, à ton rythme. Tout en bas, les jalons : plus tu fais de missions d’un métier, plus il rapporte.",
     "missions": "Toutes tes affaires. La vue Planning montre qui fait quoi : touche un technicien pour lui donner une mission en file.",
     "planningEquipe": "Deux missions du même secteur à la suite, c’est une tournée : moins de route, moins de fatigue.",
-    "stats": "Tes chiffres. Si les dépenses montent plus vite que le chiffre, regarde les salaires et le loyer.",
+    "stats": "Tes chiffres. En dessous, le carnet des combos : certains techniciens font des merveilles chez certains clients. À toi de les trouver.",
     "regions": "Ton empire. Une fois les Jaunes rachetés, ouvre une agence dans une autre région : tu recommences la ville, mais avec un bonus pour toujours.",
     "devis": "Le devis : moins cher, tu signes plus souvent ; plus cher, tu gagnes plus. Regarde l’humeur du client avant de choisir.",
     "rapport": "Le rapport : choisis qui l’écrit et qui le relit. Une relecture coûte du temps mais évite les contestations.",

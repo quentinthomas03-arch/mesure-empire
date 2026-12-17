@@ -412,3 +412,10 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .regles-region b { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: 8px; margin-right: 4px; }
 .regles-region .atout { background: #d8f5d0; color: #23752d; }
 .regles-region .contrainte { background: #ffe1d6; color: #a2391f; }
+/* Combos */
+.combos-mission { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.badge-combo { background: linear-gradient(#ffe27a, #ffc93c); color: #5a3d00; font-weight: 900; font-size: 12px; padding: 4px 9px; border-radius: 10px; box-shadow: 0 2px 0 #d9a21f; }
+.combos .combo-trouve { background: #fffbea; }
+.combos .combo-effet { color: #23752d; font-weight: 800; }
+.combos .combo-inconnu { display: flex; align-items: center; gap: 10px; min-height: 0; padding: 10px 12px; }
+.combos .combo-inconnu b { flex: none; }

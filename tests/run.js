@@ -617,5 +617,27 @@ test('règles : chaque région sauf le départ a un atout et une contrainte expl
   for (const r of D.regions.regions) { if (r.id === D.regions.regionDepart) { vrai(!r.regles, r.id); continue; } vrai(r.regles && r.regles.atout.texte && r.regles.contrainte.texte, r.id); }
 });
 
+console.log('Combos');
+const missionPrete = (jeu, clientId) => { const c = D.clients.clients.find((x) => x.id === clientId); const a = { id: 'C' + Math.random(), client: c.id, etape: 'aPlanifier', prix: 2000, niveau: 'normal' }; jeu.e.affaires.push(a); return a; };
+test('combo trait : un travailleur pour une collectivité touche une prime, annoncée une fois', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.pompes = 10; jeu.e.vehicules = 3; let annonces = 0; jeu.on('combo', () => annonces++);
+  const a = missionPrete(jeu, 'lycee_metiers_bois'); jeu.e.equipe[0].traits = ['travailleur'];
+  const c = D.clients.clients.find((x) => x.id === 'lycee_metiers_bois'); if (c.metier !== jeu.e.metier && !jeu.e.metiers.includes(c.metier)) jeu.e.metiers.push(c.metier);
+  vrai(jeu.lancerMission(a.id), 'lancée'); vrai((a.combos || []).includes('mairie'), 'combo'); egal(a.prix, 2160); egal(jeu.e.combos.mairie, 1); egal(annonces, 1);
+});
+test('combo habitué : au 4e passage chez le même client, mission plus courte', () => {
+  const jeu = finTuto(); const t = jeu.e.equipe[0]; t.traits = [];
+  const a1 = missionPrete(jeu, 'fonderie_kessler'); const sans = jeu.combosPour(a1, [t]).map((k) => k.id);
+  vrai(!sans.includes('habitue'));
+  for (let i = 0; i < 3; i++) jeu.compterAffinites({ client: 'fonderie_kessler', tech: t.id, techs: [t.id] });
+  vrai(jeu.combosPour(a1, [t]).some((k) => k.id === 'habitue'), 'habitué');
+});
+test('combo binôme : deux techniciens qui ont fait 3 missions ensemble', () => {
+  const jeu = finTuto(); const t = jeu.e.equipe[0]; t.traits = []; const b = { id: 'bob', prenom: 'Bob', etoiles: 2, traits: [] }; jeu.e.equipe.push(b);
+  for (let i = 0; i < 3; i++) jeu.compterAffinites({ client: 'incinerateur', techs: [t.id, b.id] });
+  const a = missionPrete(jeu, 'incinerateur'); vrai(jeu.combosPour(a, [t, b]).some((k) => k.id === 'binome'));
+  vrai(!jeu.combosPour(a, [t]).some((k) => k.id === 'binome'), 'seul : pas de binôme');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

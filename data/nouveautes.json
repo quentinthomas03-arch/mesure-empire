@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.26.0",
+      "points": [
+        "Combos : certains techniciens font des merveilles chez certains clients. Un méticuleux chez un client exigeant, un lève-tôt chez un client pressé, le même technicien toujours chez le même client…",
+        "Missions plus rapides ou primes. Neuf combos à découvrir, avec un carnet et des indices dans Stats."
+      ]
+    },
+    {
       "version": "0.25.0",
       "points": [
         "Chaque région a ses règles : un atout et une contrainte. Gros industriels en Normandie, pluie en Bretagne, touristes en Provence, vendanges en Bourgogne, charges parisiennes en Île-de-France…",

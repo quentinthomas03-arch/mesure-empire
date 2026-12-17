@@ -345,6 +345,7 @@ export class Jeu {
     a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission', this.metierDe(a).id)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
     if (PL && !this.tutoriel) { if (a.tournee) a.duree *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) { a.duree *= PL.fatigueLenteur; a.fatigue = true; } }
     for (const id of a.techs) { const t = this.e.equipe.find((x) => x.id === id); if (t) this.retirerDeFile(a.id); }
+    if (!this.tutoriel) this.appliquerCombos(a, techs);
     a.fin = this.e.t + a.duree;
     a.poses = 0; a.posesMax = c.prelevements || 2; a.prochainePose = this.e.t + 1.5;
     this.emettre('missionLancee', a);
@@ -369,6 +370,7 @@ export class Jeu {
     this.e.stats.missions++;
     { const m = this.metierDe(a).id, P = this.e.parMetier || (this.e.parMetier = {}); const n0 = this.niveauJalon(m); P[m] = (P[m] || 0) + 1; if (this.niveauJalon(m) > n0 && !this.absence) this.emettre('jalon', { metier: m, n: P[m] }); }
     for (const id of this.techsDe(a)) this.e.drapeaux['missionFaite_' + id] = true;
+    this.compterAffinites(a);
     this.progresser(a);
     if (this.R.planning && !this.tutoriel) {
       const PL = this.R.planning, sect = (c || {}).secteur;
@@ -1028,6 +1030,35 @@ export class Jeu {
     if (effet === 'mission' && metier && this.R.jalons) b += this.niveauJalon(metier) * this.R.jalons.vitesseParJalon;
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
+  }
+  // ---------- Combos (data/reglages.json → combos) ----------
+  combosPour(a, techs) {
+    const L = (this.R.combos || {}).liste || [], c = this.client(a.client), t = techs[0]; if (!t || !c) return [];
+    const m = this.metierDe(a).id, A = t.affinites || {};
+    const duo = techs[1] ? ((A.binomes || {})[techs[1].id] || 0) : 0;
+    return L.filter((k) => (!k.trait || (t.traits || []).includes(k.trait)) && (!k.priorite || c.priorite === k.priorite) && (!k.type || c.type === k.type) && (!k.metier || m === k.metier)
+      && (!k.habitueMin || ((A.clients || {})[c.id] || 0) >= k.habitueMin) && (!k.specialisteMin || ((A.metiers || {})[m] || 0) >= k.specialisteMin)
+      && (!k.etoilesMin || (t.etoiles || 0) >= k.etoilesMin) && (!k.duoMin || duo >= k.duoMin));
+  }
+  appliquerCombos(a, techs) {
+    const ks = this.combosPour(a, techs); if (!ks.length) return;
+    a.combos = ks.map((k) => k.id);
+    let prime = 0;
+    for (const k of ks) {
+      if (k.duree) a.duree *= k.duree; if (k.prime) prime += k.prime;
+      const C = this.e.combos || (this.e.combos = {}); const nouveau = !C[k.id]; C[k.id] = (C[k.id] || 0) + 1;
+      if (nouveau && !this.absence) this.emettre('combo', k);
+    }
+    if (prime) { a.prime = Math.round(a.prix * prime / 10) * 10; a.prix += a.prime; }
+  }
+  compterAffinites(a) {
+    const ids = this.techsDe(a), m = this.metierDe(a).id;
+    for (const id of ids) {
+      const t = this.e.equipe.find((x) => x.id === id); if (!t) continue;
+      const A = t.affinites || (t.affinites = { clients: {}, metiers: {}, binomes: {} });
+      A.clients[a.client] = (A.clients[a.client] || 0) + 1; A.metiers[m] = (A.metiers[m] || 0) + 1;
+      for (const autre of ids) if (autre !== id) A.binomes[autre] = (A.binomes[autre] || 0) + 1;
+    }
   }
   // ---------- Règles de la région : un atout, une contrainte (data/regions.json) ----------
   reglesRegion() { const r = this.D.regions.regions.find((x) => x.id === this.e.region); return (r && r.regles) || null; }

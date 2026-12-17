@@ -763,5 +763,89 @@
       "imprevu_peinture",
       "imprevu_incinerateur"
     ]
+  },
+  "combos": {
+    "_note": "Combinaisons (inspirées des jeux Kairosoft) : au départ d’une mission, chaque combo dont les conditions sont remplies s’applique. Conditions possibles : trait (du technicien principal), priorite / type / metier (du client), habitueMin (missions du technicien chez ce client), specialisteMin (missions du technicien dans ce métier), etoilesMin, duoMin (missions faites ensemble par les deux techniciens). Effets : duree (× durée), prime (part du prix ajoutée par le client). La première fois, Gérard l’annonce et le combo entre dans le carnet (Stats). indice : ce que le carnet montre tant qu’il n’est pas découvert.",
+    "liste": [
+      {
+        "id": "habitue",
+        "nom": "L’habitué",
+        "habitueMin": 3,
+        "duree": 0.85,
+        "prime": 0.1,
+        "texte": "Le client connaît ton technicien : on va droit au but, et il ajoute une prime.",
+        "indice": "Envoie toujours le même technicien chez le même client."
+      },
+      {
+        "id": "specialiste",
+        "nom": "Le spécialiste",
+        "specialisteMin": 15,
+        "duree": 0.9,
+        "texte": "Quinze missions dans le même métier : il connaît les pièges par cœur.",
+        "indice": "Un technicien qui fait toujours le même métier…"
+      },
+      {
+        "id": "pointilleux",
+        "nom": "Rapport en béton",
+        "trait": "meticuleux",
+        "priorite": "qualite",
+        "prime": 0.12,
+        "texte": "Un méticuleux chez un client exigeant : le rapport est parfait, le client paie une prime.",
+        "indice": "Les clients exigeants adorent un certain caractère."
+      },
+      {
+        "id": "negociateur",
+        "nom": "Le négociateur",
+        "trait": "tchatcheur",
+        "priorite": "prix",
+        "prime": 0.1,
+        "texte": "Un tchatcheur chez un client qui regarde les prix : il vend une mesure en plus.",
+        "indice": "Les clients radins aiment qu’on leur parle."
+      },
+      {
+        "id": "matinal",
+        "nom": "Premier sur le site",
+        "trait": "leve_tot",
+        "priorite": "delai",
+        "duree": 0.88,
+        "texte": "Un lève-tôt chez un client pressé : il est là avant l’ouverture.",
+        "indice": "Les clients pressés aiment ceux qui se lèvent tôt."
+      },
+      {
+        "id": "atelier",
+        "nom": "Ça bouge à l’atelier",
+        "trait": "raleur",
+        "type": "industrie",
+        "duree": 0.9,
+        "texte": "Un râleur dans une usine : tout le monde se dépêche pour qu’il arrête de râler.",
+        "indice": "Dans les usines, un certain caractère fait avancer les choses."
+      },
+      {
+        "id": "mairie",
+        "nom": "Le bosseur du maire",
+        "trait": "travailleur",
+        "type": "collectivite",
+        "prime": 0.08,
+        "texte": "Un travailleur pour une collectivité : le maire est ravi et le fait savoir.",
+        "indice": "Les collectivités aiment les gros bosseurs."
+      },
+      {
+        "id": "expert",
+        "nom": "L’expert de l’hôpital",
+        "type": "hopital",
+        "etoilesMin": 4,
+        "prime": 0.1,
+        "texte": "Un quatre étoiles à l’hôpital : on te réserve la prochaine campagne au même prix, plus une prime.",
+        "indice": "Les hôpitaux veulent les meilleurs."
+      },
+      {
+        "id": "binome",
+        "nom": "Le binôme rodé",
+        "duoMin": 3,
+        "duree": 0.9,
+        "texte": "Ces deux-là ont déjà fait trois missions ensemble : plus besoin de se parler.",
+        "indice": "Une mission à deux, encore et encore, avec les mêmes."
+      }
+    ]
   }
 }

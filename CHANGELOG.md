@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.26.0 — combos à la Kairosoft
+
+- reglages.combos : 9 combos (habitué, spécialiste, binôme, et trait × priorité ou type de client, 4 étoiles à l'hôpital) ; effets durée et prime.
+- Chaque technicien garde ses affinités (missions par client, par métier, par binôme).
+- Badge sur la fiche de mission, annonce de Gérard à la découverte, carnet avec indices dans Stats.
+- Rythme de partie inchangé (Jaunes rachetés vers 139 min).
+
 ## 0.25.0 — règles des régions
 
 - regions.json regles : atout et contrainte par région (prix, prixMetiers, chance, duree, appels, charges, paiement, saisons). Région de départ sans règle.
