@@ -1268,6 +1268,11 @@ export class Interface {
       ${reseau.length ? `<p class="petit"><b>${remplir(U.bonusActuel, { p: Math.round((j.bonusReseau('prix') - 1) * 100), r: Math.round((j.bonusReseau('rendement') - 1) * 100) })}</b></p>` : ''}
       ${P ? `<p class="petit">${remplir(U.bonus, { p: Math.round(P.prixParAgence * 100), r: Math.round(P.rendementParAgence * 100), a: formatArgent(P.argentParAgence) })}</p>` : ''}`;
     const z = corps.querySelector('.carte-regions'), info = corps.querySelector('.info-region');
+    if (G.carte) {
+      const C = G.carte, P = C.projection, K = { ...P, ...C.corse };
+      const trace = (pts, p) => 'M' + pts.map(([lon, lat]) => `${(p.x0 + (lon - p.lon0) * p.kx).toFixed(1)},${(p.y0 + (p.lat0 - lat) * p.ky).toFixed(1)}`).join('L') + 'Z';
+      z.insertAdjacentHTML('afterbegin', `<svg class="fond-france" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ombre" d="${trace(C.france, P)}" transform="translate(0.6 1.2)"/><path class="ombre" d="${trace(C.corseContour, K)}" transform="translate(0.6 1.2)"/><path class="terre" d="${trace(C.france, P)}"/><path class="terre" d="${trace(C.corseContour, K)}"/></svg>`);
+    }
     let confirme = false;
     const montrer = (r) => {
       const et = j.etatRegion(r.id);

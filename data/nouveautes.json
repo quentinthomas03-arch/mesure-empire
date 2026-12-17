@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.23.1",
+      "points": [
+        "La carte « Ton empire » montre enfin la France, avec ses côtes et la Corse, derrière tes agences."
+      ]
+    },
+    {
       "version": "0.23.0",
       "points": [
         "Ton empire grandit : une fois les Jaunes rachetés, ouvre une agence dans une autre région (bouton Régions).",

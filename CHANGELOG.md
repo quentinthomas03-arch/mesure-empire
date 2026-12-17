@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.23.1 — carte de France
+
+- regions.carte : contour simplifié de la France et de la Corse (tracé à la main), dessiné en SVG sous les boutons des régions, mer en dégradé.
+
 ## 0.23.0 — prestige : réseau d'agences
 
 - reglages.prestige : après jaunes_absorbes et avec le prix de la région en caisse, ouvrirRegion() prépare une nouvelle partie dans la 1re ville de la région ; e.reseau garde les agences précédentes.
