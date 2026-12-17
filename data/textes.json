@@ -691,6 +691,25 @@
       "actifs": "Combo",
       "effetDuree": "mission −{p} %",
       "effetPrime": "prime +{p} %"
+    },
+    "pointJour": {
+      "titre": "Le point de Gérard",
+      "sous": "Ce qui t’attend aujourd’hui",
+      "objectif": "Un objectif est atteint : « {nom} ». Va chercher ta prime.",
+      "defis": "Défis du jour : {n} sur 3 encore à faire.",
+      "defiPret": "Un défi du jour est réussi : récupère la prime.",
+      "gerant": "{prenom} ({role}) peut rejoindre l’agence : elle travaillera même jeu fermé.",
+      "gerantM": "{prenom} ({role}) peut rejoindre l’agence : il travaillera même jeu fermé.",
+      "formation": "Tu peux former {prenom} ({prix} €) : l’agence tournera mieux en ton absence.",
+      "region": "Tu peux ouvrir une agence en {nom} et repartir plus fort.",
+      "quartier": "Le quartier « {nom} » peut ouvrir : nouveaux clients.",
+      "piece": "Améliore « {nom} » pour {prix} € : {effet}.",
+      "jalon": "Plus que {n} mission(s) en {metier} pour le prochain jalon.",
+      "appels": "Réponds aux appels : c’est là que tout commence.",
+      "revenir": "Ton agence tourne seule jusqu’à {heure}. Reviens avant pour ne rien perdre.",
+      "demain": "demain {h}",
+      "aujourdhui": "{h}",
+      "ok": "C’est parti"
     }
   },
   "auditeurs": [

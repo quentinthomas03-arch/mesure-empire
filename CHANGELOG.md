@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.27.0 — le point de Gérard
+
+- jeu.prioritesDuJour() : objectif atteint, défi réussi, gérant disponible, région ou quartier ouvrable, formation et pièce abordables, défis restants, jalon proche (3 au plus).
+- Fenêtre après Récolter : chaque ligne ouvre le bon écran ; heure limite de retour (plafond d'absence).
+- reglages.gerants : champ elle pour accorder les textes.
+
 ## 0.26.0 — combos à la Kairosoft
 
 - reglages.combos : 9 combos (habitué, spécialiste, binôme, et trait × priorité ou type de client, 4 étoiles à l'hôpital) ; effets durée et prime.

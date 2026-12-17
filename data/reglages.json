@@ -686,7 +686,8 @@
         "laisseSecondes": 20,
         "texte": "Décroche et envoie un devis au prix normal.",
         "drole": "Elle connaît tous les clients par leur prénom. Et leur chien.",
-        "missionsMin": 3
+        "missionsMin": 3,
+        "elle": true
       },
       {
         "id": "chefProjet",
@@ -696,7 +697,8 @@
         "laisseSecondes": 15,
         "texte": "Lance les missions signées dès qu’un technicien est libre.",
         "drole": "Son agenda a des couleurs. Beaucoup de couleurs.",
-        "missionsMin": 3
+        "missionsMin": 3,
+        "elle": false
       },
       {
         "id": "qualite",
@@ -706,7 +708,8 @@
         "laisseSecondes": 20,
         "texte": "Fait rédiger les rapports au format standard.",
         "drole": "Elle relit même les post-it.",
-        "missionsMin": 3
+        "missionsMin": 3,
+        "elle": true
       },
       {
         "id": "comptable",
@@ -716,7 +719,8 @@
         "laisseSecondes": 10,
         "texte": "Encaisse les paiements et ramasse la caisse de l’agence.",
         "drole": "Il range les factures par couleur de stylo.",
-        "missionsMin": 15
+        "missionsMin": 15,
+        "elle": false
       }
     ],
     "formation": {

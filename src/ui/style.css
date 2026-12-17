@@ -419,3 +419,12 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .combos .combo-effet { color: #23752d; font-weight: 800; }
 .combos .combo-inconnu { display: flex; align-items: center; gap: 10px; min-height: 0; padding: 10px 12px; }
 .combos .combo-inconnu b { flex: none; }
+/* Le point de Gérard */
+.point-jour .citation { display: flex; gap: 10px; align-items: center; text-align: left; margin-bottom: 10px; }
+.point-jour .citation .m-titre { font-size: 20px; margin: 0; }
+.point-jour .citation .m-sous { margin: 2px 0 0; }
+.point-jour .liste { display: grid; gap: 8px; margin-bottom: 10px; }
+.point-jour .pj { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border-radius: 14px; padding: 10px 12px; box-shadow: 0 2px 0 #dbe4f0; font: inherit; font-size: 14px; font-weight: 800; color: #1d2b4f; line-height: 1.25; }
+.point-jour .pj span { flex: 1; }
+.point-jour .pj b { color: #2f7df6; font-size: 20px; }
+.point-jour .pj-revenir { text-align: center; margin: 4px 0 12px; }

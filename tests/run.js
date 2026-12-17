@@ -639,5 +639,18 @@ test('combo binôme : deux techniciens qui ont fait 3 missions ensemble', () => 
   vrai(!jeu.combosPour(a, [t]).some((k) => k.id === 'binome'), 'seul : pas de binôme');
 });
 
+console.log('Point du jour');
+test('point du jour : 3 priorités au plus, la secrétaire proposée dès 3 missions, rien pendant le tutoriel', () => {
+  const jeu = finTuto(); jeu.e.stats.missions = 3; jeu.e.argent = 0;
+  const L = jeu.prioritesDuJour(); vrai(L.length >= 1 && L.length <= 3); vrai(L.some((p) => p.id === 'gerant' && p.v.prenom === 'Martine'), JSON.stringify(L));
+  for (const p of L) vrai(D.textes.ui.pointJour[p.id], 'texte ' + p.id);
+  const t0 = new Jeu(D, nouvelEtat(D)); egal(t0.prioritesDuJour().length, 0);
+});
+test('point du jour : région ouvrable et formation abordable remontent', () => {
+  const jeu = finTuto(); jeu.e.stats.missions = 20; jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = 100000;
+  for (const g of D.reglages.gerants.liste) jeu.embaucherGerant(g.id);
+  const ids = jeu.prioritesDuJour().map((p) => p.id); vrai(ids.includes('region') || ids.includes('formation'), ids.join());
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

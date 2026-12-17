@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.27.0",
+      "points": [
+        "Au retour, après Récolter : le point de Gérard. Les trois choses les plus utiles à faire aujourd’hui (un gérant à embaucher, un objectif à récupérer, une pièce à améliorer, une région à ouvrir…), en un toucher.",
+        "Et l’heure à laquelle revenir avant que l’agence s’arrête."
+      ]
+    },
+    {
       "version": "0.26.0",
       "points": [
         "Combos : certains techniciens font des merveilles chez certains clients. Un méticuleux chez un client exigeant, un lève-tôt chez un client pressé, le même technicien toujours chez le même client…",

@@ -1031,6 +1031,28 @@ export class Jeu {
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
   }
+  // ---------- Le point du jour : les 3 choses les plus utiles à faire en revenant ----------
+  prioritesDuJour() {
+    if (this.tutoriel) return [];
+    const e = this.e, L = [];
+    const o = this.objectifsVisibles().find((x) => x.fini); if (o) L.push({ id: 'objectif', ecran: 'objectifs', icone: 'objectifs', v: { nom: o.nom || o.texte || '' } });
+    const ds = this.defisDuJour(); if (ds.some((d) => d.fait && !d.recupere)) L.push({ id: 'defiPret', ecran: 'objectifs', icone: 'etoile' });
+    const G = (this.R.gerants || {}).liste || [];
+    const iconeG = (x) => (x.id === 'comptable' ? 'piece' : x.id === 'qualite' ? 'rapport' : x.id === 'chefProjet' ? 'missions' : 'telephone');
+    const g = G.find((x) => !this.aGerant(x.id) && e.stats.missions >= this.missionsMinGerant(x));
+    if (g) L.push({ id: g.elle ? 'gerant' : 'gerantM', ecran: 'agence:equipe', icone: iconeG(g), v: { prenom: g.prenom, role: g.role.toLowerCase() } });
+    const r = (this.D.regions.regions || []).find((x) => this.etatRegion(x.id) === 'possible'); if (r) L.push({ id: 'region', ecran: 'regions', icone: 'carte', v: { nom: r.nom } });
+    const q = ((this.D.ville || {}).quartiers || []).find((x) => this.quartierOuvrable(x.id)); if (q) L.push({ id: 'quartier', ecran: 'q_' + q.id, icone: 'carte', v: { nom: q.nom } });
+    const f = G.filter((x) => this.aGerant(x.id) && this.prixFormationGerant(x.id) != null && this.prixFormationGerant(x.id) <= e.argent)[0];
+    if (f) L.push({ id: 'formation', ecran: 'agence:equipe', icone: iconeG(f), v: { prenom: f.prenom, prix: this.prixFormationGerant(f.id) } });
+    const P = (this.D.pieces?.pieces || []).filter((p) => this.niveauPiece(p.id) < 5 && this.prixPiece(p.id) <= e.argent).sort((a, b) => this.prixPiece(a.id) - this.prixPiece(b.id))[0];
+    if (P) L.push({ id: 'piece', ecran: 'agence:ameliorer', icone: 'piece', v: { nom: P.nom, prix: this.prixPiece(P.id), effet: (P.texte || '').replace('{p}', Math.round(P.parEtoile * 100)).replace(/^./, (c) => c.toLowerCase()) } });
+    if (ds.length && ds.some((d) => !d.fait)) L.push({ id: 'defis', ecran: 'objectifs', icone: 'etoile', v: { n: ds.filter((d) => !d.fait).length } });
+    const J = this.R.jalons;
+    if (J) for (const m of e.metiers || []) { const n = (e.parMetier || {})[m] || 0, s = J.seuils[this.niveauJalon(m)]; if (s && s - n <= 3) { const M = this.D.metiers.metiers.find((x) => x.id === m); L.push({ id: 'jalon', ecran: 'objectifs', icone: 'etoile', v: { n: s - n, metier: M ? M.nom : m } }); break; } }
+    if (!L.length) L.push({ id: 'appels', ecran: null, icone: 'telephone' });
+    return L.slice(0, 3);
+  }
   // ---------- Combos (data/reglages.json → combos) ----------
   combosPour(a, techs) {
     const L = (this.R.combos || {}).liste || [], c = this.client(a.client), t = techs[0]; if (!t || !c) return [];

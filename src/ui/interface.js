@@ -1448,6 +1448,27 @@ export class Interface {
       const g = this.jeu.recolter();
       this.modale.classList.remove('vu');
       if (g > 0) this.flotter(`+${formatArgent(g)}`, 'gainvol');
+      setTimeout(() => this.montrerPointJour(), 700);
     };
+  }
+
+  // Le point de Gérard : trois choses utiles à faire aujourd'hui, et l'heure à laquelle revenir.
+  montrerPointJour() {
+    const L = this.jeu.prioritesDuJour(); if (!L.length || this.modale.classList.contains('vu')) return;
+    const U = this.U.pointJour, H = this.D.reglages.temps.gainsHorsLigneMaxHeures || 12;
+    const fin = new Date(Date.now() + H * 3600 * 1000), now = new Date();
+    const h = fin.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
+    const heure = fin.getDate() !== now.getDate() ? remplir(U.demain, { h }) : remplir(U.aujourdhui, { h });
+    const icone = (i) => (this.I[i] ? this.img(i, 'mini') : this.img('etoile', 'mini'));
+    this.modale.innerHTML = `<div class="modale point-jour">
+      <div class="citation">${this.img('gerard', 'mini')}<div><div class="m-titre">${esc(U.titre)}</div><p class="m-sous">${esc(U.sous)}</p></div></div>
+      <div class="liste">${L.map((p, i) => `<button class="rangee pj" data-i="${i}">${icone(p.icone)}<span>${esc(remplir(U[p.id], Object.fromEntries(Object.entries(p.v || {}).map(([k, v]) => [k, typeof v === 'number' ? formatArgent(v) : v]))))}</span><b>›</b></button>`).join('')}</div>
+      <p class="petit pj-revenir">⏱ ${esc(remplir(U.revenir, { heure }))}</p>
+      <button class="b-jaune">${esc(U.ok)}</button></div>`;
+    this.modale.classList.add('vu');
+    const fermer = () => this.modale.classList.remove('vu');
+    this.modale.querySelector('.b-jaune').onclick = fermer;
+    this.modale.querySelectorAll('.pj').forEach((b) => { b.onclick = () => { fermer(); const e = L[+b.dataset.i].ecran; if (!e) return;
+      if (e === 'objectifs') this.ouvrirObjectifs(); else if (e === 'regions') this.ouvrirRegions(); else if (e.startsWith('agence:')) this.ouvrirAgence(e.split(':')[1]); else if (e.startsWith('q_')) this.ouvrirQuartier(e.slice(2)); }; });
   }
 }
