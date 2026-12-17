@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.36.0 — la ville bleuit, lisibilité
+
+- e.servisVille (remis à zéro au prestige) ; ville.majFanions : fanion bleu animé sur le toit des clients servis, boule dorée si fidèle.
+- Réglages › Lisibilité : zoom 1,15 des menus (classe texte-grand) ; palette Okabe-Ito (reglages.parts.couleursDaltonien).
+
 ## 0.35.0 — équilibrage sur une semaine, coffre, offensives des rivaux
 
 - Simulation d’une semaine réelle (3 sessions de 15 min par jour) : avant, toute la France tombait en 6 jours.

@@ -387,7 +387,15 @@
       "max": 3
     },
     "seuilAbsorption": 15,
-    "bleusMin": 1
+    "bleusMin": 1,
+    "couleursDaltonien": {
+      "bleus": "#0072B2",
+      "jaunes": "#E69F00",
+      "verts": "#009E73",
+      "rouges": "#CC79A7",
+      "independants": "#b9c2cf"
+    },
+    "_noteDaltonien": "couleursDaltonien : palette Okabe-Ito, lisible avec les daltonismes courants (option dans Réglages)."
   },
   "locaux": {
     "_note": "Fiche : « L'agence grandit ». places = taille de l'équipe au plus (toi compris). Le loyer est dans couts.loyerMensuel. prix = coût du déménagement.",

@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.36.0",
+      "points": [
+        "La ville bleuit : un fanion bleu flotte sur le toit de chaque client servi dans la ville, avec une boule dorée s’il est fidèle.",
+        "Réglages › Lisibilité : texte plus grand dans les menus, et couleurs adaptées au daltonisme pour la jauge de la ville."
+      ]
+    },
+    {
       "version": "0.35.0",
       "points": [
         "Coffre de l’agence : ce que tes gérants gagnent jeu fermé s’y accumule. Agrandis-le dans Agence › Améliorer.",

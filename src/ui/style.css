@@ -481,3 +481,8 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 .carte-offensive > b { display: block; font-size: 18px; color: var(--camp); filter: brightness(.8); }
 .carte-offensive > p { margin: 6px 0 10px; }
 .carte-offensive .petit { margin-top: 10px; line-height: 1.6; }
+.texte-grand .f-corps, .texte-grand .f-pied, .texte-grand .modale, .texte-grand .gerard { zoom: 1.15; }
+.rangee.lisib { padding: 8px 10px; }
+.rangee.lisib > .segment { display: flex; flex-direction: row; flex: 0 0 auto; width: auto; margin: 0; }
+.rangee.lisib .segment button { flex: 0 0 auto; }
+.rangee.lisib .segment button { padding: 6px 12px; }

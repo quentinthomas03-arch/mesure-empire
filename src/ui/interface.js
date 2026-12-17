@@ -1431,6 +1431,8 @@ export class Interface {
       <h4>${U.difficulte}</h4><div class="segment s-diff">${Object.entries(R.difficulte).map(([k, d]) => `<button data-v="${k}" class="${e.difficulte === k ? 'choisi' : ''}">${esc(d.nom)}</button>`).join('')}</div>
       <p class="petit">${esc(R.difficulte[e.difficulte].texte)}</p>
       <h4>${U.qualite}</h4><div class="segment s-qual">${Object.entries(U.qualites).map(([k, n]) => `<button data-v="${k}" class="${this.options.qualite === k ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div>
+      <h4>${U.lisibilite}</h4>
+      ${[['texteGrand', 'me-texte-grand'], ['daltonien', 'me-daltonien']].map(([k, cle]) => `<div class="rangee lisib"><div class="large"><b>${esc(U[k])}</b></div><div class="segment s-lisib" data-cle="${cle}">${['1', '0'].map((v) => `<button data-v="${v}" class="${(localStorage.getItem(cle) === '1' ? '1' : '0') === v ? 'choisi' : ''}">${v === '1' ? U.oui : U.non}</button>`).join('')}</div></div>`).join('')}
       <h4>${U.sauvegardeTitre}</h4><p class="petit">${esc(U.sauvegardeAide)}</p>
       <button class="b-ligne b-export">💾 ${U.exporter}</button>
       <button class="b-ligne b-import">📥 ${U.importer}</button><div class="zone-import"></div>
@@ -1439,6 +1441,11 @@ export class Interface {
       <button class="b-ligne b-reco">↺ ${U.recommencer}</button>
       <p class="version">${U.version} ${esc(this.version)}</p>`;
     corps.querySelectorAll('.s-diff button').forEach((b) => b.onclick = () => { e.difficulte = b.dataset.v; this.ouvrirReglages(); });
+    corps.querySelectorAll('.s-lisib button').forEach((b) => b.onclick = () => {
+      localStorage.setItem(b.parentNode.dataset.cle, b.dataset.v);
+      this.options.lisibilite(localStorage.getItem('me-texte-grand') === '1', localStorage.getItem('me-daltonien') === '1');
+      this._jauge = null; this.majJauge(); this.ouvrirReglages();
+    });
     corps.querySelectorAll('.s-qual button').forEach((b) => b.onclick = () => { this.options.qualite = b.dataset.v; this.options.changerQualite(b.dataset.v); this.ouvrirReglages(); });
     corps.querySelector('.b-bug').onclick = async () => {
       const rapport = JSON.stringify({ version: this.version, appareil: navigator.userAgent, ecran: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, qualite: this.options.qualite, fps: this.moteur.fps, sauvegarde: e }, null, 1);

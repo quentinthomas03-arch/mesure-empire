@@ -29,6 +29,13 @@ async function demarrer() {
     qualite: localStorage.getItem('me-qualite') || (mobile ? D.reglages.affichage.qualiteParDefautMobile : D.reglages.affichage.qualiteParDefautOrdinateur),
     rapide: false
   };
+  // Lisibilité (Réglages) : texte agrandi dans les menus, palette pour daltoniens.
+  D.reglages.parts.couleursNormales = { ...D.reglages.parts.couleurs };
+  options.lisibilite = (texteGrand, daltonien) => {
+    document.body.classList.toggle('texte-grand', texteGrand);
+    Object.assign(D.reglages.parts.couleurs, daltonien ? D.reglages.parts.couleursDaltonien : D.reglages.parts.couleursNormales);
+  };
+  options.lisibilite(localStorage.getItem('me-texte-grand') === '1', localStorage.getItem('me-daltonien') === '1');
   const moteur = new Moteur($('scene3d'), options.qualite);
   // La sauvegarde est lue tôt : la ville s'habille aux couleurs de sa région.
   let etat = params.has('nouvelle') ? null : Sauvegarde.charger(D);
@@ -97,6 +104,13 @@ async function demarrer() {
   // Agence des Jaunes rachetée : elle passe aux couleurs des Bleus.
   const repeindre = () => { if (jeu.e.drapeaux.jaunes_absorbes) ville.repeindre('jaunes', 'bleus', D.textes.ui.parts.enseigneRachat); };
   repeindre(); jeu.on('absorbe', repeindre);
+  // La ville bleuit avec nos clients : fanions sur les toits (voir ville.majFanions).
+  const majFanions = () => {
+    const n = new Map();
+    for (const c of D.clients.clients) if (((jeu.e.servisVille || {})[c.id] || 0) > 0 && c.batiment && jeu.clientInstalle(c)) n.set(c.batiment, jeu.etoilesClient(c.id));
+    ville.majFanions(n);
+  };
+  majFanions(); jeu.on('encaisse', () => setTimeout(majFanions, 300)); jeu.on('chantierFini', () => setTimeout(majFanions, 300));
   if (jeu.e.scene) setTimeout(() => ui.montrerScene(), 800);
   else if (jeu.e.bilanJour) setTimeout(() => ui.montrerBilan(), 1200);
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.

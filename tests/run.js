@@ -777,5 +777,11 @@ test('un camp racheté ne reprend plus de parts', () => {
   const jeu = finTuto(); jeu.e.drapeaux.jaunes_absorbes = true; const j0 = jeu.e.parts.jaunes; egal(jeu.deplacerParts('jaunes', { bleus: 1 }, 5), 0); egal(jeu.e.parts.jaunes, j0);
 });
 
+test('clients servis dans la ville : comptés, remis à zéro dans une nouvelle région (l’album, lui, reste)', () => {
+  const jeu = finTuto(); const c = D.clients.clients[0]; jeu.compterClient(c.id); egal(jeu.e.servisVille[c.id], 1);
+  jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = 1e7; const reg = D.regions.regions.find((x) => jeu.etatRegion(x.id) === 'possible');
+  const n = jeu.ouvrirRegion(reg.id); egal(Object.keys(n.servisVille || {}).length, 0); egal(n.parClient[c.id], 1);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

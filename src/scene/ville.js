@@ -611,7 +611,30 @@ export class Ville {
     this.animReperes = [];
     for (const r of this.v.reperes || []) { const R = construireRepere(r); if (!R) continue; this.groupe.add(R.objet); if (R.animer) this.animReperes.push(R.animer); this.occupe.push({ x0: r.x - 6, x1: r.x + 6, z0: r.z - 6, z1: r.z + 6 }); }
   }
+  // La ville bleuit : un fanion bleu sur le toit de chaque client qui a travaillé avec nous (étoile dorée s'il est fidèle).
+  majFanions(niveaux) {
+    this.fanions = this.fanions || new Map();
+    if (!this._fanionGeo) {
+      this._fanionGeo = { mat: new THREE.CylinderGeometry(0.07, 0.07, 3, 6), toile: new THREE.PlaneGeometry(1.7, 1, 4, 1), boule: new THREE.SphereGeometry(0.22, 10, 8) };
+      this._fanionMat = { mat: new THREE.MeshStandardMaterial({ color: '#d9dde3', roughness: 0.4 }), toile: new THREE.MeshStandardMaterial({ color: '#2F7DF6', roughness: 0.6, side: THREE.DoubleSide }), or: new THREE.MeshStandardMaterial({ color: '#F5B700', roughness: 0.3, emissive: '#7a5a00', emissiveIntensity: 0.4 }) };
+    }
+    const G = this._fanionGeo, M = this._fanionMat;
+    for (const [id, f] of this.fanions) if (!niveaux.has(id)) { this.groupe.remove(f.o); this.fanions.delete(id); }
+    for (const [id, n] of niveaux) {
+      const b = this.batiments.get(id); if (!b || !b.objet.visible) continue;
+      let f = this.fanions.get(id);
+      if (f && f.n === n) continue;
+      if (f) this.groupe.remove(f.o);
+      const o = new THREE.Group(), p = b.objet.position, h = (b.taille ? b.taille.y : 6) + 0.2;
+      const mat = new THREE.Mesh(G.mat, M.mat); mat.position.y = 1.5; o.add(mat);
+      const toile = new THREE.Mesh(G.toile, M.toile); toile.position.set(0.87, 2.45, 0); o.add(toile);
+      if (n > 0) { const boule = new THREE.Mesh(G.boule, M.or); boule.position.y = 3.1; o.add(boule); }
+      o.position.set(p.x, p.y + h, p.z); o.scale.setScalar(1.8); o.userData.toile = toile;
+      this.groupe.add(o); this.fanions.set(id, { o, n });
+    }
+  }
   animer(dt, t) {
+    if (this.fanions) for (const { o } of this.fanions.values()) { const k = o.userData.toile; k.rotation.y = Math.sin(t * 2.2 + o.position.x) * 0.25; }
     for (const f of this.animReperes || []) f(dt);
     this.animerChantiers(dt, t);
     for (const d of this.drapeaux) {

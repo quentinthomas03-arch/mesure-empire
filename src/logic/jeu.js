@@ -1129,6 +1129,7 @@ export class Jeu {
   compterClient(id) {
     const P = this.e.parClient || (this.e.parClient = {}), avant = this.etoilesClient(id);
     P[id] = (P[id] || 0) + 1; const apres = this.etoilesClient(id);
+    const V = this.e.servisVille || (this.e.servisVille = {}); V[id] = (V[id] || 0) + 1; // clients servis dans cette ville (remis à zéro au prestige)
     if (apres > avant && !this.tutoriel) this.emettre('fidelite', { client: id, etoiles: apres, palier: this.palierClient(id) });
   }
   etoilesClient(id) { const L = (this.R.fidelite || {}).paliers || [], n = (this.e.parClient || {})[id] || 0; return L.filter((p) => n >= p.n).length; }

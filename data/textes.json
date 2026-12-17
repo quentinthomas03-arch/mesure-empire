@@ -438,7 +438,12 @@
       "importerAide": "Colle ici le code (il commence par ME1.) :",
       "importerOk": "Charger cette partie",
       "importerConfirme": "Remplacer la partie actuelle par celle du code ? La partie actuelle sera perdue.",
-      "importerFaux": "Ce code n’est pas valide. Vérifie qu’il est complet."
+      "importerFaux": "Ce code n’est pas valide. Vérifie qu’il est complet.",
+      "lisibilite": "Lisibilité",
+      "texteGrand": "Texte plus grand dans les menus",
+      "daltonien": "Couleurs adaptées au daltonisme",
+      "oui": "Oui",
+      "non": "Non"
     },
     "absence": {
       "parti": "Tu es parti",
