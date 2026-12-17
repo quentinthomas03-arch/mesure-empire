@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.25.0 — règles des régions
+
+- regions.json regles : atout et contrainte par région (prix, prixMetiers, chance, duree, appels, charges, paiement, saisons). Région de départ sans règle.
+- jeu.regle() appliqué aux devis, à la signature (bornée 5-97 %), à la durée des missions, aux appels, aux charges (détail compris), au délai de paiement et à la demande saisonnière.
+- Carte : cartes Atout / Contrainte dans la fiche de région ; Gérard les annonce à l'arrivée.
+
 ## 0.24.0 — un décor par région
 
 - regions.json decor : palette des façades, teinte de l'herbe et des feuillages, essences d'arbres, fleurs, repères. Grand Est garde le décor d'origine.

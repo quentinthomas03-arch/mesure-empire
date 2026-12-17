@@ -348,7 +348,7 @@ export class Interface {
   }
 
   majBulles() {
-    if (this.jeu.e.drapeaux.prestigeArrivee && !this.modale.classList.contains('vu')) { this.jeu.e.drapeaux.prestigeArrivee = false; this.direGerard(this.T.gerard.prestige, 10); }
+    if (this.jeu.e.drapeaux.prestigeArrivee && !this.modale.classList.contains('vu')) { this.jeu.e.drapeaux.prestigeArrivee = false; const g = this.jeu.reglesRegion(); this.direGerard(g ? remplir(this.T.gerard.prestige, { atout: g.atout.texte, contrainte: g.contrainte.texte }) : this.T.gerard.prestige.split(' Mais ici')[0], 14); }
     // Gérard pousse vers les gérants dès qu'ils sont disponibles (une fois, hors fenêtre ouverte).
     { const j = this.jeu, d = j.e.drapeaux, G = (this.D.reglages.gerants || {}).liste || [];
       if (!j.tutoriel && !d.conseilGerants && !Object.keys(j.e.gerants || {}).length && G.some((g) => j.e.stats.missions >= j.missionsMinGerant(g)) && !this.modale.classList.contains('vu') && !j.e.scene) {
@@ -1281,7 +1281,8 @@ export class Interface {
       else if (et === 'possible' && confirme) bas = `<p class="petit">${esc(remplir(U.confirme, { region: r.nom, ville: r.villes[0] }))}</p><div class="confirmer"><button class="b-petit b-oui-region">${U.confirmer}</button><button class="b-gris b-non-region">${U.annuler}</button></div>`;
       else if (et === 'possible') bas = `<button class="b-acheter b-ouvrir-region">${U.ouvrir}<small>${formatArgent(r.prix)} €</small></button>`;
       else bas = `<p class="petit">🔒 ${et === 'avantRachat' ? U.avantRachat : remplir(U.pasAssez, { prix: formatArgent(r.prix) })}</p>`;
-      info.innerHTML = `<div class="rangee"><div class="large"><b>${esc(r.nom)}</b><br><small>${esc(r.clients || '')}${r.difficulte ? ' · ' + esc(remplir(U.difficulte, { d: r.difficulte.toLowerCase() })) : ''}</small></div></div>${bas}`;
+      const rg = r.regles ? `<div class="regles-region"><p><b class="atout">${U.atout}</b> ${esc(r.regles.atout.texte)}</p><p><b class="contrainte">${U.contrainte}</b> ${esc(r.regles.contrainte.texte)}</p></div>` : `<p class="petit">${esc(U.sansRegle)}</p>`;
+      info.innerHTML = `<div class="rangee"><div class="large"><b>${esc(r.nom)}</b><br><small>${esc(r.clients || '')}${r.difficulte ? ' · ' + esc(remplir(U.difficulte, { d: r.difficulte.toLowerCase() })) : ''}</small></div></div>${rg}${bas}`;
       const b1 = info.querySelector('.b-ouvrir-region'); if (b1) b1.onclick = () => { confirme = true; montrer(r); };
       const b2 = info.querySelector('.b-non-region'); if (b2) b2.onclick = () => { confirme = false; montrer(r); };
       const b3 = info.querySelector('.b-oui-region'); if (b3) b3.onclick = () => { const n = j.ouvrirRegion(r.id); if (n && this.options.demenager) this.options.demenager(n); };

@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.25.0",
+      "points": [
+        "Chaque région a ses règles : un atout et une contrainte. Gros industriels en Normandie, pluie en Bretagne, touristes en Provence, vendanges en Bourgogne, charges parisiennes en Île-de-France…",
+        "Tu les vois sur la carte avant d’ouvrir une agence, et Gérard te les rappelle à l’arrivée."
+      ]
+    },
+    {
       "version": "0.24.0",
       "points": [
         "Chaque région a son décor : brique et beffroi dans le Nord, phare et granite en Bretagne, montagnes dans les Alpes, lavande et ocre en Provence, châteaux sur la Loire, vignes en Bourgogne, éoliennes…",

@@ -85,7 +85,7 @@
     "premierGerant": "Tu passes ton temps au téléphone. Embauche une secrétaire : Agence → Équipe → Gérants. Elle répondra même quand tu n’es pas là.",
     "jalon": "Jalon atteint en {metier} : {n} missions ! Ces missions iront plus vite et se vendront plus cher.",
     "gerantForme": "{prenom} passe au niveau {n}. L’agence tournera mieux quand tu n’es pas là.",
-    "prestige": "Nouvelle agence, nouvelle ville ! Les Jaunes du coin ne te connaissent pas encore. Ton réseau, lui, te suit : devis plus chers, et l’agence tourne mieux quand tu n’es pas là.",
+    "prestige": "Nouvelle agence, nouvelle ville ! Ton réseau te suit : devis plus chers, agence plus efficace quand tu n’es pas là. Mais ici, les règles changent : {atout} Attention : {contrainte}",
     "prestigeDispo": "La ville est à nous. Regarde la carte (bouton Régions) : tu peux ouvrir une agence ailleurs et repartir plus fort."
   },
   "aide": {
@@ -386,7 +386,11 @@
       "confirme": "Ouvrir l’agence de {region} à {ville} ? Tu recommences dans cette ville (argent, équipe, parts), mais tu gardes ton nom, tes jalons, tes accréditations et le bonus du réseau, pour toujours.",
       "confirmer": "Ouvrir",
       "annuler": "Pas encore",
-      "difficulte": "difficulté {d}"
+      "difficulte": "difficulté {d}",
+      "atout": "Atout",
+      "contrainte": "Contrainte",
+      "sansRegle": "Ta région de départ : pas d’atout, pas de contrainte.",
+      "reglesIci": "Ici"
     },
     "reglages": {
       "titre": "Réglages",

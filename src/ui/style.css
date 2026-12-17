@@ -406,3 +406,9 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .fond-france { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .fond-france .terre { fill: #f3ecd6; stroke: #c9b98f; stroke-width: 0.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .fond-france .ombre { fill: rgba(30, 80, 130, .22); }
+/* Règles de la région */
+.regles-region { margin-top: 8px; display: grid; gap: 6px; }
+.regles-region p { margin: 0; font-size: 13px; line-height: 1.3; background: #fff; border-radius: 12px; padding: 8px 10px; box-shadow: 0 2px 0 #dbe4f0; }
+.regles-region b { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: 8px; margin-right: 4px; }
+.regles-region .atout { background: #d8f5d0; color: #23752d; }
+.regles-region .contrainte { background: #ffe1d6; color: #a2391f; }

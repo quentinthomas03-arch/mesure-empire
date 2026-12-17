@@ -602,5 +602,20 @@ test('prestige : la sauvegarde garde le réseau', () => {
   const s = deserialiser(serialiser(n), D); egal(s.reseau.length, 1); egal(s.region, r.id);
 });
 
+console.log('Règles des régions');
+test('règles : région de départ neutre ; Normandie devis +25 %, signature −8 points', () => {
+  const jeu = finTuto(); const c = D.clients.clients.find((x) => x.metier === 'vlep');
+  egal(jeu.reglesRegion(), null); const p0 = jeu.prixDevis(c, 'normal');
+  jeu.e.region = 'normandie'; vrai(Math.abs(jeu.prixDevis(c, 'normal') / p0 - 1.25) < 0.02, 'prix'); egal(jeu.regle('chance', 0), -0.08);
+});
+test('règles : Corse cumule durée et appels ; Provence change les saisons ; Île-de-France les charges', () => {
+  const jeu = finTuto(); jeu.e.region = 'corse'; egal(jeu.regle('duree', 1), 1.15); egal(jeu.regle('appels', 1), 0.7);
+  jeu.e.region = 'paca'; const s = jeu.regle('saisons', null); egal(s[7], 1.5); egal(s[1], 0.75);
+  jeu.e.region = 'grand_est'; const c0 = jeu.chargesParMinute(); jeu.e.region = 'ile_de_france'; vrai(jeu.chargesParMinute() > c0 * 1.25, 'charges');
+});
+test('règles : chaque région sauf le départ a un atout et une contrainte expliqués', () => {
+  for (const r of D.regions.regions) { if (r.id === D.regions.regionDepart) { vrai(!r.regles, r.id); continue; } vrai(r.regles && r.regles.atout.texte && r.regles.contrainte.texte, r.id); }
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

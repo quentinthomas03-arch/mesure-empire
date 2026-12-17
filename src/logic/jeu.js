@@ -205,7 +205,9 @@ export class Jeu {
     const loyer = C.loyerMensuel[this.e.local] || 0;
     const vehicules = (C.vehiculeMensuel.voiture_service || 0) * this.e.vehicules;
     const fixes = Object.values(K.fraisFixesMensuels || {}).reduce((s, x) => s + x, 0);
-    return { salaires, loyer, vehicules, fixes, total: salaires + loyer + vehicules + fixes };
+    const k = this.regle('charges', 1), r = (x) => Math.round(x * k);
+    const d = { salaires: r(salaires), loyer: r(loyer), vehicules: r(vehicules), fixes: r(fixes) };
+    return { ...d, total: d.salaires + d.loyer + d.vehicules + d.fixes };
   }
   chargesParMinute() { const K = this.R.charges; return Math.round(this.detailCharges().total / (K.joursOuvresParMois || 21) / (K.secondesParJourOuvre || 150) * 60); }
   chargesParJour() { return this.chargesParMinute(); } // ancien nom
@@ -276,7 +278,7 @@ export class Jeu {
     const [a, b] = this.R.rythme.appelApresTutorielSecondes;
     const salon = this.prospectionActive('salon'), K = salon && ((this.R.prospection || {}).actions || []).find((x) => x.id === 'salon');
     const n = this.e.equipe.filter((t) => !t.interim).length, plus = this.R.rythme.appelsEnPlusParTechnicien || 0;
-    const f = this.tutoriel ? 1 : (1 / this.demandeSaison()) * (K ? K.facteurAppels : 1) / (1 + plus * Math.max(0, n - 1));
+    const f = this.tutoriel ? 1 : (1 / this.demandeSaison()) * (K ? K.facteurAppels : 1) / (1 + plus * Math.max(0, n - 1)) / (this.tutoriel ? 1 : this.regle('appels', 1));
     this.e.prochainAppel = this.e.t + (delai ?? (a + this.hasard() * (b - a)) * f);
   }
 
@@ -284,7 +286,7 @@ export class Jeu {
     const a = this.affaire(id); if (!a || a.etape !== 'appel') return false;
     const c = this.client(a.client);
     a.niveau = niveau; a.prix = this.prixDevis(c, niveau);
-    a.chance = R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte);
+    a.chance = Math.max(0.05, Math.min(0.97, R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte) + (this.tutoriel ? 0 : this.regle('chance', 0))));
     a.etape = 'reponse'; a.duree = this.R.devis.reponseClientSecondes; a.fin = this.e.t + a.duree;
     this.e.stats.devis++;
     this.emettre('devisEnvoye', a);
@@ -340,7 +342,7 @@ export class Jeu {
     if (!this.tutoriel && this.R.couts.carburant) { const K = this.R.couts.carburant; this.depenser(Math.round((K.base + (K.parSecteur[c.secteur] || 0)) * (c.jours || 1) * (a.tournee ? PL.tourneeDeplacement : 1)), 'Carburant'); }
     a.etape = 'mission'; a.tech = tech.id; a.techs = techs.map((t) => t.id); a.debutMission = this.e.t;
     const vitesse = (this.R.etoiles[tech.etoiles] || {}).vitesse || 1;
-    a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission', this.metierDe(a).id)) * (this.tutoriel ? 1 : this.facteurMoral());
+    a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission', this.metierDe(a).id)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
     if (PL && !this.tutoriel) { if (a.tournee) a.duree *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) { a.duree *= PL.fatigueLenteur; a.fatigue = true; } }
     for (const id of a.techs) { const t = this.e.equipe.find((x) => x.id === id); if (t) this.retirerDeFile(a.id); }
     a.fin = this.e.t + a.duree;
@@ -422,7 +424,7 @@ export class Jeu {
       gain = (s.reputation + this.R.etoiles[tech.etoiles].reputationParMission) * this.freinReputation();
     }
     this.e.reputation = Math.max(0, Math.min(5, Math.round((this.e.reputation + gain) * 100) / 100));
-    a.etape = 'attentePaiement'; a.duree = R.delaiPaiementSecondes(this.R, this.client(a.client), this.tutoriel) * (a.paiementFacteur || 1); a.fin = this.e.t + a.duree;
+    a.etape = 'attentePaiement'; a.duree = R.delaiPaiementSecondes(this.R, this.client(a.client), this.tutoriel) * (a.paiementFacteur || 1) * this.regle('paiement', 1); a.fin = this.e.t + a.duree;
     if (!this.tutoriel && this.R.humeur) { if (a.conteste) this.humeur(a.client, this.R.humeur.conteste); else if (a.style === 'soigne') this.humeur(a.client, this.R.humeur.soigne); }
     const S = this.e.stats; if (a.conteste) S.contestations = (S.contestations || 0) + 1; if (a.style === 'soigne') S.soignes = (S.soignes || 0) + 1; if (relu) S.relus = (S.relus || 0) + 1;
     (this.e.rapports || (this.e.rapports = [])).push({ conteste: !!a.conteste, style: a.style, etoiles: tech.etoiles, relu }); if (this.e.rapports.length > 12) this.e.rapports.shift();
@@ -1027,6 +1029,14 @@ export class Jeu {
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
   }
+  // ---------- Règles de la région : un atout, une contrainte (data/regions.json) ----------
+  reglesRegion() { const r = this.D.regions.regions.find((x) => x.id === this.e.region); return (r && r.regles) || null; }
+  regle(cle, defaut) {
+    const g = this.reglesRegion(); if (!g) return defaut;
+    let v = defaut;
+    for (const part of [g.atout, g.contrainte]) if (part && part[cle] != null) v = typeof defaut === 'number' && cle === 'chance' ? v + part[cle] : (typeof part[cle] === 'object' ? { ...(v || {}), ...part[cle] } : v * part[cle]);
+    return v;
+  }
   // ---------- Prestige : réseau d'agences ----------
   bonusReseau(type) {
     const P = this.R.prestige, n = (this.e.reseau || []).length; if (!P || !n) return 1;
@@ -1057,7 +1067,7 @@ export class Jeu {
   }
   // ---------- Jalons par métier ----------
   niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
-  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; return Math.round(R.prixDevis(this.R, c, niveau) * k * this.bonusReseau('prix') / 10) * 10; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; return Math.round(R.prixDevis(this.R, c, niveau) * k * this.bonusReseau('prix') * this.regle('prix', 1) * pm / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
   niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
   prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }
@@ -1177,7 +1187,7 @@ export class Jeu {
     if (id === 'salon') this.planifierAppel();
     this.emettre('prospection', P); return true;
   }
-  demandeSaison() { const S = this.R.saisons; return S ? (S.demande[this.date().mois] || 1) : 1; }
+  demandeSaison() { const S = this.R.saisons, m = this.date().mois; return (S ? (S.demande[m] || 1) : 1) * ((this.regle('saisons', null) || {})[m] || 1); }
   appelerInterim() {
     const K = this.R.interim; if (!K || this.tutoriel || this.e.argent < K.prix || this.e.equipe.some((t) => t.interim)) return null;
     this.depenser(K.prix, 'Intérim');
