@@ -727,5 +727,10 @@ test('diplôme : la même mission est 15 % plus courte avec le diplôme du méti
   const [d0, f0] = duree(false), [d1, f1] = duree(true); vrai(!f0 && f1); vrai(Math.abs(d1 / d0 - D.reglages.diplomes.duree) < 0.01, d1 / d0);
 });
 
+test('étoiles de ville : une ancienne agence du réseau reçoit l’étoile du rachat, sans annonce', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.reseau = [{ region: 'bretagne', ville: 'Rennes', missions: 40 }];
+  let n = 0; jeu.on('etoileVille', () => n++); jeu.majEtoilesVille(); egal(n, 0); egal(jeu.etoilesReseau(), 1);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

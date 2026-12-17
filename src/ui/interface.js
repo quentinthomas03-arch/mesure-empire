@@ -1174,7 +1174,8 @@ export class Interface {
       html += `<h4>${U.pieces}</h4>`;
       for (const p of this.D.pieces.pieces) {
         const n = j.niveauPiece(p.id), prix = j.prixPiece(p.id);
-        const effet = remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) });
+        // Pas encore de bonus (1 étoile) : on montre ce qu'apporte la prochaine, plutôt qu'un « −0 % ».
+        const effet = n > 1 ? remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) }) : remplir(U.pieceProchaine, { effet: remplir(p.texte, { p: Math.round(p.parEtoile * 100) }) });
         html += `<div class="rangee">${this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small><small class="phrase">${esc(p.drole)}</small></div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
       }
       html += `<h4>${U.materielTitre}</h4>`;
@@ -1357,9 +1358,11 @@ export class Interface {
     const corps = h('div');
     const reseau = e.reseau || [];
     const nomR = (id) => (G.regions.find((x) => x.id === id) || {}).nom || id;
+    // Étoiles de ville gagnées dans chaque région du réseau.
+    const nEt = ((this.D.reglages.etoilesVille || {}).liste || []).length, etR = (id) => { const k = ((e.etoilesGagnees || {})[id] || []).length; return nEt ? `<span class="et-reseau">${'★'.repeat(k)}<i>${'★'.repeat(nEt - k)}</i></span>` : '★'; };
     corps.innerHTML = `<div class="carte-regions"></div><div class="info-region"></div>
       <h4>${U.reseau}</h4>
-      <p class="petit">${reseau.length ? reseau.map((a) => `★ ${esc(nomR(a.region))}${a.ville ? ' · ' + esc(a.ville) : ''}`).join('<br>') + `<br>★ <b>${esc(nomR(e.region))}${e.ville ? ' · ' + esc(e.ville) : ''}</b>` : esc(U.reseauVide)}</p>
+      <p class="petit">${reseau.length ? reseau.map((a) => `${etR(a.region)} ${esc(nomR(a.region))}${a.ville ? ' · ' + esc(a.ville) : ''}`).join('<br>') + `<br>${etR(e.region)} <b>${esc(nomR(e.region))}${e.ville ? ' · ' + esc(e.ville) : ''}</b>` : esc(U.reseauVide)}</p>
       ${reseau.length ? `<p class="petit"><b>${remplir(U.bonusActuel, { p: Math.round((j.bonusReseau('prix') - 1) * 100), r: Math.round((j.bonusReseau('rendement') - 1) * 100) })}</b></p>` : ''}
       ${P ? `<p class="petit">${remplir(U.bonus, { p: Math.round(P.prixParAgence * 100), r: Math.round(P.rendementParAgence * 100), a: formatArgent(P.argentParAgence) })}</p>` : ''}`;
     const z = corps.querySelector('.carte-regions'), info = corps.querySelector('.info-region');

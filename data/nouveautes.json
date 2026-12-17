@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.32.4",
+      "points": [
+        "Carte des régions : chaque agence de ton réseau affiche ses étoiles de ville. Les régions ouvertes avant les étoiles reçoivent celle du rachat des Jaunes.",
+        "Pièces de l’agence : à une étoile, on voit ce qu’apporte la prochaine au lieu d’un « −0 % »."
+      ]
+    },
+    {
       "version": "0.32.3",
       "points": [
         "Corrigé : « Objectif atteint ! » ouvrait les Objectifs sans montrer la prime à récupérer (elle était plus bas). L’écran va maintenant directement au bouton Récupérer."

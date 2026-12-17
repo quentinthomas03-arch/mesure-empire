@@ -470,3 +470,5 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 .diplome-plein { color: #8a93a8; font-size: 11px; }
 .choix-diplome { background: #f4f8ff; border-radius: 14px; padding: 8px 10px; margin: -2px 0 10px; }
 .choix-diplome > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.et-reseau { color: #f5b400; letter-spacing: 1px; }
+.et-reseau i { font-style: normal; color: #d9d2bb; }

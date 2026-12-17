@@ -1101,6 +1101,8 @@ export class Jeu {
   }
   majEtoilesVille() {
     const e = this.e, G = e.etoilesGagnees || (e.etoilesGagnees = {}), deja = G[e.region] || (G[e.region] = []);
+    // Parties d'avant les étoiles : une agence du réseau a forcément racheté les Jaunes (sans annonce).
+    for (const r of e.reseau || []) { const l = G[r.region] || (G[r.region] = []); if (!l.includes('rachat')) l.push('rachat'); }
     for (const x of this.etoilesVille()) if (x.fait && !deja.includes(x.id)) { deja.push(x.id); this.emettre('etoileVille', x); }
   }
   etoilesReseau() { return Object.values(this.e.etoilesGagnees || {}).reduce((s, l) => s + l.length, 0); }

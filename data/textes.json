@@ -346,7 +346,8 @@
       "gerantPas": "Pas de frais d’embauche, seulement le salaire.",
       "gerantNiveau": "Niveau {n}",
       "gerantFormer": "Former",
-      "gerantRendement": "Jeu fermé : l’agence tourne à {r} %"
+      "gerantRendement": "Jeu fermé : l’agence tourne à {r} %",
+      "pieceProchaine": "Prochaine étoile : {effet}"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"

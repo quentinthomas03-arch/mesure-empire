@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.32.4 — finitions
+
+- majEtoilesVille : étoile « rachat » rétroactive pour chaque agence de e.reseau (sans annonce).
+- Régions : étoiles de ville dans la liste du réseau. Agence › Améliorer : texte « Prochaine étoile » à 1 étoile.
+
 ## 0.32.3 — la prime à récupérer est visible
 
 - ouvrirObjectifs : défilement automatique vers le premier objectif, défi ou prime de la semaine à récupérer.
