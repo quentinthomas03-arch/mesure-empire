@@ -109,6 +109,8 @@ test('absence : gains au coffre, plafonnés (réglage gainsHorsLigneMaxHeures)',
 });
 
 console.log('Rythme et agence');
+// Pas d'événement de la semaine (temps réel) dans les tests, sauf ceux qui règlent leur propre horloge.
+Jeu.prototype._horloge = () => null;
 const finTuto = () => { const jeu = new Jeu(D, nouvelEtat(D)); jeu.choisirDepart({ region: 'grand_est', ville: 'Metz', nomEntreprise: 'Test' }); jeu.e.drapeaux.tutorielFini = true; jeu.e.prochainAppel = -1; return jeu; };
 test('poser les pompes raccourcit la mission', () => {
   const jeu = finTuto(); jeu.e.prochainAppel = 0; jeu.tick(0.1);
@@ -667,6 +669,25 @@ test('étoiles de ville : rachat puis chiffre, gardées pour toujours et après 
   jeu.e.stats.chiffre = 0; vrai(jeu.etoilesVille()[1].fait, 'gardée');
   const r = D.regions.regions.find((x) => x.id !== jeu.e.region); jeu.e.argent = r.prix; const nv = jeu.ouvrirRegion(r.id);
   const j2 = new Jeu(D, nv); egal(j2.etoilesReseau(), 2); egal(j2.etoilesVille().filter((x) => x.fait).length, 0, 'nouvelle ville à zéro');
+});
+
+console.log('Événement de la semaine');
+test('semaine : change chaque lundi, objectif compté depuis le début, prime une seule fois', () => {
+  const jeu = finTuto(); sansScenes(jeu); const L = D.reglages.semaines.liste;
+  let now = Date.UTC(2026, 11, 14, 9); jeu._horloge = () => now; // lundi
+  const ev = jeu.semaine(); vrai(!!ev); now += 6 * 86400000; egal(jeu.semaine().id, ev.id, 'dimanche = même semaine'); now -= 6 * 86400000;
+  let annonces = 0, finies = 0; jeu.on('semaine', () => annonces++); jeu.on('semaineFinie', () => finies++);
+  jeu.majSemaine(); egal(annonces, 1);
+  const o = ev.objectif; const plus = (k) => { if (o.stat.startsWith('metier:')) jeu.e.parMetier[o.stat.slice(7)] = (jeu.e.parMetier[o.stat.slice(7)] || 0) + k; else jeu.e.stats[o.stat] = (jeu.e.stats[o.stat] || 0) + k; };
+  plus(o.n - 1); jeu.majSemaine(); egal(jeu.recupererSemaine(), 0, 'pas encore');
+  plus(1); jeu.majSemaine(); egal(finies, 1); const a0 = jeu.e.argent; egal(jeu.recupererSemaine(), ev.prime); egal(jeu.e.argent, a0 + ev.prime); egal(jeu.recupererSemaine(), 0, 'une fois');
+  now += 7 * 86400000; jeu.majSemaine(); vrai(jeu.semaine().id !== ev.id, 'nouvelle'); egal(jeu.etatSemaine().valeur, 0); egal(annonces, 2); vrai(L.length >= 4);
+});
+test('semaine : son effet passe par les règles (appels, prix)', () => {
+  const jeu = finTuto(); const ev = D.reglages.semaines.liste.find((x) => x.effet.prix); const i = D.reglages.semaines.liste.indexOf(ev);
+  jeu._horloge = () => ((i + D.reglages.semaines.liste.length * 4000) * 7 - 3) * 86400000 + 1000; egal(jeu.semaine().id, ev.id);
+  const c = D.clients.clients[0]; const p = jeu.prixDevis(c, 'normal'); jeu._horloge = () => null;
+  egal(jeu.semaine(), null); vrai(p > jeu.prixDevis(c, 'normal'), 'canicule plus chère');
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

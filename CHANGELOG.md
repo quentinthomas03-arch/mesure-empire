@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.29.0 — événement de la semaine
+
+- reglages.semaines : 6 événements tournants (semaine du calendrier). Effet via regle() (mêmes clés que les régions), objectif compté depuis le début de la semaine, prime + réputation.
+- Carte en haut des Objectifs, annonce de Gérard, ligne dans le point de Gérard.
+- Tests : horloge neutre par défaut (Jeu.prototype._horloge).
+
 ## 0.28.0 — trois étoiles par ville
 
 - reglages.etoilesVille : rachat, chiffre 250 000 €, réputation 4,8 + 2 quartiers. e.etoilesGagnees par région, gardé au prestige (avec le carnet des combos). +2 % sur les devis par étoile du réseau.

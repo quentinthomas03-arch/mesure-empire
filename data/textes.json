@@ -88,7 +88,9 @@
     "prestige": "Nouvelle agence, nouvelle ville ! Ton réseau te suit : devis plus chers, agence plus efficace quand tu n’es pas là. Mais ici, les règles changent : {atout} Attention : {contrainte}",
     "prestigeDispo": "La ville est à nous. Regarde la carte (bouton Régions) : tu peux ouvrir une agence ailleurs et repartir plus fort.",
     "combo": "Combo découvert : « {nom} » ! {texte}",
-    "etoileVille": "Étoile gagnée {a}{ville} : {texte} ! Tes devis valent un peu plus, partout, pour toujours."
+    "etoileVille": "Étoile gagnée {a}{ville} : {texte} ! Tes devis valent un peu plus, partout, pour toujours.",
+    "semaine": "Nouvelle semaine : « {nom} ». {texte} Objectif : {objectif}, prime {prime} €.",
+    "semaineFinie": "Objectif de la semaine atteint ! Ta prime t’attend dans Objectifs."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -710,12 +712,24 @@
       "revenir": "Ton agence tourne seule jusqu’à {heure}. Reviens avant pour ne rien perdre.",
       "demain": "demain {h}",
       "aujourdhui": "{h}",
-      "ok": "C’est parti"
+      "ok": "C’est parti",
+      "semaine": "Cette semaine, « {nom} » : {objectif} ({v} / {n}).",
+      "semainePrete": "L’objectif de la semaine est atteint : récupère {prime} €."
     },
     "etoilesVille": {
       "titre": "Étoiles {de}{ville}",
       "aide": "Chaque étoile est gagnée pour toujours et rend tous tes devis 2 % plus chers, dans toutes tes agences.",
       "total": "Réseau : {n} ★ · devis +{p} %"
+    },
+    "semaine": {
+      "titre": "Cette semaine",
+      "reste": "encore {j}",
+      "jours": "{n} jours",
+      "jour": "moins d’un jour",
+      "recuperer": "Récupérer",
+      "fait": "Prime récupérée",
+      "prime": "Prime {p} €{r}",
+      "rep": " et +{r} ★"
     }
   },
   "auditeurs": [

@@ -876,5 +876,109 @@
         "texte": "Réputation 4,8 ★ et les deux quartiers ouverts"
       }
     ]
+  },
+  "semaines": {
+    "_note": "Événement de la semaine (inspiré des événements d’Egg, Inc.) : change chaque lundi, en vrai (semaine du calendrier). Effet : mêmes clés que les règles des régions (prix, prixMetiers, chance, duree, appels, paiement). Objectif : compté depuis le début de l’événement (stat de e.stats, ou metier:<id> pour les missions d’un métier). Prime en argent, réputation en plus.",
+    "liste": [
+      {
+        "id": "grand_ao",
+        "nom": "Grand appel d’offres régional",
+        "texte": "La région lance un grand marché : les appels pleuvent.",
+        "effet": {
+          "appels": 1.3
+        },
+        "effetTexte": "+30 % d’appels",
+        "objectif": {
+          "stat": "missions",
+          "n": 20
+        },
+        "objectifTexte": "Terminer 20 missions",
+        "prime": 15000,
+        "reputation": 0.1
+      },
+      {
+        "id": "salon",
+        "nom": "Salon de la prévention",
+        "texte": "Ton stand attire du monde : les clients signent plus facilement.",
+        "effet": {
+          "chance": 0.08
+        },
+        "effetTexte": "signature +8 points",
+        "objectif": {
+          "stat": "devisGagnes",
+          "n": 15
+        },
+        "objectifTexte": "Signer 15 devis",
+        "prime": 10000,
+        "reputation": 0.1
+      },
+      {
+        "id": "canicule",
+        "nom": "Canicule",
+        "texte": "Il fait 38 °C dans les ateliers : missions plus lentes, mais tout le monde veut des mesures.",
+        "effet": {
+          "duree": 1.1,
+          "prix": 1.2
+        },
+        "effetTexte": "devis +20 %, missions 10 % plus longues",
+        "objectif": {
+          "stat": "chiffre",
+          "n": 60000
+        },
+        "objectifTexte": "Encaisser 60 000 €",
+        "prime": 12000
+      },
+      {
+        "id": "inspection",
+        "nom": "Campagne de l’inspection du travail",
+        "texte": "Les inspecteurs passent dans toutes les usines : les VLEP s’arrachent.",
+        "effet": {
+          "prixMetiers": {
+            "vlep": 1.25
+          }
+        },
+        "effetTexte": "VLEP +25 %",
+        "objectif": {
+          "stat": "metier:vlep",
+          "n": 12
+        },
+        "objectifTexte": "Terminer 12 missions VLEP",
+        "prime": 12000,
+        "reputation": 0.1
+      },
+      {
+        "id": "qualite",
+        "nom": "Semaine de la qualité",
+        "texte": "Les clients lisent tout, jusqu’aux annexes. Les beaux rapports paient.",
+        "effet": {
+          "paiement": 0.8
+        },
+        "effetTexte": "paiements 20 % plus rapides",
+        "objectif": {
+          "stat": "soignes",
+          "n": 8
+        },
+        "objectifTexte": "Envoyer 8 rapports soignés",
+        "prime": 9000,
+        "reputation": 0.15
+      },
+      {
+        "id": "portes",
+        "nom": "Portes ouvertes de l’agence",
+        "texte": "Café, croissants, plaquettes : tout le quartier passe te voir.",
+        "effet": {
+          "appels": 1.15,
+          "chance": 0.04
+        },
+        "effetTexte": "+15 % d’appels, signature +4 points",
+        "objectif": {
+          "stat": "missions",
+          "n": 15
+        },
+        "objectifTexte": "Terminer 15 missions",
+        "prime": 8000,
+        "reputation": 0.2
+      }
+    ]
   }
 }

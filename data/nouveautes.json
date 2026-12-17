@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.29.0",
+      "points": [
+        "Un événement chaque semaine (change le lundi) : grand appel d’offres, salon de la prévention, canicule, campagne de l’inspection du travail, semaine de la qualité, portes ouvertes.",
+        "Chacun change les règles quelques jours et a son objectif, avec une grosse prime à la clé. À voir en haut des Objectifs."
+      ]
+    },
+    {
       "version": "0.28.0",
       "points": [
         "Trois étoiles par ville (en haut des Objectifs) : racheter les Jaunes, 250 000 € de chiffre, réputation 4,8 et les deux quartiers ouverts.",

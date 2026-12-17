@@ -169,7 +169,7 @@ export class Jeu {
     if (this.tutoriel) e.prochainPrelevement = e.t + pas;
     else while (e.t >= e.prochainPrelevement) { this.prelever(pas); e.prochainPrelevement += pas; }
     if (!this.tutoriel && this.D.defis) this.majDefis();
-    if (!this.tutoriel) this.majEtoilesVille();
+    if (!this.tutoriel) { this.majEtoilesVille(); this.majSemaine(); }
     // Intérimaire : il repart à la fin de son contrat (après sa mission en cours).
     for (const t of e.equipe.filter((x) => x.interim && e.t >= x.interim)) {
       if (this.enMission().some((a) => this.techsDe(a).includes(t.id)) || e.affaires.some((a) => a.redacteur === t.id || a.relecteur === t.id)) continue;
@@ -1033,6 +1033,31 @@ export class Jeu {
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
   }
+  // ---------- Événement de la semaine (reglages.semaines), en temps réel ----------
+  horloge() { return this._horloge ? this._horloge() : Date.now(); }
+  numeroSemaine() { return Math.floor((this.horloge() / 86400000 + 3) / 7); } // semaines commençant le lundi
+  semaine() {
+    const L = (this.R.semaines || {}).liste || []; if (!L.length || this.tutoriel || this.horloge() == null) return null;
+    const n = this.numeroSemaine(); return L[((n % L.length) + L.length) % L.length];
+  }
+  valeurStat(stat) { return stat.startsWith('metier:') ? ((this.e.parMetier || {})[stat.slice(7)] || 0) : (this.e.stats[stat] || 0); }
+  etatSemaine() {
+    const ev = this.semaine(); if (!ev) return null; const E = this.e.semaine;
+    const v = E && E.n === this.numeroSemaine() ? Math.max(0, this.valeurStat(ev.objectif.stat) - E.depart) : 0;
+    const fin = (this.numeroSemaine() + 1) * 7 * 86400000 - 3 * 86400000;
+    return { ...ev, valeur: Math.min(v, ev.objectif.n), fait: v >= ev.objectif.n, recupere: !!(E && E.recupere), resteMs: fin - this.horloge() };
+  }
+  majSemaine() {
+    const ev = this.semaine(); if (!ev) return; const n = this.numeroSemaine(), E = this.e.semaine;
+    if (!E || E.n !== n) { this.e.semaine = { n, id: ev.id, depart: this.valeurStat(ev.objectif.stat), recupere: false, annonce: false }; if (!this.absence) { this.e.semaine.annonce = true; this.emettre('semaine', ev); } return; }
+    if (!E.annonce && !this.absence) { E.annonce = true; this.emettre('semaine', ev); }
+    const s = this.etatSemaine(); if (s.fait && !E.signale && !this.absence) { E.signale = true; this.emettre('semaineFinie', ev); }
+  }
+  recupererSemaine() {
+    const s = this.etatSemaine(); if (!s || !s.fait || s.recupere) return 0;
+    this.e.semaine.recupere = true; this.e.argent += s.prime; if (s.reputation) this.e.reputation = Math.min(5, Math.round((this.e.reputation + s.reputation) * 100) / 100);
+    this.emettre('argent', { delta: s.prime, motif: s.nom }); return s.prime;
+  }
   // ---------- Étoiles de la ville (reglages.etoilesVille) ----------
   etoilesVille() {
     const L = (this.R.etoilesVille || {}).liste || [], e = this.e;
@@ -1054,6 +1079,8 @@ export class Jeu {
     if (this.tutoriel) return [];
     const e = this.e, L = [];
     const o = this.objectifsVisibles().find((x) => x.fini); if (o) L.push({ id: 'objectif', ecran: 'objectifs', icone: 'objectifs', v: { nom: o.nom || o.texte || '' } });
+    const sm = this.etatSemaine();
+    if (sm && sm.fait && !sm.recupere) L.push({ id: 'semainePrete', ecran: 'objectifs', icone: 'objectifs', v: { prime: sm.prime } });
     const ds = this.defisDuJour(); if (ds.some((d) => d.fait && !d.recupere)) L.push({ id: 'defiPret', ecran: 'objectifs', icone: 'etoile' });
     const G = (this.R.gerants || {}).liste || [];
     const iconeG = (x) => (x.id === 'comptable' ? 'piece' : x.id === 'qualite' ? 'rapport' : x.id === 'chefProjet' ? 'missions' : 'telephone');
@@ -1068,6 +1095,7 @@ export class Jeu {
     if (ds.length && ds.some((d) => !d.fait)) L.push({ id: 'defis', ecran: 'objectifs', icone: 'etoile', v: { n: ds.filter((d) => !d.fait).length } });
     const J = this.R.jalons;
     if (J) for (const m of e.metiers || []) { const n = (e.parMetier || {})[m] || 0, s = J.seuils[this.niveauJalon(m)]; if (s && s - n <= 3) { const M = this.D.metiers.metiers.find((x) => x.id === m); L.push({ id: 'jalon', ecran: 'objectifs', icone: 'etoile', v: { n: s - n, metier: M ? M.nom : m } }); break; } }
+    if (sm && !sm.fait) L.push({ id: 'semaine', ecran: 'objectifs', icone: 'objectifs', v: { nom: sm.nom, objectif: sm.objectifTexte.charAt(0).toLowerCase() + sm.objectifTexte.slice(1), v: sm.valeur, n: sm.objectif.n } });
     if (!L.length) L.push({ id: 'appels', ecran: null, icone: 'telephone' });
     return L.slice(0, 3);
   }
@@ -1103,9 +1131,9 @@ export class Jeu {
   // ---------- Règles de la région : un atout, une contrainte (data/regions.json) ----------
   reglesRegion() { const r = this.D.regions.regions.find((x) => x.id === this.e.region); return (r && r.regles) || null; }
   regle(cle, defaut) {
-    const g = this.reglesRegion(); if (!g) return defaut;
+    const g = this.reglesRegion(), ev = this.semaine();
     let v = defaut;
-    for (const part of [g.atout, g.contrainte]) if (part && part[cle] != null) v = typeof defaut === 'number' && cle === 'chance' ? v + part[cle] : (typeof part[cle] === 'object' ? { ...(v || {}), ...part[cle] } : v * part[cle]);
+    for (const part of [g && g.atout, g && g.contrainte, ev && ev.effet]) if (part && part[cle] != null) v = typeof defaut === 'number' && cle === 'chance' ? v + part[cle] : (typeof part[cle] === 'object' ? { ...(v || {}), ...part[cle] } : v * part[cle]);
     return v;
   }
   // ---------- Prestige : réseau d'agences ----------
