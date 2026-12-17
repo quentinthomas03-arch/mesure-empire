@@ -119,6 +119,7 @@ export class Interface {
     j.on('resultatsLabo', () => { this.direGerard(G.rapport); this.majBulles(); });
     j.on('redaction', () => this.majBulles());
     j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
+    j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
     j.on('defiFait', (d) => { this.direGerard(remplir(G.defiFait, { texte: d.texte }), 6); this.majBulles(); });
     j.on('bilanJour', () => setTimeout(() => this.montrerBilan(), 400));
@@ -344,6 +345,11 @@ export class Interface {
   }
 
   majBulles() {
+    // Gérard pousse vers les gérants dès qu'ils sont disponibles (une fois, hors fenêtre ouverte).
+    { const j = this.jeu, d = j.e.drapeaux, G = (this.D.reglages.gerants || {}).liste || [];
+      if (!j.tutoriel && !d.conseilGerants && !Object.keys(j.e.gerants || {}).length && G.some((g) => j.e.stats.missions >= (g.missionsMin || 0)) && !this.modale.classList.contains('vu') && !j.e.scene) {
+        d.conseilGerants = true; this.direGerard(this.T.gerard.premierGerant, 10);
+      } }
     const vues = new Set();
     const parLieu = new Map();
     const ajoute = (lieu, item) => { if (!parLieu.has(lieu)) parLieu.set(lieu, []); parLieu.get(lieu).push(item); };
@@ -1036,7 +1042,19 @@ export class Interface {
     };
     const vueEquipe = () => {
       const enMission = new Map(j.enMission().map((a) => [a.tech, a]));
-      let html = `<p class="petit">${U.equipeTexte}</p>`;
+      let html = '';
+      const GL = (R.gerants || {}).liste || [];
+      if (GL.length && !j.tutoriel) {
+        html += `<h4>${U.gerantsTitre}</h4><p class="petit">${esc(U.gerantsAide)}</p>`;
+        for (const G of GL) {
+          const pris = j.aGerant(G.id), ok = e.stats.missions >= (G.missionsMin || 0), conf = confirme === 'ger-' + G.id;
+          const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
+          html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : 'telephone', 'mini')}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal + ' · ' + esc(U.gerantPas) : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
+            ${pris ? `<em class="chrono">${U.gerantEmbauche}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : '🔒'}</button>`}</div>`;
+        }
+        html += `<h4>${U.onglets.equipe}</h4>`;
+      }
+      html += `<p class="petit">${U.equipeTexte}</p>`;
       for (const t of e.equipe) {
         const a = [...enMission.values()].find((x) => j.techsDe(x).includes(t.id));
         const enForm = t.formationFin > e.t;
@@ -1151,6 +1169,8 @@ export class Interface {
       on('[data-pro]', (b) => { confirme = 'pro-' + b.dataset.pro; });
       on('[data-oui-pro]', (b) => { j.prospecter(b.dataset.ouiPro, b.dataset.sect); confirme = null; });
       on('[data-interim]', () => { confirme = 'interim'; });
+      on('[data-ger]', (b) => { confirme = 'ger-' + b.dataset.ger; });
+      on('[data-oui-ger]', (b) => { if (j.embaucherGerant(b.dataset.ouiGer)) this.confettis(b); confirme = null; });
       on('[data-oui-interim]', () => { j.appelerInterim(); confirme = null; });
       on('[data-form]', (b) => { confirme = 'form-' + b.dataset.form; });
       on('[data-oui-form]', (b) => { j.former(b.dataset.ouiForm); confirme = null; });
@@ -1351,16 +1371,19 @@ export class Interface {
     b.onclick = () => { const g = j.fermerBilan(); this.modale.classList.remove('vu'); if (g) { this.flotter(`+${formatArgent(g)}`, 'gainvol'); this.pluieDePieces(b, 10); } this.majBulles(); };
   }
 
-  montrerAbsence(secondes, gain) {
-    const T = this.T.absence;
+  montrerAbsence(secondes, gain, r = {}) {
+    const T = this.T.absence, UA = this.U.absence;
+    const ligne = (nom, val, cls = '') => `<div class="bl-ligne"><span>${esc(nom)}</span><b class="${cls}">${val}</b></div>`;
+    const detail = r.charges != null ? `<div class="bl-liste">${ligne(UA.devis, r.devis)}${ligne(UA.missions, r.missions)}${ligne(UA.encaisse, '+' + formatArgent(Math.round(r.encaisse)) + ' €', 'vert')}${ligne(UA.charges, '−' + formatArgent(r.charges) + ' €', 'rouge')}${r.frais ? ligne(UA.frais, '−' + formatArgent(r.frais) + ' €', 'rouge') : ''}${ligne(UA.net, (gain >= 0 ? '+' : '−') + formatArgent(Math.abs(gain)) + ' €', gain >= 0 ? 'vert' : 'rouge')}</div>${r.gerants ? '' : `<p class="alerte">${esc(UA.conseil)}</p>`}` : '';
     const hres = Math.floor(secondes / 3600), min = Math.round((secondes % 3600) / 60);
     const duree = hres ? `${hres} h ${String(min).padStart(2, '0')}` : `${min} min`;
     this.modale.innerHTML = `<div class="modale">
       <div class="m-titre">${esc(T.titre)}</div>
       <p class="m-sous">${this.U.absence.parti} ${duree}</p>
       <img class="m-coffre" src="${this.I.coffre}" alt="">
-      <p class="m-texte">${esc(gain > 0 ? T.texte : T.rien)}</p>
+      <p class="m-texte">${esc(gain > 0 ? T.texte : gain < 0 ? T.perte : T.rien)}</p>
       ${gain > 0 ? `<div class="m-gain">${this.img('piece')}+${formatArgent(gain)}</div>` : ''}
+      ${detail}
       <button class="b-jaune">${esc(gain > 0 ? T.bouton : this.U.fermer)}</button></div>`;
     this.modale.classList.add('vu');
     this.modale.querySelector('.b-jaune').onclick = () => {

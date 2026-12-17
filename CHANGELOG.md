@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.21.0 — gérants et jeu « idle »
+
+- reglages.gerants : secrétaire, chef de projet, responsable qualité (dès 3 missions), comptable (15) ; sans frais d'embauche, salaire dans les charges. majGerants() dans tick : devis normal, lancement, rédaction standard, encaissement ; quand on joue, ils laissent quelques secondes au joueur.
+- Corrigé : en absence, les dépenses (labo, route, repas) étaient retirées du compte au lieu du coffre — argent négatif au retour sans explication. depenser() passe par le coffre en absence.
+- temps.rendementAbsence 0,6 sur encaissements, frais et charges ; plafond d'absence 12 h.
+- Écran de retour : devis, missions, encaissé, charges, frais, résultat (exact) ; conseil si aucun gérant.
+- rythme.appelsEnPlusParTechnicien 0,35 et une affaire en attente de plus par technicien.
+- Gérard conseille les gérants dès qu'ils sont disponibles.
+- Mesures (8 h, 3 personnes) : sans gérant −44 000 €, avec les trois premiers +79 000 €.
+
 ## 0.20.0 — conseils de Gérard
 
 - textes.conseils : 17 conseils, un par écran, affichés une fois (drapeaux.conseils), jamais pendant le tutoriel ; les parties déjà avancées les reçoivent aussi.

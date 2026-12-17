@@ -81,7 +81,9 @@ export class Jeu {
   date() { return R.dateDeJeu(this.R, this.e.t); }
 
   depenser(montant, motif) {
-    this.e.argent -= montant; this.e.stats.depenses += montant;
+    // En ton absence, tout passe par le coffre : le bilan du retour est complet et l'argent ne baisse pas en cachette.
+    if (this.absence) { montant = Math.round(montant * (this.R.temps.rendementAbsence || 1)); this.e.coffre -= montant; } else this.e.argent -= montant;
+    this.e.stats.depenses += montant;
     this.emettre('argent', { delta: -montant, motif });
   }
 
@@ -142,6 +144,7 @@ export class Jeu {
       else if (a.etape === 'attentePaiement') this.paiementRecu(a);
     }
     for (const t of e.equipe) if (t.formationFin && e.t >= t.formationFin) { t.formationFin = 0; this.gagnerEtoile(t, 'formation'); }
+    if (!this.tutoriel) this.majGerants();
     if (!e.scene && !this.absence) this.verifierScenes();
     // Petites tâches terminées.
     for (const [id, s] of Object.entries(e.taches)) if (s.etat === 'enCours' && e.t >= s.fin) { s.etat = 'finie'; if (this.absence) this.recolterTache(id); else this.emettre('tacheFinie', id); }
@@ -150,7 +153,7 @@ export class Jeu {
     // Prestations de l'agence : un peu d'argent chaque seconde.
     const P = this.R.prestations;
     const parSec = this.revenuPassifParMinute() / 60;
-    if (this.absence) e.coffre += parSec * dt;
+    if (this.absence) e.coffre += parSec * dt * (this.R.temps.rendementAbsence || 1);
     else {
       const avant = e.caisseAgence;
       e.caisseAgence = Math.min(this.revenuPassifParMinute() * P.plafondMinutes, e.caisseAgence + parSec * dt);
@@ -196,7 +199,8 @@ export class Jeu {
   // Charges mensuelles détaillées (salaires chargés, loyer, véhicules, frais fixes).
   detailCharges() {
     const C = this.R.couts, K = this.R.charges;
-    const salaires = Math.round(this.e.equipe.filter((t) => !t.joueur).reduce((s, t) => s + this.salaire(t), 0) * (1 + (K.chargesSociales || 0)));
+    const gerants = ((this.R.gerants || {}).liste || []).filter((g) => (this.e.gerants || {})[g.id]).reduce((s, g) => s + g.salaireMensuel, 0);
+    const salaires = Math.round((this.e.equipe.filter((t) => !t.joueur).reduce((s, t) => s + this.salaire(t), 0) + gerants) * (1 + (K.chargesSociales || 0)));
     const loyer = C.loyerMensuel[this.e.local] || 0;
     const vehicules = (C.vehiculeMensuel.voiture_service || 0) * this.e.vehicules;
     const fixes = Object.values(K.fraisFixesMensuels || {}).reduce((s, x) => s + x, 0);
@@ -205,7 +209,7 @@ export class Jeu {
   chargesParMinute() { const K = this.R.charges; return Math.round(this.detailCharges().total / (K.joursOuvresParMois || 21) / (K.secondesParJourOuvre || 150) * 60); }
   chargesParJour() { return this.chargesParMinute(); } // ancien nom
   prelever(secondes) {
-    const c = Math.round(this.chargesParMinute() * secondes / 60);
+    const c = Math.round(this.chargesParMinute() * secondes / 60 * (this.absence ? (this.R.temps.rendementAbsence || 1) : 1));
     this.e.stats.charges += c;
     if (this.absence) this.e.coffre -= c; // l'absence rend un gain net
     else { const avant = this.e.argent; this.e.argent -= c; this.emettre('charges', c); if (avant >= 0 && this.e.argent < 0) this.emettre('decouvert', this.e.argent); }
@@ -257,7 +261,7 @@ export class Jeu {
       if (liste.length) { this.emettre('premierLundi', liste); for (const a of liste) this.emettre('appel', a); return; }
     }
     const enAttente = this.affairesActives().filter((a) => ['appel', 'reponse', 'aPlanifier'].includes(a.etape)).length;
-    if (enAttente >= this.R.rythme.appelsSimultanesMax) { this.planifierAppel(); return; }
+    if (enAttente >= this.R.rythme.appelsSimultanesMax + Math.max(0, this.e.equipe.length - 1)) { this.planifierAppel(); return; }
     const c = this.prochainClient();
     if (!c) { this.planifierAppel(); return; }
     const a = { id: 'A' + (++this.e.numeroAffaire), client: c.id, etape: 'appel', debut: this.e.t, fin: null, niveau: null, prix: 0, style: null };
@@ -270,7 +274,8 @@ export class Jeu {
     if (this.tutoriel && delai == null) { this.e.prochainAppel = -1; return; }
     const [a, b] = this.R.rythme.appelApresTutorielSecondes;
     const salon = this.prospectionActive('salon'), K = salon && ((this.R.prospection || {}).actions || []).find((x) => x.id === 'salon');
-    const f = this.tutoriel ? 1 : (1 / this.demandeSaison()) * (K ? K.facteurAppels : 1);
+    const n = this.e.equipe.filter((t) => !t.interim).length, plus = this.R.rythme.appelsEnPlusParTechnicien || 0;
+    const f = this.tutoriel ? 1 : (1 / this.demandeSaison()) * (K ? K.facteurAppels : 1) / (1 + plus * Math.max(0, n - 1));
     this.e.prochainAppel = this.e.t + (delai ?? (a + this.hasard() * (b - a)) * f);
   }
 
@@ -432,7 +437,7 @@ export class Jeu {
   encaisser(id) {
     const a = this.affaire(id); if (!a || a.etape !== 'aEncaisser') return 0;
     a.etape = 'fini';
-    if (this.absence) this.e.coffre += a.prix; else this.e.argent += a.prix;
+    if (this.absence) this.e.coffre += a.prix * (this.R.temps.rendementAbsence || 1); else this.e.argent += a.prix;
     this.e.stats.chiffre += a.prix;
     this.e.encaissements.push({ t: this.e.t, montant: a.prix });
     if (this.e.encaissements.length > 200) this.e.encaissements.shift();
@@ -1019,6 +1024,30 @@ export class Jeu {
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
   }
+  // ---------- Gérants : ils font une étape à ta place ----------
+  gerant(id) { return ((this.R.gerants || {}).liste || []).find((g) => g.id === id); }
+  aGerant(id) { return !!(this.e.gerants || {})[id]; }
+  embaucherGerant(id) {
+    const G = this.gerant(id); if (!G || this.aGerant(id) || this.tutoriel || this.e.stats.missions < (G.missionsMin || 0)) return false;
+    (this.e.gerants || (this.e.gerants = {}))[id] = true; this.emettre('gerant', G); return true;
+  }
+  // Quand tu joues, un gérant attend « laisseSecondes » avant d'agir ; en ton absence, il agit tout de suite.
+  pret(G, depuis) { return this.absence || this.e.t - (depuis || 0) >= G.laisseSecondes; }
+  majGerants() {
+    const e = this.e; if (!e.gerants) return;
+    const G = (id) => this.aGerant(id) && this.gerant(id);
+    const S = G('secretaire'); if (S) for (const a of e.affaires) if (a.etape === 'appel' && this.pret(S, a.debut)) { this.envoyerDevis(a.id, 'normal'); a.parGerant = true; }
+    const C = G('chefProjet'); if (C) for (const a of e.affaires) if (a.etape === 'aPlanifier' && this.pret(C, a.signe) && this.peutLancer(a.id)) this.lancerMission(a.id);
+    const Q = G('qualite'); if (Q) for (const a of e.affaires) {
+      if (a.etape !== 'rapport') continue;
+      if (!a.depuisRapport) a.depuisRapport = e.t;
+      if (this.pret(Q, a.depuisRapport) && this.redacteursLibres().length) this.rediger(a.id, 'standard');
+    }
+    const K = G('comptable'); if (K) {
+      for (const a of e.affaires) if (a.etape === 'aEncaisser') { if (!a.depuisPaiement) a.depuisPaiement = e.t; if (this.pret(K, a.depuisPaiement)) this.encaisser(a.id); }
+      if (!this.absence && e.caisseAgence >= this.seuilBulleAgence() && this.seuilBulleAgence() > 0) this.recolterAgence();
+    }
+  }
   // ---------- Accréditations (nouveaux métiers) ----------
   accreditation(metier) { return ((this.R.accreditations || {}).liste || []).find((x) => x.metier === metier); }
   accreditationManque(metier) {
@@ -1170,12 +1199,14 @@ export class Jeu {
     const max = this.R.temps.gainsHorsLigneMaxHeures * 3600;
     const s = Math.max(0, Math.min(secondes, max));
     this.absence = true; this._repris = 0;
-    const avant = this.e.coffre;
+    const avant = this.e.coffre, S0 = { ...this.e.stats };
     let reste = s;
     while (reste > 0) { const pas = Math.min(5, reste); this.tick(pas); reste -= pas; }
     this.absence = false;
     this.e.coffre = Math.round(this.e.coffre);
-    return { secondes: s, gain: this.e.coffre - Math.round(avant) };
+    const d = (k) => (this.e.stats[k] || 0) - (S0[k] || 0);
+    const gain = this.e.coffre - Math.round(avant);
+    return { secondes: s, gain, missions: d('missions'), devis: d('devisGagnes'), encaisse: gain + d('charges') + d('depenses'), charges: d('charges'), frais: d('depenses'), gerants: Object.keys(this.e.gerants || {}).length };
   }
 
   recolter() { const g = Math.round(this.e.coffre); this.e.argent += g; this.e.coffre = 0; this.emettre('argent', { delta: g, motif: 'Coffre' }); return g; }

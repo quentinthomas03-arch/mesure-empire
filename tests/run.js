@@ -96,14 +96,14 @@ test('champ manquant complété, version future refusée, texte abîmé refusé'
   egal(deserialiser('{abîmé', D), null);
   vrai(typeof MIGRATIONS === 'object', 'table des migrations');
 });
-test('absence : gains au coffre, plafonnés à 8 h', () => {
+test('absence : gains au coffre, plafonnés (réglage gainsHorsLigneMaxHeures)', () => {
   const jeu = new Jeu(D, nouvelEtat(D));
   avancer(jeu, 9); const a = jeu.e.affaires.find((x) => x.client === 'fonderie_kessler');
   jeu.envoyerDevis(a.id, 'normal'); avancer(jeu, 7); jeu.lancerMission(a.id); avancer(jeu, 15); jeu.choisir('revenir'); avancer(jeu, 60); jeu.rediger(a.id, 'express'); avancer(jeu, a.duree + 0.5);
   egal(a.etape, 'attentePaiement');
   const argent = jeu.e.argent;
   const r = jeu.simulerAbsence(20 * 3600);
-  egal(r.secondes, 8 * 3600, 'plafond :'); const net = 2600 - jeu.e.stats.charges; vrai(jeu.e.stats.charges > 0, 'charges prélevées');
+  egal(r.secondes, D.reglages.temps.gainsHorsLigneMaxHeures * 3600, 'plafond :'); const net = Math.round(2600 * (D.reglages.temps.rendementAbsence || 1)) - jeu.e.stats.charges; vrai(jeu.e.stats.charges > 0, 'charges prélevées');
   egal(r.gain, net); egal(jeu.e.argent, argent, 'argent inchangé avant Récolter :');
   egal(jeu.recolter(), net); egal(jeu.e.argent, argent + net); egal(jeu.e.coffre, 0);
 });
@@ -529,6 +529,30 @@ console.log('Conseils de Gérard');
 test('chaque onglet de l’agence a son conseil', () => {
   for (const k of Object.keys(D.textes.ui.agence.onglets)) vrai(D.textes.conseils['agence_' + k], 'conseil agence_' + k);
   for (const k of ['objectifs', 'missions', 'devis', 'rapport', 'planning']) vrai(D.textes.conseils[k], 'conseil ' + k);
+});
+
+console.log('Gérants et absence');
+test('sans gérant tout s’arrête ; avec les trois premiers, l’agence gagne en ton absence', () => {
+  const fait = (gerants) => {
+    const jeu = finTuto(); sansScenes(jeu); for (const s of D.scenes.scenes) jeu.e.scenesReport[s.id] = 1e12;
+    jeu.e.stats.missions = 5; jeu.e.prochainAppel = 0; for (const g of gerants) vrai(jeu.embaucherGerant(g), g);
+    const a0 = jeu.e.argent; const r = jeu.simulerAbsence(3 * 3600);
+    egal(jeu.e.argent, a0, 'rien ne bouge sur le compte avant Récolter');
+    egal(r.encaisse - r.charges - r.frais, r.gain, 'bilan juste');
+    return r;
+  };
+  const sans = fait([]), avec = fait(['secretaire', 'chefProjet', 'qualite']);
+  egal(sans.missions, 0); vrai(avec.missions > 20, 'missions : ' + avec.missions); vrai(avec.gain > 0, 'gain : ' + JSON.stringify(avec));
+});
+test('gérant : débloqué au nombre de missions, sans frais, salaire dans les charges', () => {
+  const jeu = finTuto(); jeu.e.stats.missions = 0; vrai(!jeu.embaucherGerant('secretaire'), 'verrouillé');
+  jeu.e.stats.missions = 3; const a0 = jeu.e.argent, c0 = jeu.chargesParMinute();
+  vrai(jeu.embaucherGerant('secretaire')); egal(jeu.e.argent, a0, 'sans frais'); vrai(jeu.chargesParMinute() > c0, 'salaire compté');
+});
+test('quand tu joues, la secrétaire te laisse le temps de répondre', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 3; jeu.embaucherGerant('secretaire');
+  jeu.nouvelAppel(); const a = jeu.e.affaires.find((x) => x.etape === 'appel'); vrai(a);
+  jeu.tick(5); egal(a.etape, 'appel', 'pas tout de suite'); for (let i = 0; i < 30; i++) jeu.tick(1); vrai(a.etape !== 'appel', 'devis envoyé par Martine');
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

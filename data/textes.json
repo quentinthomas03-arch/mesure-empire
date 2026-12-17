@@ -80,7 +80,9 @@
     "interimArrive": "{prenom}, intérimaire, est là pour 20 minutes. Fais-le travailler.",
     "interimPart": "Fin de mission pour {prenom}, l’intérimaire.",
     "defiFait": "Défi réussi : « {texte} ». La prime t’attend dans Objectifs.",
-    "accreditation": "Accréditation {nom} obtenue ! De nouveaux clients vont appeler."
+    "accreditation": "Accréditation {nom} obtenue ! De nouveaux clients vont appeler.",
+    "gerant": "{prenom}, {role}, prend son poste. Une chose de moins à faire toi-même.",
+    "premierGerant": "Tu passes ton temps au téléphone. Embauche une secrétaire : Agence → Équipe → Gérants. Elle répondra même quand tu n’es pas là."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -102,7 +104,8 @@
     "titre": "Pendant ton absence",
     "texte": "Tes clients ont payé.",
     "bouton": "Récolter",
-    "rien": "Rien de neuf, la cafetière a tenu bon."
+    "rien": "Rien de neuf, la cafetière a tenu bon.",
+    "perte": "Les salaires sont tombés, mais personne n’a fait tourner l’agence."
   },
   "boutons": {
     "envoyerDevis": "Envoyer le devis",
@@ -319,7 +322,14 @@
       "accreditationsTitre": "Accréditations",
       "accreditationCond": "Réputation {r} · {m} missions",
       "accreditationObtenue": "Accrédité",
-      "accreditationVerrou": "Il te manque : {quoi}"
+      "accreditationVerrou": "Il te manque : {quoi}",
+      "gerantsTitre": "Gérants",
+      "gerantsAide": "Embauchés une fois, ils font tourner l’agence à ta place, même quand le jeu est fermé.",
+      "gerantEmbauche": "En poste",
+      "gerantSalaire": "{s} €/mois",
+      "gerantCondition": "Après {n} missions",
+      "gerantEmbaucher": "Embaucher",
+      "gerantPas": "Pas de frais d’embauche, seulement le salaire."
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
@@ -379,7 +389,16 @@
       "conseilsRemis": "Gérard redonnera ses conseils à la prochaine ouverture de chaque écran."
     },
     "absence": {
-      "parti": "Tu es parti"
+      "parti": "Tu es parti",
+      "pendant": "Pendant ton absence",
+      "missions": "Missions terminées",
+      "devis": "Devis signés",
+      "rapports": "Rapports envoyés",
+      "encaisse": "Encaissé (dont prestations)",
+      "charges": "Charges payées",
+      "net": "Résultat",
+      "conseil": "Sans gérant, l’agence s’arrête quand tu pars : embauche-en dans Agence → Équipe.",
+      "frais": "Frais de mission (labo, route)"
     },
     "fermer": "Fermer",
     "manque": {
@@ -640,7 +659,7 @@
   "conseils": {
     "_note": "Conseils de Gérard : affichés une seule fois, la première fois qu’on ouvre chaque écran (jamais pendant le tutoriel). Réglages → « Revoir les conseils » les remet à zéro.",
     "agence_taches": "Ici, les petits boulots de l’agence. Un toucher, quelques euros. Utile quand personne n’est en mission.",
-    "agence_equipe": "Ton équipe. Un technicien fatigué fait des erreurs, un mécontent finit par partir. Forme-les : chaque étoile accélère tout.",
+    "agence_equipe": "Ton équipe, et en haut les gérants : la secrétaire, le chef de projet et la responsable qualité font tourner l’agence quand tu n’es pas là. Sans eux, tout s’arrête dès que tu fermes le jeu.",
     "agence_ameliorer": "Améliorer : ton local, les pièces de l’agence (chaque étoile aide pour de bon), et plus bas les accréditations pour ouvrir de nouveaux métiers.",
     "agence_demarcher": "Démarcher : un déjeuner fait appeler un client tout de suite, le mailing vise un secteur, le salon fait sonner le téléphone. Et en plein été, un intérimaire sauve la mise.",
     "objectifs": "En haut, trois défis du jour : réussis-les avant la fin de la journée. En bas, les objectifs, à ton rythme. Quand c’est vert, touche « Récupérer ».",

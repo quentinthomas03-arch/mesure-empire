@@ -388,3 +388,7 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 
 /* Bulle de Gérard au-dessus d'une feuille ouverte */
 .gerard.sur-feuille { position: fixed; left: 50%; margin-left: calc(min(92vw, 380px) / -2); z-index: 26; }
+
+/* Gérants */
+.rangee.gerant-pris { background: linear-gradient(#f2fbf5, #e3f6ea); }
+.modale .bl-liste { margin-top: 4px; } .modale .alerte { margin: 0 0 10px; }

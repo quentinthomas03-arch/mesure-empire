@@ -18,12 +18,13 @@
     "vehicules": 1
   },
   "temps": {
-    "_note": "Un mois de jeu dure environ une journée réelle : 1 jour de jeu = 48 minutes réelles.",
+    "_note": "Un mois de jeu dure environ une journée réelle : 1 jour de jeu = 48 minutes réelles. rendementAbsence : pendant que le jeu est fermé, l’agence tourne au ralenti : encaissements, frais de mission et charges sont tous multipliés par ce rendement.",
     "minutesReellesParJourDeJeu": 48,
     "heureOuverture": 7.5,
     "heureFermeture": 19,
-    "gainsHorsLigneMaxHeures": 8,
-    "vitesseModeRapide": 30
+    "gainsHorsLigneMaxHeures": 12,
+    "vitesseModeRapide": 30,
+    "rendementAbsence": 0.6
   },
   "devis": {
     "niveaux": [
@@ -287,12 +288,13 @@
     "qualiteParDefautOrdinateur": "haute"
   },
   "rythme": {
-    "_note": "Fiche : « Jamais d’attente sans rien à faire ».",
+    "_note": "Fiche : « Jamais d’attente sans rien à faire ». Plus l’équipe est grande, plus l’agence est connue : chaque technicien en plus rend les appels 35 % plus fréquents et permet une affaire en attente de plus.",
     "appelApresTutorielSecondes": [
       30,
       55
     ],
-    "appelsSimultanesMax": 3
+    "appelsSimultanesMax": 3,
+    "appelsEnPlusParTechnicien": 0.35
   },
   "prestations": {
     "_note": "Petites prestations de l’agence (conseils au téléphone, prêt de matériel) : bulles de gains à toucher.",
@@ -670,6 +672,51 @@
         "missionsMin": 30,
         "texte": "Mesures de bruit : riverains, salles des fêtes, stations. Beaucoup de petites missions.",
         "drole": "Prévoir des bouchons d’oreilles pour Gérard."
+      }
+    ]
+  },
+  "gerants": {
+    "_note": "Gérants (inspiré des managers des jeux de gestion « idle » et du personnel de Kairosoft) : pas de frais d’embauche, seulement un salaire mensuel ajouté aux charges ; ils se débloquent avec le nombre de missions terminées. Ils font une étape à ta place, y compris quand le jeu est fermé. Quand tu joues, ils te laissent « laisseSecondes » pour agir toi-même.",
+    "liste": [
+      {
+        "id": "secretaire",
+        "prenom": "Martine",
+        "role": "Secrétaire commerciale",
+        "salaireMensuel": 900,
+        "laisseSecondes": 20,
+        "texte": "Décroche et envoie un devis au prix normal.",
+        "drole": "Elle connaît tous les clients par leur prénom. Et leur chien.",
+        "missionsMin": 3
+      },
+      {
+        "id": "chefProjet",
+        "prenom": "Karim",
+        "role": "Chef de projet",
+        "salaireMensuel": 1200,
+        "laisseSecondes": 15,
+        "texte": "Lance les missions signées dès qu’un technicien est libre.",
+        "drole": "Son agenda a des couleurs. Beaucoup de couleurs.",
+        "missionsMin": 3
+      },
+      {
+        "id": "qualite",
+        "prenom": "Hélène",
+        "role": "Responsable qualité",
+        "salaireMensuel": 1200,
+        "laisseSecondes": 20,
+        "texte": "Fait rédiger les rapports au format standard.",
+        "drole": "Elle relit même les post-it.",
+        "missionsMin": 3
+      },
+      {
+        "id": "comptable",
+        "prenom": "Bernard",
+        "role": "Comptable",
+        "salaireMensuel": 700,
+        "laisseSecondes": 10,
+        "texte": "Encaisse les paiements et ramasse la caisse de l’agence.",
+        "drole": "Il range les factures par couleur de stylo.",
+        "missionsMin": 15
       }
     ]
   }

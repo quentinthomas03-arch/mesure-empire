@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.21.0",
+      "points": [
+        "Gérants (Agence → Équipe) : Martine répond aux appels, Karim lance les missions, Hélène fait rédiger les rapports, Bernard encaisse. Ils travaillent même quand le jeu est fermé.",
+        "Plus de mauvaise surprise au retour : tout ce qui se passe en ton absence passe par le coffre, avec un bilan détaillé (devis, missions, encaissé, charges, frais).",
+        "Une équipe plus grande attire plus de clients."
+      ]
+    },
+    {
       "version": "0.20.0",
       "points": [
         "Gérard donne un conseil la première fois que tu ouvres chaque écran (agence, objectifs, missions, devis, rapport…).",

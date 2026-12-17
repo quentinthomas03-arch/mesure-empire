@@ -116,7 +116,7 @@ async function demarrer() {
     if (secondes < 60) return;
     const r = jeu.simulerAbsence(secondes);
     ui.majBulles();
-    ui.montrerAbsence(r.secondes, r.gain);
+    ui.montrerAbsence(r.secondes, r.gain, r);
   };
   let cache = null;
   document.addEventListener('visibilitychange', () => {
