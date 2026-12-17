@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.28.0 — trois étoiles par ville
+
+- reglages.etoilesVille : rachat, chiffre 250 000 €, réputation 4,8 + 2 quartiers. e.etoilesGagnees par région, gardé au prestige (avec le carnet des combos). +2 % sur les devis par étoile du réseau.
+- Carte en haut des Objectifs, annonce de Gérard.
+
 ## 0.27.2 — revenu par minute juste, gérants plus tôt
 
 - revenuParMinute() : moyenne sur la dernière heure ou depuis l'ouverture du jeu (10 min au moins) ; avant, divisée par 60 min même après 10 min de jeu.

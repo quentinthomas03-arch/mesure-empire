@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.28.0",
+      "points": [
+        "Trois étoiles par ville (en haut des Objectifs) : racheter les Jaunes, 250 000 € de chiffre, réputation 4,8 et les deux quartiers ouverts.",
+        "Chaque étoile est gagnée pour toujours et rend tous tes devis 2 % plus chers, dans toutes tes agences."
+      ]
+    },
+    {
       "version": "0.27.2",
       "points": [
         "Corrigé : le revenu par minute en haut de l’écran était sous-estimé au début de chaque partie (il restait rouge alors que tu gagnais de l’argent).",

@@ -122,6 +122,7 @@ export class Interface {
     j.on('jalon', (x) => { const m = this.D.metiers.metiers.find((y) => y.id === x.metier); this.direGerard(remplir(this.T.gerard.jalon, { metier: m ? m.nom : x.metier, n: x.n }), 7); this.confettis(this.rail || document.body); });
     j.on('absorbe', (camp) => { if (camp === 'jaunes') setTimeout(() => this.direGerard(this.T.gerard.prestigeDispo, 9), 8000); });
     j.on('combo', (k) => setTimeout(() => { this.direGerard(remplir(this.T.gerard.combo, { nom: k.nom, texte: k.texte }), 9); this.confettis(this.rail || document.body); }, 2500));
+    j.on('etoileVille', (x) => { this.direGerard(remplir(this.T.gerard.etoileVille, { ville: j.e.ville || '', a: 'à ', texte: x.texte.charAt(0).toLowerCase() + x.texte.slice(1) }), 8); this.confettis(this.rail || document.body); });
     j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
     j.on('accreditation', (m) => { this.direGerard(remplir(G.accreditation, { nom: m.nom }), 6); });
@@ -562,6 +563,13 @@ export class Interface {
     }
     return html + '</div>';
   }
+  vueEtoilesVille() {
+    const j = this.jeu, U = this.U.etoilesVille, L = j.etoilesVille(); if (!L.length) return '';
+    const n = L.filter((x) => x.fait).length, tot = j.etoilesReseau();
+    let html = `<div class="etoiles-ville"><div class="ev-tete"><b>${esc(remplir(U.titre, { ville: j.e.ville || '', de: /^[AEIOUYÉÈH]/i.test(j.e.ville || '') ? 'd’' : 'de ' }))}</b><span class="ev-etoiles">${'★'.repeat(n)}<i>${'★'.repeat(L.length - n)}</i></span></div>`;
+    for (const x of L) html += `<div class="ev-ligne ${x.fait ? 'fait' : ''}"><span>${x.fait ? '★' : '☆'}</span><div class="large"><small>${esc(x.texte)}</small>${x.fait ? '' : `<div class="barre"><i style="width:${Math.round(x.v * 100)}%"></i></div>`}</div></div>`;
+    return html + `<p class="petit">${esc(U.aide)}${tot ? ' · <b>' + remplir(U.total, { n: tot, p: Math.round(tot * ((this.D.reglages.etoilesVille || {}).prixParEtoile || 0) * 100) }) + '</b>' : ''}</p></div>`;
+  }
   ouvrirObjectifs() {
     this.conseil('objectifs');
     const j = this.jeu, U = this.U.objectifs, O = this.D.objectifs;
@@ -570,7 +578,7 @@ export class Interface {
     const maj = (force) => {
       const liste = j.objectifsVisibles();
       const UD = this.U.defis, defis = j.tutoriel ? [] : j.defisDuJour();
-      let html = '';
+      let html = j.tutoriel ? '' : this.vueEtoilesVille();
       if (defis.length) {
         html += `<h4>${UD.titre}</h4><p class="petit">${esc(UD.aide)}</p><div class="liste">`;
         for (const d of defis) {

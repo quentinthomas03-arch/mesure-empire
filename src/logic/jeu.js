@@ -169,6 +169,7 @@ export class Jeu {
     if (this.tutoriel) e.prochainPrelevement = e.t + pas;
     else while (e.t >= e.prochainPrelevement) { this.prelever(pas); e.prochainPrelevement += pas; }
     if (!this.tutoriel && this.D.defis) this.majDefis();
+    if (!this.tutoriel) this.majEtoilesVille();
     // Intérimaire : il repart à la fin de son contrat (après sa mission en cours).
     for (const t of e.equipe.filter((x) => x.interim && e.t >= x.interim)) {
       if (this.enMission().some((a) => this.techsDe(a).includes(t.id)) || e.affaires.some((a) => a.redacteur === t.id || a.relecteur === t.id)) continue;
@@ -1032,6 +1033,22 @@ export class Jeu {
     for (const A of (this.R.ameliorations || {}).liste || []) if (A.effet === effet && (this.e.ameliorations || {})[A.id] && (!A.metier || !metier || A.metier === metier)) b += A.valeur;
     return Math.min(0.75, b);
   }
+  // ---------- Étoiles de la ville (reglages.etoilesVille) ----------
+  etoilesVille() {
+    const L = (this.R.etoilesVille || {}).liste || [], e = this.e;
+    return L.map((x) => {
+      let v = 0, fait = false;
+      if (x.type === 'drapeau') { fait = !!e.drapeaux[x.drapeau]; v = fait ? 1 : 0; }
+      else if (x.type === 'chiffre') { v = Math.min(1, e.stats.chiffre / x.cible); fait = e.stats.chiffre >= x.cible; }
+      else if (x.type === 'maitre') { const q = (e.quartiers || []).length; fait = e.reputation >= x.reputation && q >= x.quartiers; v = Math.min(1, (Math.min(1, e.reputation / x.reputation) + Math.min(1, q / x.quartiers)) / 2); }
+      return { ...x, v, fait: fait || ((e.etoilesGagnees || {})[e.region] || []).includes(x.id) };
+    });
+  }
+  majEtoilesVille() {
+    const e = this.e, G = e.etoilesGagnees || (e.etoilesGagnees = {}), deja = G[e.region] || (G[e.region] = []);
+    for (const x of this.etoilesVille()) if (x.fait && !deja.includes(x.id)) { deja.push(x.id); this.emettre('etoileVille', x); }
+  }
+  etoilesReseau() { return Object.values(this.e.etoilesGagnees || {}).reduce((s, l) => s + l.length, 0); }
   // ---------- Le point du jour : les 3 choses les plus utiles à faire en revenant ----------
   prioritesDuJour() {
     if (this.tutoriel) return [];
@@ -1109,7 +1126,7 @@ export class Jeu {
     const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
-    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) } });
+    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) } });
     n.argent += n.reseau.length * P.argentParAgence;
     n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
@@ -1121,7 +1138,7 @@ export class Jeu {
   }
   // ---------- Jalons par métier ----------
   niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
-  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; return Math.round(R.prixDevis(this.R, c, niveau) * k * this.bonusReseau('prix') * this.regle('prix', 1) * pm / 10) * 10; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; return Math.round(R.prixDevis(this.R, c, niveau) * k * this.bonusReseau('prix') * this.regle('prix', 1) * pm * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
   niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
   prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }

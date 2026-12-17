@@ -87,7 +87,8 @@
     "gerantForme": "{prenom} passe au niveau {n}. L’agence tournera mieux quand tu n’es pas là.",
     "prestige": "Nouvelle agence, nouvelle ville ! Ton réseau te suit : devis plus chers, agence plus efficace quand tu n’es pas là. Mais ici, les règles changent : {atout} Attention : {contrainte}",
     "prestigeDispo": "La ville est à nous. Regarde la carte (bouton Régions) : tu peux ouvrir une agence ailleurs et repartir plus fort.",
-    "combo": "Combo découvert : « {nom} » ! {texte}"
+    "combo": "Combo découvert : « {nom} » ! {texte}",
+    "etoileVille": "Étoile gagnée {a}{ville} : {texte} ! Tes devis valent un peu plus, partout, pour toujours."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -710,6 +711,11 @@
       "demain": "demain {h}",
       "aujourdhui": "{h}",
       "ok": "C’est parti"
+    },
+    "etoilesVille": {
+      "titre": "Étoiles {de}{ville}",
+      "aide": "Chaque étoile est gagnée pour toujours et rend tous tes devis 2 % plus chers, dans toutes tes agences.",
+      "total": "Réseau : {n} ★ · devis +{p} %"
     }
   },
   "auditeurs": [

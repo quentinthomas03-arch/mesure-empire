@@ -428,3 +428,15 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 .point-jour .pj span { flex: 1; }
 .point-jour .pj b { color: #2f7df6; font-size: 20px; }
 .point-jour .pj-revenir { text-align: center; margin: 4px 0 12px; }
+/* Étoiles de la ville */
+.etoiles-ville { background: linear-gradient(#fff8dc, #fff); border-radius: 18px; padding: 12px 14px; box-shadow: 0 2px 0 #eadfb8; margin-bottom: 12px; }
+.ev-tete { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.ev-tete b { font-size: 16px; }
+.ev-etoiles { font-size: 24px; color: #f5b400; letter-spacing: 2px; }
+.ev-etoiles i { font-style: normal; color: #ddd3b0; }
+.ev-ligne { display: flex; gap: 8px; align-items: center; padding: 4px 0; }
+.ev-ligne > span { color: #c9bd93; font-size: 18px; width: 20px; text-align: center; }
+.ev-ligne.fait > span { color: #f5b400; }
+.ev-ligne.fait small { text-decoration: line-through; opacity: .7; }
+.ev-ligne .barre { margin-top: 3px; }
+.etoiles-ville .petit { margin: 6px 0 0; }

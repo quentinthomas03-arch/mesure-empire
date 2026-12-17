@@ -657,5 +657,17 @@ test('pastille /min : 10 min de jeu et 5 000 € encaissés donnent ~500 €/min
   const r = jeu.revenuParMinute() - Math.round(jeu.revenuPassifParMinute()); vrai(r >= 495 && r <= 505, 'r=' + r);
 });
 
+console.log('Étoiles de la ville');
+test('étoiles de ville : rachat puis chiffre, gardées pour toujours et après un prestige, devis plus chers', () => {
+  const jeu = finTuto(); sansScenes(jeu); const c = D.clients.clients.find((x) => x.metier === 'vlep'); const p0 = jeu.prixDevis(c, 'normal');
+  let n = 0; jeu.on('etoileVille', () => n++);
+  jeu.e.drapeaux.jaunes_absorbes = true; jeu.majEtoilesVille(); egal(n, 1);
+  jeu.e.stats.chiffre = 300000; jeu.majEtoilesVille(); egal(n, 2); jeu.majEtoilesVille(); egal(n, 2, 'une seule fois');
+  egal(jeu.etoilesReseau(), 2); vrai(jeu.prixDevis(c, 'normal') > p0, 'prix');
+  jeu.e.stats.chiffre = 0; vrai(jeu.etoilesVille()[1].fait, 'gardée');
+  const r = D.regions.regions.find((x) => x.id !== jeu.e.region); jeu.e.argent = r.prix; const nv = jeu.ouvrirRegion(r.id);
+  const j2 = new Jeu(D, nv); egal(j2.etoilesReseau(), 2); egal(j2.etoilesVille().filter((x) => x.fait).length, 0, 'nouvelle ville à zéro');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

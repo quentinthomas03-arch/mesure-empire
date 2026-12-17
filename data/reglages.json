@@ -851,5 +851,30 @@
         "indice": "Une mission à deux, encore et encore, avec les mêmes."
       }
     ]
+  },
+  "etoilesVille": {
+    "_note": "Trois étoiles par ville (inspiré de Two Point Hospital). Gagnées pour toujours, gardées après un prestige. Chaque étoile du réseau : devis +prixParEtoile. Types : drapeau, chiffre (chiffre d’affaires de la ville), reputation + quartiers (quartiers ouverts).",
+    "prixParEtoile": 0.02,
+    "liste": [
+      {
+        "id": "rachat",
+        "type": "drapeau",
+        "drapeau": "jaunes_absorbes",
+        "texte": "Racheter les Jaunes"
+      },
+      {
+        "id": "chiffre",
+        "type": "chiffre",
+        "cible": 250000,
+        "texte": "250 000 € de chiffre d’affaires dans la ville"
+      },
+      {
+        "id": "maitre",
+        "type": "maitre",
+        "reputation": 4.8,
+        "quartiers": 2,
+        "texte": "Réputation 4,8 ★ et les deux quartiers ouverts"
+      }
+    ]
   }
 }
