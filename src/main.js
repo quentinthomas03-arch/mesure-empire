@@ -10,6 +10,7 @@ import { Fumee } from './scene/fumee.js';
 import { Scenario } from './scene/scenario.js';
 import { Interieur, listeModelesInterieurs } from './scene/interieur.js';
 import { Ambiance } from './scene/ambiance.js';
+import { decorRegion } from './scene/reperes.js';
 import { Jeu, nouvelEtat } from './logic/jeu.js';
 import * as Sauvegarde from './logic/sauvegarde.js';
 import { genererIcones } from './ui/icones.js';
@@ -29,7 +30,10 @@ async function demarrer() {
     rapide: false
   };
   const moteur = new Moteur($('scene3d'), options.qualite);
-  const v = D.ville;
+  // La sauvegarde est lue tôt : la ville s'habille aux couleurs de sa région.
+  let etat = params.has('nouvelle') ? null : Sauvegarde.charger(D);
+  const regionId = (etat && etat.region) || D.regions.regionDepart;
+  const v = decorRegion(D.ville, D.regions.regions.find((r) => r.id === regionId));
   moteur.vueHauteur = v.camera.vueHauteur;
   moteur.cible.set(...v.camera.cible);
   // Démarrage rapide : d'abord la ville ; les meubles des bureaux arrivent ensuite, en tâche de fond.
@@ -45,7 +49,6 @@ async function demarrer() {
   for (let k = 0; k < 120; k++) trafic.animer(0.25); // la ville est déjà animée à l'ouverture
 
   // ---------- Jeu et sauvegarde ----------
-  let etat = params.has('nouvelle') ? null : Sauvegarde.charger(D);
   const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
   const jeu = new Jeu(D, etat || nouvelEtat(D));
   const scenario = new Scenario({ jeu, ville, trafic, moteur, donnees: v });

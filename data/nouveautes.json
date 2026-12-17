@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.24.0",
+      "points": [
+        "Chaque région a son décor : brique et beffroi dans le Nord, phare et granite en Bretagne, montagnes dans les Alpes, lavande et ocre en Provence, châteaux sur la Loire, vignes en Bourgogne, éoliennes…",
+        "Les couleurs des façades, des arbres et de l’herbe changent aussi d’une région à l’autre."
+      ]
+    },
+    {
       "version": "0.23.1",
       "points": [
         "La carte « Ton empire » montre enfin la France, avec ses côtes et la Corse, derrière tes agences."

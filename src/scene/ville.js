@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as A from './assets.js';
 import { creerEau } from './eau.js';
+import { construireRepere } from './reperes.js';
+let TEINTES = {}; // couleurs de la région (herbe, feuillages), voir reperes.js
 
 const RAD = Math.PI / 180;
 const COULEURS_EQUIPES = { bleus: '#2F7DF6', jaunes: '#E3B23C', verts: '#8CC63F', rouges: '#B5452F' };
@@ -36,6 +38,7 @@ export class Ville {
     this.occupe = [];             // rectangles occupés {x0,x1,z0,z1}
     this.voitures = new Map();
     this.rand = alea(1234);
+    TEINTES = donnees.teintes || {}; this.teinteHerbe = TEINTES.herbe || '#ffffff';
     this.paletteBat = A.fonctionPalette(donnees.palettes.batiments);
     this.paletteRoute = A.fonctionPalette(donnees.palettes.routes);
   }
@@ -49,6 +52,7 @@ export class Ville {
     for (const b of this.v.batiments) this.batiment(b);
     this.parcelles();
     this.vehiculesGares();
+    this.reperes();
     this.decor();
     this.lampadaires();
     this.drapeaux = [];
@@ -89,7 +93,7 @@ export class Ville {
     [...zs].reverse().forEach((z) => est.lineTo(this.berge(z) + demi, -z));
 
     const herbe = new THREE.MeshStandardMaterial({ map: texHerbe(), roughness: 0.95, envMapIntensity: 0.3 });
-    herbe.map.repeat.set(1 / 22, 1 / 22);
+    herbe.map.repeat.set(1 / 22, 1 / 22); herbe.color.set(this.teinteHerbe);
     const terre = new THREE.MeshStandardMaterial({ map: texStrates('#9a7653', '#7d5d40', '#b48b62'), roughness: 1 });
     const epaisseurHerbe = 1.4;
     for (const s of [ouest, est]) {
@@ -178,7 +182,7 @@ export class Ville {
     Q.panneau.visible = false; { const i = this.cliquables.indexOf(Q.zone); if (i >= 0) this.cliquables.splice(i, 1); }
     this.batiments.delete('q_' + id);
     this.routes();
-    if (anime) Q.ouverture = 0; else { Q.brume.visible = false; Q.herbe.color.set('#ffffff'); }
+    if (anime) Q.ouverture = 0; else { Q.brume.visible = false; Q.herbe.color.set(this.teinteHerbe); }
   }
 
   // État des bâtiments qui se construisent : cache, chantier (k de 0 à 1) ou visible.
@@ -245,7 +249,7 @@ export class Ville {
       Q.ouverture += dt / 1.8; const k = Math.min(1, Q.ouverture);
       Q.brume.children.forEach((n) => { n.position.y = n.userData.base + k * 14; n.scale.setScalar(1 - k * 0.8); n.scale.y *= 0.62; });
       Q.brume.children[0] && (Q.brume.children[0].material.opacity = 0.96 * (1 - k));
-      Q.herbe.color.set('#c3ccd4').lerp(new THREE.Color('#ffffff'), k);
+      Q.herbe.color.set('#c3ccd4').lerp(new THREE.Color(this.teinteHerbe), k);
       Q.groupe.scale.y = Math.max(0.01, k);
       if (k >= 1) { Q.ouverture = null; Q.brume.visible = false; Q.groupe.scale.y = 1; }
     }
@@ -602,7 +606,13 @@ export class Ville {
     this.drapeaux.push({ geo, base });
   }
 
+  // Repères de la région (phare, beffroi, éoliennes…).
+  reperes() {
+    this.animReperes = [];
+    for (const r of this.v.reperes || []) { const R = construireRepere(r); if (!R) continue; this.groupe.add(R.objet); if (R.animer) this.animReperes.push(R.animer); this.occupe.push({ x0: r.x - 6, x1: r.x + 6, z0: r.z - 6, z1: r.z + 6 }); }
+  }
   animer(dt, t) {
+    for (const f of this.animReperes || []) f(dt);
     this.animerChantiers(dt, t);
     for (const d of this.drapeaux) {
       const a = d.geo.attributes.position;
@@ -645,11 +655,12 @@ function adoucirNature(m) {
     const c = x.clone();
     const n = (x.name || '').toLowerCase();
     if (c.color) {
-      if (n.includes('leafsfall')) c.color.set('#f0a04b');
-      else if (n.includes('leafsdark')) c.color.set('#3f8f4a');
-      else if (n.includes('leafs')) c.color.set('#62b552');
+      if (n.includes('leafsfall')) c.color.set(TEINTES.automne || '#f0a04b');
+      else if (n.includes('leafsdark')) c.color.set(TEINTES.sombre || '#3f8f4a');
+      else if (n.includes('leafs')) c.color.set(TEINTES.feuilles || '#62b552');
       else if (n.includes('grass') || n.includes('bush') || n.includes('plant')) c.color.set('#5aa94b');
       else if (n.includes('wood') || n.includes('bark')) c.color.set('#8a6146');
+      else if (n.includes('purple')) c.color.set('#8b5fd0');
     }
     c.roughness = 0.9; c.metalness = 0;
     natCache.set(x.uuid, c); return c;

@@ -1,5 +1,5 @@
 {
-  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100). souvenir : petit mot affiché dans les bureaux (clin d'œil régional).",
+  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100). souvenir : petit mot affiché dans les bureaux (clin d'œil régional). decor : habillage 3D de la ville dans cette région (palette des bâtiments, teinte de l’herbe et des feuillages, arbres, fleurs, repères : phare, beffroi, eoliennes, chateau, clocher, coupole, montagne, menhirs, tourGenoise, vignes, lavande ; x/z en mètres, place = rayon libéré). Grand Est garde le décor d’origine.",
   "regionDepart": "grand_est",
   "villeDepart": "Ville de départ",
   "regions": [
@@ -24,7 +24,40 @@
       "prix": 40000,
       "x": 52,
       "y": 8,
-      "souvenir": "Frites du vendredi : on y va à 12 h pile"
+      "souvenir": "Frites du vendredi : on y va à 12 h pile",
+      "decor": {
+        "batiments": [
+          "#7a4a3c",
+          "#7a4a3c",
+          "#a85a40",
+          "#d9b8a2",
+          "#b9654a",
+          "#efe0d2",
+          "#4d3530",
+          "#4d3530"
+        ],
+        "herbe": "#f2ffe8",
+        "arbres": [
+          "tree_oak",
+          "tree_default",
+          "tree_fat",
+          "tree_detailed"
+        ],
+        "reperes": [
+          {
+            "type": "beffroi",
+            "x": -36,
+            "z": -32,
+            "place": 12
+          },
+          {
+            "type": "eoliennes",
+            "x": -4,
+            "z": -20,
+            "place": 6
+          }
+        ]
+      }
     },
     {
       "id": "normandie",
@@ -46,7 +79,43 @@
       "prix": 60000,
       "x": 30,
       "y": 17,
-      "souvenir": "Parapluie de l'agence : ne pas emprunter"
+      "souvenir": "Parapluie de l'agence : ne pas emprunter",
+      "decor": {
+        "batiments": [
+          "#5b4636",
+          "#5b4636",
+          "#8a6a4f",
+          "#efe6d6",
+          "#e3d4bb",
+          "#f7f0e3",
+          "#3e3029",
+          "#3e3029"
+        ],
+        "herbe": "#e6ffe0",
+        "feuilles": "#4fae4c",
+        "arbres": [
+          "tree_fat",
+          "tree_oak",
+          "tree_default",
+          "tree_fat"
+        ],
+        "reperes": [
+          {
+            "type": "phare",
+            "x": -4,
+            "z": -20,
+            "place": 6
+          },
+          {
+            "type": "chateau",
+            "x": -36,
+            "z": -32,
+            "place": 12,
+            "couleur": "#ece3cf",
+            "toit": "#5b4636"
+          }
+        ]
+      }
     },
     {
       "id": "ile_de_france",
@@ -69,7 +138,32 @@
       "prix": 80000,
       "x": 53,
       "y": 28,
-      "souvenir": "Plan du périph' : NE PAS PARTIR À 17 H"
+      "souvenir": "Plan du périph' : NE PAS PARTIR À 17 H",
+      "decor": {
+        "batiments": [
+          "#6d6a66",
+          "#6d6a66",
+          "#9d9488",
+          "#e8dfcf",
+          "#d9cdb7",
+          "#f4eee3",
+          "#4a4744",
+          "#4a4744"
+        ],
+        "arbres": [
+          "tree_detailed",
+          "tree_default",
+          "tree_oak"
+        ],
+        "reperes": [
+          {
+            "type": "coupole",
+            "x": -36,
+            "z": -32,
+            "place": 12
+          }
+        ]
+      }
     },
     {
       "id": "grand_est",
@@ -115,7 +209,42 @@
       "prix": 30000,
       "x": 12,
       "y": 33,
-      "souvenir": "Ciré jaune réservé aux missions (pas aux Jaunes)"
+      "souvenir": "Ciré jaune réservé aux missions (pas aux Jaunes)",
+      "decor": {
+        "batiments": [
+          "#555c66",
+          "#555c66",
+          "#7d848c",
+          "#cfd2d4",
+          "#a9adb0",
+          "#e6e7e6",
+          "#3a3f47",
+          "#3a3f47"
+        ],
+        "herbe": "#dff5e6",
+        "feuilles": "#4c9e52",
+        "arbres": [
+          "tree_pineRoundA",
+          "tree_pineRoundC",
+          "tree_oak",
+          "tree_default"
+        ],
+        "fleurs": "flower_yellowA",
+        "reperes": [
+          {
+            "type": "phare",
+            "x": -4,
+            "z": -20,
+            "place": 6
+          },
+          {
+            "type": "menhirs",
+            "x": -36,
+            "z": -32,
+            "place": 10
+          }
+        ]
+      }
     },
     {
       "id": "pays_de_la_loire",
@@ -138,7 +267,38 @@
       "prix": 30000,
       "x": 25,
       "y": 47,
-      "souvenir": "Concours de rillettes : inscriptions ouvertes"
+      "souvenir": "Concours de rillettes : inscriptions ouvertes",
+      "decor": {
+        "batiments": [
+          "#5a6170",
+          "#5a6170",
+          "#8a8f99",
+          "#f1ece0",
+          "#e7dfcd",
+          "#faf6ec",
+          "#3c4250",
+          "#3c4250"
+        ],
+        "arbres": [
+          "tree_default",
+          "tree_oak",
+          "tree_detailed"
+        ],
+        "reperes": [
+          {
+            "type": "eoliennes",
+            "x": -4,
+            "z": -20,
+            "place": 6
+          },
+          {
+            "type": "chateau",
+            "x": -36,
+            "z": -32,
+            "place": 12
+          }
+        ]
+      }
     },
     {
       "id": "centre_val_de_loire",
@@ -161,7 +321,40 @@
       "prix": 40000,
       "x": 45,
       "y": 45,
-      "souvenir": "Visite d'un château : penser aux chaussons"
+      "souvenir": "Visite d'un château : penser aux chaussons",
+      "decor": {
+        "batiments": [
+          "#5a6170",
+          "#5a6170",
+          "#8a8f99",
+          "#f1ece0",
+          "#e7dfcd",
+          "#faf6ec",
+          "#3c4250",
+          "#3c4250"
+        ],
+        "arbres": [
+          "tree_oak",
+          "tree_detailed",
+          "tree_default"
+        ],
+        "reperes": [
+          {
+            "type": "chateau",
+            "x": -36,
+            "z": -32,
+            "place": 12
+          },
+          {
+            "type": "vignes",
+            "x": -4,
+            "z": -20,
+            "place": 6,
+            "l": 10,
+            "rangs": 4
+          }
+        ]
+      }
     },
     {
       "id": "bourgogne_franche_comte",
@@ -183,7 +376,44 @@
       "prix": 40000,
       "x": 70,
       "y": 47,
-      "souvenir": "Plateau de fromages : vendredi 16 h"
+      "souvenir": "Plateau de fromages : vendredi 16 h",
+      "decor": {
+        "batiments": [
+          "#6a5547",
+          "#6a5547",
+          "#9a7d62",
+          "#ead9bd",
+          "#d8bf98",
+          "#f4ead6",
+          "#4a3a31",
+          "#4a3a31"
+        ],
+        "herbe": "#f7f6d2",
+        "arbres": [
+          "tree_oak",
+          "tree_fat",
+          "tree_default_fall",
+          "tree_pineRoundA"
+        ],
+        "reperes": [
+          {
+            "type": "clocher",
+            "x": -36,
+            "z": -32,
+            "place": 12,
+            "couleur": "#e3cfa9",
+            "toit": "#a2552f"
+          },
+          {
+            "type": "vignes",
+            "x": -4,
+            "z": -20,
+            "place": 6,
+            "l": 10,
+            "rangs": 4
+          }
+        ]
+      }
     },
     {
       "id": "nouvelle_aquitaine",
@@ -206,7 +436,42 @@
       "prix": 50000,
       "x": 28,
       "y": 66,
-      "souvenir": "Planning des trajets : prévoir 3 h de route"
+      "souvenir": "Planning des trajets : prévoir 3 h de route",
+      "decor": {
+        "batiments": [
+          "#6b6153",
+          "#6b6153",
+          "#9e8f76",
+          "#f0e3c8",
+          "#e2cfa8",
+          "#f8f0de",
+          "#4a4237",
+          "#4a4237"
+        ],
+        "herbe": "#f6f2c8",
+        "arbres": [
+          "tree_pineRoundA",
+          "tree_pineRoundC",
+          "tree_pineRoundA",
+          "tree_oak"
+        ],
+        "reperes": [
+          {
+            "type": "vignes",
+            "x": -36,
+            "z": -32,
+            "place": 11,
+            "l": 16,
+            "rangs": 6
+          },
+          {
+            "type": "phare",
+            "x": -4,
+            "z": -20,
+            "place": 6
+          }
+        ]
+      }
     },
     {
       "id": "auvergne_rhone_alpes",
@@ -232,7 +497,35 @@
       "prix": 70000,
       "x": 64,
       "y": 65,
-      "souvenir": "État des cols : fermé, fermé, ouvert ?"
+      "souvenir": "État des cols : fermé, fermé, ouvert ?",
+      "decor": {
+        "batiments": [
+          "#3f4147",
+          "#3f4147",
+          "#5d6068",
+          "#b7b2ab",
+          "#7c7a78",
+          "#d9d4cc",
+          "#2b2c30",
+          "#2b2c30"
+        ],
+        "herbe": "#e2f5e2",
+        "feuilles": "#4f9f54",
+        "arbres": [
+          "tree_pineRoundA",
+          "tree_pineRoundC",
+          "tree_pineRoundA",
+          "tree_default"
+        ],
+        "reperes": [
+          {
+            "type": "montagne",
+            "x": -36,
+            "z": -34,
+            "place": 14
+          }
+        ]
+      }
     },
     {
       "id": "occitanie",
@@ -255,7 +548,45 @@
       "prix": 50000,
       "x": 40,
       "y": 85,
-      "souvenir": "Ventilateur de l'agence : à partager"
+      "souvenir": "Ventilateur de l'agence : à partager",
+      "decor": {
+        "batiments": [
+          "#7a4c45",
+          "#7a4c45",
+          "#b26a55",
+          "#eccab7",
+          "#d98c70",
+          "#f6e4d8",
+          "#4f3430",
+          "#4f3430"
+        ],
+        "herbe": "#f6ebb8",
+        "feuilles": "#7ab650",
+        "arbres": [
+          "tree_fat",
+          "tree_default",
+          "tree_pineRoundC",
+          "tree_oak"
+        ],
+        "reperes": [
+          {
+            "type": "clocher",
+            "x": -36,
+            "z": -32,
+            "place": 12,
+            "couleur": "#d98c70",
+            "toit": "#9a4e37"
+          },
+          {
+            "type": "vignes",
+            "x": -4,
+            "z": -20,
+            "place": 6,
+            "l": 10,
+            "rangs": 4
+          }
+        ]
+      }
     },
     {
       "id": "paca",
@@ -278,7 +609,46 @@
       "prix": 70000,
       "x": 72,
       "y": 84,
-      "souvenir": "Mistral annoncé : attacher les pompes"
+      "souvenir": "Mistral annoncé : attacher les pompes",
+      "decor": {
+        "batiments": [
+          "#7a5a48",
+          "#7a5a48",
+          "#b9805a",
+          "#f3dcc0",
+          "#e5ad7c",
+          "#fbecd9",
+          "#4e3a30",
+          "#4e3a30"
+        ],
+        "herbe": "#f2e3a6",
+        "feuilles": "#7fae4d",
+        "arbres": [
+          "tree_pineRoundC",
+          "tree_fat",
+          "tree_pineRoundC",
+          "tree_default"
+        ],
+        "fleurs": "flower_purpleA",
+        "reperes": [
+          {
+            "type": "clocher",
+            "x": -36,
+            "z": -32,
+            "place": 12,
+            "couleur": "#f0c999",
+            "toit": "#b4583a"
+          },
+          {
+            "type": "lavande",
+            "x": -4,
+            "z": -20,
+            "place": 6,
+            "l": 12,
+            "rangs": 6
+          }
+        ]
+      }
     },
     {
       "id": "corse",
@@ -300,7 +670,41 @@
       "prix": 60000,
       "x": 89,
       "y": 93,
-      "souvenir": "Horaires du bateau : peut-être demain"
+      "souvenir": "Horaires du bateau : peut-être demain",
+      "decor": {
+        "batiments": [
+          "#5a5550",
+          "#5a5550",
+          "#8b847b",
+          "#e1dbd0",
+          "#c7beb0",
+          "#efeae1",
+          "#3b3834",
+          "#3b3834"
+        ],
+        "herbe": "#eee8b0",
+        "feuilles": "#5e9a47",
+        "arbres": [
+          "tree_pineRoundC",
+          "tree_fat",
+          "tree_pineRoundA"
+        ],
+        "reperes": [
+          {
+            "type": "tourGenoise",
+            "x": -4,
+            "z": -20,
+            "place": 6,
+            "couleur": "#cfc5b4"
+          },
+          {
+            "type": "montagne",
+            "x": -36,
+            "z": -34,
+            "place": 14
+          }
+        ]
+      }
     }
   ],
   "carte": {

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.24.0 — un décor par région
+
+- regions.json decor : palette des façades, teinte de l'herbe et des feuillages, essences d'arbres, fleurs, repères. Grand Est garde le décor d'origine.
+- src/scene/reperes.js : decorRegion() habille une copie de ville.json ; repères construits en 3D (phare, beffroi, éoliennes animées, château, clocher, coupole, montagne, menhirs, tour génoise, vignes, lavande).
+- main.js lit la sauvegarde avant de construire la ville. Fleurs violettes recolorées.
+
 ## 0.23.1 — carte de France
 
 - regions.carte : contour simplifié de la France et de la Corse (tracé à la main), dessiné en SVG sous les boutons des régions, mer en dégradé.
