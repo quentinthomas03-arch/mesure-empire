@@ -691,11 +691,11 @@ test('semaine : son effet passe par les règles (appels, prix)', () => {
 });
 
 console.log('Album des clients');
-test('fidélité : étoiles à 2 / 5 / 10 missions, devis plus chers, annoncé, gardé au prestige', () => {
+test('fidélité : étoiles à 3 / 8 / 15 missions, devis plus chers, annoncé, gardé au prestige', () => {
   const jeu = finTuto(); sansScenes(jeu); const c = D.clients.clients.find((x) => x.metier === 'vlep'); const p0 = jeu.prixDevis(c, 'normal');
   let ann = []; jeu.on('fidelite', (f) => ann.push(f.etoiles));
-  jeu.compterClient(c.id); egal(jeu.etoilesClient(c.id), 0); jeu.compterClient(c.id); egal(jeu.etoilesClient(c.id), 1);
-  vrai(jeu.prixDevis(c, 'normal') > p0, 'prix'); for (let i = 0; i < 8; i++) jeu.compterClient(c.id); egal(jeu.etoilesClient(c.id), 3);
+  jeu.compterClient(c.id); jeu.compterClient(c.id); egal(jeu.etoilesClient(c.id), 0); jeu.compterClient(c.id); egal(jeu.etoilesClient(c.id), 1);
+  vrai(jeu.prixDevis(c, 'normal') > p0, 'prix'); for (let i = 0; i < 12; i++) jeu.compterClient(c.id); egal(jeu.etoilesClient(c.id), 3);
   egal(ann.join(','), '1,2,3'); jeu.compterClient(c.id); egal(ann.length, 3, 'plus rien au-delà');
   const r = D.regions.regions.find((x) => x.id !== jeu.e.region); jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = r.prix; const nv = jeu.ouvrirRegion(r.id); vrai(!!nv, 'prestige'); const j2 = new Jeu(D, nv); egal(j2.etoilesClient(c.id), 3);
 });

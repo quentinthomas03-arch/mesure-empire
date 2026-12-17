@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.32.1",
+      "points": [
+        "Équilibrage : la fidélité des clients rapportait trop vite. Étoiles à 3, 8 et 15 missions, devis jusqu’à +10 %."
+      ]
+    },
+    {
       "version": "0.32.0",
       "points": [
         "Diplômes des techniciens (Agence › Équipe) : un diplôme par métier, VLEP, aération, bruit…",
@@ -21,8 +27,8 @@
     {
       "version": "0.30.0",
       "points": [
-        "Album des clients (dans Stats) : chaque client gagne des étoiles de fidélité à 2, 5 et 10 missions payées.",
-        "Un client fidèle paie ses devis plus cher (jusqu’à +15 %) et signe plus facilement. Ses étoiles s’affichent quand il appelle."
+        "Album des clients (dans Stats) : chaque client gagne des étoiles de fidélité à 3, 8 et 15 missions payées.",
+        "Un client fidèle paie ses devis plus cher (jusqu’à +10 %) et signe plus facilement. Ses étoiles s’affichent quand il appelle."
       ]
     },
     {

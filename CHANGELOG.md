@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.32.1 — équilibrage de la fidélité
+
+- reglages.fidelite : paliers 3 / 8 / 15 (prix +3/6/10 %, signature +2/4/6 points). La simulation de rythme repasse de 117 à ~120-140 min pour absorber les Jaunes (bruit ±15 min).
+
 ## 0.32.0 — diplômes des techniciens
 
 - reglages.diplomes : prix 4 000 / 9 000 / 16 000 €, 240 s d'absence, durée ×0,85 et risque de contestation ×0,5 sur le métier. Places 1 + étoiles/2 (max 3).
