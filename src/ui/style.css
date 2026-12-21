@@ -585,3 +585,17 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 /* Gérard : réplique en plusieurs pages, une flèche invite à toucher (1.2) */
 .gerard.suite .g-texte span::after { content: ' ▸'; color: var(--bleu); font-weight: 900; animation: suiteG 1s ease-in-out infinite; }
 @keyframes suiteG { 50% { opacity: .3; } }
+/* Vue intérieure : la feuille garde assez de place pour plusieurs lignes (1.2) */
+.voile.transparent + .feuille { max-height: 62vh; }
+/* Lignes en cartes (1.2) : tuile d'icône plus grande et colorée, carte plus en relief */
+.rangee { border-radius: 20px; box-shadow: 0 3px 0 #dfe5ef, 0 6px 14px rgba(20,43,85,.06); padding: 10px 12px 10px 10px; }
+.rangee > .mini:first-child { width: 54px !important; height: 54px !important; padding: 5px; object-fit: contain; border-radius: 16px; box-shadow: inset 0 -3px 0 rgba(20,43,85,.08); }
+.liste .rangee:nth-child(4n+1) > .mini:first-child { background: linear-gradient(#e6f1ff, #cfe2ff); }
+.liste .rangee:nth-child(4n+2) > .mini:first-child { background: linear-gradient(#e4f8e8, #c9efd3); }
+.liste .rangee:nth-child(4n+3) > .mini:first-child { background: linear-gradient(#fff4d6, #ffe6a6); }
+.liste .rangee:nth-child(4n+4) > .mini:first-child { background: linear-gradient(#fde8ef, #f9cfdd); }
+.rangee b { font-size: 15.5px; }
+.rangee:active { transform: scale(.99); }
+.rangee > .tuile { display: grid; place-items: center; font-size: 28px; line-height: 1; width: 54px !important; height: 54px !important; border-radius: 16px; box-shadow: inset 0 -3px 0 rgba(20,43,85,.08); flex: none; }
+.liste .rangee:nth-child(4n+1) > .tuile { background: linear-gradient(#e6f1ff, #cfe2ff); } .liste .rangee:nth-child(4n+2) > .tuile { background: linear-gradient(#e4f8e8, #c9efd3); } .liste .rangee:nth-child(4n+3) > .tuile { background: linear-gradient(#fff4d6, #ffe6a6); } .liste .rangee:nth-child(4n+4) > .tuile { background: linear-gradient(#fde8ef, #f9cfdd); }
+.tuile.t-bureaux { background: linear-gradient(#e6f1ff, #cfe2ff) !important; } .tuile.t-atelier { background: linear-gradient(#eef0f4, #d9dee8) !important; } .tuile.t-pause { background: linear-gradient(#fff1e0, #ffd9b0) !important; } .tuile.t-chef { background: linear-gradient(#efe8ff, #d9ccff) !important; } .tuile.t-labo { background: linear-gradient(#e4f8e8, #c9efd3) !important; } .tuile.t-reunion { background: linear-gradient(#fde8ef, #f9cfdd) !important; } .tuile.t-stock { background: linear-gradient(#fff4d6, #ffe6a6) !important; }

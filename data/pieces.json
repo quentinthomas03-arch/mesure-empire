@@ -20,7 +20,8 @@
           "postes": 4,
           "texte": "+4 postes de travail en tout"
         }
-      }
+      },
+      "picto": "🖥️"
     },
     {
       "id": "atelier",
@@ -40,7 +41,8 @@
           "pompes": 4,
           "texte": "+4 pompes offertes en tout"
         }
-      }
+      },
+      "picto": "🔧"
     },
     {
       "id": "pause",
@@ -60,7 +62,8 @@
           "fatigueRecup": 3,
           "texte": "La fatigue redescend trois fois plus vite"
         }
-      }
+      },
+      "picto": "☕"
     },
     {
       "id": "chef",
@@ -80,7 +83,8 @@
           "caisse": 2,
           "texte": "Caisse deux fois plus grande"
         }
-      }
+      },
+      "picto": "👔"
     },
     {
       "id": "labo",
@@ -101,7 +105,8 @@
           "laboRemise": 0.5,
           "texte": "Labo interne : +350 € par heure, frais de labo divisés par deux"
         }
-      }
+      },
+      "picto": "🧪"
     },
     {
       "id": "reunion",
@@ -122,7 +127,8 @@
           "formationRemise": 0.5,
           "texte": "+250 € par heure, tes formations à moitié prix"
         }
-      }
+      },
+      "picto": "📊"
     },
     {
       "id": "stock",
@@ -143,7 +149,8 @@
           "etalonnageAuto": true,
           "texte": "Étalonnage permanent : plus jamais de pompe hors service"
         }
-      }
+      },
+      "picto": "📦"
     }
   ]
 }
