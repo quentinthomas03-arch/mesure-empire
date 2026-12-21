@@ -118,10 +118,10 @@ async function demarrer() {
   // La ville bleuit avec nos clients : fanions sur les toits (voir ville.majFanions).
   const majFanions = () => {
     const n = new Map();
-    for (const c of D.clients.clients) if (((jeu.e.servisVille || {})[c.id] || 0) > 0 && c.batiment && jeu.clientInstalle(c)) n.set(c.batiment, jeu.etoilesClient(c.id));
+    for (const c of D.clients.clients) if (((jeu.e.servisVille || {})[c.id] || 0) > 0 && c.batiment && jeu.clientInstalle(c)) n.set(c.batiment, jeu.etoilesClient(c.id) + (jeu.cadresActifs().some((x) => x.client === c.id) ? 10 : 0));
     ville.majFanions(n);
   };
-  majFanions(); jeu.on('encaisse', () => setTimeout(majFanions, 300)); jeu.on('chantierFini', () => setTimeout(majFanions, 300));
+  majFanions(); jeu.on('encaisse', () => setTimeout(majFanions, 300)); jeu.on('chantierFini', () => setTimeout(majFanions, 300)); jeu.on('fidelite', () => setTimeout(majFanions, 300)); for (const ev of ['cadreSigne', 'cadreRompu', 'cadreFini']) jeu.on(ev, () => setTimeout(majFanions, 300));
   if (jeu.e.scene) setTimeout(() => ui.montrerScene(), 800);
   else if (jeu.e.bilanJour) setTimeout(() => ui.montrerBilan(), 1200);
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.

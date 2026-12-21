@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.52.0 — 1.2 : les bâtiments clients évoluent
+
+- Chaque client gagné change d'allure dans la ville : fanion bleu, puis halo bleu au sol (★1), station de mesure sur le toit avec anémomètre qui tourne (★2), boule et halo dorés (★3), gyrophare bleu pour un contrat-cadre.
+- Le bâtiment rebondit quand il passe un palier.
+
 ## 0.51.0 — 1.2 : moins de clics, fenêtres en cartes
 
 - Nouveau gérant : Didier, chef d'équipe (après 4 missions, 1 000 €/mois). Il lance et récupère les tâches de l'agence (café, étalonnage des pompes, rangement…) ; en ton absence, il garde les pompes étalonnées.

@@ -611,30 +611,77 @@ export class Ville {
     this.animReperes = [];
     for (const r of this.v.reperes || []) { const R = construireRepere(r); if (!R) continue; this.groupe.add(R.objet); if (R.animer) this.animReperes.push(R.animer); this.occupe.push({ x0: r.x - 6, x1: r.x + 6, z0: r.z - 6, z1: r.z + 6 }); }
   }
-  // La ville bleuit : un fanion bleu sur le toit de chaque client qui a travaillé avec nous (étoile dorée s'il est fidèle).
+  // La ville bleuit (1.2) : chaque client gagné change d'allure, palier par palier.
+  //  servi : fanion bleu sur le toit ; ★1 : halo bleu au sol ; ★2 : station de mesure sur le toit (anémomètre qui tourne) ;
+  //  ★3 : boule dorée et halo doré ; contrat-cadre : gyrophare bleu qui clignote. Chaque palier franchi fait rebondir le bâtiment.
+  // niveaux : Map id -> etoiles + (contrat-cadre ? 10 : 0)
   majFanions(niveaux) {
-    this.fanions = this.fanions || new Map();
+    this.fanions = this.fanions || new Map(); this.rebonds = this.rebonds || [];
     if (!this._fanionGeo) {
-      this._fanionGeo = { mat: new THREE.CylinderGeometry(0.07, 0.07, 3, 6), toile: new THREE.PlaneGeometry(1.7, 1, 4, 1), boule: new THREE.SphereGeometry(0.22, 10, 8) };
-      this._fanionMat = { mat: new THREE.MeshStandardMaterial({ color: '#d9dde3', roughness: 0.4 }), toile: new THREE.MeshStandardMaterial({ color: '#2F7DF6', roughness: 0.6, side: THREE.DoubleSide }), or: new THREE.MeshStandardMaterial({ color: '#F5B700', roughness: 0.3, emissive: '#7a5a00', emissiveIntensity: 0.4 }) };
+      this._fanionGeo = { mat: new THREE.CylinderGeometry(0.07, 0.07, 3, 6), toile: new THREE.PlaneGeometry(1.7, 1, 4, 1), boule: new THREE.SphereGeometry(0.22, 10, 8),
+        halo: new THREE.RingGeometry(0.56, 0.74, 48), boite: new THREE.BoxGeometry(1.2, 0.8, 1.2), bande: new THREE.BoxGeometry(1.22, 0.18, 1.22),
+        axe: new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), bras: new THREE.BoxGeometry(1.1, 0.05, 0.05), coupe: new THREE.SphereGeometry(0.13, 8, 6), phare: new THREE.SphereGeometry(0.2, 12, 8) };
+      this._fanionMat = { mat: new THREE.MeshStandardMaterial({ color: '#d9dde3', roughness: 0.4 }), toile: new THREE.MeshStandardMaterial({ color: '#2F7DF6', roughness: 0.6, side: THREE.DoubleSide }),
+        or: new THREE.MeshStandardMaterial({ color: '#F5B700', roughness: 0.3, emissive: '#7a5a00', emissiveIntensity: 0.4 }),
+        haloBleu: new THREE.MeshBasicMaterial({ color: '#4d9bff', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false }),
+        haloOr: new THREE.MeshBasicMaterial({ color: '#ffcc33', transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }),
+        blanc: new THREE.MeshStandardMaterial({ color: '#f4f6fa', roughness: 0.5 }), bleu: new THREE.MeshStandardMaterial({ color: '#2F7DF6', roughness: 0.5 }),
+        phare: new THREE.MeshStandardMaterial({ color: '#7fb6ff', emissive: '#2F7DF6', emissiveIntensity: 1.2 }) };
     }
     const G = this._fanionGeo, M = this._fanionMat;
-    for (const [id, f] of this.fanions) if (!niveaux.has(id)) { this.groupe.remove(f.o); this.fanions.delete(id); }
-    for (const [id, n] of niveaux) {
+    const retirer = (f) => { this.groupe.remove(f.o); if (f.halo) this.groupe.remove(f.halo); };
+    for (const [id, f] of this.fanions) if (!niveaux.has(id)) { retirer(f); this.fanions.delete(id); }
+    for (const [id, v] of niveaux) {
       const b = this.batiments.get(id); if (!b || !b.objet.visible) continue;
       let f = this.fanions.get(id);
-      if (f && f.n === n) continue;
-      if (f) this.groupe.remove(f.o);
+      if (f && f.v === v) continue;
+      const monte = f && v > f.v;
+      if (f) retirer(f);
+      const n = v % 10, cadre = v >= 10;
       const o = new THREE.Group(), p = b.objet.position, h = (b.taille ? b.taille.y : 6) + 0.2;
       const mat = new THREE.Mesh(G.mat, M.mat); mat.position.y = 1.5; o.add(mat);
       const toile = new THREE.Mesh(G.toile, M.toile); toile.position.set(0.87, 2.45, 0); o.add(toile);
-      if (n > 0) { const boule = new THREE.Mesh(G.boule, M.or); boule.position.y = 3.1; o.add(boule); }
+      if (n >= 3) { const boule = new THREE.Mesh(G.boule, M.or); boule.position.y = 3.1; o.add(boule); }
+      if (n >= 2) { // station de mesure sur le toit
+        const st = new THREE.Group(); st.position.set(-1.4, 0, 0.6); st.scale.setScalar(1.5);
+        const bx = new THREE.Mesh(G.boite, M.blanc); bx.position.y = 0.4; bx.castShadow = true; st.add(bx);
+        const bd = new THREE.Mesh(G.bande, M.bleu); bd.position.y = 0.55; st.add(bd);
+        const ax = new THREE.Mesh(G.axe, M.mat); ax.position.y = 1.35; st.add(ax);
+        const rot = new THREE.Group(); rot.position.y = 1.9;
+        for (const a of [0, Math.PI / 2]) { const br = new THREE.Mesh(G.bras, M.mat); br.rotation.y = a; rot.add(br); }
+        for (const [x, z] of [[0.55, 0], [-0.55, 0], [0, 0.55], [0, -0.55]]) { const c = new THREE.Mesh(G.coupe, M.bleu); c.position.set(x, 0, z); rot.add(c); }
+        st.add(rot); o.userData.tourne = rot;
+        if (cadre) { const ph = new THREE.Mesh(G.phare, M.phare.clone()); ph.position.y = 0.95; st.add(ph); o.userData.phare = ph; }
+        o.add(st);
+      } else if (cadre) { const ph = new THREE.Mesh(G.phare, M.phare.clone()); ph.position.set(-0.8, 0.25, 0); o.add(ph); o.userData.phare = ph; }
       o.position.set(p.x, p.y + h, p.z); o.scale.setScalar(1.8); o.userData.toile = toile;
-      this.groupe.add(o); this.fanions.set(id, { o, n });
+      this.groupe.add(o);
+      let halo = null;
+      if (n >= 1) {
+        const r = Math.max(b.taille.x, b.taille.z) * 0.85 + 2;
+        halo = new THREE.Mesh(G.halo, n >= 3 ? M.haloOr : M.haloBleu); halo.rotation.x = -Math.PI / 2; halo.scale.setScalar(r);
+        halo.position.set(p.x, 0.32, p.z); halo.renderOrder = 2; this.groupe.add(halo);
+      }
+      this.fanions.set(id, { o, v, halo });
+      if (monte) this.rebonds.push({ b: b.objet, o, t: 0 });
     }
   }
+  // Rebond d'un bâtiment qui passe un palier (et de son équipement sur le toit).
+  animerRebonds(dt) {
+    if (!this.rebonds || !this.rebonds.length) return;
+    for (const r of this.rebonds) {
+      r.t += dt; const k = Math.min(1, r.t / 0.9), s = 1 + Math.sin(k * Math.PI * 3) * 0.08 * (1 - k);
+      r.b.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); r.o.scale.setScalar(1.8 * (1 + (1 - k) * 0.4 * Math.sin(k * Math.PI)));
+    }
+    this.rebonds = this.rebonds.filter((r) => { if (r.t < 0.9) return true; r.b.scale.set(1, 1, 1); r.o.scale.setScalar(1.8); return false; });
+  }
   animer(dt, t) {
-    if (this.fanions) for (const { o } of this.fanions.values()) { const k = o.userData.toile; k.rotation.y = Math.sin(t * 2.2 + o.position.x) * 0.25; }
+    if (this.fanions) for (const { o } of this.fanions.values()) {
+      const k = o.userData.toile; k.rotation.y = Math.sin(t * 2.2 + o.position.x) * 0.25;
+      if (o.userData.tourne) o.userData.tourne.rotation.y += dt * 3;
+      if (o.userData.phare) o.userData.phare.material.emissiveIntensity = Math.sin(t * 6 + o.position.z) > 0.2 ? 2.2 : 0.15;
+    }
+    this.animerRebonds(dt);
     for (const f of this.animReperes || []) f(dt);
     this.animerChantiers(dt, t);
     for (const d of this.drapeaux) {

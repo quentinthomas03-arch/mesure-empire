@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.52.0",
+      "points": [
+        "Tes clients fidèles s'équipent : halo, station de mesure sur le toit, gyrophare pour les contrats-cadres."
+      ]
+    },
+    {
       "version": "0.51.0",
       "points": [
         "Nouveau gérant : Didier, chef d'équipe. Il lance les tâches de l'agence à ta place, fini les clics à répétition.",
