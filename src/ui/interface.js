@@ -1788,13 +1788,14 @@ export class Interface {
       <p class="m-texte">${esc(gain > 0 ? T.texte : gain < 0 ? T.perte : T.rien)}</p>
       ${gain > 0 ? `<div class="m-gain">${this.img('piece')}+${formatArgent(gain)}</div>` : ''}
       ${detail}
+      ${this.jeu.e.bilanJour ? `<p class="m-sous bilan-veille">${esc(this.U.bilan.titre)} : ${[0, 1, 2].map((i) => `<i class="${i < this.jeu.e.bilanJour.reussis ? 'on' : ''}">★</i>`).join('')} · ${this.jeu.e.bilanJour.missions} ${esc(this.U.bilan.missions.toLowerCase())}</p>` : ''}
       <button class="b-jaune">${esc(gain > 0 ? T.bouton : this.U.fermer)}</button></div>`;
     this.modale.classList.add('vu');
     this.modale.querySelector('.b-jaune').onclick = () => {
-      const g = this.jeu.recolter();
+      const g = this.jeu.recolter() + (this.jeu.e.bilanJour ? this.jeu.fermerBilan() : 0);
       this.modale.classList.remove('vu');
       if (g > 0) this.flotter(`+${formatArgent(g)}`, 'gainvol');
-      setTimeout(() => { const v = this._nouveautesApres; if (v) { this._nouveautesApres = null; this._pointApres = true; this.montrerNouveautes(v); } else if (this.jeu.e.scene) this.montrerScene(); else if (this.jeu.talentsEnAttente().length) this.montrerTalent(this.jeu.talentsEnAttente()[0]); else this.montrerPointJour(); }, 700);
+      setTimeout(() => { const v = this._nouveautesApres; if (v) { this._nouveautesApres = null; this._pointApres = true; this.montrerNouveautes(v); } else if (this.jeu.e.scene) this.montrerScene(); else this.montrerPointJour(); }, 700);
     };
   }
 

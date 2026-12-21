@@ -5,6 +5,15 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.60.0",
+      "points": [
+        "Ton agence, ton style : choisis le sol et la couleur des murs.",
+        "Des véhicules plus confortables, et une équipe plus heureuse.",
+        "Chaque région a ses clients typiques, avec les vraies règles.",
+        "Moins de décisions d'un coup en revenant : Gérard s'occupe du reste."
+      ]
+    },
+    {
       "version": "0.59.0",
       "points": [
         "Pas du métier ? « C'est quoi, ce métier ? » dans chaque devis explique tout simplement.",

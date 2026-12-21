@@ -28,8 +28,10 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « On fait que de cliquer », « appuyer sur le même bouton au milieu » | ✅ 0.43, 0.54 (apprentissage en 24 touchers) |
 | Pompes à cliquer : « automatiser avec un chef d'équipe » | ✅ 0.51 (Didier) |
 | « au début tant que la mission est pas faite tu ne peux pas faire grand-chose », plus de rythme | ✅ 0.54 (« Avancer le temps » pendant l'apprentissage) |
-| « changer d'agence, à part augmenter les prix, ça change pas grand-chose » | 🟡 règles et décor par région, prénoms par agence (0.59). **À faire :** clients typiques de chaque région |
+| « changer d'agence, à part augmenter les prix, ça change pas grand-chose » | ✅ règles et décor par région, prénoms par agence (0.59), clients typiques de chaque région (0.60) |
 | Argent toujours négatif | ✅ 0.37 |
+| (21/12) « quand je reviens après une longue absence, beaucoup de notifs à prendre des décisions […] ça peut rendre un peu fou » ; « cool et bref, 5-10 min max, 3-4 fois par jour max » | ✅ 0.60 : au plus un imprévu de terrain toutes les 2 h 30 réelles (Gérard tranche ceux de l'absence), audits et frais de gestion espacés (tous les 3 à 7 jours), retour en 3 fenêtres maximum (absence + bilan de la veille, une décision, point de Gérard). Simulation 14 jours : 117 → 78 décisions |
+| (21/12) « vérifie bien que le système économique du jeu soit bien » | ✅ 0.60, simulation de 14 jours (4 visites de 5 min par jour) : jamais de dette, +10 à +25 k€ par jour en régime établi, une région bouclée en 5 à 7 jours (France entière en 2 mois environ). Point à surveiller : le coffre plein la nuit perd jusqu'à 3 k€, ce qui pousse à l'agrandir (voulu) |
 | « on est vite bloqué sur le recrutement » | ✅ 0.44+ (vivier, canaux) |
 | Améliorer les bureaux « avec un vrai impact », « pareil pour le gars, pour les clients » | ✅ 0.44–0.48 (pièces à paliers, talents, fidélité) |
 
@@ -38,13 +40,13 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 |---|---|
 | Choix entre VLEP et rejets au départ ; « peut-on avoir les deux après ? » | ✅ oui (kit rejets, accréditations) |
 | « des tech avec plusieurs spécialités » | ✅ 0.56 (habilitations, binôme, expert) |
-| « matériel spécialisé par activité » | ⬜ sonomètres, dosimètres radon, anémomètres, analyseurs de gaz |
-| « améliorer les camions de prélèvement avec le matos », « choix sur les véhicules » (sans vraies marques) qui motivent les techniciens selon leur qualité | ⬜ |
-| « pas que le salaire […] les conditions de travail » | 🟡 salle de pause, moral, déco. **À faire :** véhicule, matériel et horaires comme conditions de travail |
+| « matériel spécialisé par activité » | ✅ chaque métier a son matériel (sonomètres, détecteurs radon, anémomètre…) acheté avec l'accréditation. Plus tard : étalonnage et pannes par appareil |
+| « améliorer les camions de prélèvement avec le matos », « choix sur les véhicules » (sans vraies marques) qui motivent les techniciens selon leur qualité | ✅ 0.60 : Rouletout R2 → Brevia Kargo → camion-labo Ostral Mesura (moral +4/+8, moins de pannes, entretien plus cher), visible dans les rues |
+| « pas que le salaire […] les conditions de travail » | 🟡 salle de pause, moral, déco, véhicules (0.60). **À faire :** horaires, télétravail des rapports, primes d'équipe |
 | Audits COFRAC, qualité, sécurité ; frais de gestion | ✅ 0.7 et suivantes |
 | Insatisfaction client sur les délais ; rapports bâclés ; démissions ; demandes d'augmentation ; charges véhicules, labo, essence | ✅ 0.20–0.30 |
-| « spécificités sur des clients particuliers par région avec des refs » | ⬜ |
-| Références réelles | ✅ 0.56 (accréditations). **À faire :** dans les fiches clients |
+| « spécificités sur des clients particuliers par région avec des refs » | ✅ 0.60 : 2 clients typiques par région (verrerie du Nord, raffinerie normande, radon breton…), enseigne et référence réelle dans le devis |
+| Références réelles | ✅ 0.56 (accréditations), 0.60 (devis clients) |
 
 ## Accessibilité (nouveau, 21/12)
 | Demande | Statut |
@@ -58,8 +60,8 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « on ne voit pas l'intérieur des bâtiments » | ✅ vue intérieure |
 | « presque rajouter un zoom sur cette vue intérieure » | ✅ loupe et pincer |
 | « petites références dans les bureaux à la ville ou à la région » | ✅ cadres au mur |
-| « les gens marchent dans mon agence, faudrait faire les réglages plus propres des PNJ » | 🟡 à revérifier |
-| « l'esthétique est important, pouvoir l'améliorer pour une mini satisfaction perso » (intérieur des agences) | 🟡 déco 0.31. **À faire :** vraie personnalisation (sol, murs, mobilier, plantes) visible dans la vue intérieure |
+| « les gens marchent dans mon agence, faudrait faire les réglages plus propres des PNJ » | ✅ 0.60 : aucun chemin de piéton ne traverse l'agence (vérifié) ; plus de techniciens superposés quand l'équipe dépasse les places |
+| « l'esthétique est important, pouvoir l'améliorer pour une mini satisfaction perso » (intérieur des agences) | ✅ 0.60 : 5 sols et 5 couleurs de murs au choix (« Ton agence, ton style »), plus la déco 0.31. Plus tard : enseigne et façade de l'agence |
 | Petites tâches de l'agence « on ne peut pas cliquer » | ✅ |
 
 ## Graphisme et interface
@@ -82,9 +84,20 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « des idées sans moi », « inspire-toi des plus grands » | 🟡 docs/1.3-idees.md. Il faut en réaliser davantage |
 | « prénoms qui ne changent pas en fonction des agences » | ✅ 0.59 |
 
+## Nouvelles idées du 21/12 (à analyser et faire)
+| Idée de Quentin | Analyse | Statut |
+|---|---|---|
+| « intégrer le SSP dès le début, un autre métier, plus coûteux, un autre business » | 3e choix au départ : sites et sols pollués, moins de missions mais très chères (forages, sondages, labo), matériel lourd à louer | ⬜ |
+| Direction nationale : « contrats nationaux, le directeur qui met la pression pour les objectifs, les agences qui vont mieux ou moins bien » | Un directeur national fixe un objectif mensuel à chaque agence ; tableau du réseau avec la météo de chaque agence ; contrats nationaux (un client multi-sites réparti entre agences) | ⬜ |
+| « l'entraide entre les agences qui peut rapporter ou non » | Prêter un technicien à une agence en difficulté : bonus de réseau ou agence à court de bras | ⬜ (le renfort entre agences existe déjà en partie) |
+| « pour les gens hors métier : l'esthétique, les petites améliorations visuelles » | Façade et enseigne de l'agence personnalisables, objets visibles en ville | 🟡 sol et murs (0.60) |
+| « payer pour améliorer le moral d'équipe local, national, contact client » | Séminaire d'équipe, repas, fête nationale du réseau (moral) ; salon professionnel, petit-déjeuner clients (contact client) | ⬜ |
+| « si t'as d'autres visuels de projets dingues à copier, n'hésite pas » | Chercher des visuels sous licence MIT/CC0 (Kenney, Quaternius) | ⬜ |
+
 ## Ordre de travail (mis à jour à chaque version)
 1. ✅ Prénoms par agence et explications simples des métiers (0.59).
-2. Personnaliser l'intérieur de l'agence (esthétique, satisfaction personnelle).
-3. Véhicules au choix (qualité → moral des techniciens) et matériel par activité.
-4. Clients typiques de chaque région, avec références.
-5. Revérifier les PNJ dans l'agence.
+2. ✅ Intérieur à ton goût, véhicules, clients typiques de chaque région, personnages de l'agence, retour d'absence allégé, économie vérifiée (0.60).
+3. Dépenses de moral et de relation client (séminaire, repas, salon, petit-déjeuner clients) : simple, utile pour les non-initiés.
+4. Direction nationale : objectif du directeur, météo des agences, contrats nationaux, entraide.
+5. SSP au départ, comme 3e métier.
+6. Façade et enseigne de l'agence, nouveaux visuels libres.

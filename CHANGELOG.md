@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.60.0 — 1.3 : ton agence, tes véhicules, tes régions, un jeu plus court
+
+- « Ton agence, ton style » : 5 sols et 5 couleurs de murs (reglages.style), visibles dans la vue intérieure.
+- Véhicules : Rouletout R2, Brevia Kargo, camion-labo Ostral Mesura (marques inventées, reglages.flotte). Le confort relève le moral et réduit les pannes, l'entretien coûte plus cher. Le modèle roule en ville.
+- Clients typiques de chaque région (regions.clientsLocaux) : verrerie de la Sambre, raffinerie de l'Estuaire, biscuiterie bretonne… avec enseigne, scènes renommées et référence réelle dans le devis.
+- Agence : plus de techniciens superposés quand l'équipe dépasse les places.
+- Rythme (reglages.cadenceImprevus) : au plus un imprévu de terrain toutes les 2 h 30 réelles ; audits et frais de gestion tous les 3 à 7 jours. Retour d'absence : bilan de la veille dans le résumé, une seule décision, puis le point de Gérard.
+- Économie vérifiée par simulation (14 jours, 4 visites de 5 min) : jamais de dette, 117 → 78 décisions.
+
 ## 0.59.0 — 1.3 : accessible aux non-initiés, prénoms par agence
 
 - « C'est quoi, ce métier ? » dans chaque devis : le métier expliqué en une phrase simple, avec sa référence réelle.

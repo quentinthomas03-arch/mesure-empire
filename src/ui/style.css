@@ -677,3 +677,4 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .nuancier { scrollbar-width: none; } .nuancier::-webkit-scrollbar { display: none; }
 .gamme-flotte { margin: 10px 0 4px; padding: 10px; background: #eef5ff; border-radius: 14px; } .gamme-flotte > b { display: block; } .gamme-flotte > small { display: block; color: #4b5870; font-size: 12px; margin-bottom: 4px; } .gamme-flotte .effet { color: #1f8a4c; font-weight: 800; }
 .ref-client { display: flex; align-items: center; gap: 4px; background: #fff6dc; border-radius: 12px; padding: 6px 10px; margin: 8px 0 0; font-size: 12px; line-height: 1.35; color: #5a4a1e; } .ref-client b { color: #a86a00; }
+.bilan-veille { margin: 2px 0 12px; } .bilan-veille i { font-style: normal; color: #c9ccd6; } .bilan-veille i.on { color: #f2b51e; }

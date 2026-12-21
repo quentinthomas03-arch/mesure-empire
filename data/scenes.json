@@ -1034,10 +1034,10 @@
       "repetable": true,
       "declencheur": {
         "type": "periodique",
-        "premierApres": 900,
+        "premierApres": 2880,
         "intervalle": [
-          1500,
-          2100
+          5760,
+          8640
         ]
       },
       "titre": "Audit COFRAC",
@@ -1050,10 +1050,10 @@
       "repetable": true,
       "declencheur": {
         "type": "periodique",
-        "premierApres": 1500,
+        "premierApres": 4320,
         "intervalle": [
-          1800,
-          2700
+          7200,
+          10080
         ]
       },
       "titre": "Audit sécurité",
@@ -1102,10 +1102,10 @@
       "repetable": true,
       "declencheur": {
         "type": "periodique",
-        "premierApres": 1200,
+        "premierApres": 2880,
         "intervalle": [
-          1800,
-          2400
+          4320,
+          7200
         ],
         "si": {
           "contestations": 1
@@ -1157,10 +1157,10 @@
       "repetable": true,
       "declencheur": {
         "type": "periodique",
-        "premierApres": 1200,
+        "premierApres": 1440,
         "intervalle": [
-          1200,
-          1200
+          4320,
+          4320
         ]
       },
       "titre": "Facture de frais de gestion",
@@ -1423,10 +1423,10 @@
       "repetable": true,
       "declencheur": {
         "type": "periodique",
-        "premierApres": 1500,
+        "premierApres": 4320,
         "intervalle": [
-          2100,
-          2700
+          5760,
+          8640
         ]
       },
       "titre": "Audit fournisseur",
@@ -2092,5 +2092,6 @@
         ]
       }
     }
-  }
+  },
+  "_noteRythme": "1.3 : audits et frais de gestion espacés (intervalle en secondes de jeu = minutes réelles) : frais tous les 3 jours réels, audits tous les 4 à 7 jours. Un jeu de gestion se visite 3-4 fois par jour, 5-10 min."
 }

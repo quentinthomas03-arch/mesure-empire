@@ -132,7 +132,7 @@ async function demarrer() {
   };
   majFanions(); jeu.on('encaisse', () => setTimeout(majFanions, 300)); jeu.on('chantierFini', () => setTimeout(majFanions, 300)); jeu.on('fidelite', () => setTimeout(majFanions, 300)); for (const ev of ['cadreSigne', 'cadreRompu', 'cadreFini']) jeu.on(ev, () => setTimeout(majFanions, 300));
   if (jeu.e.scene) setTimeout(() => ui.montrerScene(), 800);
-  else if (jeu.e.bilanJour) setTimeout(() => ui.montrerBilan(), 1200);
+  else if (jeu.e.bilanJour) setTimeout(() => { if (!document.querySelector('.bilan-veille')) ui.montrerBilan(); }, 1200);
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.
   for (const a of jeu.affairesActives()) if (a.etape === 'mission') scenario.partir(a);
 

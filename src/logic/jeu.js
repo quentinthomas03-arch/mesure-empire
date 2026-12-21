@@ -746,6 +746,7 @@ export class Jeu {
       if (!s.repetable && e.scenesVues.includes(s.id)) continue;
       if (e.scenesReport && e.t < (e.scenesReport[s.id] || 0)) continue;
       const d = s.declencheur; let a = null;
+      const RY = this.R.cadenceImprevus; if (RY && !this.tutoriel && RY.types.includes(d.type) && e.t < (e.imprevuLibre || 0)) continue;
       if (d.type === 'mission') {
         a = e.affaires.find((x) => x.etape === 'mission' && x.client === d.client && x.fin != null && (e.t - x.debutMission) >= (x.duree || 1) * d.moment);
         if (!a) continue;
@@ -797,6 +798,7 @@ export class Jeu {
       e.scene = { id: s.id, affaire: a ? a.id : null, vars, depuis: e.t };
       e.scenesCompte = { ...(e.scenesCompte || {}), [s.id]: ((e.scenesCompte || {})[s.id] || 0) + 1 };
       if (d.intervalleMin) e.scenesReport[s.id] = e.t + d.intervalleMin;
+      if (RY && RY.types.includes(d.type)) e.imprevuLibre = e.t + RY.ecartImprevus;
       this.emettre('scene', { scene: s, affaire: a });
       return;
     }
