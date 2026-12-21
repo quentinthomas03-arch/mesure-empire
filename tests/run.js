@@ -985,5 +985,15 @@ test('campagne : les Jaunes perdent des parts, pas pendant une scène', () => {
   jeu.e.scene = { id: 'x' }; egal(jeu.chapitreAJouer(), null);
 });
 
+test('apprentissage : une attente se passe d’un toucher, pas de petits boulots proposés', () => {
+  const jeu = new Jeu(D, nouvelEtat(D)); jeu.choisirDepart({ region: 'grand_est', ville: 'Metz', nomEntreprise: 'Test' });
+  vrai(jeu.tutoriel, 'en apprentissage');
+  for (let i = 0; i < 40 && !jeu.e.affaires.length; i++) jeu.tick(1);
+  const a = jeu.e.affaires[0]; vrai(a, 'premier appel'); jeu.envoyerDevis(a.id, 'normal');
+  vrai(jeu.prochaineAction().etape !== 'tache', 'pas de petit boulot');
+  if (jeu.attenteTutoriel()) vrai(jeu.accelererTutoriel(), 'réponse avancée');
+  vrai(a.etape !== 'reponse', 'le client a répondu');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

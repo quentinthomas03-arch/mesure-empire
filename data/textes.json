@@ -237,7 +237,8 @@
       "objectif": "Objectif atteint !",
       "scene": "Décision à prendre",
       "ao": "Appel d’offres",
-      "cadres": "Contrat-cadre à signer"
+      "cadres": "Contrat-cadre à signer",
+      "accelerer": "Avancer le temps ⏩"
     },
     "bulles": {
       "appel": "Appel !",
@@ -617,7 +618,8 @@
       "bulleEncaisser": "Il a payé : encaisse !",
       "encaisser": "Encaisse",
       "valider": "Touche ici",
-      "toucher": "Touche ici"
+      "toucher": "Touche ici",
+      "accelere": "Pendant l’apprentissage, j’avance la montre pour toi. Après, le temps sera le vrai : tes équipes travaillent pendant que tu vis ta vie."
     },
     "affiches": {
       "_note": "Textes des cadres au mur de l'agence.",

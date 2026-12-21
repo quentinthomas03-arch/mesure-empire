@@ -42,7 +42,7 @@ export function nouvelEtat(D, options = {}) {
     equipe: [{ id: j.id, prenom: j.prenom, etoiles: j.etoiles, traits: j.traits, modele: j.modele, joueur: true }],
     drapeaux: {},                 // décisions et étapes du tutoriel
     affaires: [],
-    prochainAppel: 6,             // le premier appel arrive juste après le mot de Gérard
+    prochainAppel: 3,             // le premier appel arrive juste après le mot de Gérard
     indexClient: 0,
     coffre: 0,                    // gains de l'absence, en attente de « Récolter »
     caisseAgence: 0,              // petites prestations accumulées (bulle sur l'agence)
@@ -179,7 +179,8 @@ export class Jeu {
       const avant = e.caisseAgence;
       e.caisseAgence = Math.min(this.revenuPassifParMinute() * P.plafondMinutes, e.caisseAgence + parSec * dt);
       const seuil = this.seuilBulleAgence();
-      if (avant < seuil && e.caisseAgence >= seuil) this.emettre('caisseAgence', e.caisseAgence);
+      if (e.drapeaux.caisseApprise && e.caisseAgence >= seuil && seuil > 0) this.recolterAgence(); // 1.2 : appris une fois, ensuite elle se vide seule
+      else if (avant < seuil && e.caisseAgence >= seuil) this.emettre('caisseAgence', e.caisseAgence);
     }
     // Charges : prélevées en continu (pas pendant le tutoriel).
     const jour = Math.floor(e.t / R.secondesParJourDeJeu(this.R)); if (jour > e.jour) e.jour = jour;
@@ -261,6 +262,7 @@ export class Jeu {
   recolterAgence() {
     const g = Math.floor(this.e.caisseAgence);
     if (g <= 0) return 0;
+    this.e.drapeaux.caisseApprise = true;
     this.e.caisseAgence -= g; this.e.argent += g;
     this.e.encaissements.push({ t: this.e.t, montant: g });
     if (this.e.encaissements.length > 200) this.e.encaissements.shift();
@@ -1762,6 +1764,18 @@ export class Jeu {
     return d === Infinity ? null : Math.max(0, d);
   }
 
+  // Apprentissage (1.2) : une attente (mission, labo, rédaction, réponse, paiement) se passe d'un toucher au lieu de meubler avec des petits boulots.
+  attenteTutoriel() {
+    if (!this.tutoriel) return null;
+    const p = this.prochaineAction();
+    return ['mission', 'labo', 'redaction', 'reponse', 'attentePaiement'].includes(p.etape) && p.affaire ? p.affaire : null;
+  }
+  accelererTutoriel() {
+    const a = this.attenteTutoriel(); if (!a) return false;
+    const etape = a.etape;
+    for (let i = 0; i < 600 && a.etape === etape && this.tutoriel; i++) this.tick(1);
+    return a.etape !== etape;
+  }
   // ---------- Aide « Que faire maintenant ? » ----------
   prochaineAction() {
     const A = this.affairesActives();
@@ -1779,7 +1793,8 @@ export class Jeu {
       if (a && !(etape === 'aPlanifier' && this.manque(a))) return { etape, affaire: a };
     }
     if (this.e.caisseAgence >= this.seuilBulleAgence() && this.seuilBulleAgence() > 0) return { etape: 'caisse', affaire: null };
-    const tache = this.D.taches.taches.find((T) => ['dispo', 'finie'].includes(this.etatTache(T.id).etat));
+    // 1.2 : on ne pousse plus à relancer les petites tâches (le geste répétitif) ; seulement à récolter une tâche finie.
+    const tache = this.D.taches.taches.find((T) => this.etatTache(T.id).etat === 'finie');
     if (tache && this.e.drapeaux.departChoisi && !this.tempsReel()) return { etape: 'tache', affaire: null, tache };
     for (const etape of ['aPlanifier', 'redaction', 'mission', 'labo', 'reponse', 'attentePaiement']) {
       const a = A.find((x) => x.etape === etape);

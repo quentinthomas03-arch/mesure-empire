@@ -347,9 +347,11 @@ export class Interface {
     if (p.etape === 'appel' && this.jeu.tempsReel() && this.jeu.demandes().length > 1) libelle = remplir(this.U.action.demandes, { n: this.jeu.demandes().length });
     if (p.etape === 'cadres') libelle = remplir(this.U.action.cadres, { n: this.jeu.offresCadre().length });
     if (this.jeu.tempsReel() && !ACTIONS.includes(p.etape) && p.etape !== 'bloque') { const d = this.jeu.prochaineDecision(); if (d != null && d * this.jeu.echelle() > 90) { const f = new Date(Date.now() + d * this.jeu.echelle() * 1000); libelle = remplir(this.U.action.prochaine, { h: f.getHours() + ' h ' + String(f.getMinutes()).padStart(2, '0') }); } }
-    const actif = ACTIONS.includes(p.etape);
-    const icone = { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
-    const cle = libelle + actif;
+    const attente = this.jeu.attenteTutoriel();
+    if (attente) libelle = this.U.action.accelerer;
+    const actif = ACTIONS.includes(p.etape) || !!attente;
+    const icone = attente ? 'evenement' : { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
+    const cle = libelle + actif + icone;
     if (cle !== this._bouton) {
       this.bouton.innerHTML = `${this.img(icone)}<span>${esc(libelle)}</span>`;
       this.bouton.classList.toggle('pulse', actif && p.etape !== 'tache');
@@ -376,6 +378,7 @@ export class Interface {
     if (p.etape === 'cadres') return this.ouvrirDemandes();
     if (p.etape === 'ao') return this.ouvrirAO();
     if (p.etape === 'caisse') return this.recolterAgence();
+    if (this.jeu.attenteTutoriel()) { if (this.jeu.accelererTutoriel()) { this.direGerard(this.U.tuto.accelere, 5); this.majBulles(); } return; }
     if (p.etape === 'tache') {
       if (this.jeu.etatTache(p.tache.id).etat === 'finie') return this.recolterTache(p.tache.id);
       return this.toucherBatiment('agence', 'taches');

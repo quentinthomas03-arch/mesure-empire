@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.54.0 — 1.2 : fin des clics à répétition au départ
+
+- Mesuré avec un robot sur une partie neuve : 70 touchers pour une seule mission (le bouton central meublait chaque attente par « Petit boulot à l'agence », +2 € par toucher). Maintenant : 24 touchers pour tout l'apprentissage.
+- Apprentissage : chaque attente (réponse, mission, labo, rédaction, paiement) se passe d'un toucher « Avancer le temps ».
+- Le bouton central ne propose plus de relancer les petites tâches.
+- La caisse de l'agence se vide seule une fois qu'on l'a récoltée une première fois.
+- Le premier appel arrive plus vite.
+
 ## 0.53.0 — 1.2 : la campagne
 
 - Une histoire en 7 chapitres, écrite en ink (inkle) dans data/histoire.ink et jouée par inkjs (MIT) : Gérard le fondateur, Sylvie Brécard la patronne des Jaunes (son ancienne apprentie), l'inspecteur Lemoine, Mme Kessler de la fonderie, Lucas, Martine.
