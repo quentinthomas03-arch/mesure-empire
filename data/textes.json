@@ -101,7 +101,9 @@
     "offensive": "Les {camp} attaquent ! {m} missions en {min} et on les renvoie chez eux.",
     "offensiveGagnee": "Repoussés ! Les {camp} rentrent bredouilles, et on touche {p} €.",
     "offensivePerdue": "Trop tard : les {camp} ont pris {g} points de ville. On se rattrapera.",
-    "detteEffacee": "Un bug creusait une dette quand le jeu était fermé. C’est réparé, et j’ai effacé l’ardoise : on repart de zéro."
+    "detteEffacee": "Un bug creusait une dette quand le jeu était fermé. C’est réparé, et j’ai effacé l’ardoise : on repart de zéro.",
+    "renfortArrive": "{prenom} arrive de {ville} pour te donner un coup de main. Ramène-le en bon état.",
+    "metierOffert": "Ici, tout le monde fait du {metier}. On t’a ouvert le métier, matériel compris. Profites-en."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -382,7 +384,13 @@
       "coffreTitre": "Coffre de l’agence",
       "coffreTexte": "Garde ce que les gérants gagnent quand le jeu est fermé : jusqu’à {c} €.",
       "coffreSuivant": "Agrandir : {c} €",
-      "coffreMax": "Le plus grand coffre de France."
+      "coffreMax": "Le plus grand coffre de France.",
+      "renfortTitre": "Renfort du réseau",
+      "renfortTexte": "Une ancienne agence te prête un technicien ★★★ pendant 24 heures. Gratuit, puis 3 jours d’attente.",
+      "renfortLa": "Renfort de {v} · reste {m}",
+      "renfortAttente": "Prochain renfort dans {m}",
+      "renfortBouton": "Faire venir",
+      "reseauRevenu": "Revenus du réseau"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
@@ -422,8 +430,8 @@
       "verrou": "À conquérir",
       "reseau": "Ton réseau",
       "reseauVide": "Une seule agence pour l’instant.",
-      "bonus": "Chaque agence du réseau : devis +{p} %, jeu fermé +{r} points, {a} € au départ. Pour toujours.",
-      "bonusActuel": "Bonus du réseau : devis +{p} % · jeu fermé +{r} points",
+      "bonus": "Chaque agence du réseau : devis +{p} %, {a} € au départ, et elle continue de tourner seule : au moins {r} € par heure. Pour toujours.",
+      "bonusActuel": "Bonus du réseau : devis +{p} % · {r} € par heure",
       "ouvrir": "Ouvrir une agence ici",
       "prix": "{prix} €",
       "avantRachat": "D’abord, rachète les Jaunes dans ta ville.",
@@ -437,7 +445,10 @@
       "contrainte": "Contrainte",
       "sansRegle": "Ta région de départ : pas d’atout, pas de contrainte.",
       "reglesIci": "Ici",
-      "complet": "Toute la France est bleue · étoiles de ville : {n} / {total}"
+      "complet": "Toute la France est bleue · étoiles de ville : {n} / {total}",
+      "mecanique": "Règle du jeu",
+      "reseauTitre": "Ton réseau",
+      "reseauTexte": "Tes anciennes agences tournent seules avec leur gérant : elles te rapportent {r} € par heure."
     },
     "reglages": {
       "titre": "Réglages",

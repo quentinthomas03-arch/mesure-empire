@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.42.0 — refonte 1.0, étape 5 : des régions qui changent la partie, et un réseau qui travaille
+
+- regions.json → regles.mecanique : chaque région a sa règle du jeu (horaires de départ, parts de marché au départ, métier offert, métier vedette, saison d’un métier, fréquence des appels d’offres). Exemples : Hauts-de-France fief des Jaunes (60 %), Bretagne radon offert mais d’octobre à avril, Île-de-France 6 h – 21 h et appels d’offres presque trois fois plus fréquents, Occitanie bruit offert et journées 6 h – 16 h.
+- Réseau : chaque ancienne agence tourne seule et rapporte de 40 à 200 € par heure selon ses missions (reglages.prestige.dividende), à la place du bonus de rendement jeu fermé.
+- Renfort du réseau (Agence → Démarcher) : une ancienne agence prête gratuitement un technicien ★★★ pendant 24 h, puis 3 jours d’attente (reglages.prestige.renfort).
+- La carte de l’empire affiche la règle du jeu de chaque région.
+
 ## 0.41.0 — refonte 1.0, étape 4 : les imprévus jeu fermé
 
 - Les scènes se déclenchent aussi pendant l’absence (temps réel). La mission concernée attend la réponse.

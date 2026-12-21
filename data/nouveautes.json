@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.42.0",
+      "points": [
+        "Chaque région a sa propre règle du jeu : fief des Jaunes, radon breton en hiver, horaires parisiens… Regarde la carte de l’empire.",
+        "Tes anciennes agences continuent de tourner : elles te rapportent chaque heure, et peuvent te prêter un technicien ★★★ pendant 24 h."
+      ]
+    },
+    {
       "version": "0.41.0",
       "points": [
         "Les imprévus arrivent aussi quand le jeu est fermé : ils t’attendent à ton retour.",

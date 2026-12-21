@@ -153,6 +153,7 @@ export class Interface {
     j.on('saison', (m) => { const t = (G.saison || {})[m]; if (t) this.direGerard(t, 7); });
     j.on('prospection', (P) => this.direGerard(remplir(G.prospection, { nom: P.nom }), 4));
     j.on('interimArrive', (t) => this.direGerard(remplir(G.interimArrive, { prenom: t.prenom }), 5));
+    j.on('renfortArrive', (t) => this.direGerard(remplir(G.renfortArrive, { prenom: t.prenom, ville: t.renfort }), 6));
     j.on('interimPart', (t) => this.direGerard(remplir(G.interimPart, { prenom: t.prenom }), 4));
     j.on('decouvert', () => this.direGerard(G.decouvert, 8));
     j.on('panne', (p) => { this.direGerard(remplir(G.panne, p), 7); });
@@ -403,7 +404,7 @@ export class Interface {
   }
 
   majBulles() {
-    if (this.jeu.e.drapeaux.prestigeArrivee && !this.modale.classList.contains('vu')) { this.jeu.e.drapeaux.prestigeArrivee = false; const g = this.jeu.reglesRegion(); this.direGerard(g ? remplir(this.T.gerard.prestige, { atout: g.atout.texte, contrainte: g.contrainte.texte }) : this.T.gerard.prestige.split(' Mais ici')[0], 14); }
+    if (this.jeu.e.drapeaux.prestigeArrivee && !this.modale.classList.contains('vu')) { this.jeu.e.drapeaux.prestigeArrivee = false; const g = this.jeu.reglesRegion(), M = this.jeu.mecanique(); this.direGerard(g && g.atout ? remplir(this.T.gerard.prestige, { atout: g.atout.texte, contrainte: g.contrainte.texte }) + (M.texte ? ' ' + M.texte : '') : (M.texte || this.T.gerard.prestige.split(' Mais ici')[0]), 16); }
     // Gérard pousse vers les gérants dès qu'ils sont disponibles (une fois, hors fenêtre ouverte).
     { const j = this.jeu, d = j.e.drapeaux, G = (this.D.reglages.gerants || {}).liste || [];
       if (!j.tutoriel && !d.conseilGerants && !Object.keys(j.e.gerants || {}).length && G.some((g) => j.e.stats.missions >= j.missionsMinGerant(g)) && !this.modale.classList.contains('vu') && !j.e.scene) {
@@ -1293,8 +1294,13 @@ export class Interface {
         else fin = `<button class="b-acheter" data-pro="${P.id}" ${e.argent < P.prix ? 'disabled' : ''}>${nb(P.prix)} €</button>`;
         html += `<div class="rangee ${conf && P.secteur ? 'colonne' : ''}">${this.img(P.id === 'salon' ? 'stats' : P.id === 'mailing' ? 'telephone' : 'client', 'mini')}<div class="large"><b>${esc(P.nom)}</b><small>${esc(P.texte)}</small><small class="phrase">${esc(P.drole)}</small>${conf && P.secteur ? `<small><b>${U.secteurQuestion}</b></small>` : ''}</div>${fin}</div>`;
       }
+      const KR = (R.prestige || {}).renfort;
+      if (KR && (e.reseau || []).length) {
+        const rf = e.equipe.find((t) => t.renfort), pret = j.renfortDispo();
+        html += `<h4>${U.renfortTitre}</h4><div class="rangee">${this.img('perso', 'mini')}<div class="large"><b>${rf ? esc(rf.prenom) + ' ★★★' : U.renfortTitre}</b><small>${rf ? esc(remplir(U.renfortLa, { v: rf.renfort, m: this.duree(Math.max(0, rf.interim - e.t)) })) : pret ? esc(U.renfortTexte) : esc(remplir(U.renfortAttente, { m: this.duree(Math.max(0, (e.renfortPret || 0) - e.t)) }))}</small></div>${pret ? `<button class="b-acheter" data-renfort>${U.renfortBouton}</button>` : ''}</div>`;
+      }
       if (R.interim) {
-        const it = e.equipe.find((t) => t.interim), conf = confirme === 'interim';
+        const it = e.equipe.find((t) => t.interim && !t.renfort), conf = confirme === 'interim';
         html += `<h4>${U.interimTitre}</h4><div class="rangee">${this.img('perso', 'mini')}<div class="large"><b>${it ? esc(it.prenom) : U.interimTitre}</b><small>${it ? remplir(U.interimLa, { m: this.duree(Math.max(0, it.interim - e.t)) }) : esc(U.interimTexte)}</small></div>
           ${it ? '' : conf ? `<div class="confirmer"><button class="b-petit" data-oui-interim>${U.confirmer} · ${nb(R.interim.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-interim ${e.argent < R.interim.prix ? 'disabled' : ''}>${nb(R.interim.prix)} €</button>`}</div>`;
       }
@@ -1330,6 +1336,7 @@ export class Interface {
       on('[data-pro]', (b) => { confirme = 'pro-' + b.dataset.pro; });
       on('[data-oui-pro]', (b) => { j.prospecter(b.dataset.ouiPro, b.dataset.sect); confirme = null; });
       on('[data-interim]', () => { confirme = 'interim'; });
+      on('[data-renfort]', () => { j.appelerRenfort(); confirme = null; });
       on('[data-ger]', (b) => { confirme = 'ger-' + b.dataset.ger; });
       on('[data-gf]', (b) => { confirme = 'gf-' + b.dataset.gf; });
       on('[data-oui-gf]', (b) => { if (j.formerGerant(b.dataset.ouiGf)) this.confettis(b); confirme = null; });
@@ -1437,9 +1444,9 @@ export class Interface {
     corps.innerHTML = `<div class="carte-regions"></div><div class="info-region"></div>
       <h4>${U.reseau}</h4>
       <p class="petit">${reseau.length ? reseau.map((a) => `${etR(a.region)} ${esc(nomR(a.region))}${a.ville ? ' · ' + esc(a.ville) : ''}`).join('<br>') + `<br>${etR(e.region)} <b>${esc(nomR(e.region))}${e.ville ? ' · ' + esc(e.ville) : ''}</b>` : esc(U.reseauVide)}</p>
-      ${reseau.length ? `<p class="petit"><b>${remplir(U.bonusActuel, { p: Math.round((j.bonusReseau('prix') - 1) * 100), r: Math.round((j.bonusReseau('rendement') - 1) * 100) })}</b></p>` : ''}
+      ${reseau.length ? `<p class="petit"><b>${remplir(U.bonusActuel, { p: Math.round((j.bonusReseau('prix') - 1) * 100), r: formatArgent(Math.round(j.revenuReseau())) })}</b></p>` : ''}
       ${j.empireComplet() ? `<p class="empire-complet">${remplir(U.complet, { n: j.etoilesReseau(), total: G.regions.length * nEt })}</p>` : ''}
-      ${P ? `<p class="petit">${remplir(U.bonus, { p: Math.round(P.prixParAgence * 100), r: Math.round(P.rendementParAgence * 100), a: formatArgent(P.argentParAgence) })}</p>` : ''}`;
+      ${P ? `<p class="petit">${remplir(U.bonus, { p: Math.round(P.prixParAgence * 100), r: formatArgent((P.dividende || {}).base || 0), a: formatArgent(P.argentParAgence) })}</p>` : ''}`;
     const z = corps.querySelector('.carte-regions'), info = corps.querySelector('.info-region');
     if (G.carte) {
       const C = G.carte, P = C.projection, K = { ...P, ...C.corse };
@@ -1454,7 +1461,8 @@ export class Interface {
       else if (et === 'possible' && confirme) bas = `<p class="petit">${esc(remplir(U.confirme, { region: r.nom, ville: r.villes[0] }))}</p><div class="confirmer"><button class="b-petit b-oui-region">${U.confirmer}</button><button class="b-gris b-non-region">${U.annuler}</button></div>`;
       else if (et === 'possible') bas = `<button class="b-acheter b-ouvrir-region">${U.ouvrir}<small>${formatArgent(j.prixRegion(r))} €</small></button>`;
       else bas = `<p class="petit">🔒 ${et === 'avantRachat' ? U.avantRachat : remplir(U.pasAssez, { prix: formatArgent(j.prixRegion(r)) })}</p>`;
-      const rg = r.regles ? `<div class="regles-region"><p><b class="atout">${U.atout}</b> ${esc(r.regles.atout.texte)}</p><p><b class="contrainte">${U.contrainte}</b> ${esc(r.regles.contrainte.texte)}</p></div>` : `<p class="petit">${esc(U.sansRegle)}</p>`;
+      const M = (r.regles || {}).mecanique || {};
+      const rg = `<div class="regles-region">${M.texte ? `<p><b class="mecanique">${esc(U.mecanique)}</b> ${esc(M.texte)}</p>` : ''}${r.regles && r.regles.atout ? `<p><b class="atout">${U.atout}</b> ${esc(r.regles.atout.texte)}</p><p><b class="contrainte">${U.contrainte}</b> ${esc(r.regles.contrainte.texte)}</p>` : ''}</div>`;
       info.innerHTML = `<div class="rangee"><div class="large"><b>${esc(r.nom)}</b><br><small>${esc(r.clients || '')}${r.difficulte ? ' · ' + esc(remplir(U.difficulte, { d: r.difficulte.toLowerCase() })) : ''}</small></div></div>${rg}${bas}`;
       const b1 = info.querySelector('.b-ouvrir-region'); if (b1) b1.onclick = () => { confirme = true; montrer(r); };
       const b2 = info.querySelector('.b-non-region'); if (b2) b2.onclick = () => { confirme = false; montrer(r); };

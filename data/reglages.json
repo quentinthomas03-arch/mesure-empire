@@ -791,7 +791,9 @@
       "imprevu_incinerateur"
     ],
     "partsDifficulteParAgence": 0.25,
-    "prixRegionFacteur": 1.45
+    "prixRegionFacteur": 1.45,
+    "dividende": { "_note": "1.0 : chaque ancienne agence du réseau rapporte base + parMission × ses missions (plafond max), en € par minute de jeu, soit par heure réelle.", "base": 40, "parMission": 0.6, "max": 200 },
+    "renfort": { "_note": "1.0 : une ancienne agence prête un technicien gratuitement (secondes de jeu : 1440 = 24 h, recharge 4320 = 3 jours).", "etoiles": 3, "dureeSecondes": 1440, "rechargeSecondes": 4320, "prenoms": ["Mehdi", "Laure", "Thomas", "Awa", "Julien", "Sacha"], "modele": "character-male-b" }
   },
   "combos": {
     "_note": "Combinaisons (inspirées des jeux Kairosoft) : au départ d’une mission, chaque combo dont les conditions sont remplies s’applique. Conditions possibles : trait (du technicien principal), priorite / type / metier (du client), habitueMin (missions du technicien chez ce client), specialisteMin (missions du technicien dans ce métier), etoilesMin, duoMin (missions faites ensemble par les deux techniciens). Effets : duree (× durée), prime (part du prix ajoutée par le client). La première fois, Gérard l’annonce et le combo entre dans le carnet (Stats). indice : ce que le carnet montre tant qu’il n’est pas découvert.",

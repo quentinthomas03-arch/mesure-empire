@@ -1,5 +1,5 @@
 {
-  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100). souvenir : petit mot affiché dans les bureaux (clin d'œil régional). decor : habillage 3D de la ville dans cette région (palette des bâtiments, teinte de l’herbe et des feuillages, arbres, fleurs, repères : phare, beffroi, eoliennes, chateau, clocher, coupole, montagne, menhirs, tourGenoise, vignes, lavande ; x/z en mètres, place = rayon libéré). Grand Est garde le décor d’origine. regles : un atout et une contrainte par région, appliqués quand ton agence y est (prix ×, prixMetiers, chance ±, duree ×, appels ×, charges ×, paiement ×, saisons {mois: ×}). Pas de règle dans la région de départ.",
+  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100). souvenir : petit mot affiché dans les bureaux (clin d'œil régional). decor : habillage 3D de la ville dans cette région (palette des bâtiments, teinte de l’herbe et des feuillages, arbres, fleurs, repères : phare, beffroi, eoliennes, chateau, clocher, coupole, montagne, menhirs, tourGenoise, vignes, lavande ; x/z en mètres, place = rayon libéré). Grand Est garde le décor d’origine. regles : un atout et une contrainte par région, appliqués quand ton agence y est (prix ×, prixMetiers, chance ±, duree ×, appels ×, charges ×, paiement ×, saisons {mois: ×}). Pas de règle dans la région de départ. regles.mecanique (1.0) : la règle du jeu propre à la région. horaires [ouverture, fermeture] des départs en mission ; partsDepart : parts de marché au départ ; metierOffert : métier ouvert gratuitement en arrivant ; metierVedette : ses clients appellent deux fois plus ; saisonMetier { metier, mois } : ce métier n’a de demandes que ces mois-là ; aoFrequence : multiplie l’écart entre deux appels d’offres (0,4 = presque trois fois plus souvent) ; texte : ce que voit le joueur.",
   "regionDepart": "grand_est",
   "villeDepart": "Ville de départ",
   "regions": [
@@ -69,6 +69,17 @@
         "contrainte": {
           "texte": "Sites immenses : missions 10 % plus longues.",
           "duree": 1.1
+        },
+        "mecanique": {
+          "texte": "Fief des Jaunes : ils tiennent 60 % du marché au départ. La VLEP est reine, ses clients appellent deux fois plus.",
+          "partsDepart": {
+            "bleus": 4,
+            "jaunes": 60,
+            "verts": 16,
+            "rouges": 8,
+            "independants": 12
+          },
+          "metierVedette": "vlep"
         }
       }
     },
@@ -137,6 +148,11 @@
         "contrainte": {
           "texte": "Normes serrées : les clients signent moins souvent (−8 points).",
           "chance": -0.08
+        },
+        "mecanique": {
+          "texte": "Pétrochimie : les rejets atmosphériques te sont offerts en arrivant, et leurs clients appellent deux fois plus.",
+          "metierOffert": "rejets",
+          "metierVedette": "rejets"
         }
       }
     },
@@ -195,6 +211,14 @@
         "contrainte": {
           "texte": "Loyers et salaires parisiens : charges +30 %.",
           "charges": 1.3
+        },
+        "mecanique": {
+          "texte": "Horaires décalés : tes équipes partent de 6 h à 21 h. Les marchés publics pleuvent : presque trois fois plus d’appels d’offres.",
+          "horaires": [
+            6,
+            21
+          ],
+          "aoFrequence": 0.4
         }
       }
     },
@@ -219,7 +243,12 @@
       "prix": 0,
       "x": 79,
       "y": 25,
-      "souvenir": "Bretzels du lundi : merci Gérard"
+      "souvenir": "Bretzels du lundi : merci Gérard",
+      "regles": {
+        "mecanique": {
+          "texte": "Ta région de départ : un peu de tout, rien d’extrême. Idéale pour apprendre le métier."
+        }
+      }
     },
     {
       "id": "bretagne",
@@ -286,6 +315,23 @@
         "contrainte": {
           "texte": "La pluie arrive et elle reste : missions 12 % plus longues.",
           "duree": 1.12
+        },
+        "mecanique": {
+          "texte": "Granit breton : le radon t’est offert, mais ses campagnes n’ont lieu que d’octobre à avril. Hors saison, place à la VLEP.",
+          "metierOffert": "radon",
+          "metierVedette": "radon",
+          "saisonMetier": {
+            "metier": "radon",
+            "mois": [
+              10,
+              11,
+              12,
+              1,
+              2,
+              3,
+              4
+            ]
+          }
         }
       }
     },
@@ -350,6 +396,16 @@
         "contrainte": {
           "texte": "Clients qui négocient : devis 5 % moins chers.",
           "prix": 0.95
+        },
+        "mecanique": {
+          "texte": "Pays d’indépendants : un tiers du marché est tenu par des petits bureaux qu’il faut convaincre un par un.",
+          "partsDepart": {
+            "bleus": 5,
+            "jaunes": 35,
+            "verts": 15,
+            "rouges": 10,
+            "independants": 35
+          }
         }
       }
     },
@@ -416,6 +472,11 @@
         "contrainte": {
           "texte": "Moins d’industrie : 15 % d’appels en moins.",
           "appels": 0.85
+        },
+        "mecanique": {
+          "texte": "Pharmacie et salles propres : l’aération t’est offerte en arrivant, et ses clients appellent deux fois plus.",
+          "metierOffert": "aeration",
+          "metierVedette": "aeration"
         }
       }
     },
@@ -492,6 +553,14 @@
             "2": 0.8,
             "12": 0.8
           }
+        },
+        "mecanique": {
+          "texte": "Pays des sous-traitants : journées courtes (départs de 7 h à 17 h), mais la VLEP tourne à plein.",
+          "horaires": [
+            7,
+            17
+          ],
+          "metierVedette": "vlep"
         }
       }
     },
@@ -560,6 +629,13 @@
         "contrainte": {
           "texte": "Grandes distances : missions 10 % plus longues.",
           "duree": 1.1
+        },
+        "mecanique": {
+          "texte": "Longues journées : départs de 6 h 30 à 19 h 30 pour avaler les distances.",
+          "horaires": [
+            6.5,
+            19.5
+          ]
         }
       }
     },
@@ -624,6 +700,17 @@
         "contrainte": {
           "texte": "Grande métropole : charges +10 %.",
           "charges": 1.1
+        },
+        "mecanique": {
+          "texte": "Vallée de la chimie : ici, ce sont les Verts qui dominent (40 %). Les rejets sont très demandés.",
+          "partsDepart": {
+            "bleus": 5,
+            "jaunes": 25,
+            "verts": 40,
+            "rouges": 15,
+            "independants": 15
+          },
+          "metierVedette": "rejets"
         }
       }
     },
@@ -695,6 +782,15 @@
         "contrainte": {
           "texte": "Concurrence rude : les clients signent moins souvent (−4 points).",
           "chance": -0.04
+        },
+        "mecanique": {
+          "texte": "Aéronautique : le bruit t’est offert en arrivant. Chaleur du Sud : départs de 6 h à 16 h.",
+          "metierOffert": "bruit",
+          "metierVedette": "bruit",
+          "horaires": [
+            6,
+            16
+          ]
         }
       }
     },
@@ -776,6 +872,17 @@
             "11": 0.75,
             "12": 0.75
           }
+        },
+        "mecanique": {
+          "texte": "Le port est aux Rouges (35 % au départ). Peu d’appels d’offres, tout se joue au téléphone.",
+          "partsDepart": {
+            "bleus": 5,
+            "jaunes": 30,
+            "verts": 15,
+            "rouges": 35,
+            "independants": 15
+          },
+          "aoFrequence": 2
         }
       }
     },
@@ -843,6 +950,21 @@
           "texte": "Routes de montagne et île calme : missions 15 % plus longues, 30 % d’appels en moins.",
           "duree": 1.15,
           "appels": 0.7
+        },
+        "mecanique": {
+          "texte": "Petit marché d’indépendants (50 %), journées de 8 h à 17 h, presque pas d’appels d’offres.",
+          "partsDepart": {
+            "bleus": 6,
+            "jaunes": 22,
+            "verts": 12,
+            "rouges": 10,
+            "independants": 50
+          },
+          "horaires": [
+            8,
+            17
+          ],
+          "aoFrequence": 3
         }
       }
     }

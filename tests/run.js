@@ -614,7 +614,7 @@ test('prestige : la sauvegarde garde le réseau', () => {
 console.log('Règles des régions');
 test('règles : région de départ neutre ; Normandie devis +25 %, signature −8 points', () => {
   const jeu = finTuto(); const c = D.clients.clients.find((x) => x.metier === 'vlep');
-  egal(jeu.reglesRegion(), null); const p0 = jeu.prixDevis(c, 'normal');
+  egal((jeu.reglesRegion() || {}).atout, undefined, 'départ sans atout :'); const p0 = jeu.prixDevis(c, 'normal');
   jeu.e.region = 'normandie'; vrai(Math.abs(jeu.prixDevis(c, 'normal') / p0 - 1.25) < 0.02, 'prix'); egal(jeu.regle('chance', 0), -0.08);
 });
 test('règles : Corse cumule durée et appels ; Provence change les saisons ; Île-de-France les charges', () => {
@@ -622,8 +622,8 @@ test('règles : Corse cumule durée et appels ; Provence change les saisons ; Î
   jeu.e.region = 'paca'; const s = jeu.regle('saisons', null); egal(s[7], 1.5); egal(s[1], 0.75);
   jeu.e.region = 'grand_est'; const c0 = jeu.chargesParMinute(); jeu.e.region = 'ile_de_france'; vrai(jeu.chargesParMinute() > c0 * 1.25, 'charges');
 });
-test('règles : chaque région sauf le départ a un atout et une contrainte expliqués', () => {
-  for (const r of D.regions.regions) { if (r.id === D.regions.regionDepart) { vrai(!r.regles, r.id); continue; } vrai(r.regles && r.regles.atout.texte && r.regles.contrainte.texte, r.id); }
+test('règles : chaque région a sa règle du jeu ; sauf le départ, un atout et une contrainte expliqués', () => {
+  for (const r of D.regions.regions) { vrai(r.regles && r.regles.mecanique && r.regles.mecanique.texte, 'règle du jeu : ' + r.id); if (r.id === D.regions.regionDepart) { vrai(!r.regles.atout, r.id); continue; } vrai(r.regles.atout.texte && r.regles.contrainte.texte, r.id); }
 });
 
 console.log('Combos');
@@ -851,6 +851,31 @@ test('imprévu : une scène d’histoire n’est jamais tranchée à ta place', 
 });
 test('scenes.json : chaque imprévu concerné a un choix par défaut', () => {
   const T = D.reglages.imprevus.types; for (const s of D.scenes.scenes.filter((x) => T.includes(x.declencheur.type))) vrai(s.choix.filter((c) => c.defaut).length === 1, s.id);
+});
+
+console.log('Règles du jeu des régions et réseau (1.0)');
+test('région : parts de départ et métier offert, au départ comme à l’ouverture d’une agence', () => {
+  const j1 = new Jeu(D, nouvelEtat(D)); j1.choisirDepart({ region: 'bretagne', ville: 'Rennes', nomEntreprise: 'T' });
+  vrai(j1.e.metiers.includes('radon'), 'radon offert en Bretagne'); egal(j1.e.drapeaux.metierOffert, 'radon');
+  const jeu = finTuto(); jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = 1e7;
+  const n = jeu.ouvrirRegion('hauts_de_france'); egal(n.parts.jaunes, 60, 'fief des Jaunes :');
+  const n2 = jeu.ouvrirRegion('normandie'); vrai(n2.metiers.includes('rejets'), 'rejets offerts en Normandie');
+});
+test('région : horaires propres (Île-de-France 6 h – 21 h, départ 7 h 30 – 18 h)', () => {
+  const jeu = finTuto(); jeu._horloge = () => new Date(2026, 11, 21, 20, 0).getTime(); jeu.e.semaine = null;
+  vrai(!jeu.horairesOuverts(), '20 h fermé dans le Grand Est'); jeu.e.region = 'ile_de_france'; vrai(jeu.horairesOuverts(), '20 h ouvert en Île-de-France');
+});
+test('région : le radon breton n’appelle qu’en saison ; la VLEP vedette appelle plus', () => {
+  const jeu = finTuto(); jeu.e.region = 'bretagne'; jeu.e.metiers = ['vlep', 'radon']; for (const c of D.clients.clients) jeu.e.quartiers = (D.ville.quartiers || []).map((q) => q.id);
+  const metiers = (mois) => { globalThis.__moisReel = mois; jeu._horloge = () => new Date(2026, mois - 1, 10, 10).getTime(); jeu.e.semaine = null; const L = []; for (let i = 0; i < 40; i++) { jeu.e.affaires = []; const c = jeu.prochainClient(); if (c) L.push(c.metier); } return L; };
+  vrai(!metiers(7).includes('radon'), 'pas de radon en juillet'); vrai(metiers(1).includes('radon'), 'radon en janvier');
+  globalThis.__moisReel = 10;
+});
+test('réseau : les anciennes agences rapportent chaque heure ; un renfort gratuit, puis 3 jours d’attente', () => {
+  const jeu = finTuto(); const r0 = jeu.revenuPassifParMinute(); egal(jeu.revenuReseau(), 0); vrai(!jeu.renfortDispo(), 'pas de réseau');
+  jeu.e.reseau = [{ region: 'grand_est', ville: 'Metz', missions: 100 }]; egal(jeu.revenuReseau(), 100); vrai(jeu.revenuPassifParMinute() > r0, 'revenu');
+  const n = jeu.e.equipe.length; const t = jeu.appelerRenfort(); vrai(t && t.etoiles === 3, 'renfort ★★★'); egal(t.renfort, 'Metz'); egal(jeu.e.equipe.length, n + 1);
+  vrai(!jeu.appelerRenfort(), 'un seul à la fois'); egal(jeu.salaire(t), 0, 'gratuit :');
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);
