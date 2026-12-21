@@ -1,5 +1,5 @@
 {
-  "_note": "Pièces de l’agence, de 1 à 5 étoiles (fiche : « La vue agence »). effet par étoile au-delà de la première. prix = prixBase × facteur^(étoiles-1).",
+  "_note": "Pièces de l’agence, de 1 à 5 étoiles (fiche : « La vue agence »). effet par étoile au-delà de la première. prix = prixBase × facteur^(étoiles-1). paliers (1.1) : ce que débloque la pièce à partir de ces étoiles (le dernier palier atteint compte). postes = places de plus dans l’équipe.",
   "facteurPrix": 2.3,
   "pieces": [
     {
@@ -10,7 +10,15 @@
       "parEtoile": 0.15,
       "texte": "Rapports plus vite : −{p} % de temps",
       "drole": "Un seul écran marche correctement.",
-      "prixBase": 600
+      "prixBase": 600,
+      "paliers": {
+        "3": {
+          "postes": 2
+        },
+        "5": {
+          "postes": 4
+        }
+      }
     },
     {
       "id": "atelier",

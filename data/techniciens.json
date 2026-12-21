@@ -91,5 +91,96 @@
     "traitVisible": "travailleur",
     "modele": "character-male-b",
     "phrase": "Le camion, c’est moi qui conduis."
+  },
+  "generation": {
+    "_note": "1.1 : candidats générés (prénom, modèle, phrase selon les étoiles). Les recrues de l’histoire (recrues) passent toujours en premier.",
+    "prenoms": {
+      "f": [
+        "Camille",
+        "Inès",
+        "Léa",
+        "Manon",
+        "Chloé",
+        "Sarah",
+        "Nadia",
+        "Émilie",
+        "Julie",
+        "Fatou",
+        "Margaux",
+        "Pauline",
+        "Yasmine",
+        "Clara",
+        "Océane",
+        "Amandine",
+        "Hélène",
+        "Lina",
+        "Agathe",
+        "Salomé"
+      ],
+      "m": [
+        "Hugo",
+        "Théo",
+        "Nicolas",
+        "Yanis",
+        "Romain",
+        "Mathis",
+        "Bastien",
+        "Kevin",
+        "Antoine",
+        "Samir",
+        "Florian",
+        "Maxime",
+        "Adrien",
+        "Rayan",
+        "Benoît",
+        "Arthur",
+        "Loïc",
+        "Damien",
+        "Victor",
+        "Ousmane"
+      ]
+    },
+    "modeles": {
+      "f": [
+        "character-female-a",
+        "character-female-b",
+        "character-female-c",
+        "character-female-d",
+        "character-female-e"
+      ],
+      "m": [
+        "character-male-a",
+        "character-male-b",
+        "character-male-c",
+        "character-male-d",
+        "character-male-e"
+      ]
+    },
+    "phrases": {
+      "1": [
+        "J’ai fait un stage, j’ai porté la pompe.",
+        "Je ne connais rien, mais j’apprends vite.",
+        "C’est quoi, une VLEP ? Je rigole. Enfin, à moitié.",
+        "Ma mère dit que je suis très motivé·e."
+      ],
+      "2": [
+        "Deux ans en bureau d’études. Je sais étalonner.",
+        "J’ai déjà fait des fonderies. On s’habitue au bruit.",
+        "Je cherche une équipe où on se parle."
+      ],
+      "3": [
+        "Je fais les rapports sans faute. Presque.",
+        "J’ai mes clients, ils me suivront peut-être.",
+        "Donnez-moi une voiture et une liste, je m’occupe du reste."
+      ],
+      "4": [
+        "Quinze ans de terrain. Je relis les rapports des autres.",
+        "Je forme les jeunes, si vous me laissez le temps."
+      ],
+      "5": [
+        "J’ai monté une agence pour les Jaunes. Je peux en monter une pour vous.",
+        "Je connais les inspecteurs par leur prénom."
+      ]
+    }
   }
 }

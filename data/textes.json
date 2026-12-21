@@ -103,7 +103,8 @@
     "offensivePerdue": "Trop tard : les {camp} ont pris {g} points de ville. On se rattrapera.",
     "detteEffacee": "Un bug creusait une dette quand le jeu était fermé. C’est réparé, et j’ai effacé l’ardoise : on repart de zéro.",
     "renfortArrive": "{prenom} arrive de {ville} pour te donner un coup de main. Ramène-le en bon état.",
-    "metierOffert": "Ici, tout le monde fait du {metier}. On t’a ouvert le métier, matériel compris. Profites-en."
+    "metierOffert": "Ici, tout le monde fait du {metier}. On t’a ouvert le métier, matériel compris. Profites-en.",
+    "debauche": "{prenom} quitte les Jaunes pour nous. Chez eux, ça va jaser à la machine à café."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -333,7 +334,7 @@
       "local": "Ton local",
       "places": "places",
       "demenager": "Déménager",
-      "plein": "Bureau plein : déménage pour embaucher.",
+      "plein": "Bureau plein : déménage, ou monte la pièce Bureaux ★3 pour ajouter des postes.",
       "confirmerDemenager": "Oui, déménager",
       "dernierLocal": "Le plus grand local de la ville.",
       "former": "Former",
@@ -390,7 +391,31 @@
       "renfortLa": "Renfort de {v} · reste {m}",
       "renfortAttente": "Prochain renfort dans {m}",
       "renfortBouton": "Faire venir",
-      "reseauRevenu": "Revenus du réseau"
+      "reseauRevenu": "Revenus du réseau",
+      "canauxTitre": "Trouver des candidats",
+      "annonce": "Annonce en ligne (gratuite) : de nouveaux candidats arrivent toutes les 8 heures. Prochains dans {m}.",
+      "canaux": {
+        "cabinet": {
+          "nom": "Cabinet de recrutement",
+          "texte": "Deux profils confirmés, ★3 à ★4.",
+          "drole": "Ils facturent même le café."
+        },
+        "ecole": {
+          "nom": "École d’ingénieurs",
+          "texte": "Un apprenti ★1 à 1 000 € par mois. Il progresse deux fois plus vite.",
+          "drole": "Il a un mémoire à finir, ne lui en parle pas."
+        },
+        "debauchage": {
+          "nom": "Débaucher chez les Jaunes",
+          "texte": "Un expert ★4 à ★5. Les Jaunes perdent 1,5 point de parts.",
+          "drole": "Rendez-vous discret au café d’en face."
+        }
+      },
+      "canalAttente": "Dans {m}",
+      "canalChercher": "Chercher",
+      "partDans": "Part dans {m}",
+      "apprenti": "Apprenti",
+      "exJaunes": "Ex-Jaunes"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"

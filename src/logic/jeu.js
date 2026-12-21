@@ -138,6 +138,7 @@ export class Jeu {
     // Temps réel : une demande sans réponse finit chez les Jaunes (tableau des demandes).
     if (this.tempsReel()) for (const a of e.affaires) if (a.etape === 'appel' && this.expireDans(a) <= 0) { a.etape = 'perdu'; a.expire = true; this.clientPerdu(a); this.emettre('appelExpire', a); }
     if (!this.absence || this.tempsReel()) this.majAppelsOffres();
+    this.majVivier();
     this.majQuartiers();
     if (this.R.planning && !this.tutoriel) {
       const enMission = new Set(this.enMission().flatMap((a) => this.techsDe(a)));
@@ -203,7 +204,15 @@ export class Jeu {
   // ---------- Local (fiche : « L'agence grandit ») ----------
   localDef(id = this.e.local) { return this.R.locaux[id] || this.R.locaux.bureau_12; }
   localSuivant() { const o = this.R.locaux.ordre; const i = o.indexOf(this.e.local); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; }
-  placesLibres() { return this.localDef().places - this.e.equipe.length; }
+  // Postes de travail : ceux du local, plus ceux qu'ajoute la pièce Bureaux (paliers).
+  places() { return this.localDef().places + (this.palierPiece('bureaux').postes || 0); }
+  placesLibres() { return this.places() - this.e.equipe.length; }
+  // Ce que débloque une pièce à son niveau : le dernier palier atteint (pieces.json → paliers).
+  palierPiece(id) {
+    const p = this.piece(id), n = this.niveauPiece(id); let r = {};
+    for (const [k, v] of Object.entries((p && p.paliers) || {})) if (n >= Number(k)) r = { ...r, ...v };
+    return r;
+  }
   demenager(gratuit = false) {
     const id = this.localSuivant(); if (!id) return false;
     const L = this.localDef(id);
@@ -538,7 +547,7 @@ export class Jeu {
     const max = Math.max(...techs.map((t) => t.etoiles));
     for (const t of techs) {
       if (t.etoiles >= 5) continue;
-      t.xp = (t.xp || 0) + (t.etoiles < max ? this.R.progression.mentorat : 1); // mentorat : partir avec plus fort que soi
+      t.xp = (t.xp || 0) + (t.etoiles < max ? this.R.progression.mentorat : 1) * (t.apprenti ? (this.R.recrutement.apprentiProgression || 1) : 1); // mentorat : partir avec plus fort que soi
       if (t.xp >= this.missionsPourEtoile(t)) { t.xp = 0; this.gagnerEtoile(t, 'missions'); }
     }
   }
@@ -546,6 +555,7 @@ export class Jeu {
     if (t.etoiles >= 5) return;
     const ancien = this.salaire(t), aug = Math.max(0, t.augmentation || 0); // un refus passé ne baisse pas la grille demandée
     t.etoiles++; t.xp = 0;
+    if (t.apprenti) { t.apprenti = false; delete t.salaireFixe; } // l'apprentissage s'arrête à la première étoile
     // Il réclame la grille de son nouveau niveau : en attendant ta réponse, son salaire ne bouge pas.
     if (!t.joueur && !t.interim && !this.tutoriel && (this.R.equipe || {}).demandeAugmentation) {
       const grille = this.R.salaires.technicien[t.etoiles] || 0;
@@ -601,18 +611,59 @@ export class Jeu {
     this.emettre('achat', { objet, n });
     return true;
   }
+  // Candidats : d'abord les recrues de l'histoire, puis le vivier (annonce, cabinet, école, débauchage).
   candidats() {
     const pris = new Set(this.e.equipe.map((t) => t.id));
-    return this.D.techniciens.recrues.filter((r) => !pris.has(r.id) && !r.horsRecrutement).slice(0, this.R.recrutement.candidatsVisibles);
+    const histoire = this.D.techniciens.recrues.filter((r) => !pris.has(r.id) && !r.horsRecrutement).slice(0, this.R.recrutement.candidatsVisibles);
+    return [...histoire, ...(this.e.vivier || []).filter((c) => !pris.has(c.id))];
   }
-  salaire(t) { return t.joueur || t.interim ? 0 : Math.round((this.R.salaires.technicien[t.etoiles] || 0) * (1 + (t.augmentation || 0)) / 10) * 10; }
+  genererCandidat(etoiles, canal = null) {
+    const G = this.D.techniciens.generation, e = this.e, h = () => this.hasard();
+    const s = h() < 0.5 ? 'f' : 'm', pick = (l) => l[Math.floor(h() * l.length) % l.length];
+    const pris = new Set([...e.equipe.map((t) => t.prenom), ...(e.vivier || []).map((c) => c.prenom)]);
+    const libres = G.prenoms[s].filter((p) => !pris.has(p));
+    const traits = this.D.traits.traits.map((x) => x.id), t1 = pick(traits); let t2 = pick(traits); if (t2 === t1) t2 = traits[(traits.indexOf(t1) + 1) % traits.length];
+    const n = (e.nbGeneres = (e.nbGeneres || 0) + 1);
+    const c = { id: 'gen_' + n, prenom: pick(libres.length ? libres : G.prenoms[s]), etoiles, traits: [t1, t2], traitVisible: t1, modele: pick(G.modeles[s]), phrase: pick(G.phrases[etoiles] || G.phrases['1']), expire: e.t + this.R.recrutement.vivier.dureeSecondes, canal: canal ? canal.id : 'annonce' };
+    if (canal && canal.apprenti) { c.apprenti = true; c.salaireFixe = canal.salaireMensuel; if (!c.traits.includes('ambitieux')) c.traits[1] = 'ambitieux'; }
+    return c;
+  }
+  // L'annonce gratuite : le vivier se renouvelle, les candidats partent au bout d'un moment.
+  majVivier() {
+    const V = (this.R.recrutement || {}).vivier, e = this.e; if (!V || this.tutoriel || !e.drapeaux.departChoisi) return;
+    if (e.vivier) e.vivier = e.vivier.filter((c) => c.expire > e.t);
+    if (e.vivierProchain == null) e.vivierProchain = e.t;
+    if (e.t < e.vivierProchain) return;
+    e.vivierProchain = e.t + V.renouvelleSecondes;
+    const L = e.vivier || (e.vivier = []);
+    while (L.filter((c) => c.canal === 'annonce').length < V.taille) L.push(this.genererCandidat(V.etoiles[Math.floor(this.hasard() * V.etoiles.length) % V.etoiles.length]));
+  }
+  canalPret(id) { const K = ((this.R.recrutement || {}).canaux || []).find((x) => x.id === id); return K ? Math.max(0, ((this.e.canaux || {})[id] || 0) - this.e.t) : null; }
+  canalPossible(id) {
+    const K = ((this.R.recrutement || {}).canaux || []).find((x) => x.id === id); if (!K || this.tutoriel) return false;
+    if (K.siJaunes && (this.e.drapeaux.jaunes_absorbes || !this.e.parts || (this.e.parts.jaunes || 0) < 2)) return false;
+    return this.canalPret(id) === 0 && this.e.argent >= K.prix;
+  }
+  recruterPar(id) {
+    const K = ((this.R.recrutement || {}).canaux || []).find((x) => x.id === id); if (!this.canalPossible(id)) return [];
+    if (K.prix) this.depenser(K.prix, 'Recrutement');
+    (this.e.canaux || (this.e.canaux = {}))[id] = this.e.t + K.rechargeSecondes;
+    const L = this.e.vivier || (this.e.vivier = []), nouveaux = [];
+    for (let i = 0; i < K.n; i++) nouveaux.push(this.genererCandidat(K.etoiles[Math.floor(this.hasard() * K.etoiles.length) % K.etoiles.length], K));
+    L.unshift(...nouveaux); this.emettre('candidats', { canal: id, candidats: nouveaux }); return nouveaux;
+  }
+  salaire(t) { if (t.salaireFixe != null && !t.joueur && !t.interim) return t.salaireFixe; return t.joueur || t.interim ? 0 : Math.round((this.R.salaires.technicien[t.etoiles] || 0) * (1 + (t.augmentation || 0)) / 10) * 10; }
   // Le technicien le plus étoilé de l'équipe (hors toi) : celui que les concurrents convoitent.
   meilleurTech() { return this.e.equipe.filter((t) => !t.joueur).sort((a, b) => b.etoiles - a.etoiles || (b.xp || 0) - (a.xp || 0))[0] || null; }
   embaucher(id, horsListe = false) {
     const r = (horsListe ? this.D.techniciens.recrues : this.candidats()).find((x) => x.id === id);
     if (!r || this.e.equipe.some((t) => t.id === id)) return false;
     if (!horsListe && this.placesLibres() <= 0) return false; // les scènes de l'histoire passent outre (on se serre)
-    this.e.equipe.push({ id: r.id, prenom: r.prenom, etoiles: r.etoiles, traits: r.traits, traitVisible: r.traitVisible, modele: r.modele, phrase: r.phrase });
+    const t = { id: r.id, prenom: r.prenom, etoiles: r.etoiles, traits: r.traits, traitVisible: r.traitVisible, modele: r.modele, phrase: r.phrase };
+    if (r.apprenti) { t.apprenti = true; t.salaireFixe = r.salaireFixe; }
+    if (r.canal === 'debauchage') { t.exJaunes = true; const K = this.R.recrutement.canaux.find((x) => x.id === 'debauchage'); this.deplacerParts('bleus', { jaunes: 1 }, K.partsJaunes); }
+    if (this.e.vivier) this.e.vivier = this.e.vivier.filter((c) => c.id !== r.id);
+    this.e.equipe.push(t);
     this.emettre('embauche', r);
     return true;
   }
@@ -1124,7 +1175,7 @@ export class Jeu {
       o.reste -= dt;
       if (O.fait >= O.missions) {
         e.offensive = null; const g = this.deplacerParts('bleus', { [O.camp]: 1 }, O.gain);
-        e.argent += O.prime; e.stats.chiffre += O.prime; this.emettre('argent', { delta: O.prime, motif: 'Offensive' });
+        if (this.absence) e.coffre += O.prime; else e.argent += O.prime; e.stats.chiffre += O.prime; this.emettre('argent', { delta: O.prime, motif: 'Offensive' });
         this.emettre('offensive', { O, fin: 'gagnee', g }); this.emettre('parts', g);
       } else if (o.reste <= 0) {
         e.offensive = null; const g = this.deplacerParts(O.camp, { bleus: 1 }, O.perte);
@@ -1577,7 +1628,7 @@ export class Jeu {
 
   // ---------- Coffre (reglages.coffre) ----------
   niveauCoffre() { return this.e.coffreNiveau || 0; }
-  capaciteCoffre() { if (this.tempsReel()) return null; const N = (this.R.coffre || {}).niveaux; return N ? N[Math.min(this.niveauCoffre(), N.length - 1)].capacite : null; }
+  capaciteCoffre() { const N = (this.R.coffre || {}).niveaux; return N ? N[Math.min(this.niveauCoffre(), N.length - 1)].capacite : null; }
   prochainCoffre() { const N = (this.R.coffre || {}).niveaux; return N && N[this.niveauCoffre() + 1] || null; }
   agrandirCoffre() {
     const p = this.prochainCoffre(); if (!p || this.e.argent < p.prix) return false;

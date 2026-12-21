@@ -130,7 +130,7 @@ test('1.0 : le client paie et l’argent arrive seul, sans toucher', () => {
   const a0 = jeu.e.argent; jeu.tick(1.5); egal(a.etape, 'fini'); vrai(jeu.e.argent >= a0 + 2600 - 50, 'encaissé');
 });
 test('1.0 : jeu fermé, l’agence tourne au même rendement que jeu ouvert', () => {
-  const jeu = finTuto(); egal(jeu.rendementAbsence(), 1); vrai(jeu.capaciteCoffre() == null, 'coffre sans plafond');
+  const jeu = finTuto(); egal(jeu.rendementAbsence(), 1); vrai(jeu.capaciteCoffre() > 0, 'la caisse a une capacité (1.1)');
 });
 test('prestations de l’agence : elles tombent seules sur le compte', () => {
   const jeu = finTuto(); avancer(jeu, 30);
@@ -882,6 +882,30 @@ console.log('Équilibrage 1.0');
 test('planning automatique actif par défaut en temps réel, sauf si le joueur le coupe', () => {
   const jeu = finTuto();
   jeu.tempsReel = () => true; egal(jeu.planningAuto(), true, 'temps réel :'); jeu.e.drapeaux.planningAuto = false; egal(jeu.planningAuto(), false, 'coupé :');
+});
+
+console.log('Recrutement 1.1');
+test('recrutement : l’annonce remplit le vivier, les candidats partent au bout de 24 h, puis d’autres arrivent', () => {
+  const jeu = finTuto(); jeu.tick(0.1); const L = jeu.candidats().filter((c) => c.canal === 'annonce'); egal(L.length, D.reglages.recrutement.vivier.taille);
+  for (const c of L) vrai(c.prenom && c.etoiles >= 1 && c.traits.length === 2 && c.modele, 'candidat complet');
+  avancer(jeu, D.reglages.recrutement.vivier.dureeSecondes + 1); vrai(!jeu.e.vivier.some((c) => L.includes(c)), 'partis'); egal(jeu.candidats().filter((c) => c.canal === 'annonce').length, 3);
+});
+test('recrutement : on n’est plus bloqué après les recrues de l’histoire ; postes de la pièce Bureaux', () => {
+  const jeu = finTuto(); jeu.e.argent = 1e6; jeu.tick(0.1);
+  for (const r of D.techniciens.recrues.filter((x) => !x.horsRecrutement)) jeu.embaucher(r.id, true);
+  const p0 = jeu.places(); jeu.e.pieces = { bureaux: 3 }; egal(jeu.places(), p0 + 2, 'Bureaux ★3 :'); jeu.e.pieces = { bureaux: 5 }; egal(jeu.places(), p0 + 4, 'Bureaux ★5 :');
+  const c = jeu.candidats().find((x) => x.canal === 'annonce'); vrai(jeu.embaucher(c.id), 'candidat généré embauché'); vrai(!jeu.candidats().includes(c), 'sorti du vivier');
+});
+test('recrutement : cabinet payant ★3-4, école apprenti qui progresse deux fois plus vite, débauchage chez les Jaunes', () => {
+  const jeu = finTuto(); jeu.e.argent = 1e5; jeu.e.pieces = { bureaux: 5 };
+  const a0 = jeu.e.argent; const cab = jeu.recruterPar('cabinet'); egal(cab.length, 2); egal(jeu.e.argent, a0 - 2500); vrai(cab.every((c) => c.etoiles >= 3), '★3+');
+  egal(jeu.recruterPar('cabinet').length, 0, 'recharge :');
+  const [ap] = jeu.recruterPar('ecole'); vrai(ap.apprenti, 'apprenti'); vrai(jeu.embaucher(ap.id)); const t = jeu.e.equipe.find((x) => x.id === ap.id); egal(jeu.salaire(t), 1000);
+  const j0 = jeu.e.parts.jaunes; const [ex] = jeu.recruterPar('debauchage'); vrai(ex.etoiles >= 4); jeu.embaucher(ex.id); vrai(jeu.e.parts.jaunes < j0 - 1, 'Jaunes affaiblis');
+  t.xp = 0; jeu.e.affaires.push({ id: 'x', techs: [t.id], tech: t.id }); jeu.progresser(jeu.e.affaires.at(-1)); egal(t.xp, 2, 'apprenti ×2 :');
+});
+test('nouveaux locaux : plateau et siège, loyers comptés', () => {
+  egal(D.reglages.locaux.ordre.slice(-2).join(), 'plateau,siege'); vrai(D.reglages.couts.loyerMensuel.siege > 0);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

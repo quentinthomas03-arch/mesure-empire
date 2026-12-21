@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.44.0 — 1.1, lot 1 : le recrutement ne bloque plus, la caisse d’absence
+
+- Plan des idées : docs/1.1-gestion.md.
+- Candidats générés (techniciens.json → generation) : l’annonce gratuite remplit un vivier de 3 candidats toutes les 8 h, chacun reste 24 h. Les recrues de l’histoire passent en premier.
+- Canaux d’embauche (reglages.recrutement.canaux) : cabinet (2 500 €, ★3-4), école (apprenti ★1 à 1 000 €/mois, progresse 2× plus vite), débauchage chez les Jaunes (9 000 €, ★4-5, −1,5 point de parts aux Jaunes).
+- Postes : la pièce Bureaux ajoute 2 postes à ★3 et 4 à ★5 (pieces.json → paliers). Deux nouveaux locaux : plateau (14 places) et siège régional (20 places).
+- Caisse : en temps réel, ce que l’agence gagne pendant l’absence remplit la caisse jusqu’à sa capacité (reglages.coffre) ; on l’agrandit dans Agence → Améliorer.
+- Correction : la prime d’une offensive gagnée pendant l’absence allait directement sur le compte au lieu de la caisse.
+
 ## 0.43.0 — refonte 1.0, étape 6 : l’équilibrage
 
 - tests/simulation-semaine.mjs : un joueur qui passe 3 ou 4 fois par jour, en temps réel, sur autant de jours qu’on veut.

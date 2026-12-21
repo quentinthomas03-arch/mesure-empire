@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.44.0",
+      "points": [
+        "Recrutement : de nouveaux candidats arrivent toutes les 8 heures. Cabinet, école d’apprentis ou débauchage chez les Jaunes : à toi de choisir.",
+        "La pièce Bureaux ajoute des postes de travail, et deux nouveaux locaux t’attendent : le plateau et le siège régional.",
+        "Ta caisse se remplit pendant ton absence : agrandis-la pour ne rien perdre."
+      ]
+    },
+    {
       "version": "0.43.0",
       "points": [
         "Le planning automatique est actif d’office : tes techniciens partent seuls entre deux visites (tu peux le couper dans Agence → Améliorer).",

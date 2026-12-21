@@ -134,7 +134,9 @@
     "loyerMensuel": {
       "bureau_12": 400,
       "petit_local": 900,
-      "agence": 1800
+      "agence": 1800,
+      "plateau": 3500,
+      "siege": 6500
     },
     "vehiculeMensuel": {
       "voiture_service": 250,
@@ -345,7 +347,20 @@
   },
   "recrutement": {
     "_note": "Recruter : pas de frais d’embauche, le salaire tombe chaque jour.",
-    "candidatsVisibles": 2
+    "candidatsVisibles": 2,
+    "vivier": {
+      "_note": "1.1 : l’annonce gratuite. Toutes les renouvelleSecondes (secondes de jeu : 480 = 8 h), le vivier se remplit jusqu’à taille candidats ★1-★2 ; chacun reste dureeSecondes (1440 = 24 h).",
+      "renouvelleSecondes": 480,
+      "dureeSecondes": 1440,
+      "taille": 3,
+      "etoiles": [1, 1, 2, 2, 2, 3]
+    },
+    "canaux": [
+      { "id": "cabinet", "prix": 2500, "etoiles": [3, 3, 4], "n": 2, "rechargeSecondes": 1440 },
+      { "id": "ecole", "prix": 0, "etoiles": [1], "n": 1, "apprenti": true, "salaireMensuel": 1000, "rechargeSecondes": 2880 },
+      { "id": "debauchage", "prix": 9000, "etoiles": [4, 4, 5], "n": 1, "partsJaunes": 1.5, "rechargeSecondes": 4320, "siJaunes": true }
+    ],
+    "apprentiProgression": 2
   },
   "imprevus": {
     "_note": "Temps réel (1.0) : les imprévus arrivent aussi jeu fermé. Un imprévu de ces types resté sans réponse delaiSecondes (secondes de jeu : 180 = 3 h) est tranché par Gérard : le choix marqué « defaut » dans scenes.json, sinon le dernier choix possible. La mission concernée attend la réponse.",
@@ -414,7 +429,9 @@
     "ordre": [
       "bureau_12",
       "petit_local",
-      "agence"
+      "agence",
+      "plateau",
+      "siege"
     ],
     "bureau_12": {
       "nom": "Bureau de 12 m²",
@@ -436,6 +453,22 @@
       "texte": "Une vraie agence : salle de réunion, stock, coin labo.",
       "vehicules": 1,
       "pompes": 2
+    },
+    "plateau": {
+      "nom": "Plateau de bureaux",
+      "places": 14,
+      "prix": 35000,
+      "texte": "Un étage entier en ville : open space, deux salles de réunion, un vrai parking.",
+      "vehicules": 2,
+      "pompes": 3
+    },
+    "siege": {
+      "nom": "Siège régional",
+      "places": 20,
+      "prix": 95000,
+      "texte": "Ton nom sur la façade. Un accueil, un labo, une salle de formation.",
+      "vehicules": 2,
+      "pompes": 4
     }
   },
   "reputationGain": {
@@ -1085,7 +1118,7 @@
     "placesMax": 3
   },
   "coffre": {
-    "_note": "Coffre de l’agence (inspiré du coffre d’Idle Miner) : ce que les gérants gagnent jeu fermé s’y accumule, jusqu’à sa capacité ; au-delà, c’est perdu. On l’agrandit dans Agence › Améliorer. Gardé après un prestige. Chaque agrandissement coûte environ deux absences à coffre plein.",
+    "_note": "Coffre de l’agence (inspiré du coffre d’Idle Miner) : ce que les gérants gagnent jeu fermé s’y accumule, jusqu’à sa capacité ; au-delà, c’est perdu. On l’agrandit dans Agence › Améliorer. Gardé après un prestige. Chaque agrandissement coûte environ deux absences à coffre plein. 1.1 (temps réel) : la caisse se remplit pendant l’absence (missions payées, prestations, réseau) ; au-delà de la capacité, c’est perdu.",
     "niveaux": [
       {
         "capacite": 20000,

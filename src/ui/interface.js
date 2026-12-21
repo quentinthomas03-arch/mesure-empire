@@ -1218,18 +1218,30 @@ export class Interface {
           }
         }
       }
-      const Lc = j.localDef(), plein = j.placesLibres() <= 0;
-      html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${Lc.places} ${U.places}</small></h4>`;
+      const plein = j.placesLibres() <= 0;
+      html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${j.places()} ${U.places}</small></h4>`;
       if (plein) html += `<p class="alerte">${U.plein}</p>`;
       const cands = j.candidats();
       if (!cands.length) html += `<p class="texte">${U.aucunCandidat}</p>`;
       const traits = this.D.traits.traits;
       for (const r of cands) {
         const trait = (traits.find((x) => x.id === r.traitVisible) || {}).nom || '';
-        const sal = R.salaires.technicien[r.etoiles];
+        const sal = r.salaireFixe ?? R.salaires.technicien[r.etoiles];
         const conf = confirme === 'emb-' + r.id;
-        html += `<div class="rangee candidat">${this.img('client', 'mini')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span></b><small>${esc(trait)} · ${nb(sal)}${U.parMois}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
+        const tag = r.apprenti ? `<em class="tag-cand">${U.apprenti}</em>` : r.canal === 'debauchage' ? `<em class="tag-cand jaune">${U.exJaunes}</em>` : '';
+        html += `<div class="rangee candidat">${this.img('client', 'mini')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span> ${tag}</b><small>${esc(trait)} · ${nb(sal)}${U.parMois}${r.expire ? ' · ' + esc(remplir(U.partDans, { m: this.duree(Math.max(0, r.expire - e.t)) })) : ''}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
           ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}" ${plein ? 'disabled' : ''}>${U.embaucher}</button>`}</div>`;
+      }
+      const KC = (R.recrutement || {}).canaux || [];
+      if (KC.length && !j.tutoriel) {
+        html += `<h4>${U.canauxTitre}</h4><p class="texte petit">${esc(remplir(U.annonce, { m: this.duree(Math.max(0, (e.vivierProchain || 0) - e.t)) }))}</p>`;
+        for (const K of KC) {
+          const T = U.canaux[K.id]; if (!T) continue;
+          if (K.siJaunes && e.drapeaux.jaunes_absorbes) continue;
+          const att = j.canalPret(K.id), ok = j.canalPossible(K.id);
+          html += `<div class="rangee">${this.img(K.id === 'ecole' ? 'etoile' : K.id === 'debauchage' ? 'perso' : 'client', 'mini')}<div class="large"><b>${esc(T.nom)}</b><small>${esc(T.texte)}</small><small class="phrase">${esc(T.drole)}</small></div>
+            ${att > 0 ? `<em class="chrono">${esc(remplir(U.canalAttente, { m: this.duree(att) }))}</em>` : `<button class="b-acheter" data-canal="${K.id}" ${ok ? '' : 'disabled'}>${K.prix ? nb(K.prix) + ' €' : U.canalChercher}</button>`}</div>`;
+        }
       }
       html += `<div class="charges"><span>${U.charges}</span><b class="rouge">−${nb(j.chargesParMinute())}${this.U.parMinute}</b></div>`;
       return html;
@@ -1237,7 +1249,7 @@ export class Interface {
     const vueMateriel = () => {
       const L = j.localDef(), suiv = j.localSuivant(), LS = suiv && R.locaux[suiv];
       const confL = confirme === 'local';
-      let html = `<h4>${U.local}</h4><div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(L.nom)}</b><small>${e.equipe.length}/${L.places} ${U.places} · ${esc(L.texte)}</small>${LS ? `<small class="phrase">${U.demenager} : ${esc(LS.nom)}, ${LS.places} ${U.places}</small>` : `<small class="phrase">${U.dernierLocal}</small>`}</div>
+      let html = `<h4>${U.local}</h4><div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(L.nom)}</b><small>${e.equipe.length}/${j.places()} ${U.places} · ${esc(L.texte)}</small>${LS ? `<small class="phrase">${U.demenager} : ${esc(LS.nom)}, ${LS.places} ${U.places}</small>` : `<small class="phrase">${U.dernierLocal}</small>`}</div>
         ${!LS ? '' : confL ? `<div class="confirmer"><button class="b-petit" data-oui-local>${U.confirmer} · ${nb(LS.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-local ${e.argent < LS.prix ? 'disabled' : ''}>${nb(LS.prix)} €</button>`}</div>`;
       html += `<h4>${U.pieces}</h4>`;
       for (const p of this.D.pieces.pieces) {
@@ -1336,6 +1348,7 @@ export class Interface {
       on('[data-pro]', (b) => { confirme = 'pro-' + b.dataset.pro; });
       on('[data-oui-pro]', (b) => { j.prospecter(b.dataset.ouiPro, b.dataset.sect); confirme = null; });
       on('[data-interim]', () => { confirme = 'interim'; });
+      on('[data-canal]', (b) => { j.recruterPar(b.dataset.canal); confirme = null; });
       on('[data-renfort]', () => { j.appelerRenfort(); confirme = null; });
       on('[data-ger]', (b) => { confirme = 'ger-' + b.dataset.ger; });
       on('[data-gf]', (b) => { confirme = 'gf-' + b.dataset.gf; });
