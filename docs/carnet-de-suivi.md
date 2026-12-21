@@ -87,17 +87,18 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 ## Nouvelles idées du 21/12 (à analyser et faire)
 | Idée de Quentin | Analyse | Statut |
 |---|---|---|
-| « intégrer le SSP dès le début, un autre métier, plus coûteux, un autre business » | 3e choix au départ : sites et sols pollués, moins de missions mais très chères (forages, sondages, labo), matériel lourd à louer | ⬜ |
-| Direction nationale : « contrats nationaux, le directeur qui met la pression pour les objectifs, les agences qui vont mieux ou moins bien » | Un directeur national fixe un objectif mensuel à chaque agence ; tableau du réseau avec la météo de chaque agence ; contrats nationaux (un client multi-sites réparti entre agences) | ⬜ |
-| « l'entraide entre les agences qui peut rapporter ou non » | Prêter un technicien à une agence en difficulté : bonus de réseau ou agence à court de bras | ⬜ (le renfort entre agences existe déjà en partie) |
-| « pour les gens hors métier : l'esthétique, les petites améliorations visuelles » | Façade et enseigne de l'agence personnalisables, objets visibles en ville | 🟡 sol et murs (0.60) |
-| « payer pour améliorer le moral d'équipe local, national, contact client » | Séminaire d'équipe, repas, fête nationale du réseau (moral) ; salon professionnel, petit-déjeuner clients (contact client) | ⬜ |
+| « intégrer le SSP dès le début, un autre métier, plus coûteux, un autre business » | 3e choix au départ : sites et sols pollués, moins de missions mais très chères | ✅ 0.61 : départ avec Agathe et un camion de sondage, 3 clients (friche de fonderie, dépôt de carburant, station-service) à 5 à 10 k€, références réelles (NF X31-620, loi ALUR), foreuse en 3D ; accréditation SSP pour les autres départs (25 000 €). Simulation : viable, peu de missions, gros chèques |
+| Direction nationale : « contrats nationaux, le directeur qui met la pression pour les objectifs, les agences qui vont mieux ou moins bien » | Objectif hebdo du directeur, météo des agences, contrats nationaux | 🟡 0.61 : Bernard Vasseur fixe chaque lundi le chiffre attendu (+10 % sur la semaine passée), prime si atteint, moral en baisse sinon ; météo du réseau dans Régions. **À faire :** contrats nationaux multi-sites |
+| « l'entraide entre les agences qui peut rapporter ou non » | Aider une agence à l'orage | ✅ 0.61 : 3 000 €, 3 chances sur 4 qu'elle renvoie l'ascenseur (6 600 € et de la réputation) ; le renfort dans l'autre sens existait déjà |
+| « pour les gens hors métier : l'esthétique, les petites améliorations visuelles » | Façade et enseigne personnalisables | ✅ sol et murs (0.60), façade et enseigne en 5 couleurs (0.61) |
+| « payer pour améliorer le moral d'équipe local, national, contact client » | Repas, séminaire, petit-déjeuner clients, colis | ✅ 0.61 : repas d'équipe, séminaire au vert, petit-déjeuner clients, colis de fin d'année (le salon et le mailing existaient déjà). **Plus tard :** fête nationale du réseau |
 | « si t'as d'autres visuels de projets dingues à copier, n'hésite pas » | Chercher des visuels sous licence MIT/CC0 (Kenney, Quaternius) | ⬜ |
 
 ## Ordre de travail (mis à jour à chaque version)
 1. ✅ Prénoms par agence et explications simples des métiers (0.59).
 2. ✅ Intérieur à ton goût, véhicules, clients typiques de chaque région, personnages de l'agence, retour d'absence allégé, économie vérifiée (0.60).
-3. Dépenses de moral et de relation client (séminaire, repas, salon, petit-déjeuner clients) : simple, utile pour les non-initiés.
-4. Direction nationale : objectif du directeur, météo des agences, contrats nationaux, entraide.
-5. SSP au départ, comme 3e métier.
-6. Façade et enseigne de l'agence, nouveaux visuels libres.
+3. ✅ Moral et relation client, direction nationale et entraide, SSP au départ, façade de l'agence (0.61).
+4. Contrats nationaux multi-sites, fête nationale du réseau.
+5. Conseils de Gérard en langage courant et petit lexique pour les non-initiés.
+6. Nouveaux visuels libres (Kenney, Quaternius) pour la ville.
+7. Coffre : avertir avant qu'il déborde (le SSP le remplit vite).

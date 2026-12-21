@@ -5,6 +5,15 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.61.0",
+      "points": [
+        "Le directeur national fixe ton objectif de la semaine. Atteins-le pour une prime !",
+        "Nouveau métier au départ : les sols pollués. Peu de clients, gros chèques.",
+        "Repas, séminaire, petit-déjeuner clients : chouchoute ton équipe et tes clients.",
+        "Choisis la couleur de ta façade."
+      ]
+    },
+    {
       "version": "0.60.0",
       "points": [
         "Ton agence, ton style : choisis le sol et la couleur des murs.",

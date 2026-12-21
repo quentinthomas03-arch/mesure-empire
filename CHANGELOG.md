@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.61.0 — 1.3 : direction nationale, SSP, vie d'équipe
+
+- Vie d'équipe et soin des clients (reglages.attentions) : repas d'équipe, séminaire au vert (moral), petit-déjeuner clients, colis de fin d'année (humeur des clients, réputation), avec recharge.
+- Direction nationale (reglages.direction) : Bernard Vasseur fixe chaque lundi le chiffre attendu de l'agence ; prime et moral si atteint, savon sinon. Météo du réseau dans Régions, entraide avec une agence à l'orage.
+- SSP (sites et sols pollués) : troisième métier au départ, avec Agathe et un camion de sondage ; 3 clients de friches avec références (NF X31-620, loi ALUR) ; accréditation pour les autres départs ; foreuse en 3D.
+- Façade et enseigne de l'agence en 5 couleurs (reglages.style.facades).
+
 ## 0.60.0 — 1.3 : ton agence, tes véhicules, tes régions, un jeu plus court
 
 - « Ton agence, ton style » : 5 sols et 5 couleurs de murs (reglages.style), visibles dans la vue intérieure.
