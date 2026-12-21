@@ -737,7 +737,7 @@
     "_note": "Gérants (inspiré des managers des jeux de gestion « idle » et du personnel de Kairosoft) : pas de frais d’embauche, seulement un salaire mensuel ajouté aux charges ; ils se débloquent avec le nombre de missions terminées. Ils font une étape à ta place, y compris quand le jeu est fermé. Quand tu joues, ils te laissent « laisseSecondes » pour agir toi-même.",
     "liste": [
       {
-        "id": "secretaire",
+        "id": "secretaire", "modele": "character-female-b",
         "prenom": "Martine",
         "role": "Secrétaire commerciale",
         "salaireMensuel": 900,
@@ -748,7 +748,7 @@
         "elle": true
       },
       {
-        "id": "chefProjet",
+        "id": "chefProjet", "modele": "character-male-d",
         "prenom": "Karim",
         "role": "Chef de projet",
         "salaireMensuel": 1200,
@@ -759,7 +759,7 @@
         "elle": false
       },
       {
-        "id": "qualite",
+        "id": "qualite", "modele": "character-female-e",
         "prenom": "Hélène",
         "role": "Responsable qualité",
         "salaireMensuel": 1200,
@@ -770,7 +770,7 @@
         "elle": true
       },
       {
-        "id": "comptable",
+        "id": "comptable", "modele": "character-male-b",
         "prenom": "Bernard",
         "role": "Comptable",
         "salaireMensuel": 700,
@@ -781,7 +781,7 @@
         "elle": false
       },
       {
-        "id": "chefEquipe",
+        "id": "chefEquipe", "modele": "character-worker",
         "prenom": "Didier",
         "role": "Chef d’équipe",
         "salaireMensuel": 1000,

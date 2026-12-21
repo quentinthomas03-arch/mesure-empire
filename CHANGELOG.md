@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.57.0 — 1.3 : la ville prend des couleurs
+
+- Façades pastel variées (sable, terre cuite, sauge, bleu, rose, crème) au lieu du gris uniforme, choisies d'après chaque bâtiment.
+- Les quartiers fermés sont sous de vrais nuages ronds et doux, plus sous des rochers gris à facettes.
+- Les gérants ont un visage en 3D dans l'Équipe, plus une icône pâle.
+- Le bandeau de mise à jour ne recouvre plus le suivi des objectifs.
+
 ## 0.56.0 — 1.3 : habilitations et références réelles
 
 - Une mission ne part que si un technicien habilité dans son métier la dirige. Sinon le bouton le dit et mène à l'Équipe.

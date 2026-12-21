@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.57.0",
+      "points": [
+        "La ville prend des couleurs : façades pastel, vrais nuages sur les quartiers à ouvrir, visages des gérants."
+      ]
+    },
+    {
       "version": "0.56.0",
       "points": [
         "Habilitations : il faut un habilité pour diriger une mission. On se forme, ou on apprend en binôme.",

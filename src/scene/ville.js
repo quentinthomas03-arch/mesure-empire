@@ -40,6 +40,7 @@ export class Ville {
     this.rand = alea(1234);
     TEINTES = donnees.teintes || {}; this.teinteHerbe = TEINTES.herbe || '#ffffff';
     this.paletteBat = A.fonctionPalette(donnees.palettes.batiments);
+    this.palettesFacades = (donnees.palettes.facades || [[]]).map((v) => A.fonctionPalette([...v, ...donnees.palettes.batiments]));
     this.paletteRoute = A.fonctionPalette(donnees.palettes.routes);
   }
 
@@ -154,11 +155,13 @@ export class Ville {
       socle.receiveShadow = true; this.groupe.add(socle);
       // Brume : nuages ronds posés sur le terrain fermé, et un panneau « BIENTÔT ».
       const brume = new THREE.Group(); this.groupe.add(brume);
-      const matN = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, transparent: true, opacity: 0.96, flatShading: true });
+      const matN = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#cfdcf0', emissiveIntensity: 0.45, roughness: 0.95, transparent: true, opacity: 0.96 }); // 1.3 : nuages doux et lumineux, plus des rochers à facettes
       const alea2 = alea(q.id.length * 977);
       const n = Math.round((x1 - x0) * (z1 - z0) / 70);
       for (let k = 0; k < n; k++) {
-        const nu = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2 + alea2() * 3, 1), matN);
+        const nu = new THREE.Group(), R0 = 3.2 + alea2() * 3;
+        // Un nuage = trois boules qui se chevauchent : silhouette gonflée de dessin animé.
+        for (const [dx, dy, dz, k] of [[0, 0, 0, 1], [R0 * 0.8, -R0 * 0.15, R0 * 0.2, 0.7], [-R0 * 0.75, -R0 * 0.2, -R0 * 0.15, 0.65]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(R0 * k, 20, 14), matN); b.position.set(dx, dy, dz); nu.add(b); }
         nu.position.set(x0 + 3 + alea2() * (x1 - x0 - 6), 1.2 + alea2() * 2.2, z0 + 3 + alea2() * (z1 - z0 - 6));
         nu.scale.set(1.3, 0.62, 1.1); nu.userData.base = nu.position.y; nu.userData.ph = alea2() * 6; brume.add(nu);
       }
@@ -248,7 +251,7 @@ export class Ville {
       if (Q.ouverture == null) { if (Q.brume.visible) Q.brume.children.forEach((n) => { n.position.y = n.userData.base + Math.sin(t * 0.6 + n.userData.ph) * 0.3; }); continue; }
       Q.ouverture += dt / 1.8; const k = Math.min(1, Q.ouverture);
       Q.brume.children.forEach((n) => { n.position.y = n.userData.base + k * 14; n.scale.setScalar(1 - k * 0.8); n.scale.y *= 0.62; });
-      Q.brume.children[0] && (Q.brume.children[0].material.opacity = 0.96 * (1 - k));
+      Q.brume.children[0] && Q.brume.children[0].children[0] && (Q.brume.children[0].children[0].material.opacity = 0.96 * (1 - k));
       Q.herbe.color.set('#c3ccd4').lerp(new THREE.Color(this.teinteHerbe), k);
       Q.groupe.scale.y = Math.max(0.01, k);
       if (k >= 1) { Q.ouverture = null; Q.brume.visible = false; Q.groupe.scale.y = 1; }
@@ -367,7 +370,13 @@ export class Ville {
   poser(def, modele, echelle) {
     const [p, n] = modele.split('/');
     const o = A.copie(A.chemin(p, n));
-    if (p !== 'nature' && p !== 'characters') A.retexturer(o, 'bat', this.paletteBat);
+    if (p !== 'nature' && p !== 'characters') {
+      // 1.3 : une façade pastel par bâtiment (hors voitures), choisie d'après son identifiant : la ville a des couleurs.
+      const F = this.palettesFacades, cle = def.id || (def.x + ',' + def.z);
+      let h = 0; for (const ch of String(cle)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      const k = p === 'cars' || !F || F.length < 2 ? 0 : h % F.length;
+      A.retexturer(o, 'bat' + (k ? '-f' + k : ''), k ? F[k] : this.paletteBat);
+    }
     o.scale.setScalar(echelle);
     // Centrer l'empreinte sur (x,z) et poser au sol.
     const boite = new THREE.Box3().setFromObject(o);
