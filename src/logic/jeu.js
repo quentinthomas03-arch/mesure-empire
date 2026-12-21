@@ -1664,6 +1664,15 @@ export class Jeu {
     if (!x || D[id] || this.e.argent < x.prix) return false;
     this.depenser(x.prix, x.nom); D[id] = true; this.emettre('deco', x); return true;
   }
+  // 1.3 : style de l'agence (reglages.style), purement visuel.
+  styleAgence() { const S = this.R.style || {}, e = this.e.style || {}; const t = (l, id) => (l || []).find((x) => x.id === id) || (l || [])[0] || null; return { sol: t(S.sols, e.sol), murs: t(S.murs, e.murs) }; }
+  styleAcquis(genre, id) { const S = this.R.style || {}, l = S[genre] || []; return l.length && (l[0].id === id || !!((this.e.style || {}).acquis || {})[genre + ':' + id]); }
+  choisirStyle(genre, id) {
+    const l = (this.R.style || {})[genre] || [], x = l.find((y) => y.id === id); if (!x) return false;
+    const E = this.e.style || (this.e.style = {}), A = E.acquis || (E.acquis = {});
+    if (!this.styleAcquis(genre, id)) { if (this.e.argent < x.prix) return false; this.depenser(x.prix, x.nom); A[genre + ':' + id] = true; }
+    E[genre === 'sols' ? 'sol' : 'murs'] = id; this.emettre('style', x); return true;
+  }
   acheterAmelioration(id) {
     const A = this.amelioration(id); const E = this.e.ameliorations || (this.e.ameliorations = {});
     if (!A || E[id] || this.e.argent < A.prix) return false;

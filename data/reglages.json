@@ -1074,6 +1074,23 @@
       }
     ]
   },
+  "style": {
+    "_note": "1.3 : l'agence à ton goût (demande de Quentin : esthétique, satisfaction perso). Purement visuel : sol et murs de la vue intérieure. Le premier de chaque liste est offert. Une couleur achetée reste acquise.",
+    "sols": [
+      { "id": "chene", "nom": "Parquet chêne", "couleur": "#d8b48c", "prix": 0 },
+      { "id": "noyer", "nom": "Parquet noyer", "couleur": "#9a6b47", "prix": 3000 },
+      { "id": "beton", "nom": "Béton ciré", "couleur": "#b9bcc2", "prix": 5000 },
+      { "id": "moquette", "nom": "Moquette bleue", "couleur": "#6f8fc9", "prix": 6000 },
+      { "id": "terrazzo", "nom": "Terrazzo", "couleur": "#e9dccb", "prix": 9000 }
+    ],
+    "murs": [
+      { "id": "creme", "nom": "Crème", "couleur": "#f5f0e6", "plinthe": "#2F7DF6", "prix": 0 },
+      { "id": "sauge", "nom": "Vert sauge", "couleur": "#cfe0c8", "plinthe": "#4f8a5b", "prix": 2500 },
+      { "id": "ciel", "nom": "Bleu ciel", "couleur": "#d6e6fa", "plinthe": "#1d5fd0", "prix": 2500 },
+      { "id": "terracotta", "nom": "Terracotta", "couleur": "#f0c9b1", "plinthe": "#b5562f", "prix": 4000 },
+      { "id": "nuit", "nom": "Bleu nuit", "couleur": "#3c4f78", "plinthe": "#f2c14e", "prix": 8000 }
+    ]
+  },
   "deco": {
     "_note": "Déco de l’agence (inspiré de Two Point Hospital) : chaque objet acheté apparaît dans les bureaux (data/interieurs.json, meubles avec si.deco) et relève le niveau de repos du moral (reglages.moral.repos + repos). Au-dessus de moral.haut, missions plus rapides.",
     "liste": [

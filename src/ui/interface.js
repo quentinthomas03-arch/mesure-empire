@@ -153,6 +153,7 @@ export class Interface {
       this._jauge = null; this.majJauge();
     });
     j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7, true); });
+    j.on('style', (x) => { if (x.prix) this.direGerard(remplir(this.T.gerard.style, { nom: x.nom }), 5, true); this.interieur && this.interieur.reconstruire(); });
     j.on('deco', (x) => { this.direGerard(remplir(this.T.gerard.deco, { nom: x.nom, n: j.reposMoral() }), 6, true); this.confettis(); this.interieur && this.interieur.reconstruire(); });
     const nomMetier = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
     j.on('diplomeDebut', ({ tech, metier }) => this.direGerard(remplir(this.T.gerard[tech.joueur ? 'diplomeDebutToi' : 'diplomeDebut'], { prenom: tech.prenom, metier: nomMetier(metier) }), 5));
@@ -1254,6 +1255,18 @@ export class Interface {
             ${pris ? `<em class="chrono">${UD.achete}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-deco="${x.id}">${U.confirmer} · ${nb(x.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-deco="${x.id}" ${e.argent < x.prix ? 'disabled' : ''}>${nb(x.prix)} €</button>`}</div>`;
         }
         html += '</details>';
+        const ST = R.style;
+        if (ST) {
+          const cur = j.styleAgence();
+          html += `<div class="style-ag"><b>${UD.style}</b><small>${UD.styleAide}</small>`;
+          for (const [genre, lib, c] of [['sols', UD.sol, cur.sol], ['murs', UD.murs, cur.murs]]) {
+            html += `<div class="nuancier"><span>${lib}</span>`;
+            for (const x of ST[genre]) { const a = j.styleAcquis(genre, x.id), on = c && c.id === x.id; html += `<button class="nuance ${on ? 'on' : ''}" data-style="${genre}:${x.id}" ${!a && e.argent < x.prix ? 'disabled' : ''} title="${esc(x.nom)}"><i style="background:${x.couleur}${x.plinthe ? ';box-shadow:inset 0 -5px 0 ' + x.plinthe : ''}"></i><small>${esc(x.nom)}</small><em>${a ? (on ? '✓' : '') : nb(x.prix) + ' €'}</em></button>`; }
+            html += '</div>';
+          }
+          html += '</div>';
+        }
+
       }
       const et = j.etalonne(), reste = Math.ceil(((e.etalonneJusqua || 0) - e.t) / 60);
       html += `<div class="etat-etal ${et ? 'etal-ok' : 'etal-non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: this.duree(reste * 60) })}` : `! ${U.nonEtalonne}`}</div>`;
@@ -1436,6 +1449,7 @@ export class Interface {
       on('[data-coffre]', () => { confirme = 'coffre'; });
       on('[data-oui-coffre]', () => { if (j.agrandirCoffre()) { this.montrerToast(remplir(U.coffreTexte, { c: nb(j.capaciteCoffre()) })); this.confettis(); } confirme = null; });
       on('[data-deco]', (b) => { confirme = 'deco-' + b.dataset.deco; });
+      on('[data-style]', (b) => { const [g, id] = b.dataset.style.split(':'); j.choisirStyle(g, id); });
       on('[data-oui-deco]', (b) => { j.acheterDeco(b.dataset.ouiDeco); confirme = null; });
       { const dd = corps.querySelector('details.deco'); if (dd) dd.ontoggle = () => { this._decoOuvert = dd.open; }; }
       on('[data-acc]', (b) => { confirme = 'acc-' + b.dataset.acc; });

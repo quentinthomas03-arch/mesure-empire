@@ -112,7 +112,8 @@
     "cadreRompu": "{client} rompt son contrat-cadre : la mission de contrôle est arrivée en retard.",
     "cadreFini": "Contrat-cadre terminé avec {client}, sans un retard. Ils en reproposent un, un peu plus cher.",
     "expert": "{prenom} est maintenant expert·e en {metier} : ses missions iront plus vite, ses rapports seront plus solides.",
-    "habilitationManque": "Personne n’est habilité en {metier} ici. Forme quelqu’un : Équipe → + Habilitation."
+    "habilitationManque": "Personne n’est habilité en {metier} ici. Forme quelqu’un : Équipe → + Habilitation.",
+    "style": "Ça a de la gueule ! « {nom} », l’équipe adore."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -864,7 +865,11 @@
       "aide": "Une agence agréable, c’est une équipe qui récupère mieux : le moral remonte plus haut entre deux missions. Au-dessus de {h}, les missions vont plus vite.",
       "effet": "moral +{n}",
       "achete": "Installé",
-      "repos": "Moral au repos : {n}"
+      "repos": "Moral au repos : {n}",
+      "style": "Ton agence, ton style",
+      "styleAide": "Juste pour le plaisir des yeux : visible dans la vue intérieure de l’agence.",
+      "sol": "Sol",
+      "murs": "Murs"
     },
     "diplomes": {
       "ajouter": "+ Habilitation",

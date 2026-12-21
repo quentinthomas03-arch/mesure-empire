@@ -1020,5 +1020,14 @@ test('prénoms : les recrues de l’histoire changent d’une agence à l’autr
   new Jeu(D, nouvelEtat(D)); egal(D.techniciens.recrues.find((r) => r.id === 'sonia').prenom, 'Sonia', 'retour à la première agence');
 });
 
+test('style de l’agence : le premier est offert, une couleur achetée reste acquise', () => {
+  const j = new Jeu(D, nouvelEtat(D)); finTuto(j); j.e.argent = 20000;
+  egal(j.styleAgence().sol.id, D.reglages.style.sols[0].id);
+  const x = D.reglages.style.sols[1];
+  vrai(j.choisirStyle('sols', x.id)); egal(j.e.argent, 20000 - x.prix); egal(j.styleAgence().sol.id, x.id);
+  vrai(j.choisirStyle('sols', D.reglages.style.sols[0].id)); vrai(j.choisirStyle('sols', x.id)); egal(j.e.argent, 20000 - x.prix, 'pas repayé');
+  j.e.argent = 0; vrai(!j.choisirStyle('murs', D.reglages.style.murs[4].id), 'trop cher');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

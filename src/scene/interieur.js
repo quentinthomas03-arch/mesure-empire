@@ -32,7 +32,8 @@ export class Interieur {
   ouvrir(id) {
     if (this.id === id) { this.peupler(); return true; }
     this.fermer();
-    const def = this.I.interieurs[id]; const b = this.ville.batiments.get(id);
+    let def = this.I.interieurs[id]; const b = this.ville.batiments.get(id);
+    if (def && id === 'agence' && this.jeu.styleAgence) { const S = this.jeu.styleAgence(); def = { ...def, sol: S.sol ? S.sol.couleur : def.sol, murs: S.murs ? S.murs.couleur : def.murs, plinthe: S.murs && S.murs.plinthe ? S.murs.plinthe : def.plinthe }; }
     if (!def || !b) return false;
     this.id = id; this.def = def; this.bat = b;
     const d = b.def, t = b.taille, rot = (d.rot || 0) * RAD;
