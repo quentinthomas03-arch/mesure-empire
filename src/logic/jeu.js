@@ -332,6 +332,7 @@ export class Jeu {
       if (!this.tutoriel && this.R.planning) a.limite = this.e.t + (this.R.planning.delaiSecondes[a.niveau] || 600);
       if (a.niveau === 'bas') this.e.drapeaux['prixBas_' + a.client] = true;
       this.clientSigne(a);
+      if (this.e.drapeaux.planningAuto && this.tempsReel()) this.planifierAuto(a);
       this.emettre('devisAccepte', a);
     } else {
       a.etape = 'perdu';
@@ -344,6 +345,7 @@ export class Jeu {
   // Ce qui manque pour lancer la mission a (ou une mission du métier de départ).
   manque(a) {
     const m = this.metierDe(a), n = m.techniciensParMission || 1;
+    if (!this.horairesOuverts()) return 'horaires';
     if (this.techniciensLibres().length < n) return n > 1 ? 'techniciens2' : 'technicien';
     if (this.vehiculesLibres() < 1) return 'vehicule';
     const mat = m.materielMission || {};
@@ -896,6 +898,14 @@ export class Jeu {
     return true;
   }
   // Départs automatiques : un technicien libre part sur la première mission de sa file si tout est là.
+  // Planning automatique : la mission va dans la file du technicien qui sera libre le plus tôt.
+  planifierAuto(a) {
+    const n = (this.metierDe(a) || {}).techniciensParMission || 1; if (n > 1) return false;
+    const charge = (t) => this.fileDe(t.id).length + (this.enMission().some((x) => this.techsDe(x).includes(t.id)) ? 1 : 0);
+    const t = this.e.equipe.filter((x) => !(x.formationFin > this.e.t)).sort((x, y) => charge(x) - charge(y) || (x.fatigue || 0) - (y.fatigue || 0))[0];
+    if (!t) return false;
+    this.mettreEnFile(a.id, t.id); return true;
+  }
   lancerFiles() {
     const libres = new Set(this.techniciensLibres().map((t) => t.id));
     for (const [techId, l] of Object.entries(this.files())) {
@@ -924,6 +934,7 @@ export class Jeu {
     for (const id of this.fileDe(techId)) {
       const a = this.affaire(id), d = this.dureeEstimee(a, t, prec);
       const tournee = !!prec && this.client(prec.client).secteur === this.client(a.client).secteur;
+      h = this.aOuverture(h); // la nuit, le départ attend l’ouverture des bureaux
       out.push({ type: 'file', affaire: a, debut: h, fin: h + d, tournee, retard: !!(a.limite && h + d > a.limite) });
       h += d; prec = a;
     }
@@ -1119,7 +1130,29 @@ export class Jeu {
     return Math.min(0.75, b);
   }
   // ---------- Événement de la semaine (reglages.semaines), en temps réel ----------
-  horloge() { return this._horloge ? this._horloge() : Date.now(); }
+  horloge() { return this._horlogeSim ?? (this._horloge ? this._horloge() : Date.now()); }
+  // Heures de bureau (1.0) : les techniciens ne partent en mission qu'en journée (reglages.temps).
+  horairesOuverts() {
+    const T = this.R.temps, h = this.tempsReel() && T.heureOuverture != null && this.horloge();
+    if (!h) return true;
+    const d = new Date(h), x = d.getHours() + d.getMinutes() / 60;
+    return x >= T.heureOuverture && x < T.heureFermeture;
+  }
+  // Instant de jeu tE, repoussé à l’ouverture des bureaux s’il tombe la nuit.
+  aOuverture(tE) {
+    const T = this.R.temps, h0 = this.tempsReel() && T.heureOuverture != null && this.horloge(); if (!h0) return tE;
+    const k = this.echelle(), w = new Date(h0 + (tE - this.e.t) * k * 1000), x = w.getHours() + w.getMinutes() / 60;
+    if (x >= T.heureOuverture && x < T.heureFermeture) return tE;
+    const o = new Date(w); o.setHours(Math.floor(T.heureOuverture), Math.round((T.heureOuverture % 1) * 60), 0, 0); if (o <= w) o.setDate(o.getDate() + 1);
+    return this.e.t + (o.getTime() - h0) / 1000 / k;
+  }
+  // Prochaine ouverture (ms), pour l'afficher.
+  prochaineOuverture() {
+    const T = this.R.temps, d = new Date(this.horloge() || Date.now());
+    const o = new Date(d); o.setHours(Math.floor(T.heureOuverture), Math.round((T.heureOuverture % 1) * 60), 0, 0);
+    if (o <= d) o.setDate(o.getDate() + 1);
+    return o.getTime();
+  }
   numeroSemaine() { return Math.floor((this.horloge() / 86400000 + 3) / 7); } // semaines commençant le lundi
   semaine() {
     const L = (this.R.semaines || {}).liste || []; if (!L.length || this.tutoriel || this.horloge() == null) return null;
@@ -1473,7 +1506,9 @@ export class Jeu {
     this.absence = true; this._repris = 0;
     const avant = this.e.coffre, S0 = { ...this.e.stats };
     let reste = s;
-    while (reste > 0) { const k = this.echelle(), pas = Math.min(5, reste / k); this.tick(pas); reste -= pas * k; }
+    const fin = this.horloge(); if (fin) this._horlogeSim = fin - s * 1000;
+    while (reste > 0) { const k = this.echelle(), pas = Math.min(5, reste / k); this.tick(pas); reste -= pas * k; if (this._horlogeSim != null) this._horlogeSim = fin - reste * 1000; }
+    this._horlogeSim = null;
     this.absence = false;
     this.e.coffre = Math.round(this.e.coffre);
     // Coffre plein : le surplus est perdu (reglages.coffre).

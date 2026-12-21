@@ -236,7 +236,8 @@
         "pompes": "Il manque des pompes",
         "technicien": "Il manque un technicien",
         "techniciens2": "Il faut 2 techniciens",
-        "kit": "Il manque le matériel"
+        "kit": "Il manque le matériel",
+        "horaires": "Départ demain matin"
       }
     },
     "devis": {
@@ -284,7 +285,7 @@
       "pompeTexte": "Une pompe de plus dans le placard.",
       "acheter": "Acheter",
       "planningAuto": "Planning automatique",
-      "planningAutoTexte": "Lance seul les missions signées.",
+      "planningAutoTexte": "Chaque mission signée va seule dans le planning du technicien le plus libre, même quand tu n’es pas là.",
       "technicien": "Technicien",
       "dispo": "Disponible",
       "enMission": "En mission",
@@ -487,7 +488,8 @@
       "pompes": "deux pompes libres",
       "kit": "un kit rejets libre",
       "techniciens2": "deux techniciens libres",
-      "places": "de la place pour embaucher"
+      "places": "de la place pour embaucher",
+      "horaires": "que les bureaux ouvrent (missions de 7 h 30 à 18 h)"
     },
     "depart": {
       "titre": "Ton entreprise",
@@ -685,7 +687,7 @@
     "prestationsNom": "Prestations et clients fidèles",
     "planningEquipe": {
       "titre": "Planning de l’équipe",
-      "sousTitre": "Les missions partent seules dès que le technicien rentre",
+      "sousTitre": "Les missions partent seules dès que le technicien rentre (départs de 7 h 30 à 18 h)",
       "liste": "Liste",
       "planning": "Planning",
       "aide": "Touche une mission à planifier, puis le technicien qui la fera. Touche une mission en attente pour la retirer.",

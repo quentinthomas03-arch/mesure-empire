@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.40.0",
+      "points": [
+        "Les techniciens partent en mission de 7 h 30 à 18 h. La nuit, ils se reposent ; le labo et les paiements, eux, continuent.",
+        "Le planning montre les départs du lendemain matin et compte en heures.",
+        "Option « planning automatique » : chaque mission signée va seule chez le technicien le plus libre, même quand tu n’es pas là."
+      ]
+    },
+    {
       "version": "0.39.0",
       "points": [
         "Nouveau tableau des demandes : les clients s’accumulent pendant ton absence, chaque demande expire au bout de quelques heures. Choisis lesquelles prendre, et à quel prix.",

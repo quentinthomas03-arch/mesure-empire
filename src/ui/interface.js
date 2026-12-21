@@ -116,7 +116,7 @@ export class Interface {
     j.on('devisEnvoye', () => this.direGerard(this.T.aide.attenteReponse, 4));
     j.on('devisAccepte', (a) => {
       this.majBulles();
-      if (j.e.drapeaux.planningAuto && j.lancerMission(a.id)) return;
+      if (j.e.drapeaux.planningAuto && (j.techDeFile(a.id) || j.lancerMission(a.id))) return;
       const m = j.manque(a);
       this.direGerard(m ? remplir(G.bloque, { manque: this.U.manque[m] }) : G.devisAccepte);
     });
@@ -976,7 +976,7 @@ export class Interface {
       const pos = (x) => Math.max(0, Math.min(100, (x - t0) / horizon * 100));
       let html = `<p class="petit">${esc(choisie ? U.aideChoisie : U.aide)}</p>`;
       // Échelle de temps
-      html += `<div class="pl-echelle">${[0, 2, 4, 6].map((m) => `<span style="left:${m * 60 / horizon * 100}%">${m ? '+' + m + ' min' : U.maintenant}</span>`).join('')}</div>`;
+      html += `<div class="pl-echelle">${[0, 0.25, 0.5, 0.75].map((k) => `<span style="left:${k * 100}%">${k ? '+' + this.duree(horizon * k) : U.maintenant}</span>`).join('')}</div>`;
       for (const t of j.e.equipe) {
         const frise = j.frise(t.id);
         const fat = Math.round(t.fatigue || 0);

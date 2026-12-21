@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.40.0 — refonte 1.0, étape 3 : heures de bureau et planning
+
+- Heures de bureau (reglages.temps.heureOuverture 7,5 / heureFermeture 18, heure du téléphone) : pas de départ en mission la nuit (manque « horaires », bulle « Départ demain matin »). Une mission commencée se termine ; labo, rapports et paiements tournent la nuit.
+- Absence simulée avec une horloge qui avance (_horlogeSim) : ouverture des bureaux, minuit (défis, bilan) et semaines tombent au bon moment.
+- Planning : la frise repousse les départs à l’ouverture (Jeu.aOuverture), horizon 16 h, graduations en heures.
+- Planning automatique (option de l’agence) géré par le moteur (Jeu.planifierAuto) : marche aussi jeu fermé.
+- Délais promis allongés pour tenir compte des nuits : 40 h / 25 h / 15 h.
+
 ## 0.39.0 — refonte 1.0, étape 2 : le tableau des demandes
 
 - Les demandes de clients s’accumulent (appelsSimultanesMax 5) et expirent après appelExpireSecondes (300 s de jeu = 5 h) : sans devis, le client part chez les Jaunes (Jeu.expireDans, Jeu.demandes, événement appelExpire).

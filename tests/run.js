@@ -810,5 +810,29 @@ test('demandes : pas d’expiration pendant le tutoriel', () => {
   const jeu = new Jeu(D, nouvelEtat(D)); avancer(jeu, 9); const a = jeu.e.affaires[0]; egal(jeu.expireDans(a), Infinity); vrai(!jeu.laisserAppel(a.id), 'pas de laisser au tutoriel');
 });
 
+console.log('Heures de bureau et planning automatique (1.0)');
+const aHeure = (h, m = 0) => { const d = new Date(2026, 11, 21, h, m); return d.getTime(); };
+test('heures de bureau : pas de départ en mission la nuit, départ à l’ouverture', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.prochainAppel = -1; jeu.e.semaine = { n: -1 };
+  const a = { id: 'H1', client: 'fonderie_kessler', etape: 'aPlanifier', prix: 2000 }; jeu.e.affaires.push(a);
+  jeu._horloge = () => aHeure(22); egal(jeu.manque(a), 'horaires'); vrai(!jeu.lancerMission(a.id), 'pas la nuit');
+  jeu._horloge = () => aHeure(9); egal(jeu.manque(a), null); vrai(jeu.lancerMission(a.id), 'le matin');
+});
+test('absence de 20 h à 9 h : la mission en file part à 7 h 30, pas avant', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.prochainAppel = -1;
+  const a = { id: 'H2', client: 'fonderie_kessler', etape: 'aPlanifier', prix: 2000 }; jeu.e.affaires.push(a);
+  const tech = jeu.e.equipe[0]; jeu.mettreEnFile(a.id, tech.id);
+  jeu._horloge = () => aHeure(9); jeu.e.semaine = null; const t0 = jeu.e.t;
+  jeu.simulerAbsence(13 * 3600);
+  egal(a.etape, 'mission', 'en route :');
+  const depart = (a.debutMission - t0) * jeu.echelle() / 3600; vrai(depart > 11.4 && depart < 11.7, 'départ vers 7 h 30 : ' + depart.toFixed(2) + ' h après 20 h');
+});
+test('planning automatique : la mission signée va seule dans une file, même jeu fermé', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.prochainAppel = -1; jeu.e.drapeaux.planningAuto = true;
+  jeu._horloge = () => aHeure(23); jeu.e.semaine = null;
+  const a = { id: 'H3', client: 'fonderie_kessler', etape: 'reponse', prix: 2000, niveau: 'normal', chance: 1, fin: jeu.e.t + 1 }; jeu.e.affaires.push(a);
+  jeu.hasard = () => 0; jeu.tick(1.5); egal(a.etape, 'aPlanifier'); vrai(jeu.techDeFile(a.id), 'en file');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

@@ -20,11 +20,12 @@
   "temps": {
     "_note": "Temps réel (1.0) : le jeu se joue en 3 ou 4 visites par jour. Toutes les durées des fichiers /data sont en « secondes de jeu » ; une seconde de jeu dure 'echelle' secondes réelles (60 : 1 s de jeu = 1 min réelle, une mission de 150 s = 2 h 30). Le tutoriel garde l’échelle 1 pour montrer toute la boucle en 5 minutes. Les affichages « /h » comptent sur echelle = 60. La date est celle du téléphone. absenceMaxHeuresReelles : au-delà, l’agence s’arrête et attend ton retour. bilanApresMinutes : absence minimale pour afficher le bilan du retour. rendementAbsence ne sert plus qu’aux anciennes parties sans échelle.",
     "echelle": 60,
+    "_heures": "heureOuverture / heureFermeture (heure du téléphone) : les techniciens ne partent en mission qu’entre ces heures. Une mission commencée se termine ; le labo, les rapports et les paiements tournent aussi la nuit.",
     "absenceMaxHeuresReelles": 48,
     "bilanApresMinutes": 10,
     "minutesReellesParJourDeJeu": 48,
     "heureOuverture": 7.5,
-    "heureFermeture": 19,
+    "heureFermeture": 18,
     "gainsHorsLigneMaxHeures": 12,
     "vitesseModeRapide": 30,
     "rendementAbsence": 0.6
@@ -487,12 +488,13 @@
     "fatigueLenteur": 1.15,
     "fatigueRisque": 0.06,
     "delaiSecondes": {
-      "bas": 900,
-      "normal": 600,
-      "eleve": 300
+      "_note": "1.0 : délai à tenir après la signature, en secondes de jeu (60 = 1 h réelle), nuits comprises : bas 40 h, normal 25 h, élevé 15 h.",
+      "bas": 2400,
+      "normal": 1500,
+      "eleve": 900
     },
     "retardReputation": -0.04,
-    "horizonSecondes": 480,
+    "horizonSecondes": 960,
     "secteurs": {
       "ouest": {
         "nom": "Ouest",
