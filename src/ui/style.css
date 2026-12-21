@@ -644,3 +644,5 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 /* Pendant un chapitre, l'interface du jeu s'efface : on regarde la scène */
 .en-recit > .haut, .en-recit > .jauge-parts, .en-recit > .suivi, .en-recit > .rail, .en-recit > .bas, .en-recit > .passer-tuto { opacity: 0; pointer-events: none; transition: opacity .3s; }
 .r-choix { bottom: calc(var(--bas) + 282px); }
+.ref { color: #4a5b78; font-style: italic; font-size: 11px; margin-top: 2px; }
+.diplome.expert { background: linear-gradient(135deg, #ffe08a, #ffc93c); color: #5a3d00; }

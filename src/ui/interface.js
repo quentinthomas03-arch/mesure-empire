@@ -156,6 +156,7 @@ export class Interface {
     j.on('deco', (x) => { this.direGerard(remplir(this.T.gerard.deco, { nom: x.nom, n: j.reposMoral() }), 6, true); this.confettis(); this.interieur && this.interieur.reconstruire(); });
     const nomMetier = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
     j.on('diplomeDebut', ({ tech, metier }) => this.direGerard(remplir(this.T.gerard[tech.joueur ? 'diplomeDebutToi' : 'diplomeDebut'], { prenom: tech.prenom, metier: nomMetier(metier) }), 5));
+    j.on('expert', ({ tech, metier }) => this.direGerard(remplir(this.T.gerard.expert, { prenom: tech.prenom, metier: nomMetier(metier) }), 6));
     j.on('diplome', ({ tech, metier }) => { this.direGerard(remplir(this.T.gerard[tech.joueur ? 'diplomeToi' : 'diplome'], { prenom: tech.prenom, metier: nomMetier(metier) }), 7, true); this.confettis(); this.feuilleMaj && this.feuilleMaj(true); });
     j.on('gerantForme', (x) => this.direGerard(remplir(this.T.gerard.gerantForme, { prenom: x.G.prenom, n: x.n }), 6));
     j.on('gerant', (G) => this.direGerard(remplir(this.T.gerard.gerant, { prenom: G.prenom, role: G.role }), 6));
@@ -384,7 +385,7 @@ export class Interface {
       return this.toucherBatiment('agence', 'taches');
     }
     if (p.etape === 'scene') return this.montrerScene();
-    if (p.etape === 'bloque') return this.toucherBatiment('agence', ['technicien', 'techniciens2'].includes(this.jeu.manque(p.affaire)) ? 'equipe' : 'ameliorer');
+    if (p.etape === 'bloque') return this.toucherBatiment('agence', ['technicien', 'techniciens2', 'habilitation'].includes(this.jeu.manque(p.affaire)) ? 'equipe' : 'ameliorer');
     if (p.affaire && ACTIONS.includes(p.etape)) return this.agirSur(p.affaire);
     const aide = { reponse: 'attenteReponse', mission: 'enMission', labo: 'labo', redaction: 'redaction', attentePaiement: 'attentePaiement', rien: 'rien' }[p.etape] || 'rien';
     this.direGerard(this.T.aide[aide], 5);
@@ -1300,7 +1301,7 @@ export class Interface {
         }
         if (!j.tutoriel && this.D.reglages.diplomes) {
           const UD = this.U.diplomes, dips = t.diplomes || [], places = j.placesDiplome(t), prixD = j.prixDiplome(t), nomM = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
-          let ligne = dips.map((m) => `<span class="diplome">🎓 ${esc(nomM(m))}</span>`).join('') + (t.diplomeEnCours ? `<span class="diplome encours">🎓 ${esc(nomM(t.diplomeEnCours))}…</span>` : '');
+          let ligne = dips.map((m) => `<span class="diplome ${j.habilitationsActives() && j.expert(t, m) ? 'expert' : ''}">🎓 ${esc(nomM(m))}${j.habilitationsActives() && j.expert(t, m) ? ' · ' + esc(UD.expert) : ''}</span>`).join('') + Object.entries(t.apprentissage || {}).filter(([m]) => !dips.includes(m)).map(([m, n]) => `<span class="diplome encours">🎓 ${esc(nomM(m))} · ${esc(remplir(UD.apprenti, { n, max: this.D.reglages.diplomes.apprentissageMissions }))}</span>`).join('') + (t.diplomeEnCours ? `<span class="diplome encours">🎓 ${esc(nomM(t.diplomeEnCours))}…</span>` : '');
           const choix = e.metiers.filter((m) => !dips.includes(m));
           if (dips.length < places && prixD != null && choix.length && !t.diplomeEnCours) ligne += confirme === 'dip-' + t.id ? '' : `<button class="b-diplome" data-dip="${t.id}" ${enForm || a ? 'disabled' : ''}>${UD.ajouter} · ${nb(prixD)} €</button>`;
           else if (dips.length >= places && dips.length < (this.D.reglages.diplomes.placesMax || 3)) ligne += `<small class="diplome-plein">${UD.plein}</small>`;
@@ -1370,7 +1371,7 @@ export class Interface {
         const pris = e.metiers.includes(A.metier), manque = j.accreditationManque(A.metier), conf = confirme === 'acc-' + A.metier;
         const verrou = manque.filter((x) => x !== 'argent');
         const cond = remplir(U.accreditationCond, { r: String(A.reputationMin).replace('.', ','), m: A.missionsMin });
-        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc(A.texte)}</small><small class="${verrou.length && !pris ? 'rouge' : ''}">${pris ? '' : cond}</small><small class="phrase">${esc(A.drole)}</small></div>
+        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc(A.texte)}</small>${met.ref ? `<small class="ref">📘 ${esc(met.ref)}</small>` : ''}<small class="${verrou.length && !pris ? 'rouge' : ''}">${pris ? '' : cond}</small><small class="phrase">${esc(A.drole)}</small></div>
           ${pris ? `<em class="chrono">${U.accreditationObtenue}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-acc="${A.metier}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-acc="${A.metier}" ${manque.length ? 'disabled' : ''}>${verrou.length ? '🔒' : nb(A.prix) + ' €'}</button>`}</div>`;
       }
       const AM = (R.ameliorations || {}).liste || [];

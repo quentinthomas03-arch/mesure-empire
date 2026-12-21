@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.56.0",
+      "points": [
+        "Habilitations : il faut un habilité pour diriger une mission. On se forme, ou on apprend en binôme.",
+        "Les accréditations affichent leurs vraies références (Code du travail, arrêtés, normes)."
+      ]
+    },
+    {
       "version": "0.55.0",
       "points": [
         "Tes voitures roulent jusqu'aux clients et tes techniciens mesurent devant les bâtiments : un losange bleu montre où l'on travaille."

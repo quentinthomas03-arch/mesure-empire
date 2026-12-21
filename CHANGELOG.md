@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.56.0 — 1.3 : habilitations et références réelles
+
+- Une mission ne part que si un technicien habilité dans son métier la dirige. Sinon le bouton le dit et mène à l'Équipe.
+- On s'habilite par la formation (Équipe → + Habilitation) ou en binôme : 3 missions à deux et c'est acquis.
+- Expert après 8 missions dans un métier : missions plus courtes, rapports plus solides (badge doré).
+- Une accréditation habilite le directeur. Intérim et renforts sont habilités partout. Les anciennes parties ne perdent rien.
+- Chaque accréditation affiche sa vraie référence (Code du travail, Code de la santé publique, arrêtés, normes).
+
 ## 0.55.0 — 1.2 : les missions se voient dans la ville
 
 - Chaque mission a sa voiture bleue (jusqu'à 4 à la fois) qui suit les routes jusqu'au client : itinéraire calculé sur la grille des routes, voie de droite, virages.

@@ -718,17 +718,17 @@ test('déco : achetée une fois, relève le moral au repos, missions plus rapide
 
 console.log('Diplômes des techniciens');
 test('diplôme : payé, technicien absent, puis missions du métier plus courtes ; places selon les étoiles', () => {
-  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 1e6; const t = jeu.e.equipe[0]; const m = jeu.e.metiers[0];
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 1e6; const t = jeu.e.equipe[0]; const m = 'aeration'; jeu.e.metiers.push(m); t.diplomes = [];
   t.etoiles = 1; egal(jeu.placesDiplome(t), 1); t.etoiles = 4; egal(jeu.placesDiplome(t), 3);
   t.etoiles = 1; vrai(jeu.passerDiplome(t.id, m)); vrai(!jeu.peutDiplomer(t, m), 'absent'); vrai(t.formationFin > jeu.e.t);
   let fini = 0; jeu.on('diplome', () => fini++); avancer(jeu, D.reglages.diplomes.dureeSecondes + 2); egal(fini, 1); vrai(jeu.aDiplome(t, m)); egal(t.etoiles, 1, 'pas d’étoile en plus');
   vrai(!jeu.peutDiplomer(t, m), 'déjà'); egal(jeu.placesDiplome(t), 1);
 });
 
-test('diplôme : la même mission est 15 % plus courte avec le diplôme du métier', () => {
+test('habilitation : un expert du métier (assez de missions) va 15 % plus vite qu’un simple habilité', () => {
   const duree = (avec) => {
     const jeu = finTuto(); sansScenes(jeu); jeu.e.moral = 60; jeu.e.prochainAppel = 0; jeu.tick(0.1);
-    const a = jeu.e.affaires[0]; const t = jeu.e.equipe[0]; if (avec) t.diplomes = [jeu.metierDe(a).id];
+    const a = jeu.e.affaires[0]; const t = jeu.e.equipe[0]; const m = jeu.metierDe(a).id; vrai(jeu.aDiplome(t, m), 'habilité au départ'); if (avec) t.xpMetier = { [m]: D.reglages.diplomes.expertMissions };
     a.etape = 'aPlanifier'; vrai(jeu.lancerMission(a.id), 'lancée'); return [a.duree, !!a.diplome];
   };
   const [d0, f0] = duree(false), [d1, f1] = duree(true); vrai(!f0 && f1); vrai(Math.abs(d1 / d0 - D.reglages.diplomes.duree) < 0.01, d1 / d0);
@@ -993,6 +993,21 @@ test('apprentissage : une attente se passe d’un toucher, pas de petits boulots
   vrai(jeu.prochaineAction().etape !== 'tache', 'pas de petit boulot');
   if (jeu.attenteTutoriel()) vrai(jeu.accelererTutoriel(), 'réponse avancée');
   vrai(a.etape !== 'reponse', 'le client a répondu');
+});
+
+test('habilitation : sans habilité la mission attend ; le binôme apprend et finit habilité', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.argent = 1e6;
+  for (const t of jeu.e.equipe) vrai(jeu.aDiplome(t, jeu.e.metier), 'habilité au départ dans le métier de l’agence');
+  jeu.e.metiers.push('aeration');
+  const t = jeu.e.equipe[0];
+  const cA = D.clients.clients.find((c) => c.metier === 'aeration'), cV = D.clients.clients.find((c) => c.metier === jeu.e.metier);
+  const a = { id: 'ha', client: cA.id, etape: 'aPlanifier', prix: 1000 }; jeu.e.affaires.push(a);
+  egal(jeu.manque(a), 'habilitation'); vrai(!jeu.lancerMission(a.id), 'bloquée sans habilité');
+  jeu.habiliter(t, 'aeration'); egal(jeu.manque(a), null); vrai(jeu.lancerMission(a.id), 'lancée une fois habilité');
+  const b = { id: 'eleve', prenom: 'Élève', etoiles: 2, traits: [], diplomes: [] }; jeu.e.equipe.push(b);
+  let dip = 0; jeu.on('diplome', () => dip++);
+  for (let i = 0; i < D.reglages.diplomes.apprentissageMissions; i++) { const x = { id: 'x' + i, client: cV.id, etape: 'mission', techs: [t.id, 'eleve'], tech: t.id, prix: 1000, debutMission: jeu.e.t }; jeu.e.affaires.push(x); jeu.finMission(x); }
+  vrai(jeu.aDiplome(b, jeu.e.metier), 'habilité après les missions en binôme'); egal(dip, 1);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

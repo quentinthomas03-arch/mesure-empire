@@ -94,10 +94,10 @@
     "semaineFinie": "Objectif de la semaine atteint ! Ta prime t’attend dans Objectifs.",
     "fidelite": "{client} passe à {n} étoile{s} de fidélité : ce client te fait de plus en plus confiance. Ses devis valent {p} % de plus.",
     "deco": "« {nom} » est installé. L’équipe a l’air contente : le moral remonte maintenant jusqu’à {n}.",
-    "diplomeDebut": "{prenom} part passer son diplôme {metier}. Retour dans quelques heures.",
-    "diplome": "{prenom} a son diplôme {metier} ! Ses missions {metier} iront plus vite, et ses rapports seront plus solides.",
-    "diplomeDebutToi": "Tu pars passer ton diplôme {metier}. Je garde la boutique, reviens vite.",
-    "diplomeToi": "Te voilà diplômé en {metier} ! Tes missions {metier} iront plus vite, et tes rapports seront plus solides.",
+    "diplomeDebut": "{prenom} part en formation d’habilitation {metier}. Retour dans quelques heures.",
+    "diplome": "{prenom} est habilité·e en {metier} ! Une personne de plus pour diriger ces missions.",
+    "diplomeDebutToi": "Tu pars en formation d’habilitation {metier}. Je garde la boutique, reviens vite.",
+    "diplomeToi": "Te voilà habilité en {metier} ! Tu peux diriger ces missions.",
     "offensive": "Les {camp} attaquent ! {m} missions en {min} et on les renvoie chez eux.",
     "offensiveGagnee": "Repoussés ! Les {camp} rentrent bredouilles, et on touche {p} €.",
     "offensivePerdue": "Trop tard : les {camp} ont pris {g} points de ville. On se rattrapera.",
@@ -110,7 +110,9 @@
     "talentToi": "Te voilà {talent}. Je l’avais vu venir.",
     "cadreOffre": "{client} veut un contrat-cadre : de l’argent tous les jours, même la nuit. Regarde dans les demandes.",
     "cadreRompu": "{client} rompt son contrat-cadre : la mission de contrôle est arrivée en retard.",
-    "cadreFini": "Contrat-cadre terminé avec {client}, sans un retard. Ils en reproposent un, un peu plus cher."
+    "cadreFini": "Contrat-cadre terminé avec {client}, sans un retard. Ils en reproposent un, un peu plus cher.",
+    "expert": "{prenom} est maintenant expert·e en {metier} : ses missions iront plus vite, ses rapports seront plus solides.",
+    "habilitationManque": "Personne n’est habilité en {metier} ici. Forme quelqu’un : Équipe → + Habilitation."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -238,7 +240,8 @@
       "scene": "Décision à prendre",
       "ao": "Appel d’offres",
       "cadres": "Contrat-cadre à signer",
-      "accelerer": "Avancer le temps ⏩"
+      "accelerer": "Avancer le temps ⏩",
+      "manques": {}
     },
     "bulles": {
       "appel": "Appel !",
@@ -253,7 +256,8 @@
         "technicien": "Il manque un technicien",
         "techniciens2": "Il faut 2 techniciens",
         "kit": "Il manque le matériel",
-        "horaires": "Départ demain matin"
+        "horaires": "Départ demain matin",
+        "habilitation": "Personne d’habilité"
       }
     },
     "devis": {
@@ -542,7 +546,8 @@
       "kit": "un kit rejets libre",
       "techniciens2": "deux techniciens libres",
       "places": "de la place pour embaucher",
-      "horaires": "que les bureaux ouvrent (missions de 7 h 30 à 18 h)"
+      "horaires": "que les bureaux ouvrent (missions de 7 h 30 à 18 h)",
+      "habilitation": "un technicien habilité dans ce métier (Équipe → + Habilitation)"
     },
     "depart": {
       "titre": "Ton entreprise",
@@ -861,12 +866,14 @@
       "repos": "Moral au repos : {n}"
     },
     "diplomes": {
-      "ajouter": "+ Diplôme",
-      "choisir": "Quel diplôme pour {prenom} ?",
-      "effet": "Sur ce métier : missions 15 % plus courtes, rapports deux fois moins contestés.",
-      "places": "{n} / {max} diplômes",
+      "ajouter": "+ Habilitation",
+      "choisir": "Quelle habilitation pour {prenom} ?",
+      "effet": "Il faut un habilité pour diriger une mission du métier. En binôme, on apprend : habilité après 3 missions.",
+      "places": "{n} / {max} habilitations",
       "plein": "Plus de place : une étoile de plus en ouvre une autre.",
-      "choisirToi": "Quel diplôme veux-tu passer ?"
+      "choisirToi": "Quelle habilitation veux-tu passer ?",
+      "expert": "Expert",
+      "apprenti": "en binôme {n}/{max}"
     },
     "offensive": {
       "court": "⚔ {n}/{m}",

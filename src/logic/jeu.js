@@ -105,6 +105,7 @@ export class Jeu {
     }
     this.e.drapeaux.departChoisi = true;
     this.appliquerMecanique();
+    this.initHabilitations();
     this.emettre('depart', this.e);
   }
 
@@ -122,6 +123,7 @@ export class Jeu {
   // ---------- Avance du temps ----------
   tick(dt) {
     const e = this.e;
+    if (!e.drapeaux.habilitations) this.initHabilitations();
     e.t += dt;
     // Une scène à choix est ouverte : la mission concernée attend la réponse.
     if (e.scene) { const a = this.affaire(e.scene.affaire); if (a && a.fin != null) a.fin += dt; }
@@ -369,6 +371,7 @@ export class Jeu {
     const m = this.metierDe(a), n = m.techniciensParMission || 1;
     if (!this.horairesOuverts()) return 'horaires';
     if (this.techniciensLibres().length < n) return n > 1 ? 'techniciens2' : 'technicien';
+    if (!this.techniciensLibres().some((t) => this.habilite(t, m.id))) return 'habilitation';
     if (this.vehiculesLibres() < 1) return 'vehicule';
     const mat = m.materielMission || {};
     if (mat.pompes && this.pompesLibres() < mat.pompes) return 'pompes';
@@ -381,7 +384,8 @@ export class Jeu {
     if (!this.peutLancer(id)) return false;
     const a = this.affaire(id); const c = this.client(a.client);
     const libres = this.techniciensLibres();
-    const tech = libres.find((t) => t.id === techId) || libres[0];
+    const mid = this.metierDe(a).id, choisi = libres.find((t) => t.id === techId);
+    const tech = (choisi && this.habilite(choisi, mid)) ? choisi : (libres.find((t) => this.habilite(t, mid)) || libres[0]);
     const n = this.metierDe(a).techniciensParMission || 1;
     const techs = [tech, ...libres.filter((t) => t !== tech)].slice(0, n);
     const couts = R.coutsMission(this.R, c, n);
@@ -393,7 +397,7 @@ export class Jeu {
     a.etape = 'mission'; a.tech = tech.id; a.techs = techs.map((t) => t.id); a.debutMission = this.e.t;
     const vitesse = (this.R.etoiles[tech.etoiles] || {}).vitesse || 1;
     a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission', this.metierDe(a).id)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
-    if (this.aDiplome(tech, this.metierDe(a).id)) { a.duree *= this.R.diplomes.duree; a.diplome = true; }
+    if (this.habilitationsActives() ? this.expert(tech, mid) : this.aDiplome(tech, mid)) { a.duree *= this.R.diplomes.duree; a.diplome = true; }
     if (!this.tutoriel) a.duree *= this.effetTalent('mission', tech, 1);
     if (PL && !this.tutoriel) { if (a.tournee) a.duree *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) { a.duree *= PL.fatigueLenteur; a.fatigue = true; } }
     for (const id of a.techs) { const t = this.e.equipe.find((x) => x.id === id); if (t) this.retirerDeFile(a.id); }
@@ -422,6 +426,14 @@ export class Jeu {
     this.e.stats.missions++;
     { const m = this.metierDe(a).id, P = this.e.parMetier || (this.e.parMetier = {}); const n0 = this.niveauJalon(m); P[m] = (P[m] || 0) + 1; if (this.niveauJalon(m) > n0 && !this.absence) this.emettre('jalon', { metier: m, n: P[m] }); }
     for (const id of this.techsDe(a)) this.e.drapeaux['missionFaite_' + id] = true;
+    if (this.habilitationsActives()) {
+      const m = this.metierDe(a).id;
+      for (const id of this.techsDe(a)) {
+        const t = this.e.equipe.find((x) => x.id === id); if (!t || t.interim) continue;
+        if (this.aDiplome(t, m)) { (t.xpMetier || (t.xpMetier = {}))[m] = (t.xpMetier[m] || 0) + 1; if (t.xpMetier[m] === this.R.diplomes.expertMissions) this.emettre('expert', { tech: t, metier: m }); }
+        else { const ap = t.apprentissage || (t.apprentissage = {}); ap[m] = (ap[m] || 0) + 1; if (ap[m] >= this.R.diplomes.apprentissageMissions && this.habiliter(t, m)) this.emettre('diplome', { tech: t, metier: m, apprentissage: true }); }
+      }
+    }
     this.compterAffinites(a);
     this.progresser(a);
     if (this.R.planning && !this.tutoriel) {
@@ -606,6 +618,17 @@ export class Jeu {
   placesDiplome(t) { const P = this.R.diplomes; return P ? Math.min(P.placesMax, P.placesBase + Math.floor((t.etoiles || 0) / P.etoilesParPlace)) : 0; }
   prixDiplome(t) { const P = this.R.diplomes; return P ? P.prix[(t.diplomes || []).length] ?? null : null; }
   aDiplome(t, metier) { return !!(t && (t.diplomes || []).includes(metier)); }
+  // 1.3 : habilitations. Sans règle (ou pendant l'apprentissage du jeu), tout le monde peut tout faire.
+  habilitationsActives() { return !!(this.R.diplomes && this.R.diplomes.obligatoire) && !this.tutoriel; }
+  habilite(t, metier) { return !this.habilitationsActives() || !!(t && (t.interim || t.renfort || this.aDiplome(t, metier))); }
+  expert(t, metier) { return this.aDiplome(t, metier) && ((t.xpMetier || {})[metier] || 0) >= (this.R.diplomes.expertMissions || 0); }
+  habiliter(t, metier) { if (!t || this.aDiplome(t, metier)) return false; (t.diplomes || (t.diplomes = [])).push(metier); return true; }
+  // Anciennes parties et départ : chacun est habilité dans les métiers que l'agence pratique déjà (on ne casse rien).
+  initHabilitations() {
+    if (this.e.drapeaux.habilitations || !this.e.drapeaux.departChoisi) return;
+    for (const t of this.e.equipe) if (!t.interim) for (const m of this.e.metiers || [this.e.metier]) this.habiliter(t, m);
+    this.e.drapeaux.habilitations = true;
+  }
   peutDiplomer(t, metier) {
     const prix = t && this.prixDiplome(t);
     return !!(t && prix != null && !this.tutoriel && this.e.metiers.includes(metier) && !this.aDiplome(t, metier) && (t.diplomes || []).length < this.placesDiplome(t)
@@ -689,6 +712,7 @@ export class Jeu {
     if (!horsListe && this.placesLibres() <= 0) return false; // les scènes de l'histoire passent outre (on se serre)
     const t = { id: r.id, prenom: r.prenom, etoiles: r.etoiles, traits: r.traits, traitVisible: r.traitVisible, modele: r.modele, phrase: r.phrase };
     if (r.apprenti) { t.apprenti = true; t.salaireFixe = r.salaireFixe; }
+    t.diplomes = (r.habilitations || [this.e.metier]).filter((m) => (this.e.metiers || []).includes(m));
     if (r.canal === 'debauchage') { t.exJaunes = true; const K = this.R.recrutement.canaux.find((x) => x.id === 'debauchage'); this.deplacerParts('bleus', { jaunes: 1 }, K.partsJaunes); }
     if (this.e.vivier) this.e.vivier = this.e.vivier.filter((c) => c.id !== r.id);
     this.e.equipe.push(t);
@@ -889,7 +913,7 @@ export class Jeu {
     }
     if (f.metier) {
       e.argent -= f.metier.prix; e.stats.depenses += f.metier.prix; this.emettre('argent', { delta: -f.metier.prix, motif: 'matériel' });
-      if (!e.metiers.includes(f.metier.id)) e.metiers.push(f.metier.id);
+      if (!e.metiers.includes(f.metier.id)) { e.metiers.push(f.metier.id); this.habiliter(e.equipe.find((t) => t.joueur) || e.equipe[0], f.metier.id); }
       if (f.metier.id === 'rejets') e.kitsRejets = (e.kitsRejets || 0) + 1; else e.pompes += 2;
     }
     if (f.reponseDemande) { const t = this.techCible(); if (t && t.demande) {
@@ -1567,6 +1591,7 @@ export class Jeu {
     if (!A || this.tutoriel || this.e.metiers.includes(metier) || this.accreditationManque(metier).length) return false;
     this.depenser(A.prix, 'Accréditation');
     this.e.metiers.push(metier); this.e.indexClient = 0;
+    this.habiliter(this.e.equipe.find((t) => t.joueur) || this.e.equipe[0], metier);
     this.emettre('accreditation', this.D.metiers.metiers.find((x) => x.id === metier)); return true;
   }
   // ---------- Défis du jour et bilan de la journée ----------

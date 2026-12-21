@@ -20,7 +20,8 @@
       "actionPose": "Poser une pompe",
       "bullePose": "Poser",
       "unitePose": "Pompes posées",
-      "nomVehicule": "Voiture de service"
+      "nomVehicule": "Voiture de service",
+      "ref": "Contrôle des VLEP par un organisme accrédité (arrêté du 15 décembre 2009)."
     },
     {
       "id": "rejets",
@@ -41,7 +42,8 @@
       "actionPose": "Brancher la ligne",
       "bullePose": "Brancher",
       "unitePose": "Points de mesure",
-      "nomVehicule": "Camion"
+      "nomVehicule": "Camion",
+      "ref": "Installations classées : organisme agréé (arrêté du 11 mars 2010), accrédité Cofrac, norme NF EN 15259."
     },
     {
       "id": "bruit",
@@ -59,7 +61,8 @@
       "actionPose": "Placer un sonomètre",
       "bullePose": "Placer",
       "unitePose": "Points de mesure",
-      "nomVehicule": "Voiture de service"
+      "nomVehicule": "Voiture de service",
+      "ref": "Code du travail R4431-2 : 80, 85 et 87 dB(A). Mesurage selon NF EN ISO 9612."
     },
     {
       "id": "radon",
@@ -77,7 +80,8 @@
       "actionPose": "Poser un détecteur",
       "bullePose": "Poser",
       "unitePose": "Détecteurs posés",
-      "nomVehicule": "Voiture de service"
+      "nomVehicule": "Voiture de service",
+      "ref": "Niveau de référence 300 Bq/m³ (Code de la santé publique R1333-28). Mesure de 2 mois en période froide."
     },
     {
       "id": "eau",
@@ -105,7 +109,8 @@
       "actionPose": "Mesurer une bouche",
       "bullePose": "Mesurer",
       "unitePose": "Bouches mesurées",
-      "nomVehicule": "Voiture de service"
+      "nomVehicule": "Voiture de service",
+      "ref": "Code du travail R4222-6 : 25 m³/h d’air neuf par occupant en bureau. Contrôle : arrêté du 8 octobre 1987."
     },
     {
       "id": "ssp",
