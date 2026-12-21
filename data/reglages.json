@@ -1095,7 +1095,7 @@
     "_note": "1.3 : la direction nationale des Bleus (personnage inventé). Dès apresMissions missions, chaque semaine réelle (lundi), le directeur fixe un objectif de chiffre d'affaires : hausse (1+hausse) du chiffre de la semaine passée, au moins cibleMin (+cibleParAgence par agence du réseau), arrondi au millier. Atteint : prime = primePart × cible, moral +moralGagne. Manqué : moral −moralPerdu (pas de faillite). Météo du réseau : chaque agence déjà ouverte a une météo de la semaine (soleil, nuages, orage) ; une agence à l'orage demande de l'aide. Entraide : prix, chance de succès ; réussie, l'agence aidée renvoie l'ascenseur (retour × prix) et la réputation monte.",
     "prenom": "Bernard Vasseur",
     "role": "Directeur national",
-    "modele": "character-male-e",
+    "modele": "character-male-b",
     "apresMissions": 15,
     "hausse": 0.1,
     "cibleMin": 8000,

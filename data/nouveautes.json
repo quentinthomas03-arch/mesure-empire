@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.62.0",
+      "points": [
+        "Nouveau look : interface plus nette et plus sobre.",
+        "Décisions plus lisibles, ville moins encombrée.",
+        "Couleurs de la ville plus naturelles."
+      ]
+    },
+    {
       "version": "0.61.0",
       "points": [
         "Le directeur national fixe ton objectif de la semaine. Atteins-le pour une prime !",

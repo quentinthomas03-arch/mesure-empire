@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Mesure Empire 1.3 : thème « pro ».
+   Chargé après style.css, il remplace l'allure « bonbon » (police ronde en gras
+   900, ombres dures sous chaque bouton, gros boutons jaunes bombés) par une
+   interface sobre façon application iOS de gestion : police système (SF Pro
+   sur iPhone), graisses mesurées, surfaces blanches et verre dépoli, ombres
+   douces, un seul bleu d'action, chiffres alignés.
+   ========================================================================== */
+:root {
+  --fond-feuille: #f3f5f9;
+  --surface: #ffffff;
+  --ligne: rgba(15, 27, 45, .08);
+  --encre: #0f1b2d;
+  --encre-2: #5b6578;
+  --action: #2563eb;
+  --action-2: #1d4ed8;
+  --action-doux: #e8efff;
+  --ok: #15803d;
+  --ombre-1: 0 1px 2px rgba(15, 27, 45, .06), 0 2px 8px rgba(15, 27, 45, .05);
+  --ombre-2: 0 2px 6px rgba(15, 27, 45, .08), 0 12px 32px rgba(15, 27, 45, .12);
+  --verre: rgba(16, 26, 46, .62);
+  --nuit: #12213d;
+  --texte: var(--encre);
+  --gris: var(--encre-2);
+}
+
+html, body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 500; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased;
+}
+b, strong, .m-titre, .f-tete b, h3 { font-weight: 650; }
+small { font-weight: 450; }
+[class*="montant"], .p-argent .montant, .b-acheter, .chrono, .barre + small, .bl-ligne b { font-variant-numeric: tabular-nums; }
+
+/* ---------- Haut de l'écran : pastilles en verre dépoli ---------- */
+.pastille {
+  height: 42px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14);
+  background: var(--verre); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 4px 18px rgba(10, 20, 40, .18);
+}
+.pastille .ico { width: 30px; height: 30px; }
+.p-argent .montant { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.p-argent .gain { font-weight: 600; color: #86efac; }
+.p-date .jour { font-weight: 650; }
+.rond { box-shadow: 0 4px 14px rgba(10, 20, 40, .16); background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.jauge-parts { border-radius: 12px; background: var(--verre); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 4px 18px rgba(10, 20, 40, .16); border: 1px solid rgba(255, 255, 255, .12); }
+.jauge-parts .j-zone, .jauge-parts .j-part { font-weight: 650; }
+.jauge-parts .j-barre { height: 6px; border-radius: 3px; }
+.badge { font-weight: 700; box-shadow: none; }
+
+/* ---------- Barre d'onglets du bas : style iOS ---------- */
+.rail {
+  background: rgba(255, 255, 255, .88); -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6);
+  border-radius: 0; box-shadow: 0 -1px 0 var(--ligne); padding-top: 4px;
+}
+.rail .carre { height: 56px; border-radius: 12px; }
+.rail .carre .ico { width: 32px; height: 32px; max-width: 32px; max-height: 32px; filter: none; }
+.rail .carre span { font-size: 10px; font-weight: 600; color: var(--encre-2); }
+.rail .carre.actif { background: transparent; box-shadow: none; }
+.rail .carre.actif span { color: var(--action); }
+.rail .carre:active { background: rgba(15, 27, 45, .05); }
+
+/* ---------- Bouton d'action central ---------- */
+.gros-bouton {
+  height: 56px; border-radius: 16px; font-size: 17px; font-weight: 650; letter-spacing: -0.01em;
+  background: linear-gradient(180deg, #3b7bf6, var(--action) 60%, var(--action-2));
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .25) inset, 0 8px 24px rgba(37, 99, 235, .35);
+}
+.gros-bouton .ico { width: 40px; height: 40px; }
+
+/* ---------- Bulles et Gérard ---------- */
+.bulle {
+  height: 40px; border-radius: 12px; font-weight: 600; font-size: 14px;
+  background: rgba(255, 255, 255, .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 4px 16px rgba(10, 20, 40, .18);
+}
+.bulle::after { border-width: 7px; bottom: -7px; margin-left: -7px; border-top-color: rgba(255, 255, 255, .94); }
+.bulle.action, .bulle.or, .bulle.vertb, .bulle.grise, .bulle.ao { box-shadow: 0 4px 16px rgba(10, 20, 40, .2); }
+.gerard { border-radius: 18px; box-shadow: var(--ombre-2); }
+.suivi { border-radius: 14px; box-shadow: var(--ombre-1); }
+
+/* ---------- Feuilles (panneaux du bas) ---------- */
+.feuille { background: var(--fond-feuille); border-radius: 22px 22px 0 0; box-shadow: 0 -8px 30px rgba(10, 20, 40, .14); }
+.f-tete b { font-size: 20px; letter-spacing: -0.02em; }
+h4 { font-size: 11.5px; font-weight: 650; letter-spacing: .07em; color: var(--encre-2); text-transform: uppercase; margin: 18px 4px 8px; }
+h4::before { display: none !important; }
+.petit { color: var(--encre-2); font-weight: 450; }
+
+.rangee, .citation, .infos > div, .tuiles > div, .carte-ligne, .carte-choix, .pl-ligne, .point-jour .pj {
+  border-radius: 14px; box-shadow: var(--ombre-1); border: 1px solid var(--ligne);
+}
+.rangee b { font-weight: 620; }
+.rangee small { color: var(--encre-2); }
+.citation p { font-weight: 500; font-style: normal; color: var(--encre); }
+
+.segment { border-radius: 12px; background: rgba(15, 27, 45, .06); padding: 3px; }
+.segment button { height: 34px; border-radius: 9px; font-weight: 600; font-size: 13.5px; color: var(--encre-2); border: 0; }
+.segment button.choisi { background: #fff; color: var(--encre); box-shadow: 0 1px 3px rgba(15, 27, 45, .14); }
+
+/* Boutons : un seul bleu d'action, achats en bleu doux, plus d'ombres dures */
+.b-jaune {
+  height: 52px; border-radius: 14px; font-size: 17px; font-weight: 650; color: #fff;
+  background: linear-gradient(180deg, #3b7bf6, var(--action) 60%, var(--action-2));
+  box-shadow: 0 6px 18px rgba(37, 99, 235, .3);
+}
+.b-jaune::after { display: none; }
+.b-acheter, .b-petit {
+  height: 36px; border-radius: 10px; padding: 0 12px; font-weight: 650; font-size: 14px;
+  background: var(--action-doux); color: var(--action-2); box-shadow: none;
+}
+.b-acheter:disabled, .b-petit:disabled { background: rgba(15, 27, 45, .05); color: rgba(15, 27, 45, .35); filter: none; opacity: 1; }
+.b-acheter.vert-fond { background: #dcfce7; color: var(--ok); box-shadow: none; }
+.b-gris { border-radius: 10px; font-weight: 600; }
+.b-choix, .b-talent, .b-ligne { box-shadow: var(--ombre-1); border-radius: 12px; }
+.chrono { font-style: normal; font-weight: 600; color: var(--encre-2); }
+
+.barre { height: 6px; border-radius: 3px; background: rgba(15, 27, 45, .08); }
+.barre i { border-radius: 3px; }
+
+/* ---------- Fenêtres (modales) ---------- */
+.modale-fond { background: rgba(10, 18, 34, .38); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.modale { border-radius: 22px; box-shadow: var(--ombre-2); }
+.m-titre { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.m-texte, .m-sous { font-weight: 500; }
+
+/* ---------- Cartes particulières ---------- */
+.carte-semaine { border-radius: 16px; box-shadow: var(--ombre-1); }
+.carte-direction { border: 1px solid var(--ligne); background: #fff; box-shadow: var(--ombre-1); }
+.style-ag, .gamme-flotte { border: 1px solid var(--ligne); background: #fff; }
+.nuance { border-radius: 10px; }
+.nuance.on { border-color: var(--action); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+.cestquoi, .simple { background: var(--action-doux); }
+.cestquoi summary { color: var(--action-2); font-weight: 650; }
+.ref-client { background: #fff7e6; border: 1px solid #fde7b0; }
+.bandeau-maj { border-radius: 14px; box-shadow: var(--ombre-2); }
+.puces button { border-radius: 10px; font-weight: 600; box-shadow: var(--ombre-1); }
+.puces button.choisi { background: var(--action); color: #fff; }
+.metier { border-radius: 14px; border-width: 1.5px; }
+.metier.choisi { border-color: var(--action); box-shadow: 0 0 0 3px rgba(37, 99, 235, .15); }
+
+/* Animations d'appui plus discrètes */
+.carre:active, .rond:active, .gros-bouton:active, .b-jaune:active, .bulle:active { transform: scale(.97); }
+
+/* Bulles d'information (pas d'action) : petites étiquettes discrètes, pour ne pas encombrer la ville. */
+.bulle.grise { height: 26px; padding: 0 9px 0 3px; border-radius: 8px; font-size: 11.5px; font-weight: 600; gap: 3px;
+  background: rgba(16, 26, 46, .66); color: #e6ecf7; box-shadow: 0 2px 8px rgba(10, 20, 40, .18); }
+.bulle.grise::after { border-top-color: rgba(16, 26, 46, .66); border-width: 5px; bottom: -5px; margin-left: -5px; }
+.bulle.grise .ico { width: 20px; height: 20px; }
+
+/* Choix d'une décision : options sobres (liste iOS), pas trois boutons d'action. */
+.modale { background: #fff; }
+.b-choix { background: #fff; color: var(--encre); border: 1px solid rgba(15, 27, 45, .12); box-shadow: none;
+  border-radius: 12px; min-height: 48px; height: auto; padding: 12px 38px 12px 14px; text-align: left; font-size: 15px; font-weight: 600;
+  position: relative; text-shadow: none; }
+.b-choix::after { content: ''; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; margin-top: -4px;
+  border-right: 2px solid var(--action); border-top: 2px solid var(--action); transform: rotate(45deg); }
+.b-choix:active { background: var(--action-doux); transform: none; }
+.b-choix small { display: block; color: var(--encre-2); font-weight: 450; }
+
+/* Écran de chargement : sobre, logo flottant, barre fine. */
+#chargement { background: radial-gradient(120% 80% at 50% 30%, #f4f8fd, #dde7f3); }
+.chargement-logo { border-radius: 44px; box-shadow: 0 18px 50px rgba(15, 40, 90, .25); }
+.chargement-titre { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; color: var(--encre); }
+.chargement-barre { height: 4px; border-radius: 2px; background: rgba(15, 27, 45, .1); box-shadow: none; }
+#chargement-progres { background: var(--action); border-radius: 2px; }
+.chargement-texte { font-weight: 500; font-size: 13px; }
+
+/* Carte du directeur : l'en-tête n'est pas une carte dans la carte. */
+.carte-direction .citation { border: 0; box-shadow: none; background: none; padding: 0; margin-bottom: 8px; }
+.carte-direction .citation small { color: var(--encre-2); }

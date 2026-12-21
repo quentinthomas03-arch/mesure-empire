@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.62.0 — 1.3 : cap graphique « pro »
+
+- Nouveau thème d'interface (src/ui/theme-pro.css, chargé après style.css) : police système (SF Pro sur iPhone) au lieu de la police ronde, graisses mesurées, chiffres alignés, ombres douces au lieu des ombres dures sous chaque bouton.
+- Haut d'écran et barre d'onglets en verre dépoli façon iOS ; un seul bleu d'action ; achats en bleu doux.
+- Décisions : options en liste sobre avec chevron au lieu de trois gros boutons bleus.
+- Bulles d'information de la ville réduites en petites étiquettes sombres.
+- Rendu 3D : saturation ramenée à la normale, légère courbe de contraste, vignettage un peu plus marqué.
+- Le directeur national a son propre visage ; coquille « Paiement attendu » corrigée.
+
 ## 0.61.0 — 1.3 : direction nationale, SSP, vie d'équipe
 
 - Vie d'équipe et soin des clients (reglages.attentions) : repas d'équipe, séminaire au vert (moral), petit-déjeuner clients, colis de fin d'année (humeur des clients, réputation), avec recharge.

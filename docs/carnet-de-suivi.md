@@ -95,6 +95,8 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « si t'as d'autres visuels de projets dingues à copier, n'hésite pas » | Chercher des visuels sous licence MIT/CC0 (Kenney, Quaternius) | ⬜ |
 
 ## Ordre de travail (mis à jour à chaque version)
+
+- ✅ 0.62 (21/12) : « ça fait encore appli de bébé » → thème « pro » (police système, verre dépoli, un seul bleu d'action, décisions en liste, étiquettes discrètes, étalonnage 3D moins saturé). **Suite possible :** remplacer les icônes 3D chibi des listes par des pictogrammes plats.
 1. ✅ Prénoms par agence et explications simples des métiers (0.59).
 2. ✅ Intérieur à ton goût, véhicules, clients typiques de chaque région, personnages de l'agence, retour d'absence allégé, économie vérifiée (0.60).
 3. ✅ Moral et relation client, direction nationale et entraide, SSP au départ, façade de l'agence (0.61).
