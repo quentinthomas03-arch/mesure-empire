@@ -647,7 +647,7 @@ export class Ville {
         phare: new THREE.MeshStandardMaterial({ color: '#7fb6ff', emissive: '#2F7DF6', emissiveIntensity: 1.2 }) };
     }
     const G = this._fanionGeo, M = this._fanionMat;
-    const retirer = (f) => { this.groupe.remove(f.o); if (f.halo) this.groupe.remove(f.halo); };
+    const retirer = (f) => { this.groupe.remove(f.o); if (f.halo) this.groupe.remove(f.halo); if (f.jardin) this.groupe.remove(f.jardin); };
     for (const [id, f] of this.fanions) if (!niveaux.has(id)) { retirer(f); this.fanions.delete(id); }
     for (const [id, v] of niveaux) {
       const b = this.batiments.get(id); if (!b || !b.objet.visible) continue;
@@ -680,11 +680,27 @@ export class Ville {
         halo = new THREE.Mesh(G.halo, n >= 3 ? M.haloOr : M.haloBleu); halo.rotation.x = -Math.PI / 2; halo.scale.setScalar(r);
         halo.position.set(p.x, 0.32, p.z); halo.renderOrder = 2; this.groupe.add(halo);
       }
-      this.fanions.set(id, { o, v, halo });
+      const jardin = this.jardin(b, n);
+      this.fanions.set(id, { o, v, halo, jardin });
       if (monte) { this.rebonds.push({ b: b.objet, o, t: 0 }); this.eclat(p, Math.max(b.taille.x, b.taille.z), n >= 3); }
     }
   }
   // Rebond d'un bâtiment qui passe un palier (et de son équipement sur le toit).
+  // 1.3 : un client fidèle soigne ses abords. ★1 : massif de fleurs au pied de la façade ; ★2 : buissons de part et d'autre ;
+  // ★3 : une seconde rangée de fleurs. Toujours au pied du mur, pour ne pas mordre sur la route.
+  jardin(b, n) {
+    if (n < 1 || !b.taille) return null;
+    const ok = (m) => A.estCharge(A.chemin('nature', m));
+    const g = new THREE.Group(), r = ((b.def.rot || 0) * Math.PI) / 180, sx = Math.sin(r), cz = Math.cos(r);
+    const L = b.taille.x * 0.8, d = b.taille.z / 2 + 0.55, p = b.objet.position;
+    const poserLocal = (u, w, m, e) => { if (!ok(m)) return; const x = p.x + sx * (d + w) + cz * u, z = p.z + cz * (d + w) - sx * u; const o = this.poser({ x, z, rot: (u * 37) % 360 }, 'nature/' + m, e); g.add(o); };
+    const fleurs = ['flower_redA', 'flower_yellowA', 'flower_purpleA'];
+    const nf = Math.max(3, Math.round(L / 1.3));
+    for (let i = 0; i < nf; i++) poserLocal(-L / 2 + (i + 0.5) * (L / nf), 0, fleurs[i % 3], this.v.echelles.nature * 1.9);
+    if (n >= 2) for (const u of [-L / 2 - 0.6, L / 2 + 0.6]) poserLocal(u, 0.1, 'plant_bush', this.v.echelles.nature * 1.6);
+    if (n >= 3) for (let i = 0; i < nf; i++) poserLocal(-L / 2 + (i + 1) * (L / (nf + 1)), 0.9, fleurs[(i + 1) % 3], this.v.echelles.nature * 1.7);
+    this.groupe.add(g); return g;
+  }
   // 1.3 : palier de fidélité franchi : onde de choc au sol, colonne de lumière et étincelles qui jaillissent du toit.
   eclat(p, taille, or) {
     const coul = or ? '#ffc93c' : '#4c9bff', H = taille * 1.2 + 6;

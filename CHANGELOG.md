@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.58.0 — 1.3 : finitions graphiques
+
+- Icônes 3D rendues par le jeu (cadenas, chrono, toque d'habilitation, cible, cadeau, trophée, livre) à la place des emojis de l'interface.
+- Palier de fidélité d'un client : onde de choc au sol, colonne de lumière et étincelles (dorées à ★3).
+- Les fenêtres rebondissent à l'ouverture, les rangées des fiches arrivent en cascade, les boutons jaunes ont un reflet. Réduit si le téléphone demande moins d'animations.
+- Les clients fidèles fleurissent : massif de fleurs à ★1, buissons à ★2, deuxième rangée à ★3.
+
 ## 0.57.0 — 1.3 : la ville prend des couleurs
 
 - Façades pastel variées (sable, terre cuite, sauge, bleu, rose, crème) au lieu du gris uniforme, choisies d'après chaque bâtiment.

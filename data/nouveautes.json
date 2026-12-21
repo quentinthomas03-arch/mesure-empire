@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.58.0",
+      "points": [
+        "Nouvelles icônes 3D, effets de lumière quand un client monte en fidélité, jardins chez tes clients fidèles."
+      ]
+    },
+    {
       "version": "0.57.0",
       "points": [
         "La ville prend des couleurs : façades pastel, vrais nuages sur les quartiers à ouvrir, visages des gérants."
