@@ -114,7 +114,8 @@
     "expert": "{prenom} est maintenant expert·e en {metier} : ses missions iront plus vite, ses rapports seront plus solides.",
     "habilitationManque": "Personne n’est habilité en {metier} ici. Forme quelqu’un : Équipe → + Habilitation.",
     "style": "Ça a de la gueule ! « {nom} », l’équipe adore.",
-    "flotte": "Nouveaux véhicules : « {nom} ». Les techniciens se battent pour les clés !"
+    "flotte": "Nouveaux véhicules : « {nom} ». Les techniciens se battent pour les clés !",
+    "attention": "« {nom} » : c’est le genre de chose dont on se souvient."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -920,6 +921,16 @@
       "effet": "moral +{m} · pannes −{p} % · entretien +{c} %",
       "actuel": "Ta flotte",
       "passer": "Passer à"
+    },
+    "attentions": {
+      "equipe": "Vie d’équipe",
+      "equipeAide": "Un salaire ne fait pas tout : les petits moments comptent.",
+      "clients": "Soigner tes clients",
+      "clientsAide": "Des clients contents reviennent et ne partent pas chez les Jaunes.",
+      "moral": "moral +{n}",
+      "humeur": "humeur de tes clients +{n}",
+      "reputation": "réputation +{n}",
+      "dispo": "de nouveau dans {m}"
     }
   },
   "auditeurs": [

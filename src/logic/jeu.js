@@ -1671,6 +1671,17 @@ export class Jeu {
     if (!x || D[id] || this.e.argent < x.prix) return false;
     this.depenser(x.prix, x.nom); D[id] = true; this.emettre('deco', x); return true;
   }
+  // 1.3 : attentions (reglages.attentions) : repas, séminaire, petit-déjeuner clients, colis.
+  attentions(cible) { return ((this.R.attentions || {}).liste || []).filter((x) => !cible || x.cible === cible); }
+  attentionDispo(id) { return Math.max(0, ((this.e.attentions || {})[id] || 0) - this.e.t); }
+  offrirAttention(id) {
+    const x = this.attentions().find((y) => y.id === id); if (!x || this.attentionDispo(id) > 0 || this.e.argent < x.prix || this.tutoriel) return false;
+    this.depenser(x.prix, x.nom); (this.e.attentions || (this.e.attentions = {}))[id] = this.e.t + x.recharge;
+    if (x.moral) this.e.moral = Math.min(100, (this.e.moral ?? 50) + x.moral);
+    if (x.humeur) for (const [cid, n] of Object.entries(this.e.servisVille || {})) if (n > 0) this.humeur(cid, x.humeur);
+    if (x.reputation) this.e.reputation = Math.min(5, this.e.reputation + x.reputation);
+    this.emettre('attention', x); return true;
+  }
   // 1.3 : gamme des véhicules (reglages.flotte).
   gammeFlotte() { const G = (this.R.flotte || {}).gammes || []; return G.find((x) => x.id === this.e.flotte) || G[0] || { moral: 0, panne: 1, mensuel: 1 }; }
   monterFlotte(id) {

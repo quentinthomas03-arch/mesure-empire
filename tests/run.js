@@ -1021,7 +1021,7 @@ test('prénoms : les recrues de l’histoire changent d’une agence à l’autr
 });
 
 test('style de l’agence : le premier est offert, une couleur achetée reste acquise', () => {
-  const j = new Jeu(D, nouvelEtat(D)); finTuto(j); j.e.argent = 20000;
+  const j = finTuto(); j.e.argent = 20000;
   egal(j.styleAgence().sol.id, D.reglages.style.sols[0].id);
   const x = D.reglages.style.sols[1];
   vrai(j.choisirStyle('sols', x.id)); egal(j.e.argent, 20000 - x.prix); egal(j.styleAgence().sol.id, x.id);
@@ -1030,7 +1030,7 @@ test('style de l’agence : le premier est offert, une couleur achetée reste ac
 });
 
 test('flotte : monter en gamme relève le moral au repos, réduit les pannes, coûte plus à l’entretien', () => {
-  const j = new Jeu(D, nouvelEtat(D)); finTuto(j); j.e.argent = 100000;
+  const j = finTuto(); j.e.argent = 100000;
   const r0 = j.reposMoral(), c0 = j.detailCharges().vehicules;
   vrai(j.monterFlotte('confort')); egal(j.reposMoral(), Math.min(100, r0 + 4)); vrai(j.detailCharges().vehicules > c0);
   vrai(!j.monterFlotte('base'), 'pas de retour en arrière'); vrai(j.monterFlotte('labo')); egal(j.gammeFlotte().id, 'labo');
@@ -1044,6 +1044,12 @@ test('clients typiques : en Bretagne la biscuiterie remplace la boulangerie, sc�
   egal(j2.client('incinerateur').nom, 'Raffinerie de l’Estuaire'); vrai(!JSON.stringify(D.scenes).includes('Incinérateur du Val'), 'scènes renommées');
   new Jeu(D, nouvelEtat(D)).choisirDepart({ region: 'grand_est', ville: 'Strasbourg', nomEntreprise: 'X', metier: 'vlep' });
   egal(D.clients.clients.find((x) => x.id === 'incinerateur').nom, 'Incinérateur du Val');
+});
+
+test('attentions : repas d’équipe (moral), petit-déjeuner clients (humeur), recharge', () => {
+  const j = finTuto(); j.e.argent = 20000; j.e.moral = 40;
+  vrai(j.offrirAttention('repas')); egal(j.e.moral, 55); vrai(!j.offrirAttention('repas'), 'en recharge');
+  j.e.servisVille = { fonderie_kessler: 2 }; vrai(j.offrirAttention('petitdej')); egal(j.humeurDe('fonderie_kessler'), 1);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

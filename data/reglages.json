@@ -1079,6 +1079,15 @@
     "ecartImprevus": 150,
     "types": ["mission", "missionHasard", "annulation", "contreOffre", "rapportIncomplet"]
   },
+  "attentions": {
+    "_note": "1.3 : dépenser pour l'ambiance, sans être du métier. moral = points de moral immédiats (plafond 100) ; humeur = +1 d'humeur à chaque client déjà servi ; reputation = réputation en plus. recharge en secondes de jeu (= minutes réelles).",
+    "liste": [
+      { "id": "repas", "cible": "equipe", "nom": "Repas d'équipe", "texte": "Pizza au bureau, on refait les missions de la semaine.", "prix": 600, "moral": 15, "recharge": 1440 },
+      { "id": "seminaire", "cible": "equipe", "nom": "Séminaire au vert", "texte": "Deux jours dans un gîte : accrobranche et bilan de l'année.", "prix": 5000, "moral": 40, "recharge": 10080 },
+      { "id": "petitdej", "cible": "clients", "nom": "Petit-déjeuner clients", "texte": "Croissants et résultats de l'année présentés simplement.", "prix": 1500, "humeur": 1, "recharge": 4320 },
+      { "id": "colis", "cible": "clients", "nom": "Colis de fin d'année", "texte": "Produits du coin et une carte signée par toute l'équipe.", "prix": 3000, "humeur": 1, "reputation": 0.1, "recharge": 10080 }
+    ]
+  },
   "flotte": {
     "_note": "1.3 : gamme des véhicules (marques inventées). Le confort du véhicule est une condition de travail : il relève le moral au repos (moral), réduit les pannes (panne = multiplicateur de pannes.chanceParMission) et coûte plus cher à l'entretien (mensuel = multiplicateur de charges.vehiculeMensuel). On monte en gamme une fois pour toute la flotte.",
     "gammes": [

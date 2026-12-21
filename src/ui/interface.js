@@ -153,6 +153,7 @@ export class Interface {
       this._jauge = null; this.majJauge();
     });
     j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7, true); });
+    j.on('attention', (x) => { this.direGerard(remplir(this.T.gerard.attention, { nom: x.nom }), 5, true); this.confettis(); });
     j.on('flotte', (x) => { this.direGerard(remplir(this.T.gerard.flotte, { nom: x.marque }), 6, true); this.confettis(); });
     j.on('style', (x) => { if (x.prix) this.direGerard(remplir(this.T.gerard.style, { nom: x.nom }), 5, true); this.interieur && this.interieur.reconstruire(); });
     j.on('deco', (x) => { this.direGerard(remplir(this.T.gerard.deco, { nom: x.nom, n: j.reposMoral() }), 6, true); this.confettis(); this.interieur && this.interieur.reconstruire(); });
@@ -1248,6 +1249,14 @@ export class Interface {
       let html = `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div>${j.tempsReel() ? '' : `<button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button>`}</div>`;
       const em = j.etatMoral();
       html += `<div class="jauge-moral m-${em}"><div><b>${U.moral}</b><small>${U.moralEtats[em]}</small></div><div class="barre"><i style="width:${Math.round(e.moral)}%"></i><s style="left:${j.reposMoral()}%"></s></div></div>`;
+if (!j.tutoriel && j.attentions('equipe').length) {
+        const UA = this.U.attentions;
+        html += `<h4>${UA.equipe}</h4><p class="petit">${esc(UA.equipeAide)}</p>`;
+        for (const x of j.attentions('equipe')) {
+          const att = j.attentionDispo(x.id), eff = [x.moral ? remplir(UA.moral, { n: x.moral }) : '', x.humeur ? remplir(UA.humeur, { n: x.humeur }) : '', x.reputation ? remplir(UA.reputation, { n: String(x.reputation).replace('.', ',') }) : ''].filter(Boolean).join(' · ');
+          html += `<div class="rangee">${this.img(x.cible === 'equipe' ? (x.moral > 20 ? 'trophee' : 'cadeau') : (x.reputation ? 'cadeau' : 'client'), 'mini')}<div class="large"><b>${esc(x.nom)}</b><small>${esc(x.texte)}</small><small class="effet-vert">${eff}</small></div>${att > 0 ? `<em class="chrono court">${this.img('chrono', 'in')}${this.duree(att)}</em>` : `<button class="b-acheter" data-attention="${x.id}" ${e.argent < x.prix ? 'disabled' : ''}>${nb(x.prix)} €</button>`}</div>`;
+        }
+      }
       if (!j.tutoriel && j.decoListe().length) {
         const UD = this.U.deco, DL = j.decoListe(), Dp = e.deco || {}, achat = DL.find((x) => !Dp[x.id]);
         html += `<details class="deco" ${this._decoOuvert ? 'open' : ''}><summary><b>${UD.titre}</b><small>${DL.filter((x) => Dp[x.id]).length} / ${DL.length} · ${remplir(UD.repos, { n: j.reposMoral() })}</small></summary><p class="petit">${esc(remplir(UD.aide, { h: R.moral.haut }))}</p>`;
@@ -1424,6 +1433,14 @@ export class Interface {
         else fin = `<button class="b-acheter" data-pro="${P.id}" ${e.argent < P.prix ? 'disabled' : ''}>${nb(P.prix)} €</button>`;
         html += `<div class="rangee ${conf && P.secteur ? 'colonne' : ''}">${this.img(P.id === 'salon' ? 'stats' : P.id === 'mailing' ? 'telephone' : 'client', 'mini')}<div class="large"><b>${esc(P.nom)}</b><small>${esc(P.texte)}</small><small class="phrase">${esc(P.drole)}</small>${conf && P.secteur ? `<small><b>${U.secteurQuestion}</b></small>` : ''}</div>${fin}</div>`;
       }
+if (!j.tutoriel && j.attentions('clients').length) {
+        const UA = this.U.attentions;
+        html += `<h4>${UA.clients}</h4><p class="petit">${esc(UA.clientsAide)}</p>`;
+        for (const x of j.attentions('clients')) {
+          const att = j.attentionDispo(x.id), eff = [x.moral ? remplir(UA.moral, { n: x.moral }) : '', x.humeur ? remplir(UA.humeur, { n: x.humeur }) : '', x.reputation ? remplir(UA.reputation, { n: String(x.reputation).replace('.', ',') }) : ''].filter(Boolean).join(' · ');
+          html += `<div class="rangee">${this.img(x.cible === 'equipe' ? (x.moral > 20 ? 'trophee' : 'cadeau') : (x.reputation ? 'cadeau' : 'client'), 'mini')}<div class="large"><b>${esc(x.nom)}</b><small>${esc(x.texte)}</small><small class="effet-vert">${eff}</small></div>${att > 0 ? `<em class="chrono court">${this.img('chrono', 'in')}${this.duree(att)}</em>` : `<button class="b-acheter" data-attention="${x.id}" ${e.argent < x.prix ? 'disabled' : ''}>${nb(x.prix)} €</button>`}</div>`;
+        }
+      }
       const KR = (R.prestige || {}).renfort;
       if (KR && (e.reseau || []).length) {
         const rf = e.equipe.find((t) => t.renfort), pret = j.renfortDispo();
@@ -1458,6 +1475,7 @@ export class Interface {
       on('[data-coffre]', () => { confirme = 'coffre'; });
       on('[data-oui-coffre]', () => { if (j.agrandirCoffre()) { this.montrerToast(remplir(U.coffreTexte, { c: nb(j.capaciteCoffre()) })); this.confettis(); } confirme = null; });
       on('[data-deco]', (b) => { confirme = 'deco-' + b.dataset.deco; });
+      on('[data-attention]', (b) => { j.offrirAttention(b.dataset.attention); });
       on('[data-flotte]', (b) => { j.monterFlotte(b.dataset.flotte); });
       on('[data-style]', (b) => { const [g, id] = b.dataset.style.split(':'); j.choisirStyle(g, id); });
       on('[data-oui-deco]', (b) => { j.acheterDeco(b.dataset.ouiDeco); confirme = null; });
