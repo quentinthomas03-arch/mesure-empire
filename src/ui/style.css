@@ -675,3 +675,4 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .nuance i { width: 34px; height: 34px; border-radius: 9px; border: 1px solid rgba(0,0,0,.12); } .nuance small { font-size: 9.5px; line-height: 1.1; text-align: center; color: #3b3a36; } .nuance em { font-style: normal; font-size: 10px; font-weight: 800; color: #1d5fd0; min-height: 12px; }
 .nuance.on { border-color: #2F7DF6; box-shadow: 0 2px 8px rgba(47,125,246,.25); } .nuance:disabled { opacity: .45; }
 .nuancier { scrollbar-width: none; } .nuancier::-webkit-scrollbar { display: none; }
+.gamme-flotte { margin: 10px 0 4px; padding: 10px; background: #eef5ff; border-radius: 14px; } .gamme-flotte > b { display: block; } .gamme-flotte > small { display: block; color: #4b5870; font-size: 12px; margin-bottom: 4px; } .gamme-flotte .effet { color: #1f8a4c; font-weight: 800; }

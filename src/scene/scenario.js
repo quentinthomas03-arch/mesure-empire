@@ -83,9 +83,10 @@ export class Scenario {
     const c = this.jeu.client(a.client), I = this.itineraire(c);
     if (!I || this.equipes.size >= MAX_ANIMEES) return this.poserDevant(a);
     let o, propre = false, depart;
-    const libre = this.service && ![...this.equipes.values()].some((e) => !e.propre);
+    const G = this.jeu.gammeFlotte ? this.jeu.gammeFlotte() : {}, modele = G.modele || 'cars/van';
+    const libre = this.service && (!G.id || G.id === 'base') && ![...this.equipes.values()].some((e) => !e.propre);
     if (libre) { o = this.service.objet; depart = [this.service.place.x, this.service.place.z]; }
-    else { o = this.ville.voitureEquipe('cars/van', 'bleus'); propre = true; depart = I.aller[0]; this.m.scene.add(o); o.position.set(depart[0], 0.24, depart[1]); }
+    else { o = this.ville.voitureEquipe(modele, 'bleus'); propre = true; depart = I.aller[0]; this.m.scene.add(o); o.position.set(depart[0], 0.24, depart[1]); }
     const E = { o, propre, etat: 'route', I, c };
     this.equipes.set(a.id, E);
     await this.trafic.trajet(o, [depart, ...I.aller], this.v.camera.vitesseMission || 8, false);

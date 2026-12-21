@@ -113,7 +113,8 @@
     "cadreFini": "Contrat-cadre terminé avec {client}, sans un retard. Ils en reproposent un, un peu plus cher.",
     "expert": "{prenom} est maintenant expert·e en {metier} : ses missions iront plus vite, ses rapports seront plus solides.",
     "habilitationManque": "Personne n’est habilité en {metier} ici. Forme quelqu’un : Équipe → + Habilitation.",
-    "style": "Ça a de la gueule ! « {nom} », l’équipe adore."
+    "style": "Ça a de la gueule ! « {nom} », l’équipe adore.",
+    "flotte": "Nouveaux véhicules : « {nom} ». Les techniciens se battent pour les clés !"
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -911,6 +912,13 @@
     "suivi": {
       "pret": "Récompense prête !",
       "bravo": "Récompense récupérée !"
+    },
+    "flotte": {
+      "titre": "Tes véhicules",
+      "aide": "Un bon véhicule, c’est une condition de travail : moins de fatigue, moins de pannes. Mais l’entretien coûte plus cher.",
+      "effet": "moral +{m} · pannes −{p} % · entretien +{c} %",
+      "actuel": "Ta flotte",
+      "passer": "Passer à"
     }
   },
   "auditeurs": [

@@ -1074,6 +1074,14 @@
       }
     ]
   },
+  "flotte": {
+    "_note": "1.3 : gamme des véhicules (marques inventées). Le confort du véhicule est une condition de travail : il relève le moral au repos (moral), réduit les pannes (panne = multiplicateur de pannes.chanceParMission) et coûte plus cher à l'entretien (mensuel = multiplicateur de charges.vehiculeMensuel). On monte en gamme une fois pour toute la flotte.",
+    "gammes": [
+      { "id": "base", "nom": "Utilitaire fatigué", "marque": "Rouletout R2", "texte": "Pas de clim, la porte coulisse mal, mais ça roule.", "prix": 0, "moral": 0, "panne": 1, "mensuel": 1, "modele": "cars/van" },
+      { "id": "confort", "nom": "Fourgon récent", "marque": "Brevia Kargo", "texte": "Clim, sièges chauffants, GPS : l'équipe arrive reposée chez le client.", "prix": 12000, "moral": 4, "panne": 0.6, "mensuel": 1.2, "modele": "cars/delivery" },
+      { "id": "labo", "nom": "Camion-labo aménagé", "marque": "Ostral Mesura", "texte": "Rangements calés pour le matériel, prise 230 V, frigo à échantillons, auvent. Le rêve des techniciens.", "prix": 30000, "moral": 8, "panne": 0.35, "mensuel": 1.4, "modele": "cars/truck" }
+    ]
+  },
   "style": {
     "_note": "1.3 : l'agence à ton goût (demande de Quentin : esthétique, satisfaction perso). Purement visuel : sol et murs de la vue intérieure. Le premier de chaque liste est offert. Une couleur achetée reste acquise.",
     "sols": [

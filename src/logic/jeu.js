@@ -247,7 +247,7 @@ export class Jeu {
     const gerants = ((this.R.gerants || {}).liste || []).filter((g) => (this.e.gerants || {})[g.id]).reduce((s, g) => s + g.salaireMensuel, 0);
     const salaires = Math.round((this.e.equipe.filter((t) => !t.joueur).reduce((s, t) => s + this.salaire(t), 0) + gerants) * (1 + (K.chargesSociales || 0)));
     const loyer = C.loyerMensuel[this.e.local] || 0;
-    const vehicules = (C.vehiculeMensuel.voiture_service || 0) * this.e.vehicules;
+    const vehicules = (C.vehiculeMensuel.voiture_service || 0) * this.e.vehicules * (this.gammeFlotte().mensuel || 1);
     const fixes = Object.values(K.fraisFixesMensuels || {}).reduce((s, x) => s + x, 0);
     const k = this.regle('charges', 1), r = (x) => Math.round(x * k);
     const d = { salaires: r(salaires), loyer: r(loyer), vehicules: r(vehicules), fixes: r(fixes) };
@@ -454,7 +454,7 @@ export class Jeu {
       if (a.limite && this.e.t > a.limite && !a.contrat) { a.enRetard = true; this.e.stats.retards = (this.e.stats.retards || 0) + 1; this.e.reputation = Math.max(0, Math.round((this.e.reputation + PL.retardReputation) * 100) / 100); this.emettre('retardClient', a); this.verifierCadre(a); }
     }
     if (!this.tutoriel) this.e.moral = Math.max(0, this.e.moral + this.R.moral.parMission);
-    if (!this.tutoriel && !this.absence && this.R.pannes && this.hasard() < this.R.pannes.chanceParMission) {
+    if (!this.tutoriel && !this.absence && this.R.pannes && this.hasard() < this.R.pannes.chanceParMission * (this.gammeFlotte().panne ?? 1)) {
       const K = this.R.pannes, prix = Math.round((K.prix[0] + this.hasard() * (K.prix[1] - K.prix[0])) / 10) * 10;
       this.depenser(prix, 'Garage'); (this.e.pannes || (this.e.pannes = [])).push({ fin: this.e.t + K.immobilisationSecondes });
       this.e.pannes = this.e.pannes.filter((p) => p.fin > this.e.t);
@@ -1658,11 +1658,18 @@ export class Jeu {
   amelioration(id) { return ((this.R.ameliorations || {}).liste || []).find((x) => x.id === id); }
   // ---------- Déco de l'agence (reglages.deco) ----------
   decoListe() { return (this.R.deco || {}).liste || []; }
-  reposMoral() { const D = this.e.deco || {}; return Math.min(100, this.R.moral.repos + this.effetTalent('moral') + this.decoListe().filter((x) => D[x.id]).reduce((s, x) => s + x.repos, 0)); }
+  reposMoral() { const D = this.e.deco || {}; return Math.min(100, this.R.moral.repos + this.effetTalent('moral') + this.decoListe().filter((x) => D[x.id]).reduce((s, x) => s + x.repos, 0) + (this.gammeFlotte().moral || 0)); }
   acheterDeco(id) {
     const x = this.decoListe().find((d) => d.id === id), D = this.e.deco || (this.e.deco = {});
     if (!x || D[id] || this.e.argent < x.prix) return false;
     this.depenser(x.prix, x.nom); D[id] = true; this.emettre('deco', x); return true;
+  }
+  // 1.3 : gamme des véhicules (reglages.flotte).
+  gammeFlotte() { const G = (this.R.flotte || {}).gammes || []; return G.find((x) => x.id === this.e.flotte) || G[0] || { moral: 0, panne: 1, mensuel: 1 }; }
+  monterFlotte(id) {
+    const G = (this.R.flotte || {}).gammes || [], x = G.find((y) => y.id === id), cur = this.gammeFlotte();
+    if (!x || G.indexOf(x) <= G.indexOf(cur) || this.e.argent < x.prix) return false;
+    this.depenser(x.prix, x.marque); this.e.flotte = id; this.emettre('flotte', x); return true;
   }
   // 1.3 : style de l'agence (reglages.style), purement visuel.
   styleAgence() { const S = this.R.style || {}, e = this.e.style || {}; const t = (l, id) => (l || []).find((x) => x.id === id) || (l || [])[0] || null; return { sol: t(S.sols, e.sol), murs: t(S.murs, e.murs) }; }

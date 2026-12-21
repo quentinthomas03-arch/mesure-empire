@@ -1029,5 +1029,12 @@ test('style de l’agence : le premier est offert, une couleur achetée reste ac
   j.e.argent = 0; vrai(!j.choisirStyle('murs', D.reglages.style.murs[4].id), 'trop cher');
 });
 
+test('flotte : monter en gamme relève le moral au repos, réduit les pannes, coûte plus à l’entretien', () => {
+  const j = new Jeu(D, nouvelEtat(D)); finTuto(j); j.e.argent = 100000;
+  const r0 = j.reposMoral(), c0 = j.detailCharges().vehicules;
+  vrai(j.monterFlotte('confort')); egal(j.reposMoral(), Math.min(100, r0 + 4)); vrai(j.detailCharges().vehicules > c0);
+  vrai(!j.monterFlotte('base'), 'pas de retour en arrière'); vrai(j.monterFlotte('labo')); egal(j.gammeFlotte().id, 'labo');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);
