@@ -680,3 +680,5 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .bilan-veille { margin: 2px 0 12px; } .bilan-veille i { font-style: normal; color: #c9ccd6; } .bilan-veille i.on { color: #f2b51e; }
 .effet-vert { color: #1f8a4c; font-weight: 800; }
 .chrono.court { white-space: nowrap; display: inline-flex; align-items: center; }
+.carte-direction { background: linear-gradient(180deg, #eef4ff, #fff); border: 2px solid #cfe0ff; border-radius: 16px; padding: 10px 12px; margin: 6px 0 12px; } .carte-direction .citation { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .carte-direction .citation small { display: block; color: #5b6b8a; font-size: 11px; } .carte-direction .barre { margin: 4px 0; }
+.meteo .m-ico { font-size: 26px; width: 40px; text-align: center; } .meteo.m-orage { background: #fff1ee; } .meteo.m-soleil { background: #fffbe8; }

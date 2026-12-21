@@ -153,6 +153,10 @@ export class Interface {
       this._jauge = null; this.majJauge();
     });
     j.on('fidelite', (f) => { const c = this.D.clients.clients.find((x) => x.id === f.client); if (c) this.direGerard(remplir(this.T.gerard.fidelite, { client: c.nom, n: f.etoiles, s: f.etoiles > 1 ? 's' : '', p: Math.round(f.palier.prix * 100) }), 7, true); });
+    j.on('directionNouvelle', (x) => { this.direGerard(remplir(this.T.gerard.directionNouvelle, { c: formatArgent(x.cible) }), 7); });
+    j.on('directionAtteint', (x) => { if (!j.absence) { this.direGerard(remplir(this.T.gerard.directionAtteint, { p: formatArgent(x.prime) }), 7, true); this.confettis(); } });
+    j.on('directionRate', () => { if (!j.absence) this.direGerard(this.T.gerard.directionRate, 7); });
+    j.on('entraide', (x) => { this.direGerard(remplir(x.ok ? this.T.gerard.entraideOk : this.T.gerard.entraideRate, { region: x.region, p: formatArgent(x.gain) }), 7, x.ok); if (x.ok) this.confettis(); });
     j.on('attention', (x) => { this.direGerard(remplir(this.T.gerard.attention, { nom: x.nom }), 5, true); this.confettis(); });
     j.on('flotte', (x) => { this.direGerard(remplir(this.T.gerard.flotte, { nom: x.marque }), 6, true); this.confettis(); });
     j.on('style', (x) => { if (x.prix) this.direGerard(remplir(this.T.gerard.style, { nom: x.nom }), 5, true); this.interieur && this.interieur.reconstruire(); });
@@ -696,6 +700,14 @@ export class Interface {
     }
     return html + '</div>';
   }
+  vueDirection() {
+    const d = this.jeu.etatDirection(), U = this.U.direction, P = this.D.reglages.direction; if (!d) return '';
+    const jr = Math.floor(d.resteMs / 86400000), reste = jr >= 1 ? remplir(this.U.semaine.jours, { n: jr }) : this.U.semaine.jour;
+    return `<div class="carte-direction"><div class="citation">${this.I['p-direction'] ? this.img('p-direction', 'mini portrait') : this.img('telephone', 'mini')}<div><small>${esc(P.role)} · ${esc(P.prenom)}</small><b>${esc(U.titre)}</b></div></div>
+      <div class="barre"><i style="width:${Math.min(100, Math.round(d.valeur / d.cible * 100))}%"></i></div>
+      <small>${remplir(U.progres, { v: formatArgent(d.valeur), c: formatArgent(d.cible), j: reste })}</small>
+      <p class="petit">${esc(d.fait ? remplir(U.atteint, { p: formatArgent(d.prime) }) : remplir(U.enjeu, { p: formatArgent(d.prime) }))}</p></div>`;
+  }
   vueSemaine() {
     const s = this.jeu.etatSemaine(), U = this.U.semaine; if (!s) return '';
     const j = Math.floor(s.resteMs / 86400000), reste = j >= 1 ? remplir(U.jours, { n: j }) : U.jour;
@@ -721,7 +733,7 @@ export class Interface {
       const liste = j.objectifsVisibles();
       const UD = this.U.defis, defis = j.tutoriel ? [] : j.defisDuJour();
       let html = '';
-      const blocs = j.tutoriel ? '' : this.vueSemaine() + this.vueEtoilesVille();
+      const blocs = j.tutoriel ? '' : this.vueDirection() + this.vueSemaine() + this.vueEtoilesVille();
       if (defis.length) {
         html += `<h4>${UD.titre}</h4><p class="petit">${esc(UD.aide)}</p><div class="liste">`;
         for (const d of defis) {
@@ -1597,8 +1609,10 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <h4>${U.reseau}</h4>
       <p class="petit">${reseau.length ? reseau.map((a) => `${etR(a.region)} ${esc(nomR(a.region))}${a.ville ? ' · ' + esc(a.ville) : ''}`).join('<br>') + `<br>${etR(e.region)} <b>${esc(nomR(e.region))}${e.ville ? ' · ' + esc(e.ville) : ''}</b>` : esc(U.reseauVide)}</p>
       ${reseau.length ? `<p class="petit"><b>${remplir(U.bonusActuel, { p: Math.round((j.bonusReseau('prix') - 1) * 100), r: formatArgent(Math.round(j.revenuReseau())) })}</b></p>` : ''}
+      ${reseau.length && j.R.direction ? `<h4>${U.meteoTitre || this.U.direction.meteo}</h4><p class="petit">${esc(this.U.direction.meteoAide)}</p><div class="meteo-reseau">${reseau.map((a) => { const m = j.meteoAgence(a.region), aide = ((e.direction || {}).aides || {})[a.region]; return `<div class="rangee meteo m-${m}"><span class="m-ico">${m === 'soleil' ? '☀' : m === 'nuages' ? '⛅' : '⛈'}</span><div class="large"><b>${esc(nomR(a.region))}</b><small>${esc(this.U.direction.etats[m])}${m === 'orage' && !aide ? ' · ' + esc(remplir(this.U.direction.entraideTexte, { p: formatArgent(j.R.direction.entraide.prix) })) : ''}</small></div>${m === 'orage' ? (aide ? `<em class="chrono">${esc(this.U.direction.aidee)}</em>` : `<button class="b-acheter" data-aider="${a.region}" ${e.argent < j.R.direction.entraide.prix ? 'disabled' : ''}>${esc(this.U.direction.aider)}</button>`) : ''}</div>`; }).join('')}</div>` : ''}
       ${j.empireComplet() ? `<p class="empire-complet">${remplir(U.complet, { n: j.etoilesReseau(), total: G.regions.length * nEt })}</p>` : ''}
       ${P ? `<p class="petit">${remplir(U.bonus, { p: Math.round(P.prixParAgence * 100), r: formatArgent((P.dividende || {}).base || 0), a: formatArgent(P.argentParAgence) })}</p>` : ''}`;
+    corps.querySelectorAll('[data-aider]').forEach((b) => { b.onclick = () => { if (j.aiderAgence(b.dataset.aider)) { this.fermerFeuille(); setTimeout(() => this.ouvrirRegions(), 400); } }; });
     const z = corps.querySelector('.carte-regions'), info = corps.querySelector('.info-region');
     if (G.carte) {
       const C = G.carte, P = C.projection, K = { ...P, ...C.corse };

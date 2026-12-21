@@ -115,7 +115,12 @@
     "habilitationManque": "Personne n’est habilité en {metier} ici. Forme quelqu’un : Équipe → + Habilitation.",
     "style": "Ça a de la gueule ! « {nom} », l’équipe adore.",
     "flotte": "Nouveaux véhicules : « {nom} ». Les techniciens se battent pour les clés !",
-    "attention": "« {nom} » : c’est le genre de chose dont on se souvient."
+    "attention": "« {nom} » : c’est le genre de chose dont on se souvient.",
+    "directionNouvelle": "Bernard Vasseur, le directeur national, a appelé : {c} € de chiffre cette semaine. Il compte sur nous.",
+    "directionAtteint": "Vasseur est ravi : objectif atteint, prime de {p} € ! L’équipe a la banane.",
+    "directionRate": "Vasseur a appelé. On a manqué l’objectif de la semaine… Il n’était pas content. On se reprend.",
+    "entraideOk": "L’agence de {region} s’en est sortie grâce à toi. Elle t’envoie {p} € de travail en retour !",
+    "entraideRate": "L’agence de {region} a coulé sa semaine malgré ton aide. Ça arrive."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -931,6 +936,24 @@
       "humeur": "humeur de tes clients +{n}",
       "reputation": "réputation +{n}",
       "dispo": "de nouveau dans {m}"
+    },
+    "direction": {
+      "titre": "L’objectif du directeur national",
+      "aide": "Chaque lundi, il fixe le chiffre d’affaires attendu de ton agence pour la semaine.",
+      "progres": "{v} / {c} € encaissés · reste {j}",
+      "atteint": "Objectif atteint : prime de {p} € et équipe motivée.",
+      "rate": "Objectif manqué : un savon au téléphone et un peu de moral en moins.",
+      "enjeu": "Atteint : prime de {p} €. Manqué : le moral en prend un coup.",
+      "meteo": "Météo du réseau cette semaine",
+      "meteoAide": "Une agence à l’orage peut avoir besoin d’un coup de main.",
+      "etats": {
+        "soleil": "Grand soleil",
+        "nuages": "Quelques nuages",
+        "orage": "Orage : elle demande de l’aide"
+      },
+      "aider": "Aider",
+      "aidee": "Aidée cette semaine",
+      "entraideTexte": "Envoyer {p} € et un week-end de technicien : souvent, l’agence te renvoie l’ascenseur."
     }
   },
   "auditeurs": [

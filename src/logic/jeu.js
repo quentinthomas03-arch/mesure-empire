@@ -208,7 +208,7 @@ export class Jeu {
     if (this.tutoriel) e.prochainPrelevement = e.t + pas;
     else while (e.t >= e.prochainPrelevement) { this.prelever(pas); e.prochainPrelevement += pas; }
     if (!this.tutoriel && this.D.defis) this.majDefis();
-    if (!this.tutoriel) { this.majEtoilesVille(); this.majSemaine(); }
+    if (!this.tutoriel) { this.majEtoilesVille(); this.majSemaine(); this.majDirection(); }
     // Intérimaire : il repart à la fin de son contrat (après sa mission en cours).
     for (const t of e.equipe.filter((x) => x.interim && e.t >= x.interim)) {
       if (this.enMission().some((a) => this.techsDe(a).includes(t.id)) || e.affaires.some((a) => a.redacteur === t.id || a.relecteur === t.id)) continue;
@@ -1670,6 +1670,41 @@ export class Jeu {
     const x = this.decoListe().find((d) => d.id === id), D = this.e.deco || (this.e.deco = {});
     if (!x || D[id] || this.e.argent < x.prix) return false;
     this.depenser(x.prix, x.nom); D[id] = true; this.emettre('deco', x); return true;
+  }
+  // 1.3 : direction nationale (reglages.direction) : objectif hebdomadaire, météo du réseau, entraide.
+  directionActive() { const P = this.R.direction; return !!(P && !this.tutoriel && (this.e.stats.missions >= P.apresMissions || (this.e.reseau || []).length)); }
+  majDirection() {
+    const P = this.R.direction; if (!this.directionActive()) return;
+    const n = this.numeroSemaine(), E = this.e.direction, ch = this.e.stats.chiffre || 0;
+    if (E && E.n === n) return;
+    let gagne = null;
+    if (E) {
+      const fait = ch - E.depart; gagne = fait >= E.cible;
+      if (gagne) { const prime = Math.round(E.cible * P.primePart / 100) * 100; this.e.argent += prime; this.e.moral = Math.min(100, (this.e.moral ?? 50) + P.moralGagne); this.emettre('directionAtteint', { prime }); }
+      else { this.e.moral = Math.max(0, (this.e.moral ?? 50) - P.moralPerdu); this.emettre('directionRate', {}); }
+    }
+    const base = E ? Math.max(0, ch - E.depart) * (1 + P.hausse) : 0;
+    const cible = Math.round(Math.max(P.cibleMin + P.cibleParAgence * (this.e.reseau || []).length, base) / 1000) * 1000;
+    this.e.direction = { n, depart: ch, cible, dernier: gagne, aides: {} };
+    if (!this.absence) this.emettre('directionNouvelle', { cible });
+  }
+  etatDirection() {
+    const E = this.e.direction; if (!E || !this.directionActive()) return null;
+    const v = Math.max(0, (this.e.stats.chiffre || 0) - E.depart), fin = (this.numeroSemaine() + 1) * 7 * 86400000 - 3 * 86400000;
+    return { cible: E.cible, valeur: v, fait: v >= E.cible, resteMs: fin - this.horloge(), prime: Math.round(E.cible * this.R.direction.primePart / 100) * 100, dernier: E.dernier };
+  }
+  meteoAgence(region) {
+    const P = this.R.direction; if (!P) return 'soleil';
+    let h = this.numeroSemaine() * 31; for (const c of region) h = (h * 33 + c.charCodeAt(0)) % 100003;
+    const x = (h % 1000) / 1000, M = P.meteo; return x < M.soleil ? 'soleil' : x < M.soleil + M.nuages ? 'nuages' : 'orage';
+  }
+  aiderAgence(region) {
+    const P = this.R.direction, K = P && P.entraide, E = this.e.direction;
+    if (!K || !E || E.aides[region] || this.meteoAgence(region) !== 'orage' || this.e.argent < K.prix || !(this.e.reseau || []).some((a) => a.region === region)) return null;
+    this.depenser(K.prix, 'Entraide'); E.aides[region] = true;
+    const ok = this.hasard() < K.chance, nom = ((this.D.regions.regions || []).find((r) => r.id === region) || {}).nom || region;
+    if (ok) { const g = Math.round(K.prix * K.retour / 100) * 100; this.e.argent += g; this.e.reputation = Math.min(5, this.e.reputation + K.reputation); this.emettre('entraide', { ok, region: nom, gain: g }); return { ok, gain: g }; }
+    this.emettre('entraide', { ok, region: nom, gain: 0 }); return { ok, gain: 0 };
   }
   // 1.3 : attentions (reglages.attentions) : repas, séminaire, petit-déjeuner clients, colis.
   attentions(cible) { return ((this.R.attentions || {}).liste || []).filter((x) => !cible || x.cible === cible); }

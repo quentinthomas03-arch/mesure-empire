@@ -1052,5 +1052,17 @@ test('attentions : repas d’équipe (moral), petit-déjeuner clients (humeur), 
   j.e.servisVille = { fonderie_kessler: 2 }; vrai(j.offrirAttention('petitdej')); egal(j.humeurDe('fonderie_kessler'), 1);
 });
 
+test('direction nationale : objectif de la semaine, prime si atteint, moral en baisse sinon ; entraide', () => {
+  const j = finTuto(); let t = Date.UTC(2027, 0, 4, 9); j._horloge = () => t; j.e.stats.missions = 20; j.e.moral = 50;
+  j.majDirection(); const c = j.e.direction.cible; egal(c, D.reglages.direction.cibleMin);
+  j.e.stats.chiffre = (j.e.stats.chiffre || 0) + c + 1000; const a0 = j.e.argent;
+  t += 7 * 86400000; j.majDirection(); vrai(j.e.argent > a0, 'prime'); egal(j.e.moral, 60);
+  vrai(j.e.direction.cible >= Math.round((c + 1000) * 1.1 / 1000) * 1000 - 1000, 'cible en hausse');
+  t += 7 * 86400000; j.majDirection(); egal(j.e.moral, 50, 'manqué');
+  j.e.reseau = [{ region: 'bretagne', ville: 'Rennes', missions: 30 }]; j.e.argent = 10000;
+  for (let k = 0; k < 60 && j.meteoAgence('bretagne') !== 'orage'; k++) { t += 7 * 86400000; j.majDirection(); }
+  egal(j.meteoAgence('bretagne'), 'orage'); vrai(j.aiderAgence('bretagne')); egal(j.aiderAgence('bretagne'), null, 'une fois par semaine');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

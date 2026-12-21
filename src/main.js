@@ -76,6 +76,7 @@ async function demarrer() {
   // Portraits : personnages de l'histoire + gérants (1.3 : des visages plutôt que des pictos).
   const persos = { ...((D.histoire || {}).personnages || {}) };
   for (const g of (D.reglages.gerants || {}).liste || []) if (g.modele) persos['g-' + g.id] = { modele: g.modele };
+  if ((D.reglages.direction || {}).modele) persos.direction = { modele: D.reglages.direction.modele };
   const icones = (() => {
     const cle = 'me-icones-' + version;
     try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece && c.cadenas && c.livre && c.trophee && Object.keys(persos).every((k) => c['p-' + k])) return c; } catch { /* à refaire */ }
