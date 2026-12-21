@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.49.0 — 1.2 : écran principal
+
+- Barre d'onglets en bas, à portée du pouce, avec l'onglet ouvert mis en valeur : la colonne de boutons qui cachait la ville disparaît.
+- Suivi d'objectif permanent en haut à gauche : le but le plus avancé et sa barre ; « Récompense prête ! » se récupère d'un toucher.
+- Pièces qui volent vers le compteur à chaque virement, compteur qui saute.
+- Tutoriel : la consigne du doigt ne cache plus les cartes de prix.
+- Titres de section plus nets, bandeaux d'info sous le suivi d'objectif.
+
 ## 0.48.0 — 1.1 : équilibrage
 
 - Pièces : prix ×2,8 par étoile (avant ×2,3), sinon tout était à ★5 dès le 5e jour.

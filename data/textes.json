@@ -892,6 +892,10 @@
       "enCoursTitre": "Tes contrats-cadres",
       "enCours": "{p} € par jour · reste {r} · prochaine mission dans {m}",
       "expire": "Offre valable encore {m}"
+    },
+    "suivi": {
+      "pret": "Récompense prête !",
+      "bravo": "Récompense récupérée !"
     }
   },
   "auditeurs": [

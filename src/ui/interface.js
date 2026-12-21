@@ -69,6 +69,9 @@ export class Interface {
     this.jauge.onclick = () => (this.jeu.offensive() ? this.ouvrirOffensive() : this.ouvrirParts());
     this.haut.querySelector('[data-charges]').onclick = () => this.ouvrirCharges();
     R.appendChild(this.jauge);
+    // Suivi d'objectif permanent (1.2) : le prochain but toujours visible, la récompense se récupère d'un toucher.
+    this.suivi = h('button', 'suivi cache'); R.appendChild(this.suivi);
+    this.suivi.onclick = () => this.toucherSuivi();
 
     this.rail = h('div', 'rail');
     for (const k of ['missions', 'objectifs', 'stats', 'perso', 'batiment', 'carte']) {
@@ -105,6 +108,7 @@ export class Interface {
     this.rail.onclick = (ev) => {
       if (ev.target.closest('.boost')) return this.toucherBoost();
       const b = ev.target.closest('.carre'); if (!b) return;
+      setTimeout(() => this.marquerOnglet(b.dataset.k), 0);
       ({ missions: () => this.ouvrirMissions(), objectifs: () => this.ouvrirObjectifs(), stats: () => this.ouvrirStats(), perso: () => this.toucherBatiment('agence', 'equipe'), batiment: () => this.toucherBatiment('agence'), carte: () => this.ouvrirRegions() })[b.dataset.k]();
     };
     this.bouton.onclick = () => this.actionPrincipale();
@@ -168,7 +172,7 @@ export class Interface {
     j.on('paiement', () => { this.direGerard(G.paiement); this.majBulles(); });
     j.on('encaisse', (d) => {
       if (d.premier) { this.direGerard(G.premierEncaisse, 9); if (j.R.temps.echelle) setTimeout(() => this.direGerard(G.tempsReel, 14, true), 9500); }
-      else if (!j.absence && d.montant > 0) this.montrerToast(remplir(this.U.virement, { c: j.client(d.affaire.client).nom, p: formatArgent(d.montant) }));
+      else if (!j.absence && d.montant > 0) { this.montrerToast(remplir(this.U.virement, { c: j.client(d.affaire.client).nom, p: formatArgent(d.montant) })); this.pluieDePieces(this.bouton, 6); }
       this.majBulles();
     });
     j.on('caisseAgence', () => { if (!j.e.drapeaux.caisseVue && !j.tutoriel) { j.e.drapeaux.caisseVue = true; this.direGerard(G.caisse, 7); } this.majBulles(); });
@@ -219,6 +223,35 @@ export class Interface {
     this.majJauge();
     const r = e.reputation.toFixed(1).replace('.', ',');
     if (r !== this._r) { this.haut.querySelector('.rep').textContent = r; this._r = r; }
+    if (!force && cible - (this._cibleAvant ?? cible) >= 50) { const pa = this.haut.querySelector('.p-argent'); pa.classList.remove('gagne'); void pa.offsetWidth; pa.classList.add('gagne'); }
+    this._cibleAvant = cible;
+    this.majSuivi();
+  }
+
+  suiviCourant() {
+    const j = this.jeu; if (j.tutoriel) return null;
+    const defis = j.defisDuJour(), objs = j.objectifsVisibles();
+    const d = defis.find((x) => x.fait && !x.recupere); if (d) return { t: 'defi', id: d.id, texte: d.texte, pret: true };
+    const o = objs.find((x) => x.fini); if (o) return { t: 'obj', id: o.id, texte: o.texte, pret: true };
+    const c = [...defis.filter((x) => !x.fait).map((x) => ({ t: 'defi', id: x.id, texte: x.texte, k: Math.min(1, x.valeur / x.n) })),
+      ...objs.map((x) => ({ t: 'obj', id: x.id, texte: x.texte, k: Math.min(1, x.valeur / x.cible) }))];
+    c.sort((a, b) => b.k - a.k); return c[0] || null;
+  }
+  majSuivi() {
+    const x = this.suiviCourant(), s = this.suivi, U = this.U.suivi;
+    if (!x || this.feuille.classList.contains('ouverte') || this.modale.classList.contains('vu')) { s.classList.add('cache'); return; }
+    const html = x.pret
+      ? `<i class="s-ico">🎁</i><span class="s-col"><b>${esc(U.pret)}</b><small>${esc(x.texte)}</small></span>`
+      : `<i class="s-ico">🎯</i><span class="s-col"><b>${esc(x.texte)}</b><span class="s-barre"><i style="width:${Math.round(x.k * 100)}%"></i></span></span>`;
+    if (html !== this._suivi) { s.innerHTML = html; this._suivi = html; }
+    s.classList.toggle('pret', !!x.pret); s.classList.remove('cache');
+  }
+  toucherSuivi() {
+    const x = this.suiviCourant(); if (!x) return;
+    if (!x.pret) return this.ouvrirObjectifs();
+    const g = x.t === 'defi' ? this.jeu.recupererDefi(x.id) : this.jeu.recupererObjectif(x.id);
+    if (g) { this.confettis(this.suivi); this.pluieDePieces(this.suivi, 8); this.flotter(`+${formatArgent(g)}`, 'gainvol'); this.montrerToast(this.U.suivi.bravo); }
+    this.majBulles(); this.majSuivi();
   }
 
   majJauge() {
@@ -775,7 +808,9 @@ export class Interface {
     return c;
   }
 
+  marquerOnglet(k) { this.rail.querySelectorAll('.carre').forEach((x) => x.classList.toggle('actif', x.dataset.k === k && this.feuille.classList.contains('ouverte'))); }
   fermerFeuille() {
+    this.marquerOnglet(null);
     this.feuille.classList.remove('ouverte'); this.voile.classList.remove('vu', 'transparent'); this.feuilleMaj = null;
     this.ville.selectionner(null);
     this.fermerInterieur();

@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.49.0",
+      "points": [
+        "Nouvelle barre d'onglets en bas de l'écran, à portée du pouce.",
+        "Ton prochain objectif reste affiché en haut à gauche : touche-le pour récupérer la récompense.",
+        "Les virements font voler des pièces jusqu'à ton compteur."
+      ]
+    },
+    {
       "version": "0.48.0",
       "points": [
         "Au retour, une jauge montre si ta caisse a débordé pendant ton absence."

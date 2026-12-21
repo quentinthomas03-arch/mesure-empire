@@ -531,3 +531,42 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 .caisse-ligne small { font-weight: 800; color: #6a7790; }
 .caisse-ligne .barre { height: 8px; background: #e6ecf5; border-radius: 6px; overflow: hidden; margin-top: 3px; }
 .caisse-ligne .barre i { display: block; height: 100%; background: linear-gradient(90deg, #f7c948, #f0a500); border-radius: 6px; }
+
+/* ===== 1.2 : barre d'onglets en bas, à portée du pouce ===== */
+.rail { top: auto; right: 0; left: 0; bottom: 0; flex-direction: row; justify-content: space-around; align-items: stretch; gap: 2px; z-index: 6;
+  padding: 6px 6px calc(var(--bas) + 6px); background: linear-gradient(#ffffff, #eef3fb); border-radius: 24px 24px 0 0; box-shadow: 0 -3px 0 rgba(201,212,232,.7), 0 -8px 22px rgba(20,43,85,.16); }
+.rail .carre { flex: 1; width: auto; height: 60px; background: transparent; box-shadow: none; border-radius: 16px; padding-top: 3px; }
+.rail .carre:active { background: #e3ecfb; transform: scale(.94); }
+.rail .carre .ico { width: 38px; height: 38px; filter: drop-shadow(0 2px 0 rgba(20,43,85,.12)); }
+.rail .carre span { font-size: 10.5px; }
+.rail .badge { top: -2px; right: calc(50% - 28px); }
+.bas { bottom: calc(var(--bas) + 84px); }
+/* Suivi d'objectif */
+.suivi { position: absolute; left: 8px; top: calc(var(--haut) + 104px); max-width: min(300px, 74vw); display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px;
+  background: rgba(255,255,255,.94); border-radius: 18px; box-shadow: 0 3px 0 #c9d4e8, 0 6px 14px rgba(20,43,85,.16); text-align: left; transition: transform .12s, opacity .25s; z-index: 4; }
+.suivi.cache { opacity: 0; pointer-events: none; transform: translateY(-6px); }
+.suivi:active { transform: scale(.96); }
+.suivi .s-ico { font-style: normal; font-size: 18px; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: #e6f0ff; flex: none; }
+.suivi .s-col { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+.suivi b { font-size: 12.5px; color: var(--nuit); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suivi small { font-size: 11px; color: #7a5a00; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.suivi .s-barre { display: block; height: 6px; background: #e3e9f3; border-radius: 4px; overflow: hidden; }
+.suivi .s-barre i { display: block; height: 100%; background: linear-gradient(90deg, #3fcf6a, #2fb35a); border-radius: 4px; transition: width .5s; }
+.suivi.pret { background: linear-gradient(#fff3c4, #ffd75e); box-shadow: 0 3px 0 #d9a520, 0 6px 16px rgba(240,165,0,.4); animation: suiviPret 1.4s ease-in-out infinite; }
+.suivi.pret .s-ico { background: #fff; }
+@keyframes suiviPret { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+/* Compteur d'argent qui saute à chaque rentrée */
+.p-argent.gagne { animation: gagne .5s cubic-bezier(.3,1.6,.5,1); }
+.p-argent.gagne .montant { color: #ffe27a; transition: color .5s; }
+@keyframes gagne { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.rail .carre .ico { object-fit: contain; max-width: 38px; max-height: 38px; }
+.rail .carre[data-k="perso"] .ico { width: 32px; height: 32px; margin: 3px 0; border-radius: 10px; }
+.toast { top: calc(var(--haut) + 148px); z-index: 30; }
+.feuille { padding-bottom: calc(var(--bas) + 84px); max-height: 86vh; }
+.rail .carre.actif { background: #e3ecfb; box-shadow: inset 0 -3px 0 var(--bleu); }
+.rail .carre.actif span { color: var(--bleu); }
+/* Titres de section plus nets (1.2) */
+h4 { color: var(--nuit); font-size: 13.5px; letter-spacing: .4px; display: flex; align-items: center; gap: 8px; }
+h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; background: linear-gradient(var(--bleu), #5b5bd6); flex: none; }
+/* Le doigt se pose sur le bouton : sa consigne ne cache plus les cartes de prix (1.2) */
+.doigt.dessus { margin-top: -50px; }
