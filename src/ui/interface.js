@@ -828,6 +828,8 @@ export class Interface {
     if (pied) p.appendChild(pied); else p.remove();
     this.feuille.querySelector('.f-fermer').onclick = () => this.fermerFeuille();
     this.feuille.classList.add('ouverte');
+    // 1.3 : les rangées arrivent en cascade à l'ouverture seulement (pas à chaque mise à jour).
+    this.feuille.classList.add('arrivee'); clearTimeout(this._arrivee); this._arrivee = setTimeout(() => this.feuille.classList.remove('arrivee'), 700);
     this.voile.classList.toggle('vu', !garderInterieur);
     this.voile.classList.toggle('transparent', !!garderInterieur);
     this.feuilleMaj = maj || null;

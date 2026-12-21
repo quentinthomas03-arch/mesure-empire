@@ -681,11 +681,42 @@ export class Ville {
         halo.position.set(p.x, 0.32, p.z); halo.renderOrder = 2; this.groupe.add(halo);
       }
       this.fanions.set(id, { o, v, halo });
-      if (monte) this.rebonds.push({ b: b.objet, o, t: 0 });
+      if (monte) { this.rebonds.push({ b: b.objet, o, t: 0 }); this.eclat(p, Math.max(b.taille.x, b.taille.z), n >= 3); }
     }
   }
   // Rebond d'un bâtiment qui passe un palier (et de son équipement sur le toit).
+  // 1.3 : palier de fidélité franchi : onde de choc au sol, colonne de lumière et étincelles qui jaillissent du toit.
+  eclat(p, taille, or) {
+    const coul = or ? '#ffc93c' : '#4c9bff', H = taille * 1.2 + 6;
+    const g = new THREE.Group(); g.position.set(p.x, 0, p.z); this.groupe.add(g);
+    const onde = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 48), new THREE.MeshBasicMaterial({ color: coul, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+    onde.rotation.x = -Math.PI / 2; onde.position.y = 0.4; g.add(onde);
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(taille * 0.45, taille * 0.6, H, 28, 1, true), new THREE.MeshBasicMaterial({ color: coul, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+    col.position.y = H / 2; g.add(col);
+    const geo = new THREE.OctahedronGeometry(0.35), mat = new THREE.MeshBasicMaterial({ color: or ? '#ffe28a' : '#bfe0ff' });
+    const bits = [];
+    for (let i = 0; i < 18; i++) {
+      const m = new THREE.Mesh(geo, mat), a = (i / 18) * Math.PI * 2;
+      m.position.set(0, H * 0.55, 0); g.add(m);
+      bits.push({ m, v: new THREE.Vector3(Math.cos(a) * (4 + (i % 3) * 2), 9 + (i % 4) * 2.5, Math.sin(a) * (4 + (i % 3) * 2)) });
+    }
+    (this.eclats || (this.eclats = [])).push({ g, onde, col, bits, t: 0, taille });
+  }
+  animerEclats(dt) {
+    if (!this.eclats || !this.eclats.length) return;
+    for (const e of this.eclats) {
+      e.t += dt; const k = Math.min(1, e.t / 1.6);
+      e.onde.scale.setScalar(1 + k * e.taille * 1.6); e.onde.material.opacity = 0.9 * (1 - k);
+      e.col.material.opacity = 0.35 * Math.max(0, 1 - e.t / 0.9); e.col.scale.set(1 - k * 0.5, 1, 1 - k * 0.5);
+      for (const b of e.bits) { b.v.y -= 22 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.x += dt * 6; b.m.rotation.y += dt * 4; b.m.scale.setScalar(Math.max(0.01, 1 - k)); }
+    }
+    this.eclats = this.eclats.filter((e) => {
+      if (e.t < 1.6) return true;
+      this.groupe.remove(e.g); e.g.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); return false;
+    });
+  }
   animerRebonds(dt) {
+    this.animerEclats(dt);
     if (!this.rebonds || !this.rebonds.length) return;
     for (const r of this.rebonds) {
       r.t += dt; const k = Math.min(1, r.t / 0.9), s = 1 + Math.sin(k * Math.PI * 3) * 0.08 * (1 - k);
