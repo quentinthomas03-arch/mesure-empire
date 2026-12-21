@@ -168,3 +168,32 @@ h4::before { display: none !important; }
 /* Carte du directeur : l'en-tête n'est pas une carte dans la carte. */
 .carte-direction .citation { border: 0; box-shadow: none; background: none; padding: 0; margin-bottom: 8px; }
 .carte-direction .citation small { color: var(--encre-2); }
+
+/* ---------- Pictogrammes plats (src/ui/pictos.js) ---------- */
+.picto { display: grid; place-items: center; color: var(--action); }
+.picto svg { width: 100%; height: 100%; display: block; }
+/* Dans les listes : tuile teintée arrondie, picto au centre. */
+.picto.mini, .picto.f-ico { width: 44px !important; height: 44px !important; flex: none; border-radius: 12px; padding: 10px; }
+.picto.f-ico { width: 40px !important; height: 40px !important; padding: 9px; border-radius: 11px; }
+.pk-bleu.mini, .pk-bleu.f-ico { background: #e8efff; color: #2563eb; }
+.pk-or.mini, .pk-or.f-ico { background: #fdf3d7; color: #b7791f; }
+.pk-vert.mini, .pk-vert.f-ico { background: #e3f6ea; color: #15803d; }
+.pk-rouge.mini, .pk-rouge.f-ico { background: #fde8e6; color: #c2410c; }
+.pk-violet.mini, .pk-violet.f-ico { background: #efe9fd; color: #6d28d9; }
+.pk-rose.mini, .pk-rose.f-ico { background: #fde7f0; color: #be185d; }
+.pk-gris.mini, .pk-gris.f-ico { background: #eef0f4; color: #5b6578; }
+.pk-ardoise.mini, .pk-ardoise.f-ico { background: #e7ebf1; color: #334155; }
+/* Barre d'onglets : trait gris, bleu quand l'onglet est ouvert. */
+.rail .carre .picto { width: 26px; height: 26px; max-width: 26px; max-height: 26px; margin: 5px 0 3px; color: #8a93a6; }
+.rail .carre.actif .picto { color: var(--action); }
+.rail .carre[data-k="perso"] .picto { width: 26px; height: 26px; margin: 5px 0 3px; border-radius: 0; }
+/* Haut de l'écran : picto clair sur le verre. */
+.pastille .picto { width: 26px; height: 26px; padding: 3px; color: #ffd166; }
+/* Gros bouton et bulles : picto blanc ou bleu, sans tuile. */
+.gros-bouton .picto { width: 26px; height: 26px; color: #fff; }
+.bulle .picto { width: 22px; height: 22px; margin-left: 7px; color: inherit; }
+.bulle.grise .picto { width: 15px; height: 15px; margin-left: 4px; color: #cbd5e1; }
+.metier .picto { width: 34px; height: 34px; margin: 0 auto 4px; }
+.rangee > .picto.mini:first-child, .rangee > .tuile { width: 44px !important; height: 44px !important; padding: 9px; border-radius: 12px; box-shadow: none; }
+.rangee > .tuile { font-size: 22px; padding: 0; }
+.rangee { padding: 10px 12px 10px 10px; }

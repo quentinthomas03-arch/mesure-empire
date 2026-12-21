@@ -92,6 +92,7 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « l'entraide entre les agences qui peut rapporter ou non » | Aider une agence à l'orage | ✅ 0.61 : 3 000 €, 3 chances sur 4 qu'elle renvoie l'ascenseur (6 600 € et de la réputation) ; le renfort dans l'autre sens existait déjà |
 | « pour les gens hors métier : l'esthétique, les petites améliorations visuelles » | Façade et enseigne personnalisables | ✅ sol et murs (0.60), façade et enseigne en 5 couleurs (0.61) |
 | « payer pour améliorer le moral d'équipe local, national, contact client » | Repas, séminaire, petit-déjeuner clients, colis | ✅ 0.61 : repas d'équipe, séminaire au vert, petit-déjeuner clients, colis de fin d'année (le salon et le mailing existaient déjà). **Plus tard :** fête nationale du réseau |
+| « il faut encore que tu trouves du mieux sur le graphique, la jouabilité, les idées, le scénario, tout » (21/12, après la 0.62) | Pictogrammes plats ; contrats nationaux ; coffre ; nouveau chapitre d'histoire ; conseils en langage courant | 🟡 en cours (0.63) |
 | « si t'as d'autres visuels de projets dingues à copier, n'hésite pas » | Chercher des visuels sous licence MIT/CC0 (Kenney, Quaternius) | ⬜ |
 
 ## Ordre de travail (mis à jour à chaque version)

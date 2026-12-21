@@ -1,4 +1,5 @@
 // Interface : pastilles du haut, colonne de droite, gros bouton, bulles 3D, feuilles du bas, fenêtres.
+import { picto } from './pictos.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
 import { exporterCode, importerCode } from '../logic/sauvegarde.js';
@@ -58,7 +59,7 @@ export class Interface {
     this.majHaut(true);
   }
 
-  img(nom, cls = '') { return `<img class="ico ${cls}" src="${this.I[nom] || ''}" alt="">`; }
+  img(nom, cls = '') { return picto(nom, cls) || `<img class="ico ${cls}" src="${this.I[nom] || ''}" alt="">`; }
 
   // ---------- Construction ----------
   construire() {
@@ -788,7 +789,7 @@ export class Interface {
   }
 
   pluieDePieces(depart, n = 8) {
-    const cible = this.haut.querySelector('.p-argent img').getBoundingClientRect();
+    const cible = this.haut.querySelector('.p-argent .ico').getBoundingClientRect();
     const r = depart ? depart.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
     for (let i = 0; i < n; i++) {
       const p = h('img', 'piece-vol'); p.src = this.I.piece;
