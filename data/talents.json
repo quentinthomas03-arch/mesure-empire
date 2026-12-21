@@ -1,0 +1,68 @@
+{
+  "_note": "1.1 (inspiré des formations au choix de Two Point Hospital et des métiers de Game Dev Story) : à chaque étoile gagnée, un technicien (ou toi) propose 2 talents, tu en choisis 1. effets : prix (devis de l’agence, par talent), chance (points de signature, par talent), mission (durée des missions qu’il mène, multipliée), redaction (durée des rapports qu’il écrit, multipliée), fatigue (fatigue par mission, multipliée), mentorat (progression des moins étoilés qui partent avec lui, multipliée), moral (repos du moral de toute l’équipe, en points).",
+  "talents": [
+    {
+      "id": "negociateur",
+      "nom": "Négociateur",
+      "picto": "💶",
+      "texte": "Devis de l’agence +4 %",
+      "effets": {
+        "prix": 0.04
+      }
+    },
+    {
+      "id": "commercial",
+      "nom": "Commercial",
+      "picto": "🤝",
+      "texte": "Les clients signent plus souvent (+3 points)",
+      "effets": {
+        "chance": 0.03
+      }
+    },
+    {
+      "id": "rapide",
+      "nom": "Rapide",
+      "picto": "⚡",
+      "texte": "Ses missions durent 15 % de moins",
+      "effets": {
+        "mission": 0.85
+      }
+    },
+    {
+      "id": "plume",
+      "nom": "Belle plume",
+      "picto": "✍️",
+      "texte": "Ses rapports s’écrivent 30 % plus vite",
+      "effets": {
+        "redaction": 0.7
+      }
+    },
+    {
+      "id": "infatigable",
+      "nom": "Infatigable",
+      "picto": "🔋",
+      "texte": "40 % de fatigue en moins par mission",
+      "effets": {
+        "fatigue": 0.6
+      }
+    },
+    {
+      "id": "formateur",
+      "nom": "Formateur",
+      "picto": "🎓",
+      "texte": "Ceux qui partent avec lui progressent deux fois plus vite",
+      "effets": {
+        "mentorat": 2
+      }
+    },
+    {
+      "id": "boute_en_train",
+      "nom": "Boute-en-train",
+      "picto": "😄",
+      "texte": "Moral de toute l’équipe +5",
+      "effets": {
+        "moral": 5
+      }
+    }
+  ]
+}

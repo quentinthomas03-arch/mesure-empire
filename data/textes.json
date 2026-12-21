@@ -105,7 +105,9 @@
     "renfortArrive": "{prenom} arrive de {ville} pour te donner un coup de main. Ramène-le en bon état.",
     "metierOffert": "Ici, tout le monde fait du {metier}. On t’a ouvert le métier, matériel compris. Profites-en.",
     "debauche": "{prenom} quitte les Jaunes pour nous. Chez eux, ça va jaser à la machine à café.",
-    "palierPiece": "{piece} ★{n} : {t}. Ça, ça se voit."
+    "palierPiece": "{piece} ★{n} : {t}. Ça, ça se voit.",
+    "talent": "{prenom} devient {talent}. On le sentait venir.",
+    "talentToi": "Te voilà {talent}. Je l’avais vu venir."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -868,6 +870,13 @@
       "perte": "Raté : les {camp} te prennent {g} points.",
       "pause": "Le chrono tourne aussi quand le jeu est fermé.",
       "fermer": "Au travail"
+    },
+    "talents": {
+      "titre": "Nouveau talent",
+      "sous": "{prenom} passe ★{n}. Choisis son talent :",
+      "sousToi": "Tu passes ★{n}. Choisis ton talent :",
+      "choisir": "Choisir un talent",
+      "aChoisir": "{prenom} : talent à choisir"
     }
   },
   "auditeurs": [

@@ -924,5 +924,20 @@ test('pièces : Bureau du chef agrandit la caisse ; salle de pause accélère la
   egal(jeu.palierPiece('pause').fatigueRecup, undefined); jeu.e.pieces.pause = 5; egal(jeu.palierPiece('pause').fatigueRecup, 3);
 });
 
+console.log('Talents 1.1');
+test('talents : à chaque étoile, 2 talents proposés, on en choisit 1 ; toi aussi', () => {
+  const jeu = finTuto(); const t = jeu.e.equipe[0]; vrai(t.joueur, 'toi'); jeu.gagnerEtoile(t, 'missions');
+  egal(t.talentChoix.length, 2); vrai(t.talentChoix[0] !== t.talentChoix[1], 'différents'); egal(jeu.talentsEnAttente().length, 1);
+  vrai(!jeu.choisirTalent(t.id, 'inconnu'), 'refus hors liste'); vrai(jeu.choisirTalent(t.id, t.talentChoix[1])); egal(t.talents.length, 1); egal(t.talentChoix, null);
+});
+test('talents : effets réels sur prix, signature, rapports, fatigue, moral, mentorat', () => {
+  const jeu = finTuto(); const t = jeu.e.equipe[0]; const c = D.clients.clients[0];
+  const p0 = jeu.prixDevis(c, 'normal'), m0 = jeu.reposMoral(), r0 = jeu.dureeRedaction(D.reglages.rapport.styles[1].id, t.id);
+  t.talents = ['negociateur', 'boute_en_train', 'plume', 'commercial'];
+  vrai(jeu.prixDevis(c, 'normal') > p0 * 1.03, 'prix +4 %'); egal(jeu.reposMoral(), Math.min(100, m0 + 5)); vrai(Math.abs(jeu.dureeRedaction(D.reglages.rapport.styles[1].id, t.id) / r0 - 0.7) < 0.01, 'rapport −30 %');
+  egal(jeu.effetTalent('chance'), 0.03); egal(jeu.effetTalent('fatigue', t, 1), 1);
+  t.talents = ['infatigable']; egal(jeu.effetTalent('fatigue', t, 1), 0.6);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

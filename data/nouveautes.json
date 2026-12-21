@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.46.0",
+      "points": [
+        "À chaque étoile gagnée, toi et tes techniciens choisissez un talent : Négociateur, Rapide, Belle plume, Formateur… Chaque personne devient unique."
+      ]
+    },
+    {
       "version": "0.45.0",
       "points": [
         "Tes pièces débloquent de vraies choses à ★3 et ★5 : postes de travail, pompes, véhicule, caisse plus grande, étalonnage permanent…",

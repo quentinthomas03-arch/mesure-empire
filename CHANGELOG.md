@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.46.0 — 1.1, lot 3 : des talents à chaque étoile
+
+- data/talents.json : 7 talents (Négociateur +4 % sur les devis, Commercial +3 points de signature, Rapide −15 % sur ses missions, Belle plume −30 % sur ses rapports, Infatigable −40 % de fatigue, Formateur ×2 sur la progression de ceux qu’il emmène, Boute-en-train +5 de moral pour toute l’équipe).
+- À chaque étoile gagnée (techniciens et toi), deux talents sont proposés sur une carte : tu en choisis un. Les talents se cumulent et s’affichent dans Agence → Équipe ; un bouton rappelle un choix en attente.
+
 ## 0.45.0 — 1.1, lot 2 : des bureaux qui changent la partie
 
 - pieces.json → paliers : chaque pièce débloque quelque chose à ★3 et ★5. Bureaux : +2/+4 postes. Atelier : +2/+4 pompes. Salle de pause : fatigue ×2/×3 plus vite. Bureau du chef : caisse ×1,5/×2. Coin labo : +150/+350 € par heure et frais de labo ÷2 à ★5. Salle de réunion : +100/+250 € par heure et formations à moitié prix à ★5. Stock : +1 véhicule, étalonnage permanent à ★5.

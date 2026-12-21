@@ -516,3 +516,12 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 /* Paliers des pièces (1.1) */
 .rangee small.palier { display: block; margin-top: 3px; font-size: 12px; font-weight: 800; color: #1f4fa8; background: #eef4ff; border-radius: 8px; padding: 2px 7px; width: fit-content; }
 .rangee small.palier.fait { color: #23752d; background: #e3f7dc; }
+
+/* Talents (1.1) */
+.talent { display: inline-block; font-size: 12px; font-weight: 800; color: #6a3fb0; background: #f1e9ff; border-radius: 9px; padding: 2px 8px; margin: 2px 4px 2px 0; }
+.b-talent { font: inherit; font-size: 12px; font-weight: 900; color: #fff; background: linear-gradient(#9a6af0, #7a48d6); border: 0; border-radius: 10px; padding: 4px 10px; box-shadow: 0 2px 0 #5b2fb0; animation: talentPulse 1.4s ease-in-out infinite; }
+@keyframes talentPulse { 50% { transform: scale(1.05); } }
+.b-talent-carte { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 10px; text-align: left; align-items: center; }
+.b-talent-carte .t-picto { grid-row: 1 / 3; font-size: 28px; text-align: center; }
+.modale .b-talent-carte small { font-weight: 700; color: #fff; opacity: .92; font-size: 13px; line-height: 1.25; }
+.modale .b-talent-carte b { color: #fff; font-size: 16px; }

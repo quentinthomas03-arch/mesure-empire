@@ -153,6 +153,8 @@ export class Interface {
     j.on('saison', (m) => { const t = (G.saison || {})[m]; if (t) this.direGerard(t, 7); });
     j.on('prospection', (P) => this.direGerard(remplir(G.prospection, { nom: P.nom }), 4));
     j.on('interimArrive', (t) => this.direGerard(remplir(G.interimArrive, { prenom: t.prenom }), 5));
+    j.on('talentAChoisir', (t) => { if (j.absence || this._reponseOuverte || j.e.scene || this.modale.classList.contains('vu')) return; setTimeout(() => this.montrerTalent(t), 1200); });
+    j.on('talent', ({ tech, talent }) => this.direGerard(remplir(tech.joueur ? G.talentToi : G.talent, { prenom: tech.prenom, talent: talent.nom.toLowerCase() }), 5));
     j.on('palierPiece', (x) => this.direGerard(remplir(G.palierPiece, { piece: x.piece.nom, n: x.etoiles, t: x.texte }), 6));
     j.on('renfortArrive', (t) => this.direGerard(remplir(G.renfortArrive, { prenom: t.prenom, ville: t.renfort }), 6));
     j.on('interimPart', (t) => this.direGerard(remplir(G.interimPart, { prenom: t.prenom }), 4));
@@ -1207,6 +1209,12 @@ export class Interface {
           : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
           : `<button class="b-acheter" data-form="${t.id}" ${e.argent < prix ? 'disabled' : ''}>${U.former}<small>${nb(prix)} €</small></button>`;
         html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}${t.mecontent >= 1 || j.sousPaye(t) ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.mecontent)}</span>` : ''}${t.fatigue >= (this.D.reglages.planning || {}).fatigueHaute ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.fatigue)}</span>` : ''}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
+        if (!j.tutoriel && this.D.talents) {
+          const UT = this.U.talents, tl = (t.talents || []).map((id) => j.talent(id)).filter(Boolean);
+          let ligne = tl.map((T) => `<span class="talent" title="${esc(T.texte)}">${T.picto} ${esc(T.nom)}</span>`).join('');
+          if ((t.talentChoix || []).length) ligne += `<button class="b-talent" data-talent="${t.id}">✨ ${esc(UT.choisir)}</button>`;
+          if (ligne) html += `<div class="ligne-diplomes">${ligne}</div>`;
+        }
         if (!j.tutoriel && this.D.reglages.diplomes) {
           const UD = this.U.diplomes, dips = t.diplomes || [], places = j.placesDiplome(t), prixD = j.prixDiplome(t), nomM = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
           let ligne = dips.map((m) => `<span class="diplome">🎓 ${esc(nomM(m))}</span>`).join('') + (t.diplomeEnCours ? `<span class="diplome encours">🎓 ${esc(nomM(t.diplomeEnCours))}…</span>` : '');
@@ -1358,6 +1366,7 @@ export class Interface {
       on('[data-oui-interim]', () => { j.appelerInterim(); confirme = null; });
       on('[data-form]', (b) => { confirme = 'form-' + b.dataset.form; });
       on('[data-oui-form]', (b) => { j.former(b.dataset.ouiForm); confirme = null; });
+      on('[data-talent]', (b) => { const t = j.e.equipe.find((x) => x.id === b.dataset.talent); if (t) { this.fermerFeuille(); setTimeout(() => this.montrerTalent(t), 300); } });
       on('[data-dip]', (b) => { confirme = 'dip-' + b.dataset.dip; });
       on('[data-oui-dip]', (b) => { const [tid, m] = b.dataset.ouiDip.split('|'); j.passerDiplome(tid, m); confirme = null; });
       on('[data-local]', () => { confirme = 'local'; });
@@ -1580,6 +1589,18 @@ export class Interface {
   }
 
   // ---------- Scène à choix : une carte au centre, deux ou trois boutons ----------
+  // Choix d'un talent à l'étoile gagnée : deux cartes, une décision.
+  montrerTalent(t) {
+    const j = this.jeu, U = this.U.talents; if (!(t.talentChoix || []).length || this.modale.classList.contains('vu')) return;
+    const sous = remplir(t.joueur ? U.sousToi : U.sous, { prenom: t.prenom, n: t.etoiles });
+    this.modale.innerHTML = `<div class="modale scene talents">
+      <div class="s-tete">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div><small>${esc(U.titre)}</small><div class="m-titre">${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></div></div></div>
+      <p class="s-texte">${esc(sous)}</p>
+      <div class="s-choix">${t.talentChoix.map((id) => { const T = j.talent(id); return `<button class="b-choix b-talent-carte" data-tc="${id}"><span class="t-picto">${T.picto}</span><b>${esc(T.nom)}</b><small>${esc(T.texte)}</small></button>`; }).join('')}</div>
+    </div>`;
+    this.modale.classList.add('vu');
+    this.modale.querySelectorAll('[data-tc]').forEach((b) => b.onclick = () => { if (j.choisirTalent(t.id, b.dataset.tc)) { this.modale.classList.remove('vu'); this.confettis && this.confettis(b); const n = j.talentsEnAttente()[0]; if (n) setTimeout(() => this.montrerTalent(n), 500); } });
+  }
   montrerScene() {
     const j = this.jeu; if (!j.e.scene) return;
     const s = j.sceneJouee(); const U = this.U.scene;
@@ -1603,6 +1624,7 @@ export class Interface {
         this._reponseOuverte = false; this.modale.classList.remove('vu'); this.majBulles(); if (this.interieur) this.interieur.peupler();
         if (r.fin) setTimeout(() => this.montrerFinChapitre(r.fin), 300);
         else if (j.e.scene) setTimeout(() => this.montrerScene(), 400); // scène arrivée pendant la lecture
+        else if (j.talentsEnAttente().length) setTimeout(() => this.montrerTalent(j.talentsEnAttente()[0]), 400);
       };
     });
   }
@@ -1656,7 +1678,7 @@ export class Interface {
       const g = this.jeu.recolter();
       this.modale.classList.remove('vu');
       if (g > 0) this.flotter(`+${formatArgent(g)}`, 'gainvol');
-      setTimeout(() => { const v = this._nouveautesApres; if (v) { this._nouveautesApres = null; this._pointApres = true; this.montrerNouveautes(v); } else if (this.jeu.e.scene) this.montrerScene(); else this.montrerPointJour(); }, 700);
+      setTimeout(() => { const v = this._nouveautesApres; if (v) { this._nouveautesApres = null; this._pointApres = true; this.montrerNouveautes(v); } else if (this.jeu.e.scene) this.montrerScene(); else if (this.jeu.talentsEnAttente().length) this.montrerTalent(this.jeu.talentsEnAttente()[0]); else this.montrerPointJour(); }, 700);
     };
   }
 
