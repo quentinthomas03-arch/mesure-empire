@@ -570,3 +570,18 @@ h4 { color: var(--nuit); font-size: 13.5px; letter-spacing: .4px; display: flex;
 h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; background: linear-gradient(var(--bleu), #5b5bd6); flex: none; }
 /* Le doigt se pose sur le bouton : sa consigne ne cache plus les cartes de prix (1.2) */
 .doigt.dessus { margin-top: -50px; }
+
+/* Écran de départ en puces (1.2) : plus de listes déroulantes */
+.puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.puces.defile { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 6px; margin: 4px -4px 0; scrollbar-width: none; }
+.puces.defile::-webkit-scrollbar { display: none; }
+.puces button { flex: none; scroll-snap-align: center; padding: 8px 13px; border-radius: 14px; background: #fff; border: 2px solid #dde3ee; font-size: 14px; font-weight: 800; color: var(--nuit); box-shadow: 0 2px 0 #dde3ee; transition: transform .1s; }
+.puces button:active { transform: scale(.95); }
+.puces button.choisi { background: linear-gradient(#5aa0ff, var(--bleu)); border-color: var(--bleu); color: #fff; box-shadow: 0 3px 0 #1a52b0; }
+.puces button.choisi { background: linear-gradient(#5aa0ff, #2F7DF6) !important; border-color: #2468d8 !important; color: #fff; }
+.modale-fond { z-index: 40; }
+.metier .ico { width: 54px; height: 54px; object-fit: contain; }
+.modale.depart .m-logo { width: 72px; height: 72px; object-fit: contain; }
+/* Gérard : réplique en plusieurs pages, une flèche invite à toucher (1.2) */
+.gerard.suite .g-texte span::after { content: ' ▸'; color: var(--bleu); font-weight: 900; animation: suiteG 1s ease-in-out infinite; }
+@keyframes suiteG { 50% { opacity: .3; } }

@@ -37,6 +37,14 @@ function argentCourt(n) {
   if (a < 1e6) return s + (a / 1000).toFixed(1).replace('.', ',') + '\u00a0k';
   return s + (a / 1e6).toFixed(a < 1e7 ? 2 : 1).replace('.', ',') + '\u00a0M';
 }
+// Découpe une réplique en morceaux d'environ 110 caractères, sans couper une phrase.
+function decouperReplique(t, max = 110) {
+  if (t.length <= max * 1.25) return [t];
+  const phrases = t.split(/(?<=[.!?…»])\s+/), out = [];
+  for (const ph of phrases) { if (out.length && (out[out.length - 1] + ' ' + ph).length <= max) out[out.length - 1] += ' ' + ph; else out.push(ph); }
+  return out;
+}
+
 export class Interface {
   constructor({ jeu, D, moteur, ville, icones, version, options }) {
     this.jeu = jeu; this.D = D; this.T = D.textes; this.U = D.textes.ui; this.moteur = moteur; this.ville = ville; this.I = icones;
@@ -113,7 +121,7 @@ export class Interface {
     };
     this.bouton.onclick = () => this.actionPrincipale();
     this.voile.onclick = () => this.fermerFeuille();
-    this.gerard.onclick = () => this.gerard.classList.add('cache');
+    this.gerard.onclick = () => this.pageGerard();
     const j = this.jeu, G = new Proxy(this.T.gerard, { get: (o, k) => (j.e.metier === 'rejets' && o[k + 'Rejets']) || o[k] }); // réplique propre aux rejets si elle existe
     const peupler = () => this.interieur && this.interieur.peupler();
     j.on('appel', () => { this.direGerard(j.tutoriel ? G.premierAppel : G.appelSuivant); this.majBulles(); });
@@ -402,9 +410,19 @@ export class Interface {
       return;
     }
     if (important) this._gImpJusqua = now + Math.min(secondes, 6) * 1000;
-    this.gerard.querySelector('span').textContent = remplir(texte, { nom: this.jeu.e.nomEntreprise || this.U.depart.nomDefaut });
+    // 1.2 : une longue réplique est découpée en pages courtes, qui s'enchaînent seules ou au toucher.
+    const tout = remplir(texte, { nom: this.jeu.e.nomEntreprise || this.U.depart.nomDefaut });
+    const pages = decouperReplique(tout);
+    this._pagesG = pages.map((t) => [t, Math.max(3.5, secondes * t.length / tout.length)]);
+    this.pageGerard();
+  }
+  pageGerard() {
+    const x = (this._pagesG || []).shift(); clearTimeout(this._tg);
+    if (!x) { this.gerard.classList.add('cache'); return; }
+    this.gerard.querySelector('span').textContent = x[0];
+    this.gerard.classList.toggle('suite', this._pagesG.length > 0);
     this.gerard.classList.remove('cache');
-    clearTimeout(this._tg); this._tg = setTimeout(() => this.gerard.classList.add('cache'), secondes * 1000);
+    this._tg = setTimeout(() => this.pageGerard(), x[1] * 1000);
   }
 
   montrerNouveautes(version) {
@@ -1613,8 +1631,8 @@ export class Interface {
       <img class="m-logo" src="${this.I.batiment}" alt="">
       <div class="m-titre">${esc(U.titre)}</div>
       <p class="m-sous">${esc(U.sous)}</p>
-      <label class="champ"><small>${esc(U.region)}</small><select class="s-region">${G.regions.map((r) => `<option value="${r.id}" ${r.id === region.id ? 'selected' : ''}>${esc(r.nom)}</option>`).join('')}</select></label>
-      <label class="champ"><small>${esc(U.ville)}</small><select class="s-ville"></select></label>
+      <small class="champ-titre">${esc(U.region)}</small><div class="puces defile s-region">${G.regions.map((r) => `<button data-r="${r.id}" class="${r.id === region.id ? 'choisi' : ''}">${esc(r.nom)}</button>`).join('')}</div>
+      <small class="champ-titre">${esc(U.ville)}</small><div class="puces s-ville"></div>
       <label class="champ"><small>${esc(U.nom)}</small><input class="s-nom" maxlength="24" value="${esc(U.nomDefaut)}"></label>
       <small class="champ-titre">${esc(U.metier)}</small>
       <div class="metiers"><button class="metier choisi" data-m="vlep">${this.img('labo')}<b>${esc(U.vlep)}</b><small>${esc(U.vlepTexte)}</small></button><button class="metier" data-m="rejets">${this.img('voiture')}<b>${esc(U.rejets)}</b><small>${esc(U.rejetsTexte)}</small></button></div>
@@ -1623,17 +1641,22 @@ export class Interface {
       <p class="petit diff-texte"></p>
       <button class="b-jaune">${esc(U.bouton)}</button></div>`;
     const m = this.modale;
-    const villes = () => { m.querySelector('.s-ville').innerHTML = region.villes.map((v) => `<option>${esc(v)}</option>`).join(''); };
+    let ville = region.villes[0];
+    const villes = () => {
+      const z = m.querySelector('.s-ville'); z.innerHTML = region.villes.map((v) => `<button class="${v === ville ? 'choisi' : ''}">${esc(v)}</button>`).join('');
+      z.querySelectorAll('button').forEach((b, i) => b.onclick = () => { ville = region.villes[i]; z.querySelectorAll('button').forEach((x) => x.classList.toggle('choisi', x === b)); });
+    };
     const diffs = () => { m.querySelectorAll('.s-diff button').forEach((b) => b.classList.toggle('choisi', b.dataset.v === diff)); m.querySelector('.diff-texte').textContent = R.difficulte[diff].texte; };
     villes(); diffs();
-    m.querySelector('.s-region').onchange = (ev) => { region = G.regions.find((r) => r.id === ev.target.value); villes(); };
+    m.querySelectorAll('.s-region button').forEach((b) => b.onclick = () => { region = G.regions.find((r) => r.id === b.dataset.r); ville = region.villes[0]; m.querySelectorAll('.s-region button').forEach((x) => x.classList.toggle('choisi', x === b)); villes(); });
+    requestAnimationFrame(() => m.querySelector('.s-region .choisi')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
     m.querySelectorAll('.s-diff button').forEach((b) => b.onclick = () => { diff = b.dataset.v; diffs(); });
     let metier = 'vlep';
     m.querySelectorAll('.metier').forEach((b) => b.onclick = () => { metier = b.dataset.m; m.querySelectorAll('.metier').forEach((x) => x.classList.toggle('choisi', x === b)); });
     m.classList.add('vu');
     m.querySelector('.b-jaune').onclick = () => {
       const nom = m.querySelector('.s-nom').value.trim() || U.nomDefaut;
-      this.jeu.choisirDepart({ region: region.id, ville: m.querySelector('.s-ville').value, nomEntreprise: nom, difficulte: diff, metier });
+      this.jeu.choisirDepart({ region: region.id, ville, nomEntreprise: nom, difficulte: diff, metier });
       m.classList.remove('vu');
       fini && fini();
     };

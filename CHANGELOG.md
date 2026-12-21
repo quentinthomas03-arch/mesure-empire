@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.50.0 — 1.2 : départ et Gérard
+
+- Écran de départ : région et ville se choisissent en puces (défilantes pour les régions), plus de listes déroulantes ; icônes des métiers plus grandes.
+- Gérard : une longue réplique est découpée en pages courtes, qui s'enchaînent seules ou au toucher (▸ quand il reste une suite).
+- Les fenêtres (départ, scènes, bilans) passent devant la barre d'onglets.
+
 ## 0.49.0 — 1.2 : écran principal
 
 - Barre d'onglets en bas, à portée du pouce, avec l'onglet ouvert mis en valeur : la colonne de boutons qui cachait la ville disparaît.

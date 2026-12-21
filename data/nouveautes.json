@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.50.0",
+      "points": [
+        "Gérard parle en phrases courtes : touche sa bulle pour la suite.",
+        "Nouvel écran de départ, plus simple à remplir."
+      ]
+    },
+    {
       "version": "0.49.0",
       "points": [
         "Nouvelle barre d'onglets en bas de l'écran, à portée du pouce.",
