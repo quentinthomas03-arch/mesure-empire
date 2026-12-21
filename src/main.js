@@ -70,6 +70,7 @@ async function demarrer() {
   const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
   const jeu = new Jeu(D, etat || nouvelEtat(D));
   const scenario = new Scenario({ jeu, ville, trafic, moteur, donnees: v });
+  window.__scenario = scenario;
   const icones = (() => {
     const cle = 'me-icones-' + version;
     try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece && Object.keys((D.histoire || {}).personnages || {}).every((k) => c['p-' + k])) return c; } catch { /* à refaire */ }

@@ -456,6 +456,15 @@ export class Ville {
   }
 
   // ---------- Véhicules garés ----------
+  // Véhicule de mission supplémentaire, aux couleurs d'une équipe (pas garé : la mise en scène le pose et l'enlève).
+  voitureEquipe(modele, equipe) {
+    const v = this.poser({ x: 0, z: 0, rot: 0 }, modele, this.v.echelles.cars);
+    v.position.y = 0.24;
+    const coul = A.hex(COULEURS_EQUIPES[equipe]);
+    v.traverse((o) => { if (o.isMesh) A.retexturer(o, 'carro-' + equipe, carrosserieFn(coul)); });
+    return v;
+  }
+
   vehiculesGares() {
     for (const g of this.v.vehiculesGares) {
       const p = this.placeParking(g.lot, g.place);

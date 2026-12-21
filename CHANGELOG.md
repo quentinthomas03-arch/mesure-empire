@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.55.0 — 1.2 : les missions se voient dans la ville
+
+- Chaque mission a sa voiture bleue (jusqu'à 4 à la fois) qui suit les routes jusqu'au client : itinéraire calculé sur la grille des routes, voie de droite, virages.
+- Sur place, le technicien marche jusqu'à la façade, pose l'appareil du métier et fait le geste de mesure.
+- Un losange bleu et une colonne de lumière repèrent de loin chaque client chez qui les Bleus travaillent.
+- Retour à l'agence à la fin de la mission.
+
 ## 0.54.0 — 1.2 : fin des clics à répétition au départ
 
 - Mesuré avec un robot sur une partie neuve : 70 touchers pour une seule mission (le bouton central meublait chaque attente par « Petit boulot à l'agence », +2 € par toucher). Maintenant : 24 touchers pour tout l'apprentissage.

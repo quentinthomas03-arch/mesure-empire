@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.55.0",
+      "points": [
+        "Tes voitures roulent jusqu'aux clients et tes techniciens mesurent devant les bâtiments : un losange bleu montre où l'on travaille."
+      ]
+    },
+    {
       "version": "0.54.0",
       "points": [
         "Fini les petits boulots à toucher en boucle : pendant l'apprentissage, un toucher fait avancer le temps."
