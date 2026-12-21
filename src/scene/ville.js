@@ -348,6 +348,13 @@ export class Ville {
     for (const b of this.batiments.values()) if (b.def.local) b.objet.visible = n >= o.indexOf(b.def.local);
   }
 
+  // 1.3 : enseigne d'un client typique de la région.
+  renommerEnseigne(id, texte) {
+    const b = this.batiments.get(id); if (!b) return; const ancienne = b.objet.userData.enseigne; if (!ancienne || ancienne.userData.texte === texte) return;
+    const e = enseigne(texte, b.def.equipe ? COULEURS_EQUIPES[b.def.equipe] : '#33415c', b.taille); e.userData.texte = texte;
+    e.position.copy(ancienne.position); e.rotation.copy(ancienne.rotation); e.scale.copy(ancienne.scale);
+    ancienne.parent.add(e); ancienne.parent.remove(ancienne); b.objet.userData.enseigne = e;
+  }
   // Un concurrent racheté passe aux couleurs des Bleus : murs, enseigne et voitures de son parking.
   repeindre(camp, vers = 'bleus', texte) {
     const coul = A.hex(COULEURS_EQUIPES[vers]), teinte = equipeFn(coul);

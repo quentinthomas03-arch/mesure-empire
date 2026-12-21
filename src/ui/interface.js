@@ -978,6 +978,7 @@ export class Interface {
     const corps = h('div');
     corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div>
       <div class="infos"><div><small>${U.besoin}</small><b>${esc(c.besoin && c.besoin !== c.demande ? c.besoin : ((this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nomLong || (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom || c.besoin))}</b></div><div><small>${U.delaiVoulu}</small><b>${esc(c.delaiVoulu)}</b></div></div>
+      ${c.ref ? `<p class="ref-client">${this.img('livre', 'in')}<span>${c.local ? `<b>${esc(U.local)}</b> · ` : ''}${esc(c.ref)}</span></p>` : ''}
       ${(() => { const m = this.D.metiers.metiers.find((x) => x.id === c.metier); return m && m.simple ? `<details class="cestquoi"><summary>${esc(U.cestQuoi)}</summary><p>${esc(m.simple)}</p>${m.ref ? `<p class="ref">${this.img('livre', 'in')} ${esc(m.ref)}</p>` : ""}</details>` : ""; })()}
       ${this.jeu.humeurDe(c.id) ? `<p class="humeur h${this.jeu.humeurDe(c.id) > 0 ? 'plus' : 'moins'}">${esc(this.U.humeurs[Math.round(this.jeu.humeurDe(c.id)) + 3])}</p>` : ''}
       <div class="choix3"></div><p class="remarque"></p>`;

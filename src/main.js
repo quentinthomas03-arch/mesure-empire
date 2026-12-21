@@ -71,6 +71,8 @@ async function demarrer() {
   const jeu = new Jeu(D, etat || nouvelEtat(D));
   const scenario = new Scenario({ jeu, ville, trafic, moteur, donnees: v });
   window.__scenario = scenario;
+  const enseignesLocales = () => { for (const c of D.clients.clients) if (c.local && c.batiment) ville.renommerEnseigne(c.batiment, c.nom.toUpperCase()); };
+  enseignesLocales(); jeu.on('clientsLocaux', enseignesLocales);
   // Portraits : personnages de l'histoire + gérants (1.3 : des visages plutôt que des pictos).
   const persos = { ...((D.histoire || {}).personnages || {}) };
   for (const g of (D.reglages.gerants || {}).liste || []) if (g.modele) persos['g-' + g.id] = { modele: g.modele };

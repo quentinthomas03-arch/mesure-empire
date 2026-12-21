@@ -275,7 +275,8 @@
         "Très bonne"
       ],
       "prix": "Prix",
-      "cestQuoi": "C’est quoi, ce métier ?"
+      "cestQuoi": "C’est quoi, ce métier ?",
+      "local": "Client typique de la région"
     },
     "planning": {
       "titre": "Planifier la mission",

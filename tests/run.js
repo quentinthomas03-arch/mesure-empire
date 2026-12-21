@@ -1036,5 +1036,15 @@ test('flotte : monter en gamme relève le moral au repos, réduit les pannes, co
   vrai(!j.monterFlotte('base'), 'pas de retour en arrière'); vrai(j.monterFlotte('labo')); egal(j.gammeFlotte().id, 'labo');
 });
 
+test('clients typiques : en Bretagne la biscuiterie remplace la boulangerie, scènes et références comprises', () => {
+  const j = new Jeu(D, nouvelEtat(D)); j.choisirDepart({ region: 'bretagne', ville: 'Rennes', nomEntreprise: 'X', metier: 'vlep' });
+  const c = j.client('boulangerie_industrielle'); egal(c.nom, 'Biscuiterie de la Pointe'); vrai(c.local && /66/.test(c.ref));
+  egal(j.client('fonderie_kessler').nom, 'Fonderie Kessler');
+  const j2 = new Jeu(D, nouvelEtat(D)); j2.choisirDepart({ region: 'normandie', ville: 'Rouen', nomEntreprise: 'X', metier: 'vlep' });
+  egal(j2.client('incinerateur').nom, 'Raffinerie de l’Estuaire'); vrai(!JSON.stringify(D.scenes).includes('Incinérateur du Val'), 'scènes renommées');
+  new Jeu(D, nouvelEtat(D)).choisirDepart({ region: 'grand_est', ville: 'Strasbourg', nomEntreprise: 'X', metier: 'vlep' });
+  egal(D.clients.clients.find((x) => x.id === 'incinerateur').nom, 'Incinérateur du Val');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

@@ -71,10 +71,14 @@ export class Jeu {
   }
   // 1.3 : les recrues de l'histoire changent de prénom d'une agence à l'autre (techniciens.prenomsParAgence).
   appliquerPrenoms() {
-    const P = this.D.techniciens.prenomsParAgence; if (!P) return;
-    const O = this.D._origines || (this.D._origines = { scenes: JSON.stringify(this.D.scenes), recrues: JSON.stringify(this.D.techniciens.recrues) });
+    const P = this.D.techniciens.prenomsParAgence || {};
+    const O = this.D._origines || (this.D._origines = { scenes: JSON.stringify(this.D.scenes), recrues: JSON.stringify(this.D.techniciens.recrues), clients: JSON.stringify(this.D.clients.clients) });
+    // 1.3 : clients typiques de la région (regions.clientsLocaux).
+    const reg = (this.D.regions.regions || []).find((r) => r.id === this.e.region), LOC = (reg && reg.clientsLocaux) || {};
+    this.D.clients.clients = JSON.parse(O.clients).map((c) => (LOC[c.id] ? { ...c, ...LOC[c.id], local: true } : c));
     const n = (this.e.reseau || []).length, paires = [];
     for (const [id, l] of Object.entries(P)) if (Array.isArray(l)) paires.push([l[0], l[n % l.length]]);
+    const orig = JSON.parse(O.clients); for (const c of this.D.clients.clients) if (c.local) { const o = orig.find((x) => x.id === c.id); if (o && o.nom !== c.nom) paires.push([o.nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), c.nom]); }
     const changer = (txt) => paires.reduce((t, [a, b]) => (a === b ? t : t.replace(new RegExp('(^|[^\\p{L}])' + a + '(?![\\p{L}])', 'gu'), '$1' + b)), txt);
     const remplacer = (o) => { if (typeof o === 'string') return changer(o); if (Array.isArray(o)) return o.map(remplacer); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = k === 'id' || k === 'recrue' || k === 'etoileRecrue' ? v : remplacer(v); return r; } return o; };
     this.D.scenes = remplacer(JSON.parse(O.scenes));
@@ -108,6 +112,7 @@ export class Jeu {
   // ---------- Départ ----------
   choisirDepart({ region, ville, nomEntreprise, difficulte, metier }) {
     Object.assign(this.e, { region, ville, nomEntreprise, difficulte: difficulte || this.e.difficulte });
+    this.appliquerPrenoms(); this.emettre('clientsLocaux');
     if (metier) { this.e.metier = metier; this.e.metiers = [metier]; }
     if (this.e.metier === 'rejets') {
       // Fiche : en rejets, tu démarres à deux, avec un camion et un kit rejets.

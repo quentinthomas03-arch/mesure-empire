@@ -81,6 +81,22 @@
           },
           "metierVedette": "vlep"
         }
+      },
+      "clientsLocaux": {
+        "fonderie_kessler": {
+          "nom": "Verrerie de la Sambre",
+          "contact": "La directrice de la verrerie",
+          "besoin": "Silice cristalline au poste de composition des fours",
+          "demande": "Nos fours tournent jour et nuit. Vous passez quand ?",
+          "ref": "Silice cristalline : VLEP 0,1 mg/m³ pour le quartz (art. R4412-149 du Code du travail), procédé cancérogène depuis l’arrêté du 26 octobre 2020."
+        },
+        "incinerateur": {
+          "nom": "Sucrerie de l’Artois",
+          "contact": "Le chef de campagne",
+          "besoin": "Rejets de la chaudière pendant la campagne betteravière",
+          "demande": "De septembre à janvier, on ne s’arrête jamais. C’est maintenant ou l’an prochain.",
+          "ref": "Installations de combustion : rubrique ICPE 2910, arrêtés du 3 août 2018."
+        }
       }
     },
     {
@@ -154,6 +170,22 @@
           "metierOffert": "rejets",
           "metierVedette": "rejets"
         }
+      },
+      "clientsLocaux": {
+        "incinerateur": {
+          "nom": "Raffinerie de l’Estuaire",
+          "contact": "Le responsable environnement",
+          "besoin": "Rejets des fours de distillation",
+          "demande": "Badge, casque, détecteur de gaz. Et ne touchez à aucune vanne.",
+          "ref": "Grande installation industrielle : directive européenne IED 2010/75/UE, mesures par organisme accrédité."
+        },
+        "plasturgie_ried": {
+          "nom": "Chimie de la Basse-Seine",
+          "contact": "L’animatrice sécurité",
+          "besoin": "Styrène aux postes de chargement des wagons",
+          "demande": "Le CSE a demandé des mesures. On veut des gens sérieux.",
+          "ref": "Styrène : VLEP de 23,3 ppm sur 8 h (art. R4412-149)."
+        }
       }
     },
     {
@@ -219,6 +251,22 @@
             21
           ],
           "aoFrequence": 0.4
+        }
+      },
+      "clientsLocaux": {
+        "hopital_mirabelles": {
+          "nom": "Hôpital Saint-Lazare-sur-Seine",
+          "contact": "La cadre de santé",
+          "besoin": "Formaldéhyde au laboratoire d’anatomie pathologique",
+          "demande": "Venez avant 7 h, après il y a les visites.",
+          "ref": "Formaldéhyde : travaux classés cancérogènes (arrêté du 13 juillet 2006), VLEP contraignante."
+        },
+        "salle_fetes": {
+          "nom": "Salle de concert du Canal",
+          "contact": "Le régisseur",
+          "besoin": "Étude des sons amplifiés pour garder la licence",
+          "demande": "Les voisins du dessus ont un avocat. Il nous faut l’étude.",
+          "ref": "Sons amplifiés : décret du 7 août 2017, 102 dB(A) maximum sur 15 minutes."
         }
       }
     },
@@ -333,6 +381,20 @@
             ]
           }
         }
+      },
+      "clientsLocaux": {
+        "creche_petits_loups": {
+          "nom": "Crèche Les Goélands",
+          "contact": "La directrice de la crèche",
+          "ref": "Bretagne granitique : beaucoup de communes en zone 3 à potentiel radon (arrêté du 27 juin 2018), niveau de référence 300 Bq/m³."
+        },
+        "boulangerie_industrielle": {
+          "nom": "Biscuiterie de la Pointe",
+          "contact": "Le chef de fabrication",
+          "besoin": "Poussières de farine au pétrin et à l’ensachage",
+          "demande": "Trois salariés toussent depuis l’hiver. La médecine du travail nous a écrit.",
+          "ref": "Poussières de farine : première cause d’asthme professionnel (tableau n°66 des maladies professionnelles)."
+        }
       }
     },
     {
@@ -407,6 +469,20 @@
             "independants": 35
           }
         }
+      },
+      "clientsLocaux": {
+        "atelier_peinture": {
+          "nom": "Chantier naval de l’Estuaire",
+          "contact": "Le responsable HSE",
+          "besoin": "COV en sortie des cabines de peinture des coques",
+          "demande": "Une coque de 40 mètres sèche dans la cabine. On a besoin du rapport avant la livraison.",
+          "ref": "Composés organiques volatils : valeurs limites de l’arrêté du 2 février 1998 (installations classées)."
+        },
+        "menuiserie_dubois": {
+          "nom": "Meubles du Bocage",
+          "contact": "Le patron de l’atelier",
+          "ref": "Poussières de bois : VLEP 1 mg/m³ (art. R4412-149), travaux classés cancérogènes (arrêté du 5 janvier 1993)."
+        }
       }
     },
     {
@@ -477,6 +553,21 @@
           "texte": "Pharmacie et salles propres : l’aération t’est offerte en arrivant, et ses clients appellent deux fois plus.",
           "metierOffert": "aeration",
           "metierVedette": "aeration"
+        }
+      },
+      "clientsLocaux": {
+        "labo_arnaud": {
+          "nom": "Laboratoires du Val, salle blanche",
+          "contact": "La pharmacienne responsable",
+          "besoin": "Débits et surpression de la salle de remplissage des flacons",
+          "demande": "L’inspection pharmaceutique passe le mois prochain.",
+          "ref": "Salles propres : classes d’air de la norme NF EN ISO 14644, bonnes pratiques de fabrication."
+        },
+        "boulangerie_industrielle": {
+          "nom": "Minoterie de Beauce",
+          "contact": "Le meunier",
+          "besoin": "Poussières de farine au silo et à l’ensachage",
+          "ref": "Poussières de farine : première cause d’asthme professionnel (tableau n°66 des maladies professionnelles)."
         }
       }
     },
@@ -562,6 +653,19 @@
           ],
           "metierVedette": "vlep"
         }
+      },
+      "clientsLocaux": {
+        "fonderie_kessler": {
+          "nom": "Forge de la vallée du Doubs",
+          "contact": "Le chef d’atelier",
+          "besoin": "Silice cristalline au décochage des moules",
+          "ref": "Silice cristalline : VLEP 0,1 mg/m³ pour le quartz (art. R4412-149 du Code du travail), procédé cancérogène depuis l’arrêté du 26 octobre 2020."
+        },
+        "ecole_tilleraie": {
+          "nom": "École du Morvan",
+          "contact": "Le maire",
+          "ref": "Morvan granitique : communes en zone 3 à potentiel radon (arrêté du 27 juin 2018)."
+        }
       }
     },
     {
@@ -637,6 +741,20 @@
             19.5
           ]
         }
+      },
+      "clientsLocaux": {
+        "menuiserie_dubois": {
+          "nom": "Scierie des Landes",
+          "contact": "Le chef de scierie",
+          "besoin": "Poussières de bois à la déligneuse et au rabotage",
+          "demande": "Le pin, ça poudre. L’inspecteur l’a bien vu.",
+          "ref": "Poussières de bois : VLEP 1 mg/m³ (art. R4412-149), travaux classés cancérogènes (arrêté du 5 janvier 1993)."
+        },
+        "residence_tilleuls": {
+          "nom": "Résidence du Limousin",
+          "contact": "La directrice",
+          "ref": "Limousin granitique : communes en zone 3 à potentiel radon (arrêté du 27 juin 2018)."
+        }
       }
     },
     {
@@ -711,6 +829,21 @@
             "independants": 15
           },
           "metierVedette": "rejets"
+        }
+      },
+      "clientsLocaux": {
+        "plasturgie_ried": {
+          "nom": "Plasturgie de l’Ain",
+          "contact": "Le responsable de production",
+          "besoin": "Styrène aux postes de moulage",
+          "ref": "Styrène : VLEP de 23,3 ppm sur 8 h (art. R4412-149)."
+        },
+        "incinerateur": {
+          "nom": "Usine chimique du sud lyonnais",
+          "contact": "La responsable environnement",
+          "besoin": "Rejets de l’unité de production",
+          "demande": "Plan de prévention signé, accueil sécurité de 2 h. Ensuite on vous emmène.",
+          "ref": "Grande installation industrielle : directive européenne IED 2010/75/UE, mesures par organisme accrédité."
         }
       }
     },
@@ -791,6 +924,19 @@
             6,
             16
           ]
+        }
+      },
+      "clientsLocaux": {
+        "atelier_peinture": {
+          "nom": "Peinture aéronautique du Lauragais",
+          "contact": "Le chef de cabine",
+          "besoin": "COV en sortie de la cabine de peinture des pièces d’avion",
+          "ref": "Composés organiques volatils : valeurs limites de l’arrêté du 2 février 1998 (installations classées)."
+        },
+        "creche_petits_loups": {
+          "nom": "Crèche des Cévennes",
+          "contact": "La directrice de la crèche",
+          "ref": "Cévennes et Massif central : communes en zone 3 à potentiel radon (arrêté du 27 juin 2018)."
         }
       }
     },
@@ -884,6 +1030,21 @@
           },
           "aoFrequence": 2
         }
+      },
+      "clientsLocaux": {
+        "incinerateur": {
+          "nom": "Raffinerie de l’Étang",
+          "contact": "Le responsable environnement",
+          "besoin": "Rejets des fours et de la torchère",
+          "ref": "Grande installation industrielle : directive européenne IED 2010/75/UE, mesures par organisme accrédité."
+        },
+        "salle_fetes": {
+          "nom": "Club de plage Le Mistral",
+          "contact": "Le gérant du club",
+          "besoin": "Étude des sons amplifiés avant la saison",
+          "demande": "La mairie menace de fermer à minuit. Aidez-nous.",
+          "ref": "Sons amplifiés : décret du 7 août 2017, 102 dB(A) maximum sur 15 minutes."
+        }
       }
     },
     {
@@ -965,6 +1126,18 @@
             17
           ],
           "aoFrequence": 3
+        }
+      },
+      "clientsLocaux": {
+        "residence_tilleuls": {
+          "nom": "Résidence du Golfe",
+          "contact": "La directrice",
+          "ref": "Corse granitique : de nombreuses communes en zone 3 à potentiel radon (arrêté du 27 juin 2018)."
+        },
+        "ecole_tilleraie": {
+          "nom": "École du village",
+          "contact": "Le maire",
+          "ref": "Commune en zone 3 à potentiel radon (arrêté du 27 juin 2018) : niveau de référence 300 Bq/m³."
         }
       }
     }
@@ -1241,5 +1414,6 @@
         42.7
       ]
     ]
-  }
+  },
+  "_noteClientsLocaux": "1.3 : clientsLocaux remplace, dans cette région, le nom, le contact, la demande, le besoin et la référence de clients existants (même bâtiment, même métier)."
 }
