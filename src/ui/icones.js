@@ -126,6 +126,62 @@ function rapport() {
   g.rotation.set(-0.15, 0.45, 0); return g;
 }
 
+// ---------- 1.3 : icônes qui remplacent les emojis de l'interface ----------
+function cadenas() {
+  const g = new THREE.Group();
+  g.add(boite(1.5, 1.2, 0.55, 0.18, '#ffc93c', { metalness: 0.35, roughness: 0.3 }));
+  const anse = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.13, 14, 32, Math.PI), mat('#b8c4d8', { metalness: 0.6, roughness: 0.25 })); anse.position.y = 0.6; g.add(anse);
+  for (const x of [-0.48, 0.48]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.3, 14), anse.material); t.position.set(x, 0.55, 0); g.add(t); }
+  const trou = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.1, 16), mat('#7a5200')); trou.rotation.x = Math.PI / 2; trou.position.set(0, 0.05, 0.28); g.add(trou);
+  g.position.y = -0.25; g.rotation.set(-0.15, 0.45, 0); return g;
+}
+function chrono() {
+  const g = new THREE.Group();
+  const corps = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.35, 40), mat('#2f7df6')); corps.rotation.x = Math.PI / 2; g.add(corps);
+  const cadran = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.1, 40), mat('#ffffff')); cadran.rotation.x = Math.PI / 2; cadran.position.z = 0.15; g.add(cadran);
+  const ai = boite(0.1, 0.62, 0.06, 0.03, '#1d3a6e'); ai.position.set(0.12, 0.22, 0.22); ai.rotation.z = -0.5; g.add(ai);
+  const bouton = boite(0.32, 0.25, 0.25, 0.06, '#ffc93c'); bouton.position.y = 1.1; g.add(bouton);
+  g.rotation.set(-0.15, 0.4, 0); return g;
+}
+function diplome() {
+  const g = new THREE.Group();
+  const plateau = boite(2, 0.14, 2, 0.04, '#1d3a6e'); plateau.rotation.y = Math.PI / 4; plateau.position.y = 0.35; g.add(plateau);
+  const calotte = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 0.6, 28), mat('#1d3a6e')); g.add(calotte);
+  const pompon = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), mat('#ffc93c')); pompon.position.set(0, 0.47, 0); g.add(pompon);
+  const fil = boite(0.06, 0.75, 0.06, 0.02, '#ffc93c'); fil.position.set(0.75, 0.05, 0.3); g.add(fil);
+  g.rotation.set(0.45, 0.3, 0); g.position.y = 0.1; return g;
+}
+function cible() {
+  const g = new THREE.Group();
+  [['#e8463c', 1], ['#ffffff', 0.72], ['#e8463c', 0.46], ['#ffffff', 0.22]].forEach(([c, r], i) => { const d = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.2, 40), mat(c)); d.rotation.x = Math.PI / 2; d.position.z = i * 0.04; g.add(d); });
+  const fl = boite(0.08, 0.08, 1.4, 0.03, '#1d3a6e'); fl.position.set(0.3, 0.3, 0.6); fl.rotation.set(0.5, 0.5, 0); g.add(fl);
+  g.rotation.set(-0.2, 0.45, 0); return g;
+}
+function cadeau() {
+  const g = new THREE.Group();
+  g.add(boite(1.5, 1.15, 1.5, 0.08, '#2f7df6'));
+  const c1 = boite(0.3, 1.18, 1.53, 0.04, '#ffc93c'), c2 = boite(1.53, 1.18, 0.3, 0.04, '#ffc93c'); g.add(c1, c2);
+  const couv = boite(1.62, 0.3, 1.62, 0.08, '#4c93ff'); couv.position.y = 0.66; g.add(couv);
+  for (const r of [-0.6, 0.6]) { const n = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.09, 10, 24), mat('#ffc93c')); n.position.set(r * 0.5, 1.0, 0); n.rotation.set(0, Math.PI / 2, r); g.add(n); }
+  g.position.y = -0.35; g.rotation.set(0.35, 0.6, 0); return g;
+}
+function trophee() {
+  const g = new THREE.Group(), or = mat('#ffc93c', { metalness: 0.45, roughness: 0.28 });
+  const coupe = new THREE.Mesh(new THREE.LatheGeometry([[0, -0.1], [0.3, -0.05], [0.75, 0.4], [0.85, 1.0], [0, 1.0]].map(([x, y]) => new THREE.Vector2(x, y)), 36), or); g.add(coupe);
+  const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.5, 16), or); pied.position.y = -0.35; g.add(pied);
+  const socle = boite(1, 0.3, 0.6, 0.06, '#1d3a6e'); socle.position.y = -0.72; g.add(socle);
+  for (const x of [-0.85, 0.85]) { const a = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.07, 10, 20), or); a.position.set(x, 0.6, 0); g.add(a); }
+  g.position.y = -0.1; g.rotation.set(0.25, 0.4, 0); return g;
+}
+function livre() {
+  const g = new THREE.Group();
+  g.add(boite(1.4, 1.8, 0.4, 0.06, '#2f7df6'));
+  const pages = boite(1.25, 1.7, 0.32, 0.03, '#fffaf0'); pages.position.x = 0.1; g.add(pages);
+  const dos = boite(0.2, 1.82, 0.42, 0.06, '#1d4fa8'); dos.position.x = -0.65; g.add(dos);
+  const lab = boite(0.8, 0.3, 0.05, 0.04, '#ffc93c'); lab.position.set(0.05, 0.4, 0.21); g.add(lab);
+  g.rotation.set(-0.1, 0.55, 0.08); return g;
+}
+
 function modele(pack, nom, teinte) {
   const o = A.copie(A.chemin(pack, nom));
   if (teinte) A.retexturer(o, 'icone-' + nom, teinte);
@@ -160,7 +216,7 @@ export function genererIcones(personnages = {}) {
   const bleu = A.hex('#2F7DF6');
   const teinteBleue = (R, G, B) => { const m = (R + G + B) / 3; if ((Math.abs(R - G) < 14 && Math.abs(G - B) < 22 && m > 70 && m < 175) || (R > G + 60 && R > B + 60)) { const k = Math.max(m, R * 0.55) / 140; return [bleu[0] * k, bleu[1] * k, bleu[2] * k]; } return null; };
   const fabriques = {
-    piece, etoile, coffre, missions: presse, evenement: calendrier, stats, carte: epingle, reglages: engrenage, telephone, labo: fiole, rapport,
+    piece, etoile, coffre, cadenas, chrono, diplome, cible, cadeau, trophee, livre, missions: presse, evenement: calendrier, stats, carte: epingle, reglages: engrenage, telephone, labo: fiole, rapport,
     batiment: () => { const g = modele('commercial', 'building-c', teinteBleue); g.rotation.set(0.32, -0.6, 0); return g; },
     voiture: () => { const g = modele('cars', 'sedan', teinteBleue); g.rotation.set(0.35, -0.7, 0); return g; },
     perso: () => portrait('character-worker'),

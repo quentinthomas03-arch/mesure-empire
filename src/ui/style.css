@@ -650,3 +650,8 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .rangee.verrou .mini.portrait { filter: grayscale(.85); opacity: .75; }
 /* 1.3 : la mise à jour ne recouvre plus le suivi des objectifs */
 .bandeau-maj { top: calc(var(--haut) + 162px); }
+/* 1.3 : icônes 3D dans le texte, à la place des emojis */
+.ico.in { display: inline-block; width: 2.3em; height: 2.3em; vertical-align: -0.8em; margin: -0.5em -0.3em -0.5em -0.45em; }
+.ref { display: flex; align-items: flex-start; gap: 2px; } .ref .ico.in { flex: none; margin-top: -0.55em; }
+.s-ico .ico.s { width: 28px; height: 28px; }
+.trophee .ico.grand { width: 84px; height: 84px; }

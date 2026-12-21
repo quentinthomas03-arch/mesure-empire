@@ -76,7 +76,7 @@ async function demarrer() {
   for (const g of (D.reglages.gerants || {}).liste || []) if (g.modele) persos['g-' + g.id] = { modele: g.modele };
   const icones = (() => {
     const cle = 'me-icones-' + version;
-    try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece && Object.keys(persos).every((k) => c['p-' + k])) return c; } catch { /* à refaire */ }
+    try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece && c.cadenas && c.livre && c.trophee && Object.keys(persos).every((k) => c['p-' + k])) return c; } catch { /* à refaire */ }
     const res = genererIcones(persos);
     try {
       for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k.startsWith('me-icones-') && k !== cle) localStorage.removeItem(k); }

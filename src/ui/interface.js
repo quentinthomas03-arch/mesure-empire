@@ -261,8 +261,8 @@ export class Interface {
     const x = this.suiviCourant(), s = this.suivi, U = this.U.suivi;
     if (!x || this.feuille.classList.contains('ouverte') || this.modale.classList.contains('vu')) { s.classList.add('cache'); return; }
     const html = x.pret
-      ? `<i class="s-ico">🎁</i><span class="s-col"><b>${esc(U.pret)}</b><small>${esc(x.texte)}</small></span>`
-      : `<i class="s-ico">🎯</i><span class="s-col"><b>${esc(x.texte)}</b><span class="s-barre"><i style="width:${Math.round(x.k * 100)}%"></i></span></span>`;
+      ? `<i class="s-ico">${this.img('cadeau', 's')}</i><span class="s-col"><b>${esc(U.pret)}</b><small>${esc(x.texte)}</small></span>`
+      : `<i class="s-ico">${this.img('cible', 's')}</i><span class="s-col"><b>${esc(x.texte)}</b><span class="s-barre"><i style="width:${Math.round(x.k * 100)}%"></i></span></span>`;
     if (html !== this._suivi) { s.innerHTML = html; this._suivi = html; }
     s.classList.toggle('pret', !!x.pret); s.classList.remove('cache');
   }
@@ -555,7 +555,7 @@ export class Interface {
     let enCours = false;
     if (b.type === 'rachat') { html = `${this.img('batiment')}<span>${U.rachat.bulle}</span>`; cls += ' or secoue'; }
     else if (b.type === 'quartier') { html = `${this.img('carte')}<span>${U.quartier.bulle}</span>`; cls += ' action'; }
-    else if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? '🏆' : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
+    else if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? this.img('trophee', 'in') : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
     else if (b.type === 'caisse') { html = `${this.img('piece')}<span>+${formatArgent(this.jeu.e.caisseAgence)}</span>`; cls += ' vertb'; }
     else if (b.type === 'tache') { html = `${this.img(b.tache.icone)}<span>${U.bulles.tache}</span>`; cls += ' vertb'; }
     else {
@@ -1003,7 +1003,7 @@ export class Interface {
     const blocCadres = () => {
       const O = j.offresCadre(), A = j.cadresActifs(); let x = '';
       if (O.length) { x += `<h4>${esc(UC.offresTitre)}</h4>`; if (A.length >= j.cadresMax()) x += `<p class="alerte">${esc(remplir(UC.plein, { n: A.length }))}</p>`;
-        for (const o of O) { const c = j.client(o.client); x += `<div class="rangee demande cadre">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)} <span class="fid">${this.etoilesTexte(c.id)}</span></b><small>${esc(remplir(UC.offre, { p: formatArgent(o.parJour) }))}</small><small class="expire">⏱ ${esc(remplir(UC.expire, { m: this.duree(o.expire - j.e.t) }))}</small></div><div class="dem-boutons"><button class="b-petit" data-cadre="${o.id}" ${A.length >= j.cadresMax() ? 'disabled' : ''}>${esc(UC.accepter)}</button><button class="b-laisser" data-cadre-non="${o.id}">${esc(UC.refuser)}</button></div></div>`; } }
+        for (const o of O) { const c = j.client(o.client); x += `<div class="rangee demande cadre">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)} <span class="fid">${this.etoilesTexte(c.id)}</span></b><small>${esc(remplir(UC.offre, { p: formatArgent(o.parJour) }))}</small><small class="expire">${this.img('chrono', 'in')} ${esc(remplir(UC.expire, { m: this.duree(o.expire - j.e.t) }))}</small></div><div class="dem-boutons"><button class="b-petit" data-cadre="${o.id}" ${A.length >= j.cadresMax() ? 'disabled' : ''}>${esc(UC.accepter)}</button><button class="b-laisser" data-cadre-non="${o.id}">${esc(UC.refuser)}</button></div></div>`; } }
       if (A.length) { x += `<h4>${esc(UC.enCoursTitre)} · ${A.length}/${j.cadresMax()}</h4>`; for (const k of A) { const c = j.client(k.client); x += `<div class="rangee">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(remplir(UC.enCours, { p: formatArgent(k.parJour), r: this.duree(k.fin - j.e.t), m: this.duree(Math.max(0, k.prochaine - j.e.t)) }))}</small></div></div>`; } }
       return x;
     };
@@ -1021,7 +1021,7 @@ export class Interface {
       corps.innerHTML = `<p class="petit">${esc(remplir(U.equipe, { l: j.techniciensLibres().length, n: j.e.equipe.length, p: signees }))}</p>` + L.map((a) => {
         const c = j.client(a.client), m = j.metierDe(a), ex = j.expireDans(a);
         const urgent = ex < 3600 / j.echelle();
-        return `<div class="rangee demande" data-dem="${a.id}">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}${j.etoilesClient(c.id) ? ' <span class="fid">' + this.etoilesTexte(c.id) + '</span>' : ''}</b><small>${esc(m.nom)} · ${esc((SECT[c.secteur] || {}).nom || '')} · ${this.duree(R.mission.dureeSecondesParDefaut * (c.jours || 1))}</small>${ex < Infinity ? `<small class="expire ${urgent ? 'urgent' : ''}">⏱ ${esc(U.expire).replace('{d}', `<span class="reste">${this.duree(ex)}</span>`)}</small>` : ''}</div><div class="dem-boutons"><button class="b-acheter" data-devis="${a.id}">${formatArgent(j.prixDevis(c, 'normal'))} €</button><button class="b-laisser" data-laisser="${a.id}">${esc(U.laisser)}</button></div></div>`;
+        return `<div class="rangee demande" data-dem="${a.id}">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}${j.etoilesClient(c.id) ? ' <span class="fid">' + this.etoilesTexte(c.id) + '</span>' : ''}</b><small>${esc(m.nom)} · ${esc((SECT[c.secteur] || {}).nom || '')} · ${this.duree(R.mission.dureeSecondesParDefaut * (c.jours || 1))}</small>${ex < Infinity ? `<small class="expire ${urgent ? 'urgent' : ''}">${this.img('chrono', 'in')} ${esc(U.expire).replace('{d}', `<span class="reste">${this.duree(ex)}</span>`)}</small>` : ''}</div><div class="dem-boutons"><button class="b-acheter" data-devis="${a.id}">${formatArgent(j.prixDevis(c, 'normal'))} €</button><button class="b-laisser" data-laisser="${a.id}">${esc(U.laisser)}</button></div></div>`;
       }).join('') + blocCadres();
     };
     corps.onclick = (ev) => {
@@ -1276,7 +1276,7 @@ export class Interface {
           const pris = j.aGerant(G.id), ok = e.stats.missions >= j.missionsMinGerant(G), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
           const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
           html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${(this.I['p-g-' + G.id] ? this.img('p-g-' + G.id, 'mini portrait') : this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : G.id === 'chefEquipe' ? 'perso' : 'telephone', 'mini'))}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal + ' · ' + esc(U.gerantPas) : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
-            ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : '🔒'}</button>`}</div>`;
+            ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : this.img('cadenas', 'in')}</button>`}</div>`;
         }
         if (Object.keys(e.gerants || {}).length) html += `<p class="petit">${remplir(U.gerantRendement, { r: Math.round(j.rendementAbsence() * 100) })}</p>`;
         html += `<h4>${U.onglets.equipe}</h4>`;
@@ -1296,12 +1296,12 @@ export class Interface {
         if (!j.tutoriel && this.D.talents) {
           const UT = this.U.talents, tl = (t.talents || []).map((id) => j.talent(id)).filter(Boolean);
           let ligne = tl.map((T) => `<span class="talent" title="${esc(T.texte)}">${T.picto} ${esc(T.nom)}</span>`).join('');
-          if ((t.talentChoix || []).length) ligne += `<button class="b-talent" data-talent="${t.id}">✨ ${esc(UT.choisir)}</button>`;
+          if ((t.talentChoix || []).length) ligne += `<button class="b-talent" data-talent="${t.id}">${this.img('etoile', 'in')} ${esc(UT.choisir)}</button>`;
           if (ligne) html += `<div class="ligne-diplomes">${ligne}</div>`;
         }
         if (!j.tutoriel && this.D.reglages.diplomes) {
           const UD = this.U.diplomes, dips = t.diplomes || [], places = j.placesDiplome(t), prixD = j.prixDiplome(t), nomM = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
-          let ligne = dips.map((m) => `<span class="diplome ${j.habilitationsActives() && j.expert(t, m) ? 'expert' : ''}">🎓 ${esc(nomM(m))}${j.habilitationsActives() && j.expert(t, m) ? ' · ' + esc(UD.expert) : ''}</span>`).join('') + Object.entries(t.apprentissage || {}).filter(([m]) => !dips.includes(m)).map(([m, n]) => `<span class="diplome encours">🎓 ${esc(nomM(m))} · ${esc(remplir(UD.apprenti, { n, max: this.D.reglages.diplomes.apprentissageMissions }))}</span>`).join('') + (t.diplomeEnCours ? `<span class="diplome encours">🎓 ${esc(nomM(t.diplomeEnCours))}…</span>` : '');
+          let ligne = dips.map((m) => `<span class="diplome ${j.habilitationsActives() && j.expert(t, m) ? 'expert' : ''}">${this.img('diplome', 'in')} ${esc(nomM(m))}${j.habilitationsActives() && j.expert(t, m) ? ' · ' + esc(UD.expert) : ''}</span>`).join('') + Object.entries(t.apprentissage || {}).filter(([m]) => !dips.includes(m)).map(([m, n]) => `<span class="diplome encours">${this.img('diplome', 'in')} ${esc(nomM(m))} · ${esc(remplir(UD.apprenti, { n, max: this.D.reglages.diplomes.apprentissageMissions }))}</span>`).join('') + (t.diplomeEnCours ? `<span class="diplome encours">${this.img('diplome', 'in')} ${esc(nomM(t.diplomeEnCours))}…</span>` : '');
           const choix = e.metiers.filter((m) => !dips.includes(m));
           if (dips.length < places && prixD != null && choix.length && !t.diplomeEnCours) ligne += confirme === 'dip-' + t.id ? '' : `<button class="b-diplome" data-dip="${t.id}" ${enForm || a ? 'disabled' : ''}>${UD.ajouter} · ${nb(prixD)} €</button>`;
           else if (dips.length >= places && dips.length < (this.D.reglages.diplomes.placesMax || 3)) ligne += `<small class="diplome-plein">${UD.plein}</small>`;
@@ -1371,8 +1371,8 @@ export class Interface {
         const pris = e.metiers.includes(A.metier), manque = j.accreditationManque(A.metier), conf = confirme === 'acc-' + A.metier;
         const verrou = manque.filter((x) => x !== 'argent');
         const cond = remplir(U.accreditationCond, { r: String(A.reputationMin).replace('.', ','), m: A.missionsMin });
-        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc(A.texte)}</small>${met.ref ? `<small class="ref">📘 ${esc(met.ref)}</small>` : ''}<small class="${verrou.length && !pris ? 'rouge' : ''}">${pris ? '' : cond}</small><small class="phrase">${esc(A.drole)}</small></div>
-          ${pris ? `<em class="chrono">${U.accreditationObtenue}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-acc="${A.metier}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-acc="${A.metier}" ${manque.length ? 'disabled' : ''}>${verrou.length ? '🔒' : nb(A.prix) + ' €'}</button>`}</div>`;
+        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc(A.texte)}</small>${met.ref ? `<small class="ref">${this.img('livre', 'in')} ${esc(met.ref)}</small>` : ''}<small class="${verrou.length && !pris ? 'rouge' : ''}">${pris ? '' : cond}</small><small class="phrase">${esc(A.drole)}</small></div>
+          ${pris ? `<em class="chrono">${U.accreditationObtenue}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-acc="${A.metier}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-acc="${A.metier}" ${manque.length ? 'disabled' : ''}>${verrou.length ? this.img('cadenas', 'in') : nb(A.prix) + ' €'}</button>`}</div>`;
       }
       const AM = (R.ameliorations || {}).liste || [];
       if (AM.length) html += `<h4>${U.ameliorationsTitre}</h4>`;
@@ -1567,7 +1567,7 @@ export class Interface {
       if (et === 'ouverte') bas = `<p class="petit">★ ${r.id === e.region ? U.depart : U.ouverte}</p>`;
       else if (et === 'possible' && confirme) bas = `<p class="petit">${esc(remplir(U.confirme, { region: r.nom, ville: r.villes[0] }))}</p><div class="confirmer"><button class="b-petit b-oui-region">${U.confirmer}</button><button class="b-gris b-non-region">${U.annuler}</button></div>`;
       else if (et === 'possible') bas = `<button class="b-acheter b-ouvrir-region">${U.ouvrir}<small>${formatArgent(j.prixRegion(r))} €</small></button>`;
-      else bas = `<p class="petit">🔒 ${et === 'avantRachat' ? U.avantRachat : remplir(U.pasAssez, { prix: formatArgent(j.prixRegion(r)) })}</p>`;
+      else bas = `<p class="petit">${this.img('cadenas', 'in')} ${et === 'avantRachat' ? U.avantRachat : remplir(U.pasAssez, { prix: formatArgent(j.prixRegion(r)) })}</p>`;
       const M = (r.regles || {}).mecanique || {};
       const rg = `<div class="regles-region">${M.texte ? `<p><b class="mecanique">${esc(U.mecanique)}</b> ${esc(M.texte)}</p>` : ''}${r.regles && r.regles.atout ? `<p><b class="atout">${U.atout}</b> ${esc(r.regles.atout.texte)}</p><p><b class="contrainte">${U.contrainte}</b> ${esc(r.regles.contrainte.texte)}</p>` : ''}</div>`;
       info.innerHTML = `<div class="rangee"><div class="large"><b>${esc(r.nom)}</b><br><small>${esc(r.clients || '')}${r.difficulte ? ' · ' + esc(remplir(U.difficulte, { d: r.difficulte.toLowerCase() })) : ''}</small></div></div>${rg}${bas}`;
@@ -1578,7 +1578,7 @@ export class Interface {
     };
     for (const r of G.regions) {
       const et = j.etatRegion(r.id);
-      const b = h('button', 'region' + (et === 'ouverte' ? ' a-moi' : et === 'possible' ? ' possible' : ''), `${et === 'ouverte' ? '★' : et === 'possible' ? '＋' : '🔒'}<span>${esc(r.nom)}</span>`);
+      const b = h('button', 'region' + (et === 'ouverte' ? ' a-moi' : et === 'possible' ? ' possible' : ''), `${et === 'ouverte' ? '★' : et === 'possible' ? '＋' : this.img('cadenas', 'in')}<span>${esc(r.nom)}</span>`);
       b.dataset.r = r.id; b.style.left = r.x + '%'; b.style.top = r.y + '%';
       b.onclick = () => { confirme = false; montrer(r); };
       z.appendChild(b);
@@ -1700,7 +1700,7 @@ export class Interface {
       <div class="s-tete">${this.img(a ? 'client' : 'gerard', 'mini')}<div><small>${esc(a ? U.imprevu : U.decision)}</small><div class="m-titre">${esc(s.titre)}</div></div></div>
       <p class="s-texte">${esc(remplir(s.texte, vars))}</p>
       ${s.gerard ? `<p class="s-gerard"><b>Gérard</b> « ${esc(s.gerard)} »</p>` : ''}
-      ${(() => { const d = j.delaiImprevu(), c = d != null && j.choixParDefaut(); if (!c) return ''; const f = new Date(Date.now() + Math.max(0, d) * j.echelle() * 1000); return `<p class="s-delai">⏱ ${esc(remplir(this.U.tranche.delai, { h: f.getHours() + ' h ' + String(f.getMinutes()).padStart(2, '0'), c: remplir(c.texte, vars) }))}</p>`; })()}
+      ${(() => { const d = j.delaiImprevu(), c = d != null && j.choixParDefaut(); if (!c) return ''; const f = new Date(Date.now() + Math.max(0, d) * j.echelle() * 1000); return `<p class="s-delai">${this.img('chrono', 'in')} ${esc(remplir(this.U.tranche.delai, { h: f.getHours() + ' h ' + String(f.getMinutes()).padStart(2, '0'), c: remplir(c.texte, vars) }))}</p>`; })()}
       <div class="s-choix">${s.choix.filter((c) => !(c.condition && (c.condition.pasDansEquipe || c.condition.localEst)) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(remplir(c.texte, vars))}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}</button>`).join('')}</div></div>`;
     this.modale.classList.add('vu');
     this.modale.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
@@ -1720,7 +1720,7 @@ export class Interface {
 
   montrerFinChapitre(f) {
     this.modale.innerHTML = `<div class="modale fin-chapitre">
-      <div class="trophee"><span>🏆</span></div>
+      <div class="trophee">${this.img('trophee', 'grand')}</div>
       <div class="m-titre">${esc(f.titre)}</div><p class="m-sous">${esc(f.sousTitre)}</p>
       <div class="j-grande">${['bleus', 'jaunes', 'verts', 'rouges', 'independants'].map((c) => `<i style="width:${this.jeu.e.parts[c]}%;background:${this.D.reglages.parts.couleurs[c]}"></i>`).join('')}</div>
       <p class="s-gerard"><b>Gérard</b> « ${esc(f.gerard)} »</p>
@@ -1782,7 +1782,7 @@ export class Interface {
     this.modale.innerHTML = `<div class="modale point-jour">
       <div class="citation">${this.img('gerard', 'mini')}<div><div class="m-titre">${esc(U.titre)}</div><p class="m-sous">${esc(U.sous)}</p></div></div>
       <div class="liste">${L.map((p, i) => `<button class="rangee pj" data-i="${i}">${icone(p.icone)}<span>${esc(remplir(U[p.id], Object.fromEntries(Object.entries(p.v || {}).map(([k, v]) => [k, typeof v === 'number' ? formatArgent(v) : v]))))}</span><b>›</b></button>`).join('')}</div>
-      <p class="petit pj-revenir">⏱ ${esc(remplir(U.revenir, { heure }))}</p>
+      <p class="petit pj-revenir">${this.img('chrono', 'in')} ${esc(remplir(U.revenir, { heure }))}</p>
       <button class="b-jaune">${esc(U.ok)}</button></div>`;
     this.modale.classList.add('vu');
     const fermer = () => this.modale.classList.remove('vu');
