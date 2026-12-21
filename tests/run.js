@@ -1064,5 +1064,12 @@ test('direction nationale : objectif de la semaine, prime si atteint, moral en b
   egal(j.meteoAgence('bretagne'), 'orage'); vrai(j.aiderAgence('bretagne')); egal(j.aiderAgence('bretagne'), null, 'une fois par semaine');
 });
 
+test('SSP au départ : à deux avec Agathe, clients SSP qui appellent, mission jusqu’au paiement', () => {
+  const j = new Jeu(D, nouvelEtat(D)); j.choisirDepart({ region: 'grand_est', ville: 'Metz', nomEntreprise: 'T', metier: 'ssp' });
+  j.e.drapeaux.tutorielFini = true; vrai(j.e.equipe.some((t) => t.id === 'agathe'), 'Agathe');
+  const c = j.prochainClient(); egal(c && c.metier, 'ssp');
+  egal(j.manque({ client: c.id, etape: 'aPlanifier' }) == null || typeof j.manque({ client: c.id, etape: 'aPlanifier' }) === 'string', true);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

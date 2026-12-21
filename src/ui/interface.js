@@ -1709,7 +1709,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <small class="champ-titre">${esc(U.ville)}</small><div class="puces s-ville"></div>
       <label class="champ"><small>${esc(U.nom)}</small><input class="s-nom" maxlength="24" value="${esc(U.nomDefaut)}"></label>
       <small class="champ-titre">${esc(U.metier)}</small>
-      <div class="metiers"><button class="metier choisi" data-m="vlep">${this.img('labo')}<b>${esc(U.vlep)}</b><small>${esc(U.vlepTexte)}</small></button><button class="metier" data-m="rejets">${this.img('voiture')}<b>${esc(U.rejets)}</b><small>${esc(U.rejetsTexte)}</small></button></div>
+      <div class="metiers"><button class="metier choisi" data-m="vlep">${this.img('labo')}<b>${esc(U.vlep)}</b><small>${esc(U.vlepTexte)}</small></button><button class="metier" data-m="rejets">${this.img('voiture')}<b>${esc(U.rejets)}</b><small>${esc(U.rejetsTexte)}</small></button><button class="metier" data-m="ssp">${this.img('carte')}<b>${esc(U.ssp)}</b><small>${esc(U.sspTexte)}</small></button></div>
       <small class="champ-titre">${esc(U.difficulte)}</small>
       <div class="segment s-diff">${Object.entries(R.difficulte).map(([k, d]) => `<button data-v="${k}" class="${diff === k ? 'choisi' : ''}">${esc(d.nom)}</button>`).join('')}</div>
       <p class="petit diff-texte"></p>

@@ -235,5 +235,16 @@
       "Bébert",
       "Fanfan"
     ]
+  },
+  "collegueSSP": {
+    "id": "agathe",
+    "prenom": "Agathe",
+    "etoiles": 2,
+    "traits": [
+      "meticuleux"
+    ],
+    "traitVisible": "meticuleux",
+    "modele": "character-female-d",
+    "phrase": "Les sols, ça ne ment pas. Les clients, parfois."
   }
 }

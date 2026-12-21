@@ -262,6 +262,12 @@ export function instrument(metier, x, y, z, geos) {
     trepied(1.1);
     const cone = ajout(new THREE.CylinderGeometry(0.06, 0.26, 0.36, 16, 1, true), mat('#f4f6f8', 0.5), 0, 1.35, 0); cone.material.side = THREE.DoubleSide;
     ajout(new RoundedBoxGeometry(0.16, 0.1, 0.08, 2, 0.02), mat('#2F7DF6', 0.4), 0, 1.6, 0);
+  } else if (metier === 'ssp') { // foreuse de sondage : mât jaune, moteur, tarière
+    ajout(new RoundedBoxGeometry(0.7, 0.18, 0.5, 2, 0.04), mat('#59606b', 0.6), 0, 0.09, 0);
+    ajout(new RoundedBoxGeometry(0.28, 0.24, 0.3, 2, 0.04), mat('#f2b51e', 0.5), -0.18, 0.3, 0);
+    ajout(new THREE.BoxGeometry(0.08, 1.7, 0.08), mat('#f2b51e', 0.5), 0.15, 1.03, 0);
+    ajout(new THREE.CylinderGeometry(0.035, 0.035, 1.1, 8), mat('#9aa3ad', 0.3), 0.27, 0.45, 0);
+    ajout(new RoundedBoxGeometry(0.22, 0.14, 0.2, 2, 0.03), mat('#e0463c', 0.5), 0.2, 1.85, 0);
   } else { // rejets : sonde inox sur pied et boîtier
     ajout(new RoundedBoxGeometry(0.4, 0.3, 0.26, 2, 0.05), mat('#e8833a', 0.5), 0, 0.15, 0);
     const sonde = ajout(new THREE.CylinderGeometry(0.025, 0.025, 1.4, 8), mat('#c9ced6', 0.25), 0, 1.0, 0); sonde.rotation.z = 0.35;

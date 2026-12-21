@@ -570,9 +570,11 @@
       "bouton": "C’est parti !",
       "metier": "Ton métier",
       "vlep": "VLEP",
-      "vlepTexte": "On mesure ce que respirent les salariés d’un atelier. Une voiture, deux pompes et toi.",
-      "rejets": "Rejets atmosphériques",
-      "rejetsTexte": "On mesure ce qui sort des cheminées d’usines. Un camion, un collègue et un kit qui coûte un bras."
+      "vlepTexte": "Ce que respirent les salariés. Seul, avec deux pompes.",
+      "rejets": "Rejets",
+      "rejetsTexte": "Ce qui sort des cheminées. À deux, avec un camion.",
+      "ssp": "Sols pollués",
+      "sspTexte": "Le sol des anciennes usines. Peu de clients, gros chèques."
     },
     "mission": {
       "poser": "Poser une pompe",

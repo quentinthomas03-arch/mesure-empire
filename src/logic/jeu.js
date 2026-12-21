@@ -120,6 +120,11 @@ export class Jeu {
       this.e.kitsRejets = d.kitsRejets; this.e.pompes = d.pompes;
       if (!this.e.equipe.some((t) => t.id === c.id)) this.e.equipe.push({ ...c });
     }
+    if (this.e.metier === 'ssp') {
+      const d = this.R.departSSP || {}, c = this.D.techniciens.collegueSSP;
+      this.e.pompes = d.pompes ?? this.e.pompes;
+      if (c && !this.e.equipe.some((t) => t.id === c.id)) this.e.equipe.push({ ...c });
+    }
     this.e.drapeaux.departChoisi = true;
     this.appliquerMecanique();
     this.initHabilitations();

@@ -254,7 +254,7 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 .b-choix small { display: block; font-size: 11px; opacity: .85; }
 .s-reponse { font-size: 15px; font-weight: 800; font-style: italic; color: #3a4660; background: #fff; border-radius: 14px; padding: 10px 12px; margin: 0; }
 .s-resultat { font-size: 14px; font-weight: 900; color: var(--bleu); margin: 0; text-align: center; }
-.metiers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.metiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 4px; } .metiers .metier small { font-size: 10.5px; line-height: 1.25; }
 .metier { background: #fff; border: 2px solid #dde3ee; border-radius: 18px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
 .metier .ico { width: 40px; height: 40px; }
 .metier b { font-size: 14px; color: var(--nuit); line-height: 1.1; }
@@ -682,3 +682,4 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .chrono.court { white-space: nowrap; display: inline-flex; align-items: center; }
 .carte-direction { background: linear-gradient(180deg, #eef4ff, #fff); border: 2px solid #cfe0ff; border-radius: 16px; padding: 10px 12px; margin: 6px 0 12px; } .carte-direction .citation { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .carte-direction .citation small { display: block; color: #5b6b8a; font-size: 11px; } .carte-direction .barre { margin: 4px 0; }
 .meteo .m-ico { font-size: 26px; width: 40px; text-align: center; } .meteo.m-orage { background: #fff1ee; } .meteo.m-soleil { background: #fffbe8; }
+.metier b { font-size: 13px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }

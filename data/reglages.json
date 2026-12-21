@@ -708,6 +708,14 @@
     "_note": "Nouveaux métiers à débloquer dans Agence → Améliorer. Conditions : réputation et missions terminées. Le prix comprend la formation et le matériel (illimité ensuite).",
     "liste": [
       {
+        "metier": "ssp",
+        "prix": 25000,
+        "reputationMin": 3,
+        "missionsMin": 15,
+        "texte": "Sites et sols pollués : diagnostics de friches avant construction. Peu de missions, mais très chères.",
+        "drole": "Creuser pour gagner sa vie, littéralement."
+      },
+      {
         "metier": "aeration",
         "prix": 8000,
         "reputationMin": 3,
@@ -1078,6 +1086,10 @@
     "_note": "1.3 : un jeu de gestion se visite 3-4 fois par jour, 5-10 min. Entre deux imprévus de terrain (scènes de mission, annulations, contre-offres, rapports incomplets), au moins ecartImprevus secondes de jeu (1 s de jeu = 1 min réelle) : environ un imprévu par visite. Ceux qui tombent pendant l'absence sont tranchés par Gérard (choix par défaut). Les scènes d'histoire ne sont pas concernées.",
     "ecartImprevus": 150,
     "types": ["mission", "missionHasard", "annulation", "contreOffre", "rapportIncomplet"]
+  },
+  "departSSP": {
+    "_note": "1.3 : démarrer en sites et sols pollués (idée de Quentin) : à deux avec Agathe, ingénieure, et un camion de sondage. Peu de missions mais très chères ; le carottier se loue à la mission (compris dans le prix).",
+    "pompes": 0
   },
   "direction": {
     "_note": "1.3 : la direction nationale des Bleus (personnage inventé). Dès apresMissions missions, chaque semaine réelle (lundi), le directeur fixe un objectif de chiffre d'affaires : hausse (1+hausse) du chiffre de la semaine passée, au moins cibleMin (+cibleParAgence par agence du réseau), arrondi au millier. Atteint : prime = primePart × cible, moral +moralGagne. Manqué : moral −moralPerdu (pas de faillite). Météo du réseau : chaque agence déjà ouverte a une météo de la semaine (soleil, nuages, orage) ; une agence à l'orage demande de l'aide. Entraide : prix, chance de succès ; réussie, l'agence aidée renvoie l'ascenseur (retour × prix) et la réputation monte.",
