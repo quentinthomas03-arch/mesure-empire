@@ -294,12 +294,13 @@
     "qualiteParDefautOrdinateur": "haute"
   },
   "rythme": {
-    "_note": "Fiche : « Jamais d’attente sans rien à faire ». Plus l’équipe est grande, plus l’agence est connue : chaque technicien en plus rend les appels 35 % plus fréquents et permet une affaire en attente de plus.",
+    "_note": "Fiche : « Jamais d’attente sans rien à faire ». Plus l’équipe est grande, plus l’agence est connue : chaque technicien en plus rend les appels 35 % plus fréquents et permet une affaire en attente de plus. Tableau des demandes (1.0) : une demande sans devis au bout de appelExpireSecondes (secondes de jeu : 300 = 5 h réelles) part chez les Jaunes.",
     "appelApresTutorielSecondes": [
       30,
       55
     ],
-    "appelsSimultanesMax": 3,
+    "appelsSimultanesMax": 5,
+    "appelExpireSecondes": 300,
     "appelsEnPlusParTechnicien": 0.35
   },
   "prestations": {

@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.39.0",
+      "points": [
+        "Nouveau tableau des demandes : les clients s’accumulent pendant ton absence, chaque demande expire au bout de quelques heures. Choisis lesquelles prendre, et à quel prix.",
+        "Tu peux laisser passer une demande : les Jaunes la prendront.",
+        "Le devis indique le vrai délai à tenir : « À faire sous 10 h »."
+      ]
+    },
+    {
       "version": "0.38.0",
       "points": [
         "Le jeu passe au vrai rythme : une mission dure 2 à 3 heures, un rapport environ une heure. Passe 3 ou 4 fois par jour.",

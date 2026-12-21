@@ -134,6 +134,8 @@ export class Jeu {
       for (const s of Object.values(e.taches)) if (s.etat === 'enCours') s.fin -= plus;
     }
     if (e.prochainAppel >= 0 && e.t >= e.prochainAppel) this.nouvelAppel();
+    // Temps réel : une demande sans réponse finit chez les Jaunes (tableau des demandes).
+    if (this.tempsReel()) for (const a of e.affaires) if (a.etape === 'appel' && this.expireDans(a) <= 0) { a.etape = 'perdu'; a.expire = true; this.clientPerdu(a); this.emettre('appelExpire', a); }
     if (!this.absence || this.tempsReel()) this.majAppelsOffres();
     this.majQuartiers();
     if (this.R.planning && !this.tutoriel) {
@@ -295,6 +297,15 @@ export class Jeu {
     const n = this.e.equipe.filter((t) => !t.interim).length, plus = this.R.rythme.appelsEnPlusParTechnicien || 0;
     const f = this.tutoriel ? 1 : (1 / this.demandeSaison()) * (K ? K.facteurAppels : 1) / (1 + plus * Math.max(0, n - 1)) / (this.tutoriel ? 1 : this.regle('appels', 1));
     this.e.prochainAppel = this.e.t + (delai ?? (a + this.hasard() * (b - a)) * f);
+  }
+
+  // Tableau des demandes (1.0) : chaque appel attend ta réponse un temps limité.
+  expireDans(a) { const x = this.R.rythme.appelExpireSecondes; return x && this.tempsReel() ? a.debut + x - this.e.t : Infinity; }
+  demandes() { return this.affairesActives().filter((a) => a.etape === 'appel').sort((x, y) => this.expireDans(x) - this.expireDans(y)); }
+  // Laisser passer une demande : le client ira voir ailleurs (les Jaunes en profitent).
+  laisserAppel(id) {
+    const a = this.affaire(id); if (!a || a.etape !== 'appel' || this.tutoriel) return false;
+    a.etape = 'perdu'; a.laisse = true; this.clientPerdu(a); this.emettre('appelLaisse', a); return true;
   }
 
   envoyerDevis(id, niveau) {

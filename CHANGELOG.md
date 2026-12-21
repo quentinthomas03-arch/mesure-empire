@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.39.0 — refonte 1.0, étape 2 : le tableau des demandes
+
+- Les demandes de clients s’accumulent (appelsSimultanesMax 5) et expirent après appelExpireSecondes (300 s de jeu = 5 h) : sans devis, le client part chez les Jaunes (Jeu.expireDans, Jeu.demandes, événement appelExpire).
+- « Laisser » une demande (Jeu.laisserAppel) : le client va voir ailleurs.
+- Feuille « Demandes de clients » (ouvrirDemandes) : triées par urgence, métier, secteur, durée de terrain, prix, compte à rebours ; le bouton du milieu dit « N demandes de clients ». Après un devis, retour au tableau.
+- Devis : sous chaque prix, le vrai délai à tenir (« À faire sous 10 h ») au lieu des jours du calendrier.
+
 ## 0.38.0 — refonte 1.0, étape 1 : le temps réel
 
 - reglages.temps.echelle = 60 : une seconde de jeu dure une minute réelle (mission 2 h 30, labo 1 h 15, rapport 45 min, paiement 3 h). Tutoriel à l’échelle 1. Jeu.echelle(), Jeu.tempsReel().

@@ -183,6 +183,15 @@
       "parts": "Parts"
     },
     "parMinute": "/h",
+    "demandes": {
+      "titre": "Demandes de clients",
+      "sous": "Tu ne pourras pas tout prendre : choisis.",
+      "equipe": "Techniciens libres : {l} sur {n} · déjà en cours : {p} affaire(s) à planifier ou en attente de réponse.",
+      "expire": "Expire dans {d}",
+      "laisser": "Laisser",
+      "laisse": "{c} ira voir ailleurs.",
+      "vide": "Plus de demande pour l’instant."
+    },
     "virement": "{c} a payé : +{p} €",
     "reputation": "Réputation",
     "etapes": {
@@ -206,6 +215,7 @@
       "rien": "Que faire ?",
       "attendre": "Que faire ?",
       "prochaine": "Reviens vers {h}",
+      "demandes": "{n} demandes de clients",
       "pose": "Poser une pompe",
       "caisse": "Récolter l’agence",
       "tache": "Petit boulot à l’agence",
@@ -230,6 +240,7 @@
       }
     },
     "devis": {
+      "sousDelai": "À faire sous {d}",
       "titre": "Nouveau devis",
       "besoin": "Besoin",
       "delaiVoulu": "Délai voulu",

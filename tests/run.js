@@ -797,5 +797,18 @@ test('jeu fermé sans gains : le coffre reste à zéro (plus de dette) ; ancienn
   jeu.e.argent = -10; egal(jeu.effacerDetteBug(), false); egal(jeu.e.argent, -10);
 });
 
+console.log('Tableau des demandes (1.0)');
+test('demandes : triées par urgence, expirent au bout de 5 h réelles (chez les Jaunes), on peut en laisser une', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.prochainAppel = -1;
+  jeu.nouvelAppel(); jeu.e.t += 10; jeu.nouvelAppel(); const L = jeu.demandes(); egal(L.length, 2); vrai(jeu.expireDans(L[0]) <= jeu.expireDans(L[1]), 'tri');
+  egal(Math.round(jeu.expireDans(L[1]) * jeu.echelle() / 3600), 5, 'heures :');
+  const ja = jeu.e.parts.jaunes; vrai(jeu.laisserAppel(L[1].id)); egal(L[1].etape, 'perdu'); vrai(jeu.e.parts.jaunes > ja, 'les Jaunes en profitent');
+  let ex = 0; jeu.on('appelExpire', () => ex++); jeu.e.prochainAppel = -1;
+  jeu.e.t = L[0].debut + D.reglages.rythme.appelExpireSecondes + 1; jeu.tick(0.1); egal(L[0].etape, 'perdu'); egal(ex, 1);
+});
+test('demandes : pas d’expiration pendant le tutoriel', () => {
+  const jeu = new Jeu(D, nouvelEtat(D)); avancer(jeu, 9); const a = jeu.e.affaires[0]; egal(jeu.expireDans(a), Infinity); vrai(!jeu.laisserAppel(a.id), 'pas de laisser au tutoriel');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

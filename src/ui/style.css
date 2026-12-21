@@ -489,3 +489,14 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 .p-argent .montant, .p-argent .gain { white-space: nowrap; }
 .p-argent .montant.long { font-size: 15.5px; letter-spacing: 0; }
 @media (max-width: 420px) { .p-argent { flex: 1.25; padding-right: 8px; } .p-date { flex: 1.1; } }
+
+/* Tableau des demandes (1.0) */
+.demandes .demande { align-items: center; }
+.demandes .demande small { display: block; }
+.demandes .expire { color: #6a7790; font-weight: 700; }
+.demandes .expire.urgent { color: #d2553f; }
+.rangee > .dem-boutons { display: flex; flex-direction: column; gap: 6px; align-items: stretch; flex: none; width: 96px; }
+.dem-boutons .b-acheter { height: 36px; padding: 0 6px; font-size: 15px; white-space: nowrap; }
+.demandes .demande .large { min-width: 0; }
+.demandes .demande b { line-height: 1.15; }
+.b-laisser { height: 28px; padding: 0 10px; border-radius: 10px; background: #eef1f6; color: #6a7790; font-weight: 800; font-size: 12px; }
