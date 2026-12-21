@@ -67,6 +67,18 @@ export class Jeu {
     this.debutSession = this.e.t; // pour la moyenne du revenu par minute
     this.ecouteurs = new Map();
     this.absence = false;
+    this.appliquerPrenoms();
+  }
+  // 1.3 : les recrues de l'histoire changent de prénom d'une agence à l'autre (techniciens.prenomsParAgence).
+  appliquerPrenoms() {
+    const P = this.D.techniciens.prenomsParAgence; if (!P) return;
+    const O = this.D._origines || (this.D._origines = { scenes: JSON.stringify(this.D.scenes), recrues: JSON.stringify(this.D.techniciens.recrues) });
+    const n = (this.e.reseau || []).length, paires = [];
+    for (const [id, l] of Object.entries(P)) if (Array.isArray(l)) paires.push([l[0], l[n % l.length]]);
+    const changer = (txt) => paires.reduce((t, [a, b]) => (a === b ? t : t.replace(new RegExp('(^|[^\\p{L}])' + a + '(?![\\p{L}])', 'gu'), '$1' + b)), txt);
+    const remplacer = (o) => { if (typeof o === 'string') return changer(o); if (Array.isArray(o)) return o.map(remplacer); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = k === 'id' || k === 'recrue' || k === 'etoileRecrue' ? v : remplacer(v); return r; } return o; };
+    this.D.scenes = remplacer(JSON.parse(O.scenes));
+    this.D.techniciens.recrues = remplacer(JSON.parse(O.recrues));
   }
 
   on(nom, f) { if (!this.ecouteurs.has(nom)) this.ecouteurs.set(nom, []); this.ecouteurs.get(nom).push(f); }

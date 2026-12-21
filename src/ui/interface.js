@@ -975,7 +975,8 @@ export class Interface {
     let choix = 'normal';
     const corps = h('div');
     corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div>
-      <div class="infos"><div><small>${U.besoin}</small><b>${esc(c.besoin)}</b></div><div><small>${U.delaiVoulu}</small><b>${esc(c.delaiVoulu)}</b></div></div>
+      <div class="infos"><div><small>${U.besoin}</small><b>${esc(c.besoin && c.besoin !== c.demande ? c.besoin : ((this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nomLong || (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom || c.besoin))}</b></div><div><small>${U.delaiVoulu}</small><b>${esc(c.delaiVoulu)}</b></div></div>
+      ${(() => { const m = this.D.metiers.metiers.find((x) => x.id === c.metier); return m && m.simple ? `<details class="cestquoi"><summary>${esc(U.cestQuoi)}</summary><p>${esc(m.simple)}</p>${m.ref ? `<p class="ref">${this.img('livre', 'in')} ${esc(m.ref)}</p>` : ""}</details>` : ""; })()}
       ${this.jeu.humeurDe(c.id) ? `<p class="humeur h${this.jeu.humeurDe(c.id) > 0 ? 'plus' : 'moins'}">${esc(this.U.humeurs[Math.round(this.jeu.humeurDe(c.id)) + 3])}</p>` : ''}
       <div class="choix3"></div><p class="remarque"></p>`;
     const zone = corps.querySelector('.choix3');
@@ -1373,7 +1374,7 @@ export class Interface {
         const pris = e.metiers.includes(A.metier), manque = j.accreditationManque(A.metier), conf = confirme === 'acc-' + A.metier;
         const verrou = manque.filter((x) => x !== 'argent');
         const cond = remplir(U.accreditationCond, { r: String(A.reputationMin).replace('.', ','), m: A.missionsMin });
-        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc(A.texte)}</small>${met.ref ? `<small class="ref">${this.img('livre', 'in')} ${esc(met.ref)}</small>` : ''}<small class="${verrou.length && !pris ? 'rouge' : ''}">${pris ? '' : cond}</small><small class="phrase">${esc(A.drole)}</small></div>
+        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc(A.texte)}</small>${met.simple ? `<small class="simple">${esc(met.simple)}</small>` : ""}${met.ref ? `<small class="ref">${this.img('livre', 'in')} ${esc(met.ref)}</small>` : ''}<small class="${verrou.length && !pris ? 'rouge' : ''}">${pris ? '' : cond}</small><small class="phrase">${esc(A.drole)}</small></div>
           ${pris ? `<em class="chrono">${U.accreditationObtenue}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-acc="${A.metier}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-acc="${A.metier}" ${manque.length ? 'disabled' : ''}>${verrou.length ? this.img('cadenas', 'in') : nb(A.prix) + ' €'}</button>`}</div>`;
       }
       const AM = (R.ameliorations || {}).liste || [];

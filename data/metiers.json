@@ -21,7 +21,8 @@
       "bullePose": "Poser",
       "unitePose": "Pompes posées",
       "nomVehicule": "Voiture de service",
-      "ref": "Contrôle des VLEP par un organisme accrédité (arrêté du 15 décembre 2009)."
+      "ref": "Contrôle des VLEP par un organisme accrédité (arrêté du 15 décembre 2009).",
+      "simple": "En clair : on pose de petites pompes sur les salariés d’un atelier pour mesurer ce qu’ils respirent (poussières, vapeurs), et vérifier que ça reste sous les seuils autorisés."
     },
     {
       "id": "rejets",
@@ -43,7 +44,8 @@
       "bullePose": "Brancher",
       "unitePose": "Points de mesure",
       "nomVehicule": "Camion",
-      "ref": "Installations classées : organisme agréé (arrêté du 11 mars 2010), accrédité Cofrac, norme NF EN 15259."
+      "ref": "Installations classées : organisme agréé (arrêté du 11 mars 2010), accrédité Cofrac, norme NF EN 15259.",
+      "simple": "En clair : on mesure ce qui sort des cheminées des usines (gaz, poussières) pour vérifier qu’elles ne polluent pas plus que ce que la loi autorise."
     },
     {
       "id": "bruit",
@@ -62,7 +64,8 @@
       "bullePose": "Placer",
       "unitePose": "Points de mesure",
       "nomVehicule": "Voiture de service",
-      "ref": "Code du travail R4431-2 : 80, 85 et 87 dB(A). Mesurage selon NF EN ISO 9612."
+      "ref": "Code du travail R4431-2 : 80, 85 et 87 dB(A). Mesurage selon NF EN ISO 9612.",
+      "simple": "En clair : on mesure le bruit que subit un salarié sur sa journée, pour savoir s’il lui faut des bouchons d’oreilles ou s’il faut réduire le bruit."
     },
     {
       "id": "radon",
@@ -81,7 +84,8 @@
       "bullePose": "Poser",
       "unitePose": "Détecteurs posés",
       "nomVehicule": "Voiture de service",
-      "ref": "Niveau de référence 300 Bq/m³ (Code de la santé publique R1333-28). Mesure de 2 mois en période froide."
+      "ref": "Niveau de référence 300 Bq/m³ (Code de la santé publique R1333-28). Mesure de 2 mois en période froide.",
+      "simple": "En clair : le radon est un gaz radioactif naturel qui sort du sol. On pose des détecteurs dans les crèches, écoles ou caves pendant deux mois pour vérifier qu’il n’y en a pas trop."
     },
     {
       "id": "eau",
@@ -110,7 +114,8 @@
       "bullePose": "Mesurer",
       "unitePose": "Bouches mesurées",
       "nomVehicule": "Voiture de service",
-      "ref": "Code du travail R4222-6 : 25 m³/h d’air neuf par occupant en bureau. Contrôle : arrêté du 8 octobre 1987."
+      "ref": "Code du travail R4222-6 : 25 m³/h d’air neuf par occupant en bureau. Contrôle : arrêté du 8 octobre 1987.",
+      "simple": "En clair : on vérifie que la ventilation des bureaux et ateliers apporte assez d’air frais et évacue bien l’air vicié."
     },
     {
       "id": "ssp",

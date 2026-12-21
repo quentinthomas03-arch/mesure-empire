@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.59.0 — 1.3 : accessible aux non-initiés, prénoms par agence
+
+- « C'est quoi, ce métier ? » dans chaque devis : le métier expliqué en une phrase simple, avec sa référence réelle.
+- Sous chaque accréditation, la même explication en clair. Écran de départ : VLEP et rejets expliqués en mots simples.
+- « Besoin » du devis : le nom du métier quand le client n'a rien précisé (au lieu de répéter sa phrase).
+- Chaque agence a ses propres recrues : Sonia devient Nadia, Inès…, Lucas devient Hugo, Yanis… (scènes comprises).
+- docs/carnet-de-suivi.md : toutes les demandes de Quentin relues sur toute la conversation, avec leur statut.
+
 ## 0.58.0 — 1.3 : finitions graphiques
 
 - Icônes 3D rendues par le jeu (cadenas, chrono, toque d'habilitation, cible, cadeau, trophée, livre) à la place des emojis de l'interface.

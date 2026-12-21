@@ -272,7 +272,8 @@
         "Bonne",
         "Très bonne"
       ],
-      "prix": "Prix"
+      "prix": "Prix",
+      "cestQuoi": "C’est quoi, ce métier ?"
     },
     "planning": {
       "titre": "Planifier la mission",
@@ -560,9 +561,9 @@
       "bouton": "C’est parti !",
       "metier": "Ton métier",
       "vlep": "VLEP",
-      "vlepTexte": "Une voiture, deux pompes et toi.",
+      "vlepTexte": "On mesure ce que respirent les salariés d’un atelier. Une voiture, deux pompes et toi.",
       "rejets": "Rejets atmosphériques",
-      "rejetsTexte": "Un camion, un collègue et un kit qui coûte un bras."
+      "rejetsTexte": "On mesure ce qui sort des cheminées d’usines. Un camion, un collègue et un kit qui coûte un bras."
     },
     "mission": {
       "poser": "Poser une pompe",

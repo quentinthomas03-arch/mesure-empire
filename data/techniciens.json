@@ -182,5 +182,58 @@
         "Je connais les inspecteurs par leur prénom."
       ]
     }
+  },
+  "prenomsParAgence": {
+    "_note": "1.3 : chaque agence a ses propres recrues. Agence n (0 = la première) : le n-ième prénom de chaque liste (on reboucle). Remplacé partout dans les scènes. Même genre par liste.",
+    "sonia": [
+      "Sonia",
+      "Nadia",
+      "Inès",
+      "Camille",
+      "Léa",
+      "Yasmine",
+      "Chloé",
+      "Manon"
+    ],
+    "lucas": [
+      "Lucas",
+      "Hugo",
+      "Yanis",
+      "Théo",
+      "Nathan",
+      "Mehdi",
+      "Louis",
+      "Enzo"
+    ],
+    "karim": [
+      "Karim",
+      "Malik",
+      "Antoine",
+      "Samir",
+      "Romain",
+      "Bastien",
+      "Rayan",
+      "Florian"
+    ],
+    "jules": [
+      "Jules",
+      "Noah",
+      "Arthur",
+      "Maxime",
+      "Adam",
+      "Clément",
+      "Sacha",
+      "Victor"
+    ],
+    "gege": [
+      "Gégé",
+      "Dédé",
+      "Jojo",
+      "Riri",
+      "Momo",
+      "Lulu",
+      "Bébert",
+      "Fanfan"
+    ]
   }
 }

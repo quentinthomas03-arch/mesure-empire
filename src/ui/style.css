@@ -667,3 +667,5 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .b-jaune { position: relative; overflow: hidden; }
 .b-jaune:not(:disabled)::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); animation: reflet 3.2s ease-in-out infinite; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .modale-fond.vu .modale, .feuille.arrivee .rangee, .b-jaune::after { animation: none !important; } }
+.simple { color: #1d3a6e; background: #eaf2ff; border-radius: 10px; padding: 6px 8px; margin: 4px 0 2px; font-size: 12px; line-height: 1.35; }
+.cestquoi { margin: 8px 0 4px; background: #eaf2ff; border-radius: 12px; padding: 6px 10px; } .cestquoi summary { font-weight: 800; color: #1d5fd0; font-size: 13px; cursor: pointer; } .cestquoi p { font-size: 12.5px; color: #1d3a6e; margin: 6px 0 2px; line-height: 1.35; }

@@ -1010,5 +1010,15 @@ test('habilitation : sans habilité la mission attend ; le binôme apprend et fi
   vrai(jeu.aDiplome(b, jeu.e.metier), 'habilité après les missions en binôme'); egal(dip, 1);
 });
 
+test('prénoms : les recrues de l’histoire changent d’une agence à l’autre, scènes comprises', () => {
+  const j1 = new Jeu(D, nouvelEtat(D));
+  egal(D.techniciens.recrues.find((r) => r.id === 'sonia').prenom, 'Sonia');
+  const e2 = nouvelEtat(D); e2.reseau = [{ region: 'bretagne', ville: 'Rennes', missions: 10 }];
+  new Jeu(D, e2);
+  egal(D.techniciens.recrues.find((r) => r.id === 'sonia').prenom, D.techniciens.prenomsParAgence.sonia[1]);
+  const txt = JSON.stringify(D.scenes); vrai(!/Sonia/.test(txt), 'plus de Sonia dans les scènes'); vrai(txt.includes('"recrue":"sonia"'), 'identifiants intacts');
+  new Jeu(D, nouvelEtat(D)); egal(D.techniciens.recrues.find((r) => r.id === 'sonia').prenom, 'Sonia', 'retour à la première agence');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);
