@@ -530,7 +530,8 @@
       "net": "Résultat",
       "conseil": "Sans gérant, les devis et les rapports t’attendent : embauche-en dans Agence → Équipe.",
       "frais": "Frais de mission (labo, route)",
-      "perdu": "Coffre plein : {p} € n’ont pas pu être gardés. Agrandis-le dans Agence › Améliorer."
+      "perdu": "Caisse pleine : {p} € perdus. Agrandis-la dans Agence › Améliorer, ou monte le Bureau du chef.",
+      "caisse": "Caisse : {g} / {c} €"
     },
     "fermer": "Fermer",
     "manque": {

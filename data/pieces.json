@@ -1,6 +1,6 @@
 {
   "_note": "Pièces de l’agence, de 1 à 5 étoiles (fiche : « La vue agence »). effet par étoile au-delà de la première. prix = prixBase × facteur^(étoiles-1). paliers (1.1) : ce que débloque la pièce à ★3 et ★5 (le dernier palier atteint compte, ses valeurs sont totales). postes : places dans l’équipe ; pompes, vehicules : matériel donné une fois ; revenuParHeure : € par heure, jeu ouvert ou fermé ; fatigueRecup : récupération de fatigue multipliée ; caisse : capacité de la caisse multipliée ; laboRemise : part des frais de labo économisée ; formationRemise : part du prix des formations économisée ; etalonnageAuto : les pompes restent étalonnées. texte : ce que voit le joueur.",
-  "facteurPrix": 2.3,
+  "facteurPrix": 2.8,
   "pieces": [
     {
       "id": "bureaux",

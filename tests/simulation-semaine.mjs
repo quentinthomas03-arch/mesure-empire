@@ -29,7 +29,12 @@ function visite(minutes) {
     for (const o of jeu.objectifsVisibles()) if (o.fini) jeu.recupererObjectif(o.id);
     jeu.recupererSemaine && jeu.recupererSemaine();
     for (const g of D.reglages.gerants.liste) if (!jeu.aGerant(g.id) && e.stats.missions >= jeu.missionsMinGerant(g) && e.argent > 8000) jeu.embaucherGerant(g.id);
-    if (jeu.candidats().length && e.argent > 12000 && e.equipe.length < 7 && jeu.placesLibres() > 0) jeu.embaucher(jeu.candidats()[0].id);
+    const cands = jeu.candidats().slice().sort((x, y) => y.etoiles - x.etoiles); if (cands.length && e.argent > 12000 && e.equipe.length < Number(process.env.EQUIPE_MAX || 12) && jeu.placesLibres() > 0) jeu.embaucher(cands[0].id);
+    if (jeu.placesLibres() > 0 && e.argent > 40000) for (const k of ['cabinet', 'ecole']) jeu.recruterPar(k);
+    for (const o of jeu.offresCadre()) jeu.signerCadre(o.id);
+    for (const t of jeu.talentsEnAttente()) jeu.choisirTalent(t.id, t.talentChoix[0]);
+    for (const pc of ['bureaux', 'labo', 'reunion', 'chef', 'atelier', 'pause', 'stock']) if (e.argent > jeu.prixPiece(pc) * 2.5) jeu.ameliorerPiece(pc);
+    { const pc = jeu.prochainCoffre(); if (pc && e.argent > pc.prix * 2) jeu.agrandirCoffre(); };
     if (jeu.placesLibres() <= 0 && e.argent > 9000) jeu.demenager();
     if (e.argent > 15000 && jeu.pompesLibres() < 2) jeu.acheter('pompe', 2);
     if (e.argent > 15000 && jeu.vehiculesLibres() < 1) jeu.acheter('voiture', 1);
@@ -49,8 +54,8 @@ for (jour = 1; jour <= JOURS; jour++) {
   // nuit jusqu'au lendemain 8 h
   const d = new Date(reel); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); const s = (d.getTime() - reel) / 1000;
   // simulerAbsence est plafonné à 48 h : la nuit fait < 11 h
-  jeu.simulerAbsence(s - 1); reel = d.getTime() - 1000; jeu.recolter && jeu.recolter();
+  const rn = jeu.simulerAbsence(s - 1); reel = d.getTime() - 1000; const nuit = jeu.recolter ? jeu.recolter() : 0; cpt.nuit = nuit; cpt.perduNuit = (cpt.perduNuit || 0) + (rn.perdu || 0);
   const e = jeu.e;
-  journal.push(`J${String(jour).padStart(2)} ${e.region.padEnd(22)} argent ${String(Math.round(e.argent)).padStart(7)} (${Math.round(e.argent - a0) >= 0 ? '+' : ''}${Math.round(e.argent - a0)}) missions +${e.stats.missions - m0} (${e.stats.missions}) gestes ${cpt.gestes - g0} équipe ${e.equipe.length} gérants ${Object.keys(e.gerants || {}).length} rép ${e.reputation.toFixed(2)} bleus ${e.parts.bleus.toFixed(0)} jaunes ${e.parts.jaunes.toFixed(0)}${e.drapeaux.jaunes_absorbes ? ' RACHAT' : ''} métiers ${e.metiers.join('+')}`);
+  journal.push(`J${String(jour).padStart(2)} ${e.region.padEnd(22)} argent ${String(Math.round(e.argent)).padStart(7)} (${Math.round(e.argent - a0) >= 0 ? '+' : ''}${Math.round(e.argent - a0)}) missions +${e.stats.missions - m0} (${e.stats.missions}) gestes ${cpt.gestes - g0} équipe ${e.equipe.length} gérants ${Object.keys(e.gerants || {}).length} rép ${e.reputation.toFixed(2)} bleus ${e.parts.bleus.toFixed(0)} jaunes ${e.parts.jaunes.toFixed(0)}${e.drapeaux.jaunes_absorbes ? ' RACHAT' : ''} métiers ${e.metiers.join('+')} | nuit +${cpt.nuit} perdu ${rn.perdu || 0} caisse ${jeu.capaciteCoffre()} passif ${jeu.revenuPassifParMinute()}/h cadres ${jeu.cadresActifs().length} pièces ${Object.values(e.pieces || {}).join('')}`);
 }
 console.log(journal.join('\n')); console.log(JSON.stringify(cpt)); console.log(Object.entries(CAUSES).map(([k,v])=>k+' '+v.toFixed(1)).join('\n'));

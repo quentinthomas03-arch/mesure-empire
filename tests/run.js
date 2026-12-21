@@ -176,7 +176,7 @@ test('3 objectifs au choix, prime récupérée une seule fois', () => {
 });
 test('pièce à étoiles : prix croissant, effet, plafond 5', () => {
   const jeu = finTuto(); jeu.e.argent = 100000;
-  egal(jeu.prixPiece('bureaux'), 600); vrai(jeu.ameliorerPiece('bureaux')); egal(jeu.prixPiece('bureaux'), 1380);
+  egal(jeu.prixPiece('bureaux'), 600); vrai(jeu.ameliorerPiece('bureaux')); egal(jeu.prixPiece('bureaux'), Math.round(600 * D.pieces.facteurPrix / 10) * 10);
   egal(Math.round(jeu.bonus('redaction') * 100), 15);
   for (let i = 0; i < 5; i++) jeu.ameliorerPiece('bureaux'); egal(jeu.e.pieces.bureaux, 5);
   const a = { id: 'r', client: 'fonderie_kessler', etape: 'rapport' }; jeu.e.affaires.push(a);

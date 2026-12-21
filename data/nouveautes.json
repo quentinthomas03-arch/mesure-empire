@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.48.0",
+      "points": [
+        "Au retour, une jauge montre si ta caisse a débordé pendant ton absence."
+      ]
+    },
+    {
       "version": "0.47.0",
       "points": [
         "Contrats-cadres : tes clients fidèles te proposent un abonnement. Ils paient chaque jour, même la nuit, contre une mission de contrôle tous les 3 jours. Attention aux retards : ils rompent le contrat."

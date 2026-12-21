@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.48.0 — 1.1 : équilibrage
+
+- Pièces : prix ×2,8 par étoile (avant ×2,3), sinon tout était à ★5 dès le 5e jour.
+- Bilan du retour : jauge de la caisse (remplie / capacité) et conseil quand elle déborde.
+- tests/simulation-semaine.mjs : le robot recrute, monte les pièces, signe les contrats-cadres, choisit les talents ; il affiche l’argent récupéré chaque matin, la capacité de la caisse et le revenu passif.
+
 ## 0.47.0 — 1.1, lot 4 : les contrats-cadres
 
 - reglages.cadres : un client fidèle (★ de fidélité) propose un contrat-cadre. Il paie 80 % de son prix par jour réel pendant 7 jours, jeu ouvert ou fermé (donc aussi dans la caisse), et une mission de contrôle part seule tous les 3 jours. Livrée en retard, le client rompt le contrat ; menée à bout sans retard, il en repropose un 10 % plus cher.
