@@ -1071,5 +1071,10 @@ test('SSP au départ : à deux avec Agathe, clients SSP qui appellent, mission j
   egal(j.manque({ client: c.id, etape: 'aPlanifier' }) == null || typeof j.manque({ client: c.id, etape: 'aPlanifier' }) === 'string', true);
 });
 
+test('façade de l’agence : la première est offerte, une autre se paie une fois', () => {
+  const j = finTuto(); j.e.argent = 20000; egal(j.styleAgence().facade.id, 'bleu');
+  vrai(j.choisirStyle('facades', 'marine')); egal(j.styleAgence().facade.id, 'marine'); egal(j.e.argent, 20000 - 6000);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

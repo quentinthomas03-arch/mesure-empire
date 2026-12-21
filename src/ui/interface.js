@@ -1289,7 +1289,7 @@ if (!j.tutoriel && j.attentions('equipe').length) {
         if (ST) {
           const cur = j.styleAgence();
           html += `<div class="style-ag"><b>${UD.style}</b><small>${UD.styleAide}</small>`;
-          for (const [genre, lib, c] of [['sols', UD.sol, cur.sol], ['murs', UD.murs, cur.murs]]) {
+          for (const [genre, lib, c] of [['facades', UD.facade, cur.facade], ['sols', UD.sol, cur.sol], ['murs', UD.murs, cur.murs]].filter((x) => ST[x[0]])) {
             html += `<div class="nuancier"><span>${lib}</span>`;
             for (const x of ST[genre]) { const a = j.styleAcquis(genre, x.id), on = c && c.id === x.id; html += `<button class="nuance ${on ? 'on' : ''}" data-style="${genre}:${x.id}" ${!a && e.argent < x.prix ? 'disabled' : ''} title="${esc(x.nom)}"><i style="background:${x.couleur}${x.plinthe ? ';box-shadow:inset 0 -5px 0 ' + x.plinthe : ''}"></i><small>${esc(x.nom)}</small><em>${a ? (on ? '✓' : '') : nb(x.prix) + ' €'}</em></button>`; }
             html += '</div>';

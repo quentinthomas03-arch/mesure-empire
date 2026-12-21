@@ -877,9 +877,10 @@
       "achete": "Installé",
       "repos": "Moral au repos : {n}",
       "style": "Ton agence, ton style",
-      "styleAide": "Juste pour le plaisir des yeux : visible dans la vue intérieure de l’agence.",
+      "styleAide": "Juste pour le plaisir des yeux : l’intérieur se voit dans la vue de l’agence, la façade depuis la ville.",
       "sol": "Sol",
-      "murs": "Murs"
+      "murs": "Murs",
+      "facade": "Façade"
     },
     "diplomes": {
       "ajouter": "+ Habilitation",

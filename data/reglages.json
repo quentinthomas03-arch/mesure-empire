@@ -1124,7 +1124,7 @@
     ]
   },
   "style": {
-    "_note": "1.3 : l'agence à ton goût (demande de Quentin : esthétique, satisfaction perso). Purement visuel : sol et murs de la vue intérieure. Le premier de chaque liste est offert. Une couleur achetée reste acquise.",
+    "_note": "1.3 : l'agence à ton goût (demande de Quentin : esthétique, satisfaction perso). Purement visuel : sol et murs de la vue intérieure, couleur de la façade et de l'enseigne en ville. Le premier de chaque liste est offert. Une couleur achetée reste acquise.",
     "sols": [
       { "id": "chene", "nom": "Parquet chêne", "couleur": "#d8b48c", "prix": 0 },
       { "id": "noyer", "nom": "Parquet noyer", "couleur": "#9a6b47", "prix": 3000 },
@@ -1138,6 +1138,13 @@
       { "id": "ciel", "nom": "Bleu ciel", "couleur": "#d6e6fa", "plinthe": "#1d5fd0", "prix": 2500 },
       { "id": "terracotta", "nom": "Terracotta", "couleur": "#f0c9b1", "plinthe": "#b5562f", "prix": 4000 },
       { "id": "nuit", "nom": "Bleu nuit", "couleur": "#3c4f78", "plinthe": "#f2c14e", "prix": 8000 }
+    ],
+    "facades": [
+      { "id": "bleu", "nom": "Bleu des Bleus", "couleur": "#2F7DF6", "prix": 0 },
+      { "id": "marine", "nom": "Bleu marine", "couleur": "#1f3f8f", "prix": 6000 },
+      { "id": "turquoise", "nom": "Turquoise", "couleur": "#1aa6b7", "prix": 6000 },
+      { "id": "ardoise", "nom": "Ardoise chic", "couleur": "#4a5568", "prix": 9000 },
+      { "id": "violet", "nom": "Bleu violet", "couleur": "#5b5bd6", "prix": 9000 }
     ]
   },
   "deco": {

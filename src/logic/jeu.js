@@ -1730,13 +1730,13 @@ export class Jeu {
     this.depenser(x.prix, x.marque); this.e.flotte = id; this.emettre('flotte', x); return true;
   }
   // 1.3 : style de l'agence (reglages.style), purement visuel.
-  styleAgence() { const S = this.R.style || {}, e = this.e.style || {}; const t = (l, id) => (l || []).find((x) => x.id === id) || (l || [])[0] || null; return { sol: t(S.sols, e.sol), murs: t(S.murs, e.murs) }; }
+  styleAgence() { const S = this.R.style || {}, e = this.e.style || {}; const t = (l, id) => (l || []).find((x) => x.id === id) || (l || [])[0] || null; return { sol: t(S.sols, e.sol), murs: t(S.murs, e.murs), facade: t(S.facades, e.facade) }; }
   styleAcquis(genre, id) { const S = this.R.style || {}, l = S[genre] || []; return l.length && (l[0].id === id || !!((this.e.style || {}).acquis || {})[genre + ':' + id]); }
   choisirStyle(genre, id) {
     const l = (this.R.style || {})[genre] || [], x = l.find((y) => y.id === id); if (!x) return false;
     const E = this.e.style || (this.e.style = {}), A = E.acquis || (E.acquis = {});
     if (!this.styleAcquis(genre, id)) { if (this.e.argent < x.prix) return false; this.depenser(x.prix, x.nom); A[genre + ':' + id] = true; }
-    E[genre === 'sols' ? 'sol' : 'murs'] = id; this.emettre('style', x); return true;
+    E[{ sols: 'sol', murs: 'murs', facades: 'facade' }[genre]] = id; this.emettre('style', { ...x, genre }); return true;
   }
   acheterAmelioration(id) {
     const A = this.amelioration(id); const E = this.e.ameliorations || (this.e.ameliorations = {});

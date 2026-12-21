@@ -355,6 +355,17 @@ export class Ville {
     e.position.copy(ancienne.position); e.rotation.copy(ancienne.rotation); e.scale.copy(ancienne.scale);
     ancienne.parent.add(e); ancienne.parent.remove(ancienne); b.objet.userData.enseigne = e;
   }
+  // 1.3 : couleur de façade de l'agence (reglages.style.facades) : murs et enseigne.
+  teinterAgence(couleur) {
+    if (!couleur || this._teinteAgence === couleur) return; this._teinteAgence = couleur;
+    const teinte = equipeFn(A.hex(couleur));
+    for (const id of ['agence', 'annexe_agence', 'garage_agence']) {
+      const b = this.batiments.get(id); if (!b) continue;
+      b.objet.traverse((o) => { if (o.isMesh && o.userData.matAvantEquipe && !o.userData.enseigne) { o.material = o.userData.matAvantEquipe; A.retexturer(o, 'agence-' + couleur, teinte); } });
+      const ancienne = b.objet.userData.enseigne, texte = b.def.enseigne;
+      if (ancienne && texte) { const e = enseigne(texte, couleur, b.taille); e.position.copy(ancienne.position); e.rotation.copy(ancienne.rotation); e.scale.copy(ancienne.scale); ancienne.parent.add(e); ancienne.parent.remove(ancienne); b.objet.userData.enseigne = e; }
+    }
+  }
   // Un concurrent racheté passe aux couleurs des Bleus : murs, enseigne et voitures de son parking.
   repeindre(camp, vers = 'bleus', texte) {
     const coul = A.hex(COULEURS_EQUIPES[vers]), teinte = equipeFn(coul);
