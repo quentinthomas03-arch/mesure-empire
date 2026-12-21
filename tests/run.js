@@ -958,5 +958,14 @@ test('contrat-cadre : 3 au plus, un de plus avec le Bureau du chef ★3', () => 
   const jeu = finTuto(); egal(jeu.cadresMax(), 3); jeu.e.pieces = { chef: 3 }; egal(jeu.cadresMax(), 4); jeu.e.pieces = { chef: 5 }; egal(jeu.cadresMax(), 5);
 });
 
+console.log('Chef d’équipe (1.2)');
+test('chef d’équipe : lance seul les tâches de l’agence, après t’avoir laissé le temps', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 4; vrai(jeu.embaucherGerant('chefEquipe'));
+  jeu.tick(2); egal(jeu.etatTache('cafe').etat, 'dispo', 'pas tout de suite');
+  for (let i = 0; i < 15; i++) jeu.tick(1);
+  vrai(jeu.etatTache('cafe').etat !== 'dispo', 'café lancé par Didier');
+  vrai(jeu.etatTache('etalonner').etat !== 'dispo', 'étalonnage lancé');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

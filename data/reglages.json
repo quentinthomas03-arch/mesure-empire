@@ -779,6 +779,17 @@
         "drole": "Il range les factures par couleur de stylo.",
         "missionsMin": 8,
         "elle": false
+      },
+      {
+        "id": "chefEquipe",
+        "prenom": "Didier",
+        "role": "Chef d’équipe",
+        "salaireMensuel": 1000,
+        "laisseSecondes": 10,
+        "texte": "Lance et récupère les tâches de l’agence (café, étalonnage, rangement…) à ta place.",
+        "drole": "Il a un sifflet. Personne ne sait pourquoi.",
+        "missionsMin": 4,
+        "elle": false
       }
     ],
     "formation": {

@@ -1509,6 +1509,13 @@ export class Jeu {
       for (const a of e.affaires) if (a.etape === 'aEncaisser') { if (!a.depuisPaiement) a.depuisPaiement = e.t; if (this.pret(K, a.depuisPaiement)) this.encaisser(a.id); }
       if (!this.absence && e.caisseAgence >= this.seuilBulleAgence() && this.seuilBulleAgence() > 0) this.recolterAgence();
     }
+    // Chef d'équipe (1.2) : plus de tâches à relancer à la main. En ton absence, il garde seulement les pompes étalonnées.
+    const D = G('chefEquipe'); if (D && e.taches) for (const T of this.D.taches.taches) {
+      if (this.absence && !T.effet.etalonnage) continue;
+      const s = e.taches[T.id] || {}, et = this.etatTache(T.id).etat;
+      if (et === 'finie' && this.pret(D, s.fin)) this.recolterTache(T.id);
+      else if (et === 'dispo' && this.pret(D, s.pret)) this.lancerTache(T.id);
+    }
   }
   // ---------- Accréditations (nouveaux métiers) ----------
   accreditation(metier) { return ((this.R.accreditations || {}).liste || []).find((x) => x.metier === metier); }

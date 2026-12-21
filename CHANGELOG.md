@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.51.0 — 1.2 : moins de clics, fenêtres en cartes
+
+- Nouveau gérant : Didier, chef d'équipe (après 4 missions, 1 000 €/mois). Il lance et récupère les tâches de l'agence (café, étalonnage des pompes, rangement…) ; en ton absence, il garde les pompes étalonnées.
+- Pièces de l'agence : tuile colorée et pictogramme par pièce, lignes en cartes plus en relief.
+- Vue intérieure : la feuille garde assez de hauteur pour voir plusieurs lignes.
+
 ## 0.50.0 — 1.2 : départ et Gérard
 
 - Écran de départ : région et ville se choisissent en puces (défilantes pour les régions), plus de listes déroulantes ; icônes des métiers plus grandes.

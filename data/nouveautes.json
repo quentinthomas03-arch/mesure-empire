@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.51.0",
+      "points": [
+        "Nouveau gérant : Didier, chef d'équipe. Il lance les tâches de l'agence à ta place, fini les clics à répétition.",
+        "Les pièces de l'agence ont chacune leur couleur et leur pictogramme."
+      ]
+    },
+    {
       "version": "0.50.0",
       "points": [
         "Gérard parle en phrases courtes : touche sa bulle pour la suite.",
