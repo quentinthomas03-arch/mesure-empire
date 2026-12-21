@@ -340,7 +340,7 @@ export class Jeu {
       if (!this.tutoriel && this.R.planning) a.limite = this.e.t + (this.R.planning.delaiSecondes[a.niveau] || 600);
       if (a.niveau === 'bas') this.e.drapeaux['prixBas_' + a.client] = true;
       this.clientSigne(a);
-      if (this.e.drapeaux.planningAuto && this.tempsReel()) this.planifierAuto(a);
+      if (this.planningAuto() && this.tempsReel()) this.planifierAuto(a);
       this.emettre('devisAccepte', a);
     } else {
       a.etape = 'perdu';
@@ -928,6 +928,7 @@ export class Jeu {
   }
   // Départs automatiques : un technicien libre part sur la première mission de sa file si tout est là.
   // Planning automatique : la mission va dans la file du technicien qui sera libre le plus tôt.
+  planningAuto() { const d = this.e.drapeaux.planningAuto; return d != null ? !!d : !!(this.R.planning && this.R.planning.autoParDefaut && this.tempsReel()); }
   planifierAuto(a) {
     const n = (this.metierDe(a) || {}).techniciensParMission || 1; if (n > 1) return false;
     const charge = (t) => this.fileDe(t.id).length + (this.enMission().some((x) => this.techsDe(x).includes(t.id)) ? 1 : 0);

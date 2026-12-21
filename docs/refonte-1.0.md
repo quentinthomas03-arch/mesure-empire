@@ -69,3 +69,13 @@ La ville en 3D, les Bleus, les Jaunes, les Verts et les Rouges, les techniciens 
 6. L'équilibrage sur une semaine simulée de visites (3 à 4 par jour).
 
 La 1.0 démarre sur **une nouvelle partie** : l'ancienne sauvegarde n'est pas compatible avec un temps 100 fois plus lent.
+
+## Résultats de l’équilibrage (étape 6, 0.43.0)
+
+Simulation : `node tests/simulation-semaine.mjs . 75` (4 visites de 5 min par jour ; 3 visites donnent le même rythme).
+
+- Jour 1 : 5 missions. Jour 3 : 5 techniciens et 4 gérants. Ensuite, environ 14 missions par jour.
+- Environ 6 à 10 décisions par jour (devis, rapports, imprévus), plus les achats.
+- Première nouvelle région au jour 6 ou 7, puis une tous les 6 à 8 jours : toute la France en environ 80 jours.
+- Réglages touchés : planning automatique actif par défaut ; parts de marché (gain par client 0,4 + 0,12 par millier d’euros, devis refusé 0,5 point aux Jaunes, difficulté par agence 0,12).
+- À surveiller : l’argent s’accumule dans une région (300 k€ avant de partir) ; il repart de zéro à chaque agence et le prix des régions monte de ×1,45, donc il redevient utile en fin de partie.

@@ -116,7 +116,7 @@ export class Interface {
     j.on('devisEnvoye', () => this.direGerard(this.T.aide.attenteReponse, 4));
     j.on('devisAccepte', (a) => {
       this.majBulles();
-      if (j.e.drapeaux.planningAuto && (j.techDeFile(a.id) || j.lancerMission(a.id))) return;
+      if (j.planningAuto() && (j.techDeFile(a.id) || j.lancerMission(a.id))) return;
       const m = j.manque(a);
       this.direGerard(m ? remplir(G.bloque, { manque: this.U.manque[m] }) : G.devisAccepte);
     });
@@ -1277,7 +1277,7 @@ export class Interface {
         html += `<div class="rangee">${this.img(A.effet === 'tournee' ? 'voiture' : A.effet === 'redaction' ? 'rapport' : 'labo', 'mini')}<div class="large"><b>${esc(A.nom)}</b><small>${esc(A.texte)}</small><small class="phrase">${esc(A.drole)}</small></div>
           ${pris ? `<em class="chrono">${U.achete}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-amel="${A.id}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-amel="${A.id}" ${e.argent < A.prix ? 'disabled' : ''}>${nb(A.prix)} €</button>`}</div>`;
       }
-      html += `<label class="rangee ligne-inter">${this.img('missions', 'mini')}<div class="large"><b>${U.planningAuto}</b><small>${U.planningAutoTexte}</small></div><span class="inter"><input type="checkbox" ${e.drapeaux.planningAuto ? 'checked' : ''}><i></i></span></label>`;
+      html += `<label class="rangee ligne-inter">${this.img('missions', 'mini')}<div class="large"><b>${U.planningAuto}</b><small>${U.planningAutoTexte}</small></div><span class="inter"><input type="checkbox" ${j.planningAuto() ? 'checked' : ''}><i></i></span></label>`;
       return html;
     };
     let secteurChoisi = null;

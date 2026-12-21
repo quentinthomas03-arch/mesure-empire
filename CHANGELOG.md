@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.43.0 — refonte 1.0, étape 6 : l’équilibrage
+
+- tests/simulation-semaine.mjs : un joueur qui passe 3 ou 4 fois par jour, en temps réel, sur autant de jours qu’on veut.
+- Planning automatique actif par défaut en temps réel (reglages.planning.autoParDefaut) : les missions signées partent seules entre deux visites. Avant, le technicien attendait le joueur et les retards faisaient chuter la réputation.
+- Parts de marché : client signé 0,4 + 0,12 point par millier d’euros (avant 0,2 + 0,08), devis refusé 0,5 point aux Jaunes (avant 1), difficulté par agence 0,12 (avant 0,25). Résultat simulé : première région au jour 6-7, puis une tous les 6 à 8 jours, toute la France en environ 80 jours.
+
 ## 0.42.0 — refonte 1.0, étape 5 : des régions qui changent la partie, et un réseau qui travaille
 
 - regions.json → regles.mecanique : chaque région a sa règle du jeu (horaires de départ, parts de marché au départ, métier offert, métier vedette, saison d’un métier, fréquence des appels d’offres). Exemples : Hauts-de-France fief des Jaunes (60 %), Bretagne radon offert mais d’octobre à avril, Île-de-France 6 h – 21 h et appels d’offres presque trois fois plus fréquents, Occitanie bruit offert et journées 6 h – 16 h.

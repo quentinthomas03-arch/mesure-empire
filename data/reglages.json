@@ -381,15 +381,15 @@
       "independants": "#b9c2cf"
     },
     "gainParClient": {
-      "base": 0.2,
-      "parMille": 0.08
+      "base": 0.4,
+      "parMille": 0.12
     },
     "prisSur": {
       "jaunes": 0.7,
       "independants": 0.2,
       "verts": 0.1
     },
-    "clientPerduVersJaunes": 1,
+    "clientPerduVersJaunes": 0.5,
     "reputation": {
       "seuil": 1.5,
       "parMinute": 0.008
@@ -484,6 +484,8 @@
   },
   "planning": {
     "_note": "Planning (fiche : « Équipe : embauche, formation, planning, départs » et « La tournée : regrouper des missions proches sur la carte économise du temps et du carburant »). Chaque technicien a une file de missions qui partent seules dès qu'il rentre. Deux missions du même secteur enchaînées en moins de 'tourneeFenetre' secondes = tournée. Fatigue par technicien, 0 à 100.",
+    "autoParDefaut": true,
+    "_autoParDefaut": "1.0 : en temps réel, le planning automatique est actif tant que le joueur ne l’a pas coupé (Agence → Équipe).",
     "tourneeFenetre": 45,
     "tourneeDeplacement": 0.5,
     "tourneeDuree": 0.85,
@@ -790,7 +792,7 @@
       "imprevu_peinture",
       "imprevu_incinerateur"
     ],
-    "partsDifficulteParAgence": 0.25,
+    "partsDifficulteParAgence": 0.12,
     "prixRegionFacteur": 1.45,
     "dividende": { "_note": "1.0 : chaque ancienne agence du réseau rapporte base + parMission × ses missions (plafond max), en € par minute de jeu, soit par heure réelle.", "base": 40, "parMission": 0.6, "max": 200 },
     "renfort": { "_note": "1.0 : une ancienne agence prête un technicien gratuitement (secondes de jeu : 1440 = 24 h, recharge 4320 = 3 jours).", "etoiles": 3, "dureeSecondes": 1440, "rechargeSecondes": 4320, "prenoms": ["Mehdi", "Laure", "Thomas", "Awa", "Julien", "Sacha"], "modele": "character-male-b" }

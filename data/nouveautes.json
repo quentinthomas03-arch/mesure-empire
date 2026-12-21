@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.43.0",
+      "points": [
+        "Le planning automatique est actif d’office : tes techniciens partent seuls entre deux visites (tu peux le couper dans Agence → Améliorer).",
+        "Les parts de marché bougent plus vite : compte environ une semaine par région."
+      ]
+    },
+    {
       "version": "0.42.0",
       "points": [
         "Chaque région a sa propre règle du jeu : fief des Jaunes, radon breton en hiver, horaires parisiens… Regarde la carte de l’empire.",

@@ -878,5 +878,11 @@ test('réseau : les anciennes agences rapportent chaque heure ; un renfort gratu
   vrai(!jeu.appelerRenfort(), 'un seul à la fois'); egal(jeu.salaire(t), 0, 'gratuit :');
 });
 
+console.log('Équilibrage 1.0');
+test('planning automatique actif par défaut en temps réel, sauf si le joueur le coupe', () => {
+  const jeu = finTuto();
+  jeu.tempsReel = () => true; egal(jeu.planningAuto(), true, 'temps réel :'); jeu.e.drapeaux.planningAuto = false; egal(jeu.planningAuto(), false, 'coupé :');
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);
