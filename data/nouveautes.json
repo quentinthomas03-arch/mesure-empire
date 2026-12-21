@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.45.0",
+      "points": [
+        "Tes pièces débloquent de vraies choses à ★3 et ★5 : postes de travail, pompes, véhicule, caisse plus grande, étalonnage permanent…",
+        "Le coin labo et la salle de réunion rapportent de l’argent chaque heure, même quand le jeu est fermé."
+      ]
+    },
+    {
       "version": "0.44.0",
       "points": [
         "Recrutement : de nouveaux candidats arrivent toutes les 8 heures. Cabinet, école d’apprentis ou débauchage chez les Jaunes : à toi de choisir.",

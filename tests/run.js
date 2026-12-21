@@ -908,5 +908,21 @@ test('nouveaux locaux : plateau et siège, loyers comptés', () => {
   egal(D.reglages.locaux.ordre.slice(-2).join(), 'plateau,siege'); vrai(D.reglages.couts.loyerMensuel.siege > 0);
 });
 
+console.log('Pièces à paliers 1.1');
+test('pièces : chaque pièce débloque quelque chose à ★3 et ★5, avec un texte', () => {
+  for (const p of D.pieces.pieces) for (const k of ['3', '5']) vrai(p.paliers && p.paliers[k] && p.paliers[k].texte, p.id + ' ★' + k);
+});
+test('pièces : labo et réunion rapportent à l’heure ; atelier et stock donnent du matériel une seule fois', () => {
+  const jeu = finTuto(); jeu.e.argent = 1e6; const r0 = jeu.revenuPassifParMinute(); const p0 = jeu.e.pompes, v0 = jeu.e.vehicules;
+  for (let i = 0; i < 4; i++) { jeu.ameliorerPiece('labo'); jeu.ameliorerPiece('reunion'); jeu.ameliorerPiece('atelier'); jeu.ameliorerPiece('stock'); }
+  egal(jeu.revenuPieces(), 600); vrai(jeu.revenuPassifParMinute() >= r0 + 600, 'revenu horaire');
+  egal(jeu.e.pompes, p0 + 4, 'pompes :'); egal(jeu.e.vehicules, v0 + 1, 'véhicules :'); vrai(jeu.etalonne(), 'étalonnage permanent');
+  const t = { etoiles: 2 }; egal(jeu.prixFormation(t), Math.round(D.reglages.formation.prix[2] / 2), 'formation à moitié prix :');
+});
+test('pièces : Bureau du chef agrandit la caisse ; salle de pause accélère la récupération', () => {
+  const jeu = finTuto(); jeu.e.argent = 1e6; const c0 = jeu.capaciteCoffre(); jeu.ameliorerPiece('chef'); jeu.ameliorerPiece('chef'); egal(jeu.capaciteCoffre(), Math.round(c0 * 1.5));
+  egal(jeu.palierPiece('pause').fatigueRecup, undefined); jeu.e.pieces.pause = 5; egal(jeu.palierPiece('pause').fatigueRecup, 3);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

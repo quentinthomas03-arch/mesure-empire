@@ -142,7 +142,7 @@ export class Jeu {
     this.majQuartiers();
     if (this.R.planning && !this.tutoriel) {
       const enMission = new Set(this.enMission().flatMap((a) => this.techsDe(a)));
-      for (const t of e.equipe) if (!enMission.has(t.id) && t.fatigue > 0) t.fatigue = Math.max(0, t.fatigue - this.R.planning.fatigueRecupParMinute * dt / 60);
+      for (const t of e.equipe) if (!enMission.has(t.id) && t.fatigue > 0) t.fatigue = Math.max(0, t.fatigue - this.R.planning.fatigueRecupParMinute * (this.palierPiece('pause').fatigueRecup || 1) * dt / 60);
       this.lancerFiles();
     }
     for (const a of e.affaires) {
@@ -246,12 +246,14 @@ export class Jeu {
     else { const avant = this.e.argent; this.e.argent -= c; this.emettre('charges', c); if (avant >= 0 && this.e.argent < 0) this.emettre('decouvert', this.e.argent); }
   }
 
+  // Pièces qui rapportent (paliers) : € par minute de jeu, soit par heure réelle.
+  revenuPieces() { return (this.D.pieces?.pieces || []).reduce((s, p) => s + (this.palierPiece(p.id).revenuParHeure || 0), 0); }
   revenuPassifParMinute() {
     const P = this.R.prestations;
     if (!this.e.drapeaux.departChoisi) return 0;
     const dureeContrat = (this.D.scenes.contrat?.dureeSecondes || 1800) / 60;
     const contrats = (this.e.contrats || []).filter((c) => this.e.t < c.fin).reduce((s, c) => s + c.montant / dureeContrat, 0);
-    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau();
+    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces();
     return Math.round(base * (1 + this.bonus('prestations')) * (this.boostActif() ? this.R.boost.multiplicateur : 1));
   }
   seuilBulleAgence() { return this.revenuPassifParMinute() * this.R.prestations.bulleToutesLesSecondes / 60; }
@@ -412,7 +414,7 @@ export class Jeu {
 
   finMission(a) {
     const c = this.client(a.client);
-    this.depenser(R.coutsMission(this.R, c, 1).labo, 'Laboratoire');
+    this.depenser(Math.round(R.coutsMission(this.R, c, 1).labo * (1 - (this.palierPiece('labo').laboRemise || 0))), 'Laboratoire');
     this.e.stats.missions++;
     { const m = this.metierDe(a).id, P = this.e.parMetier || (this.e.parMetier = {}); const n0 = this.niveauJalon(m); P[m] = (P[m] || 0) + 1; if (this.niveauJalon(m) > n0 && !this.absence) this.emettre('jalon', { metier: m, n: P[m] }); }
     for (const id of this.techsDe(a)) this.e.drapeaux['missionFaite_' + id] = true;
@@ -564,7 +566,7 @@ export class Jeu {
     }
     this.emettre('etoile', { tech: t, origine, salaire: this.salaire(t) });
   }
-  prixFormation(t) { return this.R.formation.prix[t.etoiles] || 0; }
+  prixFormation(t) { return Math.round((this.R.formation.prix[t.etoiles] || 0) * (1 - (this.palierPiece('reunion').formationRemise || 0))); }
   peutFormer(t) { return t && t.etoiles < 5 && !(t.formationFin > this.e.t) && this.techniciensLibres().includes(t) && this.e.argent >= this.prixFormation(t); }
   former(id) {
     const t = this.e.equipe.find((x) => x.id === id);
@@ -592,7 +594,7 @@ export class Jeu {
   dureeEtalonnage() { return this.R.etalonnage.dureeSecondes * (1 + this.bonus('etalonnage')); }
   facteurMoral() { const M = this.R.moral, m = this.e.moral; return m >= M.haut ? M.facteurHaut : m < M.bas ? M.facteurBas : 1; }
   etatMoral() { const M = this.R.moral, m = this.e.moral; return m >= M.haut ? 'haut' : m < M.bas ? 'bas' : 'moyen'; }
-  etalonne() { if (this.e.etalonneJusqua == null) this.e.etalonneJusqua = this.e.t + this.dureeEtalonnage(); return this.e.t < this.e.etalonneJusqua; }
+  etalonne() { if (this.palierPiece('stock').etalonnageAuto) return true; if (this.e.etalonneJusqua == null) this.e.etalonneJusqua = this.e.t + this.dureeEtalonnage(); return this.e.t < this.e.etalonneJusqua; }
   montantFraisGestion() {
     if (this.e.chiffreFacture == null) this.e.chiffreFacture = this.e.stats.chiffre; // ancienne sauvegarde : rien d'arriéré
     const F = this.R.fraisGestion, ca = this.e.stats.chiffre - this.e.chiffreFacture;
@@ -1550,7 +1552,12 @@ export class Jeu {
   ameliorerPiece(id) {
     const p = this.piece(id); const n = this.niveauPiece(id); if (!p || n >= 5) return false;
     const prix = this.prixPiece(id); if (this.e.argent < prix) return false;
+    const avant = this.palierPiece(id);
     this.depenser(prix, p.nom); this.e.pieces[id] = n + 1;
+    const apres = this.palierPiece(id);
+    // Matériel offert par un palier : donné une seule fois (la différence avec le palier d'avant).
+    this.e.pompes += Math.max(0, (apres.pompes || 0) - (avant.pompes || 0)); this.e.vehicules += Math.max(0, (apres.vehicules || 0) - (avant.vehicules || 0));
+    if (apres.texte && apres.texte !== avant.texte) this.emettre('palierPiece', { piece: p, etoiles: n + 1, texte: apres.texte });
     this.emettre('piece', { piece: p, etoiles: this.e.pieces[id] });
     return true;
   }
@@ -1628,7 +1635,7 @@ export class Jeu {
 
   // ---------- Coffre (reglages.coffre) ----------
   niveauCoffre() { return this.e.coffreNiveau || 0; }
-  capaciteCoffre() { const N = (this.R.coffre || {}).niveaux; return N ? N[Math.min(this.niveauCoffre(), N.length - 1)].capacite : null; }
+  capaciteCoffre() { const N = (this.R.coffre || {}).niveaux; return N ? Math.round(N[Math.min(this.niveauCoffre(), N.length - 1)].capacite * (this.palierPiece('chef').caisse || 1)) : null; }
   prochainCoffre() { const N = (this.R.coffre || {}).niveaux; return N && N[this.niveauCoffre() + 1] || null; }
   agrandirCoffre() {
     const p = this.prochainCoffre(); if (!p || this.e.argent < p.prix) return false;

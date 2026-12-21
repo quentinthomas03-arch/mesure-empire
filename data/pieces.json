@@ -1,5 +1,5 @@
 {
-  "_note": "Pièces de l’agence, de 1 à 5 étoiles (fiche : « La vue agence »). effet par étoile au-delà de la première. prix = prixBase × facteur^(étoiles-1). paliers (1.1) : ce que débloque la pièce à partir de ces étoiles (le dernier palier atteint compte). postes = places de plus dans l’équipe.",
+  "_note": "Pièces de l’agence, de 1 à 5 étoiles (fiche : « La vue agence »). effet par étoile au-delà de la première. prix = prixBase × facteur^(étoiles-1). paliers (1.1) : ce que débloque la pièce à ★3 et ★5 (le dernier palier atteint compte, ses valeurs sont totales). postes : places dans l’équipe ; pompes, vehicules : matériel donné une fois ; revenuParHeure : € par heure, jeu ouvert ou fermé ; fatigueRecup : récupération de fatigue multipliée ; caisse : capacité de la caisse multipliée ; laboRemise : part des frais de labo économisée ; formationRemise : part du prix des formations économisée ; etalonnageAuto : les pompes restent étalonnées. texte : ce que voit le joueur.",
   "facteurPrix": 2.3,
   "pieces": [
     {
@@ -13,10 +13,12 @@
       "prixBase": 600,
       "paliers": {
         "3": {
-          "postes": 2
+          "postes": 2,
+          "texte": "+2 postes de travail : tu peux embaucher plus"
         },
         "5": {
-          "postes": 4
+          "postes": 4,
+          "texte": "+4 postes de travail en tout"
         }
       }
     },
@@ -28,7 +30,17 @@
       "parEtoile": 0.08,
       "texte": "Missions plus courtes : −{p} %",
       "drole": "« Qui a pris le débitmètre ? »",
-      "prixBase": 900
+      "prixBase": 900,
+      "paliers": {
+        "3": {
+          "pompes": 2,
+          "texte": "+2 pompes offertes"
+        },
+        "5": {
+          "pompes": 4,
+          "texte": "+4 pompes offertes en tout"
+        }
+      }
     },
     {
       "id": "pause",
@@ -38,7 +50,17 @@
       "parEtoile": 0.15,
       "texte": "Petits boulots plus souvent : −{p} % d’attente",
       "drole": "La machine à café en panne fait chuter le moral.",
-      "prixBase": 500
+      "prixBase": 500,
+      "paliers": {
+        "3": {
+          "fatigueRecup": 2,
+          "texte": "La fatigue redescend deux fois plus vite"
+        },
+        "5": {
+          "fatigueRecup": 3,
+          "texte": "La fatigue redescend trois fois plus vite"
+        }
+      }
     },
     {
       "id": "chef",
@@ -48,7 +70,17 @@
       "parEtoile": 0.3,
       "texte": "Prestations : +{p} %",
       "drole": "La plante verte survit mal.",
-      "prixBase": 1200
+      "prixBase": 1200,
+      "paliers": {
+        "3": {
+          "caisse": 1.5,
+          "texte": "Caisse 50 % plus grande"
+        },
+        "5": {
+          "caisse": 2,
+          "texte": "Caisse deux fois plus grande"
+        }
+      }
     },
     {
       "id": "labo",
@@ -58,7 +90,18 @@
       "parEtoile": 0.1,
       "texte": "Résultats du labo plus vite : −{p} %",
       "drole": "Le frigo labo sert aussi pour les yaourts.",
-      "prixBase": 1500
+      "prixBase": 1500,
+      "paliers": {
+        "3": {
+          "revenuParHeure": 150,
+          "texte": "Analyses sous-traitées : +150 € par heure, jour et nuit"
+        },
+        "5": {
+          "revenuParHeure": 350,
+          "laboRemise": 0.5,
+          "texte": "Labo interne : +350 € par heure, frais de labo divisés par deux"
+        }
+      }
     },
     {
       "id": "reunion",
@@ -68,7 +111,18 @@
       "parEtoile": 0.15,
       "texte": "Formations plus courtes : −{p} %",
       "drole": "Le vidéoprojecteur ne s’allume pas.",
-      "prixBase": 1000
+      "prixBase": 1000,
+      "paliers": {
+        "3": {
+          "revenuParHeure": 100,
+          "texte": "Formations vendues aux clients : +100 € par heure"
+        },
+        "5": {
+          "revenuParHeure": 250,
+          "formationRemise": 0.5,
+          "texte": "+250 € par heure, tes formations à moitié prix"
+        }
+      }
     },
     {
       "id": "stock",
@@ -78,7 +132,18 @@
       "parEtoile": 0.25,
       "texte": "Étalonnage tenu plus longtemps : +{p} %",
       "drole": "Casiers étiquetés. Personne ne lit les étiquettes.",
-      "prixBase": 800
+      "prixBase": 800,
+      "paliers": {
+        "3": {
+          "vehicules": 1,
+          "texte": "+1 véhicule offert"
+        },
+        "5": {
+          "vehicules": 1,
+          "etalonnageAuto": true,
+          "texte": "Étalonnage permanent : plus jamais de pompe hors service"
+        }
+      }
     }
   ]
 }

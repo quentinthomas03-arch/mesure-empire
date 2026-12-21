@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.45.0 — 1.1, lot 2 : des bureaux qui changent la partie
+
+- pieces.json → paliers : chaque pièce débloque quelque chose à ★3 et ★5. Bureaux : +2/+4 postes. Atelier : +2/+4 pompes. Salle de pause : fatigue ×2/×3 plus vite. Bureau du chef : caisse ×1,5/×2. Coin labo : +150/+350 € par heure et frais de labo ÷2 à ★5. Salle de réunion : +100/+250 € par heure et formations à moitié prix à ★5. Stock : +1 véhicule, étalonnage permanent à ★5.
+- Les revenus des pièces tournent jeu ouvert comme jeu fermé (ils remplissent la caisse pendant l’absence).
+- L’écran des pièces montre les paliers atteints et à venir ; Gérard salue chaque palier.
+
 ## 0.44.0 — 1.1, lot 1 : le recrutement ne bloque plus, la caisse d’absence
 
 - Plan des idées : docs/1.1-gestion.md.

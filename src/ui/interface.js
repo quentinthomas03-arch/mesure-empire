@@ -153,6 +153,7 @@ export class Interface {
     j.on('saison', (m) => { const t = (G.saison || {})[m]; if (t) this.direGerard(t, 7); });
     j.on('prospection', (P) => this.direGerard(remplir(G.prospection, { nom: P.nom }), 4));
     j.on('interimArrive', (t) => this.direGerard(remplir(G.interimArrive, { prenom: t.prenom }), 5));
+    j.on('palierPiece', (x) => this.direGerard(remplir(G.palierPiece, { piece: x.piece.nom, n: x.etoiles, t: x.texte }), 6));
     j.on('renfortArrive', (t) => this.direGerard(remplir(G.renfortArrive, { prenom: t.prenom, ville: t.renfort }), 6));
     j.on('interimPart', (t) => this.direGerard(remplir(G.interimPart, { prenom: t.prenom }), 4));
     j.on('decouvert', () => this.direGerard(G.decouvert, 8));
@@ -1251,12 +1252,12 @@ export class Interface {
       const confL = confirme === 'local';
       let html = `<h4>${U.local}</h4><div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(L.nom)}</b><small>${e.equipe.length}/${j.places()} ${U.places} · ${esc(L.texte)}</small>${LS ? `<small class="phrase">${U.demenager} : ${esc(LS.nom)}, ${LS.places} ${U.places}</small>` : `<small class="phrase">${U.dernierLocal}</small>`}</div>
         ${!LS ? '' : confL ? `<div class="confirmer"><button class="b-petit" data-oui-local>${U.confirmer} · ${nb(LS.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-local ${e.argent < LS.prix ? 'disabled' : ''}>${nb(LS.prix)} €</button>`}</div>`;
-      html += `<h4>${U.pieces}</h4>`;
+      html += `<h4>${U.pieces}</h4><p class="texte petit">${esc(U.piecesSous)}</p>`;
       for (const p of this.D.pieces.pieces) {
         const n = j.niveauPiece(p.id), prix = j.prixPiece(p.id);
         // Pas encore de bonus (1 étoile) : on montre ce qu'apporte la prochaine, plutôt qu'un « −0 % ».
         const effet = n > 1 ? remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) }) : remplir(U.pieceProchaine, { effet: remplir(p.texte, { p: Math.round(p.parEtoile * 100) }) });
-        html += `<div class="rangee">${this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small><small class="phrase">${esc(p.drole)}</small></div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
+        html += `<div class="rangee">${this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small>${Object.entries(p.paliers || {}).map(([k, v]) => n >= Number(k) ? `<small class="palier fait">${esc(remplir(U.palierFait, { t: v.texte }))}</small>` : `<small class="palier">${esc(remplir(U.palierProchain, { n: k, t: v.texte }))}</small>`).join('')}<small class="phrase">${esc(p.drole)}</small></div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
       }
       if (this.D.reglages.coffre && j.capaciteCoffre() != null) { // temps réel : le coffre n’a plus de plafond
         const pc = j.prochainCoffre(), confC = confirme === 'coffre';

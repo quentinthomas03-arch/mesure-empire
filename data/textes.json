@@ -104,7 +104,8 @@
     "detteEffacee": "Un bug creusait une dette quand le jeu était fermé. C’est réparé, et j’ai effacé l’ardoise : on repart de zéro.",
     "renfortArrive": "{prenom} arrive de {ville} pour te donner un coup de main. Ramène-le en bon état.",
     "metierOffert": "Ici, tout le monde fait du {metier}. On t’a ouvert le métier, matériel compris. Profites-en.",
-    "debauche": "{prenom} quitte les Jaunes pour nous. Chez eux, ça va jaser à la machine à café."
+    "debauche": "{prenom} quitte les Jaunes pour nous. Chez eux, ça va jaser à la machine à café.",
+    "palierPiece": "{piece} ★{n} : {t}. Ça, ça se voit."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -415,7 +416,10 @@
       "canalChercher": "Chercher",
       "partDans": "Part dans {m}",
       "apprenti": "Apprenti",
-      "exJaunes": "Ex-Jaunes"
+      "exJaunes": "Ex-Jaunes",
+      "palierFait": "✓ {t}",
+      "palierProchain": "★{n} : {t}",
+      "piecesSous": "À ★3 et ★5, chaque pièce débloque quelque chose. Certaines rapportent même la nuit."
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
