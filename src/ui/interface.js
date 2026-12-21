@@ -206,6 +206,7 @@ export class Interface {
     j.on('aoRate', () => { this.direGerard(G.aoRate, 6); this.majBulles(); });
     j.on('aoResultat', (ao) => { this.direGerard(ao.gagne ? G.aoGagne : remplir(G.aoPerdu, { camp: this.U.ao.camps[ao.classement[0].camp] }), 8); this.majBulles(); if (!this.modale.classList.contains('vu') && !j.e.scene) this.montrerResultatAO(); });
     j.on('contratRetard', ({ contrat }) => { this.direGerard(remplir(G.contratRetard, { client: contrat.national ? (j.groupeNational(contrat.national) || {}).nom : j.client(contrat.client).nom }), 8); });
+    j.on('missionFinie', () => this.blague()); j.on('paiement', () => this.blague());
     j.on('nationalOffre', (x) => this.direGerard(remplir(G.nationalOffre, x), 8));
     j.on('nationalRefus', () => this.direGerard(G.nationalRefus, 6));
     j.on('nationalFini', (x) => { if (!j.absence) { this.direGerard(remplir(G.nationalFini, { groupe: x.groupe, p: formatArgent(x.prime) }), 8, true); this.confettis(); } });
@@ -1661,6 +1662,17 @@ if (!j.tutoriel && j.attentions('clients').length) {
     montrer(G.regions.find((r) => r.id === choisie) || G.regions.find((r) => j.etatRegion(r.id) === 'possible') || G.regions.find((r) => r.id === e.region) || G.regions[0]);
   }
 
+  // 1.3 : de temps en temps, une expression locale de la région ou une blague de métier (pas plus d'une toutes les 6 minutes).
+  blague() {
+    const j = this.jeu, now = Date.now(); if (j.tutoriel || j.absence || now - (this._tBlague || 0) < 360000 || Math.random() > 0.3) return;
+    if (!this.gerard.classList.contains('cache') || this.modale.classList.contains('vu')) return;
+    const reg = (this.D.regions.regions || []).find((r) => r.id === j.e.region) || {};
+    const vues = this._blaguesVues || (this._blaguesVues = new Set());
+    const local = (reg.expressions || []).filter((t) => !vues.has(t)), autres = (this.T.gerard.humour || []).filter((t) => !vues.has(t));
+    const liste = local.length && (Math.random() < 0.5 || !autres.length) ? local : autres; if (!liste.length) return;
+    const t = liste[Math.floor(Math.random() * liste.length)]; vues.add(t); this._tBlague = now;
+    this.direGerard(t, 7);
+  }
   // 1.3 : lexique (textes.ui.lexique). Mots soulignés et touchables, posés après coup sur le DOM.
   preparerLexique() {
     const L = this.U.lexique; if (!L || this._lexObs) return;

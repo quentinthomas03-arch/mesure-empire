@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.64.0",
+      "points": [
+        "Touche un mot souligné : sa définition s’affiche. Lexique complet dans les réglages.",
+        "Gérard parle la langue du coin. Hopla !",
+        "Le toit de ton agence se met aux couleurs de la région."
+      ]
+    },
+    {
       "version": "0.63.0",
       "points": [
         "Contrats nationaux : le directeur te confie plusieurs sites d’un coup.",

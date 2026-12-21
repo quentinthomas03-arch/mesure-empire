@@ -123,7 +123,23 @@
     "entraideRate": "L’agence de {region} a coulé sa semaine malgré ton aide. Ça arrive.",
     "nationalOffre": "Bernard au téléphone : {groupe} veut nous confier {n} sites. Regarde dans Objectifs.",
     "nationalFini": "Contrat {groupe} bouclé à temps. Bernard est ravi : prime de {p} €.",
-    "nationalRefus": "Refusé. Bernard le donnera à une autre agence… il s’en souviendra."
+    "nationalRefus": "Refusé. Bernard le donnera à une autre agence… il s’en souviendra.",
+    "humour": [
+      "Une pompe qui fait du bruit, c’est une pompe qui travaille. Une pompe silencieuse, c’est une pompe éteinte.",
+      "Le blanc de terrain est revenu sale. Le café du camion, sans doute.",
+      "Règle numéro un du métier : le salarié équipé part aux toilettes pile au début du prélèvement.",
+      "Le client demande si on peut « mesurer un peu moins ». Non.",
+      "Un rapport sans faute de frappe, c’est comme une licorne : tout le monde en parle, personne n’en a vu.",
+      "De mon temps, on étalonnait au chronomètre et à l’instinct. Surtout à l’instinct. Ne fais pas ça.",
+      "Le salarié demande s’il peut garder la pompe pendant la pause. Oui. C’est même le principe.",
+      "Un client m’a demandé si le radon partait à l’eau de Javel. On a ouvert les fenêtres, c’était plus simple.",
+      "Dans ce métier, il y a deux saisons : les audits, et la préparation des audits.",
+      "Le technicien a mis le dosimètre sur le chef d’atelier. Le chef parle fort. Résultat : 92 dB(A).",
+      "Quand un client dit « c’est juste une petite mesure vite fait », prévois la journée.",
+      "Le meilleur EPI du monde, c’est celui qui est porté. Pas celui qui dort dans la boîte à gants.",
+      "J’ai retrouvé un filtre de 2009 derrière le photocopieur. Il est encore dans les délais d’analyse ? Non.",
+      "Les Jaunes ont livré un rapport de deux pages. Une pour le titre, une pour la facture."
+    ]
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",

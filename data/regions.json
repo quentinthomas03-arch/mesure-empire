@@ -1,5 +1,5 @@
 {
-  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100). souvenir : petit mot affiché dans les bureaux (clin d'œil régional). decor : habillage 3D de la ville dans cette région (palette des bâtiments, teinte de l’herbe et des feuillages, arbres, fleurs, repères : phare, beffroi, eoliennes, chateau, clocher, coupole, montagne, menhirs, tourGenoise, vignes, lavande ; x/z en mètres, place = rayon libéré). Grand Est garde le décor d’origine. regles : un atout et une contrainte par région, appliqués quand ton agence y est (prix ×, prixMetiers, chance ±, duree ×, appels ×, charges ×, paiement ×, saisons {mois: ×}). Pas de règle dans la région de départ. regles.mecanique (1.0) : la règle du jeu propre à la région. horaires [ouverture, fermeture] des départs en mission ; partsDepart : parts de marché au départ ; metierOffert : métier ouvert gratuitement en arrivant ; metierVedette : ses clients appellent deux fois plus ; saisonMetier { metier, mois } : ce métier n’a de demandes que ces mois-là ; aoFrequence : multiplie l’écart entre deux appels d’offres (0,4 = presque trois fois plus souvent) ; texte : ce que voit le joueur.",
+  "_note": "Les 13 régions. Fiche : « Clients et régions », « Fiches des régions », « Les clins d'œil régionaux ». x/y : position sur la carte « Ton empire » (0-100). souvenir : petit mot affiché dans les bureaux (clin d'œil régional). decor : habillage 3D de la ville dans cette région (palette des bâtiments, teinte de l’herbe et des feuillages, arbres, fleurs, repères : phare, beffroi, eoliennes, chateau, clocher, coupole, montagne, menhirs, tourGenoise, vignes, lavande ; x/z en mètres, place = rayon libéré). Grand Est garde le décor d’origine. regles : un atout et une contrainte par région, appliqués quand ton agence y est (prix ×, prixMetiers, chance ±, duree ×, appels ×, charges ×, paiement ×, saisons {mois: ×}). Pas de règle dans la région de départ. regles.mecanique (1.0) : la règle du jeu propre à la région. horaires [ouverture, fermeture] des départs en mission ; partsDepart : parts de marché au départ ; metierOffert : métier ouvert gratuitement en arrivant ; metierVedette : ses clients appellent deux fois plus ; saisonMetier { metier, mois } : ce métier n’a de demandes que ces mois-là ; aoFrequence : multiplie l’écart entre deux appels d’offres (0,4 = presque trois fois plus souvent) ; texte : ce que voit le joueur. expressions : mots et clins d’œil locaux que Gérard glisse de temps en temps (1.3). terrasse : éléments du toit-terrasse de l’agence (types dans src/scene/terrasse.js).",
   "regionDepart": "grand_est",
   "villeDepart": "Ville de départ",
   "regions": [
@@ -97,7 +97,25 @@
           "demande": "De septembre à janvier, on ne s’arrête jamais. C’est maintenant ou l’an prochain.",
           "ref": "Installations de combustion : rubrique ICPE 2910, arrêtés du 3 août 2018."
         }
-      }
+      },
+      "expressions": [
+        "Allez biloute, encore une mission et on file à la baraque à frites.",
+        "Il drache dehors. « Dracher », ici, c’est pleuvoir très fort. Bref, c’est mardi.",
+        "Le client a dit « ch’est fin bon ». Je crois que c’est pour le rapport."
+      ],
+      "terrasse": [
+        {
+          "type": "friterie"
+        },
+        {
+          "type": "jardiniere",
+          "couleur": "#f2c230"
+        },
+        {
+          "type": "velos",
+          "couleur": "#d43b2f"
+        }
+      ]
     },
     {
       "id": "normandie",
@@ -186,7 +204,24 @@
           "demande": "Le CSE a demandé des mesures. On veut des gens sérieux.",
           "ref": "Styrène : VLEP de 23,3 ppm sur 8 h (art. R4412-149)."
         }
-      }
+      },
+      "expressions": [
+        "Le client a répondu « p’têt ben qu’oui, p’têt ben qu’non ». En Normandie, c’est un devis à moitié signé.",
+        "Il ne pleut pas, il « mouille ». Nuance locale. Les pompes, elles, sont mouillées pareil.",
+        "Un trou normand après la mission ? Le rapport d’abord. Le trou après."
+      ],
+      "terrasse": [
+        {
+          "type": "pommier"
+        },
+        {
+          "type": "tonneaux"
+        },
+        {
+          "type": "hortensia",
+          "couleur": "#f2a0c8"
+        }
+      ]
     },
     {
       "id": "ile_de_france",
@@ -268,7 +303,25 @@
           "demande": "Les voisins du dessus ont un avocat. Il nous faut l’étude.",
           "ref": "Sons amplifiés : décret du 7 août 2017, 102 dB(A) maximum sur 15 minutes."
         }
-      }
+      },
+      "expressions": [
+        "Le client arrive « dans cinq minutes ». En Île-de-France, ça veut dire après le périph’.",
+        "Métro, boulot, prélèvement.",
+        "Ici, on ne dit pas « loin », on dit « quarante minutes en RER, si tout va bien »."
+      ],
+      "terrasse": [
+        {
+          "type": "colonne"
+        },
+        {
+          "type": "parasol",
+          "couleur": "#b5452f"
+        },
+        {
+          "type": "velos",
+          "couleur": "#8a9aa8"
+        }
+      ]
     },
     {
       "id": "grand_est",
@@ -296,7 +349,24 @@
         "mecanique": {
           "texte": "Ta région de départ : un peu de tout, rien d’extrême. Idéale pour apprendre le métier."
         }
-      }
+      },
+      "expressions": [
+        "Hopla ! Ici, ça veut dire « allez, on y va ». Ça marche aussi pour les rapports.",
+        "Le client m’a dit « ça geht’s ? ». J’ai répondu « ça geht’s ». On s’est compris.",
+        "En Lorraine, la mirabelle, c’est sacré. Comme l’étalonnage des pompes chez nous."
+      ],
+      "terrasse": [
+        {
+          "type": "jardiniere",
+          "couleur": "#d63a3a"
+        },
+        {
+          "type": "sapins"
+        },
+        {
+          "type": "tonneaux"
+        }
+      ]
     },
     {
       "id": "bretagne",
@@ -395,7 +465,26 @@
           "demande": "Trois salariés toussent depuis l’hiver. La médecine du travail nous a écrit.",
           "ref": "Poussières de farine : première cause d’asthme professionnel (tableau n°66 des maladies professionnelles)."
         }
-      }
+      },
+      "expressions": [
+        "Kenavo ! Ça veut dire « au revoir » en breton. Le client l’a dit avant de signer, j’ai eu peur.",
+        "Du crachin ? Pour un Breton, c’est du beau temps un peu humide.",
+        "Ici, il fait beau plusieurs fois par jour. Il suffit de choisir l’heure du prélèvement."
+      ],
+      "terrasse": [
+        {
+          "type": "hortensia",
+          "couleur": "#7fa2f2"
+        },
+        {
+          "type": "transats",
+          "couleur": "#f2c230"
+        },
+        {
+          "type": "hortensia",
+          "couleur": "#b79af0"
+        }
+      ]
     },
     {
       "id": "pays_de_la_loire",
@@ -483,7 +572,25 @@
           "contact": "Le patron de l’atelier",
           "ref": "Poussières de bois : VLEP 1 mg/m³ (art. R4412-149), travaux classés cancérogènes (arrêté du 5 janvier 1993)."
         }
-      }
+      },
+      "expressions": [
+        "Ici, une « poche », c’est un sac. Ne range pas les filtres dans la poche du client.",
+        "Rillettes du Mans ou de Tours ? Réponds « les deux » : on garde le client.",
+        "Le chef d’atelier dit « ça va bien aller ». On mesure quand même."
+      ],
+      "terrasse": [
+        {
+          "type": "potager"
+        },
+        {
+          "type": "velos",
+          "couleur": "#2f9a5a"
+        },
+        {
+          "type": "parasol",
+          "couleur": "#2f7df6"
+        }
+      ]
     },
     {
       "id": "centre_val_de_loire",
@@ -569,7 +676,24 @@
           "besoin": "Poussières de farine au silo et à l’ensachage",
           "ref": "Poussières de farine : première cause d’asthme professionnel (tableau n°66 des maladies professionnelles)."
         }
-      }
+      },
+      "expressions": [
+        "On dit qu’ici, on parle le français le plus pur. Alors, zéro faute dans le rapport.",
+        "Un château comme client. Le plus dur, ce n’est pas la mesure : c’est de trouver la bonne porte.",
+        "Tours, Orléans, Bourges : trois villes, trois boulangeries testées. Pour la science."
+      ],
+      "terrasse": [
+        {
+          "type": "topiaires"
+        },
+        {
+          "type": "potager"
+        },
+        {
+          "type": "jardiniere",
+          "couleur": "#e98fb0"
+        }
+      ]
     },
     {
       "id": "bourgogne_franche_comte",
@@ -666,7 +790,24 @@
           "contact": "Le maire",
           "ref": "Morvan granitique : communes en zone 3 à potentiel radon (arrêté du 27 juin 2018)."
         }
-      }
+      },
+      "expressions": [
+        "En Franche-Comté, « ça joue », ça veut dire que ça va. Le rapport joue.",
+        "Comté 12 mois ou 24 mois ? Comme un prélèvement : tout dépend du temps qu’on lui laisse.",
+        "Le client bourguignon parle de « climats ». Ce sont des vignes, pas la météo. Je viens de l’apprendre."
+      ],
+      "terrasse": [
+        {
+          "type": "vignes"
+        },
+        {
+          "type": "tonneaux"
+        },
+        {
+          "type": "jardiniere",
+          "couleur": "#e8a33a"
+        }
+      ]
     },
     {
       "id": "nouvelle_aquitaine",
@@ -755,7 +896,24 @@
           "contact": "La directrice",
           "ref": "Limousin granitique : communes en zone 3 à potentiel radon (arrêté du 27 juin 2018)."
         }
-      }
+      },
+      "expressions": [
+        "Ici, c’est « chocolatine ». Ne lance pas le débat chez un client : on perdrait le devis.",
+        "« Gavé bien », à Bordeaux, ça veut dire « très bien ». Le client a dit ça du rapport.",
+        "Trois heures de route aller, trois heures retour. Le technicien connaît toutes les aires d’autoroute par leur prénom."
+      ],
+      "terrasse": [
+        {
+          "type": "tonneaux"
+        },
+        {
+          "type": "transats",
+          "couleur": "#2fa3b8"
+        },
+        {
+          "type": "vignes"
+        }
+      ]
     },
     {
       "id": "auvergne_rhone_alpes",
@@ -845,7 +1003,24 @@
           "demande": "Plan de prévention signé, accueil sécurité de 2 h. Ensuite on vous emmène.",
           "ref": "Grande installation industrielle : directive européenne IED 2010/75/UE, mesures par organisme accrédité."
         }
-      }
+      },
+      "expressions": [
+        "À Lyon, un « bouchon », c’est un restaurant. Pas le périph’. Enfin, souvent les deux.",
+        "Un « gone », à Lyon, c’est un gamin. Le stagiaire n’a pas apprécié.",
+        "À Grenoble, trois saisons : ski, pas ski, et mesure en altitude."
+      ],
+      "terrasse": [
+        {
+          "type": "sapins"
+        },
+        {
+          "type": "transats",
+          "couleur": "#d43b2f"
+        },
+        {
+          "type": "rochers"
+        }
+      ]
     },
     {
       "id": "occitanie",
@@ -938,7 +1113,25 @@
           "contact": "La directrice de la crèche",
           "ref": "Cévennes et Massif central : communes en zone 3 à potentiel radon (arrêté du 27 juin 2018)."
         }
-      }
+      },
+      "expressions": [
+        "« Boudu ! », a dit le client toulousain. C’est de l’étonnement. Le prix, sans doute.",
+        "Ici aussi, « poche » et « chocolatine ». Le Sud-Ouest se tient les coudes.",
+        "38 degrés, casque, masque. Le technicien a demandé si le ventilateur comptait comme EPI."
+      ],
+      "terrasse": [
+        {
+          "type": "petanque"
+        },
+        {
+          "type": "parasol",
+          "couleur": "#e8a33a"
+        },
+        {
+          "type": "jardiniere",
+          "couleur": "#e85a8a"
+        }
+      ]
     },
     {
       "id": "paca",
@@ -1045,7 +1238,24 @@
           "demande": "La mairie menace de fermer à minuit. Aidez-nous.",
           "ref": "Sons amplifiés : décret du 7 août 2017, 102 dB(A) maximum sur 15 minutes."
         }
-      }
+      },
+      "expressions": [
+        "« Dégun » sur le chantier : ça veut dire personne. Le salarié équipé est parti au cabanon.",
+        "Le client a dit « ça m’escagasse ». La pompe fait trop de bruit, je crois.",
+        "Mistral à 90 km/h. Le client appelle ça « un petit air »."
+      ],
+      "terrasse": [
+        {
+          "type": "lavande"
+        },
+        {
+          "type": "petanque"
+        },
+        {
+          "type": "parasol",
+          "couleur": "#f2c230"
+        }
+      ]
     },
     {
       "id": "corse",
@@ -1139,7 +1349,24 @@
           "contact": "Le maire",
           "ref": "Commune en zone 3 à potentiel radon (arrêté du 27 juin 2018) : niveau de référence 300 Bq/m³."
         }
-      }
+      },
+      "expressions": [
+        "« Pace e salute ! » Le client trinque à la fin de la mission. Toi, à l’eau : tu conduis.",
+        "Ici, personne ne presse personne. Le client non plus. Le bateau encore moins.",
+        "Le matériel est arrivé par le bateau d’hier. Celui de demain apportera les filtres."
+      ],
+      "terrasse": [
+        {
+          "type": "palmier"
+        },
+        {
+          "type": "transats",
+          "couleur": "#2f7df6"
+        },
+        {
+          "type": "rochers"
+        }
+      ]
     }
   ],
   "carte": {

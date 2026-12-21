@@ -4,6 +4,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import * as A from './assets.js';
 import { creerEau } from './eau.js';
 import { construireRepere } from './reperes.js';
+import { construireTerrasse } from './terrasse.js';
 let TEINTES = {}; // couleurs de la région (herbe, feuillages), voir reperes.js
 
 const RAD = Math.PI / 180;
@@ -54,6 +55,7 @@ export class Ville {
     this.parcelles();
     this.vehiculesGares();
     this.reperes();
+    this.terrasse();
     this.decor();
     this.lampadaires();
     this.drapeaux = [];
@@ -643,6 +645,22 @@ export class Ville {
   }
 
   // Repères de la région (phare, beffroi, éoliennes…).
+  // 1.3 : toit-terrasse de l'agence selon la région (regions.json, terrasse).
+  terrasse() {
+    const b = this.batiments.get('agence'); if (!b || !(this.v.terrasse || []).length) return;
+    b.objet.updateMatrixWorld(true);
+    // Le toit plat est mesuré au rayon : on cherche l'altitude la plus fréquente, puis son emprise.
+    const ray = new THREE.Raycaster(), bas = new THREE.Vector3(0, -1, 0), bb = new THREE.Box3().setFromObject(b.objet), pts = [];
+    for (let x = bb.min.x; x <= bb.max.x; x += 0.5) for (let z = bb.min.z; z <= bb.max.z; z += 0.5) {
+      ray.set(new THREE.Vector3(x, 80, z), bas); const h = ray.intersectObject(b.objet, true).find((i) => !i.object.userData.id && !i.object.userData.enseigne); if (h) pts.push([x, z, Math.round(h.point.y * 10) / 10]);
+    }
+    const n = {}; for (const q of pts) n[q[2]] = (n[q[2]] || 0) + 1;
+    const y = +Object.keys(n).sort((u, v) => n[v] - n[u])[0]; if (!Number.isFinite(y)) return;
+    const plat = pts.filter((q) => q[2] === y), xs = plat.map((q) => q[0]), zs = plat.map((q) => q[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    const t = construireTerrasse(this.v.terrasse, { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2 - 1.4, hz: (z1 - z0) / 2 - 1.4, y });
+    this.groupe.add(t); this.objetTerrasse = t;
+  }
   reperes() {
     this.animReperes = [];
     for (const r of this.v.reperes || []) { const R = construireRepere(r); if (!R) continue; this.groupe.add(R.objet); if (R.animer) this.animReperes.push(R.animer); this.occupe.push({ x0: r.x - 6, x1: r.x + 6, z0: r.z - 6, z1: r.z + 6 }); }

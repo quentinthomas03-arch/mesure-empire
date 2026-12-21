@@ -1091,5 +1091,16 @@ test('contrat national : refuser retire l’offre, une seule offre par semaine',
   vrai(j.refuserNational()); egal(j.etatNational(), null); j.majNational(); egal(j.etatNational(), null);
 });
 
+test('régions : toit-terrasse dessinable, expressions locales, lexique valide', () => {
+  const src = readFileSync(new URL('../src/scene/terrasse.js', import.meta.url), 'utf8');
+  for (const r of D.regions.regions) {
+    vrai((r.terrasse || []).length >= 2, 'terrasse ' + r.id);
+    for (const t of r.terrasse) vrai(new RegExp('\\n  ' + t.type + '\\(g').test(src), 'élément inconnu ' + t.type);
+    egal((r.expressions || []).length, 3);
+  }
+  vrai(D.textes.gerard.humour.length >= 10);
+  for (const t of D.textes.ui.lexique.termes) { vrai(t.mot && t.def, 'terme'); if (t.motif) new RegExp(t.motif, 'u'); }
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

@@ -93,8 +93,8 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « pour les gens hors métier : l'esthétique, les petites améliorations visuelles » | Façade et enseigne personnalisables | ✅ sol et murs (0.60), façade et enseigne en 5 couleurs (0.61) |
 | « payer pour améliorer le moral d'équipe local, national, contact client » | Repas, séminaire, petit-déjeuner clients, colis | ✅ 0.61 : repas d'équipe, séminaire au vert, petit-déjeuner clients, colis de fin d'année (le salon et le mailing existaient déjà). **Plus tard :** fête nationale du réseau |
 | « il faut encore que tu trouves du mieux sur le graphique, la jouabilité, les idées, le scénario, tout » (21/12, après la 0.62) | Pictogrammes plats ; contrats nationaux ; nouveau chapitre d'histoire | ✅ 0.63 : pictogrammes plats maison, contrats nationaux multi-sites, chapitre 8 « Le siège ». **Suite :** conseils de Gérard en langage courant, lexique, fête nationale du réseau, nouveaux visuels de ville |
-| « ajouter de l'humour, technique ou non ; des mots locaux par région ou ville ; de l'esthétique dans et autour des agences selon la région » (21/12) | Répliques régionales de Gérard et de l'équipe, blagues de métier, abords de l'agence décorés par région | 🟡 en cours (0.64) |
-| Lexique du métier et langage courant (21/12) | Mots soulignés touchables + page Lexique | 🟡 en cours (0.64) |
+| « ajouter de l'humour, technique ou non ; des mots locaux par région ou ville ; de l'esthétique dans et autour des agences selon la région » (21/12) | Répliques régionales, blagues de métier, abords de l'agence par région | ✅ 0.64 : 3 expressions locales par région (sens expliqué), 14 blagues de métier, toit-terrasse régional de l'agence. **Plus tard :** objets régionaux à l'intérieur (il y a déjà le pense-bête « souvenir » de la région) |
+| Lexique du métier et langage courant (21/12) | Mots soulignés touchables + page Lexique | ✅ 0.64 : 25 termes |
 | « si t'as d'autres visuels de projets dingues à copier, n'hésite pas » | Chercher des visuels sous licence MIT/CC0 (Kenney, Quaternius) | ⬜ |
 
 ## Ordre de travail (mis à jour à chaque version)
@@ -104,6 +104,6 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 2. ✅ Intérieur à ton goût, véhicules, clients typiques de chaque région, personnages de l'agence, retour d'absence allégé, économie vérifiée (0.60).
 3. ✅ Moral et relation client, direction nationale et entraide, SSP au départ, façade de l'agence (0.61).
 4. ✅ Contrats nationaux (0.63). Reste : fête nationale du réseau.
-5. Conseils de Gérard en langage courant et petit lexique pour les non-initiés.
+5. ✅ Lexique et humour régional (0.64).
 6. Nouveaux visuels libres (Kenney, Quaternius) pour la ville.
 7. Coffre : avertir avant qu'il déborde (le SSP le remplit vite).

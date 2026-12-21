@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.64.0 — 1.3 : lexique, humour régional, toits-terrasses
+
+- Lexique du métier (textes.ui.lexique) : les mots techniques (VLEP, COFRAC, étalonnage, pompe, dB(A)…) sont soulignés en pointillé dans les bulles de Gérard, les fenêtres et les panneaux ; un tap affiche la définition en langage courant. Page « Lexique du métier » dans les réglages.
+- Humour : Gérard glisse de temps en temps une blague de métier ou une expression locale de la région (Hopla, biloute, kenavo, boudu, dégun…), au plus une toutes les 6 minutes (regions.json, expressions ; textes.gerard.humour).
+- Toit-terrasse de l'agence aux couleurs de la région (regions.json, terrasse ; src/scene/terrasse.js) : géraniums et sapins en Alsace, friterie dans le Nord, colonne Morris à Paris, hortensias en Bretagne, lavande et pétanque en Provence, palmier en Corse…
+
 ## 0.63.0 — 1.3 : pictogrammes, contrats nationaux, chapitre 8
 
 - Pictogrammes plats dessinés pour le jeu (src/ui/pictos.js) dans les listes, la barre d'onglets, le haut de l'écran et les bulles ; les portraits restent en 3D.
