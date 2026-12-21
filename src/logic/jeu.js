@@ -1517,6 +1517,39 @@ export class Jeu {
       else if (et === 'dispo' && this.pret(D, s.pret)) this.lancerTache(T.id);
     }
   }
+  // ---------- Campagne (1.2) : data/histoire.json (déclencheurs) + data/histoire.ink (texte, joué par l'interface) ----------
+  histoireE() { return this.e.histoire || (this.e.histoire = { vus: [], retenu: {} }); }
+  conditionChapitre(c) {
+    const e = this.e, p = e.parts || {};
+    if (c.missions != null && e.stats.missions < c.missions) return false;
+    if (c.reputation != null && e.reputation < c.reputation) return false;
+    if (c.partsBleus != null && (p.bleus || 0) < c.partsBleus) return false;
+    if (c.jaunesMax != null && (p.jaunes || 0) > c.jaunesMax) return false;
+    if (c.agences != null && (e.reseau || []).length < c.agences) return false;
+    if (c.drapeau && !(e.drapeaux || {})[c.drapeau]) return false;
+    return true;
+  }
+  chapitreAJouer() {
+    const H = this.D.histoire; if (!H || this.tutoriel || this.e.scene) return null;
+    const vus = this.histoireE().vus;
+    return H.chapitres.find((c) => !vus.includes(c.id) && this.conditionChapitre(c.condition || {})) || null;
+  }
+  // effets : [[clé, valeur], …] lus dans les lignes « >>clé:valeur » du chapitre joué.
+  finirChapitre(id, effets = []) {
+    const h = this.histoireE(); if (h.vus.includes(id)) return false;
+    h.vus.push(id);
+    for (const [k, v] of effets) this.effetHistoire(k, v);
+    this.emettre('chapitreFini', id); return true;
+  }
+  effetHistoire(k, v) {
+    const e = this.e, n = Number(v);
+    if (k === 'argent' && n) { e.argent += n; this.emettre('argent', { delta: n, motif: 'histoire' }); }
+    else if (k === 'reputation' && n) e.reputation = Math.max(0, Math.min(5, Math.round((e.reputation + n * (n > 0 ? this.freinReputation() : 1)) * 1000) / 1000));
+    else if (k === 'moral' && n) e.moral = Math.max(0, Math.min(100, (e.moral ?? 50) + n));
+    else if (k === 'jaunes' && n > 0) this.deplacerParts('bleus', { jaunes: 1 }, n);
+    else if (k === 'appel' && n > 0) for (let i = 0; i < n; i++) this.nouvelAppel();
+    else if (k === 'retenir') this.histoireE().retenu[v] = true;
+  }
   // ---------- Accréditations (nouveaux métiers) ----------
   accreditation(metier) { return ((this.R.accreditations || {}).liste || []).find((x) => x.metier === metier); }
   accreditationManque(metier) {

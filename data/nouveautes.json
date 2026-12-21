@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.53.0",
+      "points": [
+        "Une vraie histoire en 7 chapitres : Gérard, Sylvie la patronne des Jaunes, l'inspecteur Lemoine…",
+        "Tes choix comptent, et le jeu s'en souvient."
+      ]
+    },
+    {
       "version": "0.52.0",
       "points": [
         "Tes clients fidèles s'équipent : halo, station de mesure sur le toit, gyrophare pour les contrats-cadres."

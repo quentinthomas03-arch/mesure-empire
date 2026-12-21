@@ -18,6 +18,10 @@ Chaque dossier de `assets/models/` contient le `License.txt` d'origine.
 Licence : Creative Commons Zero — http://creativecommons.org/publicdomain/zero/1.0/
 Les modèles sont recolorés dans le jeu (teintes des équipes, gris réchauffés).
 
+## Moteur d'histoire — inkjs 2.4.0 (ink, d'inkle), licence MIT
+
+© 2017 inkle Ltd. et contributeurs d'inkjs. Source : https://github.com/y-lohse/inkjs. Fichier `vendor/inkjs/ink-full.mjs` (moteur et compilateur), licence dans `vendor/inkjs/LICENSE.md`. Joue la campagne écrite dans `data/histoire.ink`.
+
 ## Bibliothèque 3D — three.js 0.187.0, licence MIT
 
 `vendor/three/` (seuls les modules utilisés sont copiés). Licence dans `vendor/three/LICENSE`.

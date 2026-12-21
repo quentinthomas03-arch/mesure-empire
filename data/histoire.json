@@ -1,0 +1,118 @@
+{
+  "_note": "Campagne (1.2). Le texte des chapitres est dans data/histoire.ink (langage ink d'inkle, licence MIT, joué par inkjs). Chaque chapitre se déclenche une seule fois, quand toutes ses conditions sont remplies et qu'aucune autre fenêtre n'est ouverte. Conditions possibles : missions (missions terminées), reputation, partsBleus (part de marché minimale), jaunesMax (part maximale des Jaunes), agences (nombre d'agences ouvertes après la première), drapeau (drapeau d'état). personnages : modele = personnage 3D utilisé pour le portrait.",
+  "personnages": {
+    "gerard": {
+      "nom": "Gérard",
+      "role": "Fondateur, retraité, jamais loin",
+      "modele": "character-male-e",
+      "couleur": "#2F7DF6"
+    },
+    "sylvie": {
+      "nom": "Sylvie Brécard",
+      "role": "Patronne des Jaunes",
+      "modele": "character-female-c",
+      "couleur": "#D99A1E"
+    },
+    "lemoine": {
+      "nom": "Paul Lemoine",
+      "role": "Inspecteur du travail",
+      "modele": "character-male-c",
+      "couleur": "#0F766E"
+    },
+    "kessler": {
+      "nom": "Hélène Kessler",
+      "role": "Directrice, Fonderie Kessler",
+      "modele": "character-female-d",
+      "couleur": "#5B6478"
+    },
+    "lucas": {
+      "nom": "Lucas",
+      "role": "Technicien",
+      "modele": "character-male-a",
+      "couleur": "#1F9D55"
+    },
+    "martine": {
+      "nom": "Martine",
+      "role": "Secrétaire commerciale",
+      "modele": "character-female-b",
+      "couleur": "#7C4DDB"
+    }
+  },
+  "chapitres": [
+    {
+      "id": "prologue",
+      "numero": 1,
+      "titre": "Le carton jamais ouvert",
+      "condition": {
+        "missions": 1
+      }
+    },
+    {
+      "id": "visite",
+      "numero": 2,
+      "titre": "La berline jaune",
+      "condition": {
+        "missions": 4
+      }
+    },
+    {
+      "id": "inspection",
+      "numero": 3,
+      "titre": "L'inspecteur",
+      "condition": {
+        "missions": 8
+      }
+    },
+    {
+      "id": "kessler",
+      "numero": 4,
+      "titre": "La fonderie",
+      "condition": {
+        "missions": 12,
+        "partsBleus": 15
+      }
+    },
+    {
+      "id": "coupbas",
+      "numero": 5,
+      "titre": "Le coup bas",
+      "condition": {
+        "missions": 18,
+        "partsBleus": 25
+      }
+    },
+    {
+      "id": "depart",
+      "numero": 6,
+      "titre": "Les cartons",
+      "condition": {
+        "agences": 1
+      }
+    },
+    {
+      "id": "rachat",
+      "numero": 7,
+      "titre": "La plante en plastique",
+      "condition": {
+        "drapeau": "jaunes_absorbes"
+      }
+    }
+  ],
+  "textes": {
+    "chapitre": "Chapitre {n}",
+    "toucher": "Touche pour continuer",
+    "passer": "Passer",
+    "effets": {
+      "argent": "+{v} €",
+      "reputation": "{s}{v} ★",
+      "moral": "Moral {s}{v}",
+      "jaunes": "Jaunes −{v} %",
+      "appel": "{v} client(s) appelle(nt)"
+    }
+  },
+  "memoire": [
+    "devise",
+    "refus",
+    "franc"
+  ]
+}

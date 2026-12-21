@@ -14,6 +14,7 @@ import { decorRegion } from './scene/reperes.js';
 import { Jeu, nouvelEtat } from './logic/jeu.js';
 import * as Sauvegarde from './logic/sauvegarde.js';
 import { genererIcones } from './ui/icones.js';
+import { Recit } from './ui/recit.js';
 import { Interface } from './ui/interface.js';
 
 const $ = (id) => document.getElementById(id);
@@ -71,8 +72,8 @@ async function demarrer() {
   const scenario = new Scenario({ jeu, ville, trafic, moteur, donnees: v });
   const icones = (() => {
     const cle = 'me-icones-' + version;
-    try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece) return c; } catch { /* à refaire */ }
-    const res = genererIcones();
+    try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece && Object.keys((D.histoire || {}).personnages || {}).every((k) => c['p-' + k])) return c; } catch { /* à refaire */ }
+    const res = genererIcones((D.histoire || {}).personnages);
     try {
       for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k.startsWith('me-icones-') && k !== cle) localStorage.removeItem(k); }
       localStorage.setItem(cle, JSON.stringify(res));
@@ -91,6 +92,8 @@ async function demarrer() {
   const interieur = new Interieur({ moteur, ville, donnees: D.interieurs, echelles: v.echelles, jeu, D });
   interieur.surParole = (p, texte) => ui.parler(p, texte);
   ui.interieur = interieur;
+  // Campagne (1.2) : chapitres de data/histoire.ink.
+  ui.recit = new Recit({ jeu, D, icones, racine: document.getElementById('ui'), source: () => fetch('data/histoire.ink', { cache: 'no-cache' }).then((r) => r.text()) });
   let enregistrerBloque = false;
   const enregistrer = () => { if (!enregistrerBloque) Sauvegarde.enregistrer(jeu.e); };
 

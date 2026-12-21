@@ -967,5 +967,23 @@ test('chef d’équipe : lance seul les tâches de l’agence, après t’avoir 
   vrai(jeu.etatTache('etalonner').etat !== 'dispo', 'étalonnage lancé');
 });
 
+console.log('Campagne (1.2)');
+test('campagne : un chapitre se déclenche une fois, ses effets s’appliquent', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 0;
+  egal(jeu.chapitreAJouer(), null, 'rien avant la première mission');
+  jeu.e.stats.missions = 1; egal(jeu.chapitreAJouer().id, 'prologue');
+  const a = jeu.e.argent, r = jeu.e.reputation;
+  vrai(jeu.finirChapitre('prologue', [['argent', '1500'], ['reputation', '0.1'], ['retenir', 'prologue']]));
+  egal(jeu.e.argent, a + 1500); vrai(jeu.e.reputation > r); vrai(jeu.e.histoire.retenu.prologue);
+  vrai(!jeu.finirChapitre('prologue', [['argent', '1500']]), 'pas deux fois'); egal(jeu.e.argent, a + 1500);
+  egal(jeu.chapitreAJouer(), null, 'chapitre 2 pas encore');
+  jeu.e.stats.missions = 4; egal(jeu.chapitreAJouer().id, 'visite');
+});
+test('campagne : les Jaunes perdent des parts, pas pendant une scène', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 5;
+  const j0 = jeu.e.parts.jaunes; jeu.effetHistoire('jaunes', '2'); vrai(jeu.e.parts.jaunes < j0);
+  jeu.e.scene = { id: 'x' }; egal(jeu.chapitreAJouer(), null);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

@@ -234,6 +234,17 @@ export class Interface {
     if (!force && cible - (this._cibleAvant ?? cible) >= 50) { const pa = this.haut.querySelector('.p-argent'); pa.classList.remove('gagne'); void pa.offsetWidth; pa.classList.add('gagne'); }
     this._cibleAvant = cible;
     this.majSuivi();
+    this.verifierChapitre();
+  }
+  // Campagne (1.2) : un chapitre attend et l'écran est libre → on le joue.
+  verifierChapitre() {
+    const now = performance.now(); if (!this.recit || this.recit.actif || now - (this._tChap || 0) < 1000) return; this._tChap = now;
+    const j = this.jeu;
+    if (j.absence || document.hidden || this.modale.classList.contains('vu') || this.feuille.classList.contains('ouverte') || this._reponseOuverte) return;
+    const ch = j.chapitreAJouer(); if (!ch) return;
+    this.gerard.classList.add('cache'); this.doigt.classList.add('cache');
+    this.recit.fini = () => { this.majBulles(); this.majHaut(); if (j.e.scene) setTimeout(() => this.montrerScene(), 400); else if (j.talentsEnAttente().length) setTimeout(() => this.montrerTalent(j.talentsEnAttente()[0]), 400); };
+    this.recit.jouer(ch);
   }
 
   suiviCourant() {

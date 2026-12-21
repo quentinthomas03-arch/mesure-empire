@@ -146,7 +146,7 @@ function portrait(nom) {
   return g;
 }
 
-export function genererIcones() {
+export function genererIcones(personnages = {}) {
   const taille = 160;
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(taille, taille); r.setPixelRatio(1);
@@ -167,6 +167,7 @@ export function genererIcones() {
     gerard: () => portrait('character-male-e'),
     client: () => portrait('character-male-c')
   };
+  for (const [id, P] of Object.entries(personnages)) if (P.modele) fabriques['p-' + id] = () => portrait(P.modele); // campagne (1.2)
   const res = {};
   for (const [nom, f] of Object.entries(fabriques)) {
     try {

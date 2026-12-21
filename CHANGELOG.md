@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.53.0 — 1.2 : la campagne
+
+- Une histoire en 7 chapitres, écrite en ink (inkle) dans data/histoire.ink et jouée par inkjs (MIT) : Gérard le fondateur, Sylvie Brécard la patronne des Jaunes (son ancienne apprentie), l'inspecteur Lemoine, Mme Kessler de la fonderie, Lucas, Martine.
+- Chaque chapitre se déclenche à une étape de la partie (missions, parts de marché, déménagement, rachat des Jaunes) : carton de titre, portraits 3D, texte qui s'écrit, choix qui comptent (argent, réputation, moral, parts des Jaunes, appels) et dont le jeu se souvient d'un chapitre à l'autre.
+- Pendant un chapitre, l'interface s'efface ; « Passer » avance jusqu'au prochain choix.
+
 ## 0.52.0 — 1.2 : les bâtiments clients évoluent
 
 - Chaque client gagné change d'allure dans la ville : fanion bleu, puis halo bleu au sol (★1), station de mesure sur le toit avec anémomètre qui tourne (★2), boule et halo dorés (★3), gyrophare bleu pour un contrat-cadre.

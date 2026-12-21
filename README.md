@@ -22,6 +22,7 @@ La référence de conception est la fiche « Mesure Empire - fiche de conception
 | `tests/` | Tests automatiques : `node tests/run.js`. |
 | `assets/` | Modèles 3D Kenney (CC0) et police Nunito. |
 | `vendor/three/` | three.js 0.187.0 (modules utilisés seulement). |
+| `vendor/inkjs/` | inkjs 2.4.0 (MIT), moteur de la campagne écrite en ink dans `data/histoire.ink`. |
 | `outils/` | Atelier d'inspection des modèles, générateur d'icônes. |
 | `docs/` | Crédits et licences. |
 

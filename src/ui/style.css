@@ -599,3 +599,48 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .rangee > .tuile { display: grid; place-items: center; font-size: 28px; line-height: 1; width: 54px !important; height: 54px !important; border-radius: 16px; box-shadow: inset 0 -3px 0 rgba(20,43,85,.08); flex: none; }
 .liste .rangee:nth-child(4n+1) > .tuile { background: linear-gradient(#e6f1ff, #cfe2ff); } .liste .rangee:nth-child(4n+2) > .tuile { background: linear-gradient(#e4f8e8, #c9efd3); } .liste .rangee:nth-child(4n+3) > .tuile { background: linear-gradient(#fff4d6, #ffe6a6); } .liste .rangee:nth-child(4n+4) > .tuile { background: linear-gradient(#fde8ef, #f9cfdd); }
 .tuile.t-bureaux { background: linear-gradient(#e6f1ff, #cfe2ff) !important; } .tuile.t-atelier { background: linear-gradient(#eef0f4, #d9dee8) !important; } .tuile.t-pause { background: linear-gradient(#fff1e0, #ffd9b0) !important; } .tuile.t-chef { background: linear-gradient(#efe8ff, #d9ccff) !important; } .tuile.t-labo { background: linear-gradient(#e4f8e8, #c9efd3) !important; } .tuile.t-reunion { background: linear-gradient(#fde8ef, #f9cfdd) !important; } .tuile.t-stock { background: linear-gradient(#fff4d6, #ffe6a6) !important; }
+
+/* ===== Campagne (1.2) : lecteur de chapitres ===== */
+.recit { position: absolute; inset: 0; z-index: 55; opacity: 0; transition: opacity .35s; font-family: inherit; }
+.recit.vu { opacity: 1; }
+.r-carton { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 0 30px;
+  background: radial-gradient(circle at 50% 40%, #2a5bd7 0%, #142a5c 55%, #0b1630 100%); color: #fff; transition: opacity .5s, transform .5s; }
+.r-carton small { font-size: 13px; letter-spacing: 4px; text-transform: uppercase; font-weight: 900; color: #9cc2ff; animation: rMonte .7s .1s both; }
+.r-carton b { font-size: 32px; line-height: 1.1; font-weight: 900; text-shadow: 0 4px 0 rgba(0,0,0,.25); animation: rMonte .8s .3s both; }
+.r-carton i { width: 60px; height: 4px; border-radius: 2px; background: #ffc93c; animation: rLarge .8s .6s both; }
+.recit.dialogue .r-carton { opacity: 0; transform: scale(1.06); pointer-events: none; }
+@keyframes rMonte { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes rLarge { from { width: 0; } to { width: 60px; } }
+.r-scene { position: absolute; inset: 0; background: linear-gradient(rgba(11,22,48,0) 30%, rgba(11,22,48,.78) 75%); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.recit.dialogue .r-scene { opacity: 1; pointer-events: auto; }
+.r-passer { position: absolute; top: calc(var(--haut) + 12px); right: 12px; background: rgba(11,22,48,.6); color: #fff; font-weight: 800; font-size: 13px; padding: 7px 14px; border-radius: 16px; }
+.r-boite { position: absolute; left: 12px; right: 12px; bottom: calc(var(--bas) + 24px); min-height: 150px; background: #fffdf7; border-radius: 24px; padding: 40px 18px 18px;
+  box-shadow: 0 6px 0 #d9d2bf, 0 18px 40px rgba(0,0,0,.35); border-top: 6px solid var(--c, #2F7DF6); transition: border-color .3s; }
+.r-boite.entre { animation: rEntre .3s ease-out; }
+@keyframes rEntre { from { transform: translateY(10px); opacity: .6; } to { transform: none; opacity: 1; } }
+.r-portrait { position: absolute; left: 14px; top: -78px; width: 104px; height: 104px; border-radius: 28px; overflow: hidden; background: linear-gradient(#ffffff, color-mix(in srgb, var(--c, #2F7DF6) 35%, #fff));
+  border: 4px solid #fff; box-shadow: 0 6px 18px rgba(0,0,0,.3); transition: opacity .2s; }
+.r-portrait img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.25) translateY(6%); }
+.r-boite.rival .r-portrait { left: auto; right: 14px; }
+.r-nom { position: absolute; top: 10px; left: 128px; right: 14px; display: flex; flex-direction: column; line-height: 1.1; }
+.r-boite.rival .r-nom { left: 14px; right: 128px; }
+.r-nom b { font-size: 17px; font-weight: 900; color: var(--c, #2F7DF6); }
+.r-nom small { font-size: 11.5px; font-weight: 800; color: #7a8399; }
+.r-texte { margin: 8px 0 0; font-size: 17px; line-height: 1.4; font-weight: 700; color: #1d2b4f; min-height: 48px; }
+.r-boite.narration { border-top-color: #c9cfdc; padding-top: 18px; }
+.r-boite.narration .r-portrait, .r-boite.narration .r-nom { display: none; }
+.r-boite.narration .r-texte { font-style: italic; color: #4b5675; text-align: center; }
+.r-suite { position: absolute; right: 16px; bottom: 10px; color: var(--c, #2F7DF6); font-weight: 900; font-size: 18px; opacity: 0; }
+.r-suite.vu { opacity: 1; animation: suiteG 1s ease-in-out infinite; }
+.r-choix { position: absolute; left: 14px; right: 14px; bottom: calc(var(--bas) + 196px); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.r-choix.vu { pointer-events: auto; }
+.r-choix button { background: #fff; color: #1d2b4f; font-size: 16px; font-weight: 900; text-align: left; padding: 14px 16px 14px 18px; border-radius: 18px; border-left: 6px solid #2F7DF6;
+  box-shadow: 0 4px 0 #c9d4e8, 0 10px 22px rgba(0,0,0,.25); animation: rMonte .35s var(--d) both; transition: transform .12s, background .2s; }
+.r-choix button:active { transform: scale(.97); }
+.r-choix button.pris { background: #2F7DF6; color: #fff; }
+.r-bilan { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.r-puce { background: linear-gradient(#fff3c4, #ffd75e); color: #6b4300; font-weight: 900; font-size: 15px; padding: 8px 14px; border-radius: 16px; box-shadow: 0 3px 0 #d9a520; animation: rMonte .4s both; }
+.r-puce.neg { background: #ffe1dc; color: #a3261a; box-shadow: 0 3px 0 #e8a99f; }
+/* Pendant un chapitre, l'interface du jeu s'efface : on regarde la scène */
+.en-recit > .haut, .en-recit > .jauge-parts, .en-recit > .suivi, .en-recit > .rail, .en-recit > .bas, .en-recit > .passer-tuto { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.r-choix { bottom: calc(var(--bas) + 282px); }
