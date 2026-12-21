@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.41.0",
+      "points": [
+        "Les imprévus arrivent aussi quand le jeu est fermé : ils t’attendent à ton retour.",
+        "Si tu ne réponds pas dans les 3 heures, Gérard choisit à ta place, au plus prudent. Le bilan du retour te dit ce qu’il a décidé."
+      ]
+    },
+    {
       "version": "0.40.0",
       "points": [
         "Les techniciens partent en mission de 7 h 30 à 18 h. La nuit, ils se reposent ; le labo et les paiements, eux, continuent.",

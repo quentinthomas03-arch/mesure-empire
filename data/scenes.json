@@ -1,5 +1,5 @@
 {
-  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie. Déclencheur localPlein (équipe = places du local). Effet demenager (local suivant). Condition localEst. Déclencheur periodique {premierApres, intervalle [min,max], si {contestations}} : revient régulièrement après le tutoriel. variantes : contenu choisi selon l’état (cofrac : étalonnage valide ou non). calcul fraisGestion : {montant}. Effets : etalonnage, payerVar (facteur du montant), reporterScene {id, apres}. Déclencheurs : parts {min, max, techEtoilesMin, sansAbsorbe} ; contreOffre {chance, chanceParPart, apresMissions} (un devis en attente de réponse). Conditions : drapeau, reputationMin. Effets : augmenterMeilleur, chefEquipe, perdreMeilleur, chanceDevis. Variables : {tech}.",
+  "_note": "Scènes à choix du chapitre 1 (fiche : « Chapitre 1 : toutes les branches », « Dialogues du chapitre 1 »). Une carte au centre, 2 ou 3 boutons. declencheur : mission (client, moment = part de la mission écoulée), rapportIncomplet, missions (nombre de missions finies), missionDe (première mission finie par cette recrue). metier : scène réservée à un départ. Effets : argent, reputation, moral, dureeMission (s), incomplet, paiementRetard (facteur), plusTard {apres s, reputation|argent, texte}, recrue, etoileRecrue, contrat {montant}, contratSiReputation {min, montant, perdu}, hasard {chance, oui, non}, metier {id, prix}, refaireLabo, prixFacteur, drapeau. Autres déclencheurs : equipe (taille de l'équipe), argent (min). Effets : piece (une étoile de plus), recrueSuivante (embauche le premier candidat). Déclencheurs parts (camp, max) et drapeau. Effets : absorber (camp racheté : sa part, ses véhicules et pompes passent aux Bleus), fideles (clients fidèles repris), partsVers {camp, points}, reporter (s : la scène reviendra), plusTard.effets (effets complets). fin : écran de fin de chapitre après la scène. Déclencheurs annulation (affaire signée en attente depuis apresSecondes, tirée une fois avec chance) et missionHasard (mission en cours à moment, tirée une fois avec chance ; mois = mois du jeu ; decembreReel = aussi pendant le vrai mois de décembre). Hors premier client. Effets : annuler {facture}, fideleClient, appelSecours. Texte : {client}, {part30}. intervalleMin (s) : écart minimal entre deux fois la même scène ; max : nombre de fois au plus dans une partie. Déclencheur localPlein (équipe = places du local). Effet demenager (local suivant). Condition localEst. Déclencheur periodique {premierApres, intervalle [min,max], si {contestations}} : revient régulièrement après le tutoriel. variantes : contenu choisi selon l’état (cofrac : étalonnage valide ou non). calcul fraisGestion : {montant}. Effets : etalonnage, payerVar (facteur du montant), reporterScene {id, apres}. Déclencheurs : parts {min, max, techEtoilesMin, sansAbsorbe} ; contreOffre {chance, chanceParPart, apresMissions} (un devis en attente de réponse). Conditions : drapeau, reputationMin. Effets : augmenterMeilleur, chefEquipe, perdreMeilleur, chanceDevis. Variables : {tech}. defaut (1.0) : choix pris par Gérard si un imprévu reste sans réponse trop longtemps jeu fermé (reglages.imprevus) — le plus prudent.",
   "contrat": {
     "dureeSecondes": 1800,
     "_note": "Un contrat annuel se paie en continu pendant 30 minutes réelles."
@@ -31,7 +31,8 @@
           "effets": {
             "dureeMission": 20,
             "reputation": 0.1
-          }
+          },
+          "defaut": true
         },
         {
           "id": "demi",
@@ -63,7 +64,8 @@
           "id": "excuser",
           "texte": "S’excuser et relancer",
           "reponse": "« Merci. C’est la première chose qui s’arrête de sonner ici. »",
-          "effets": {}
+          "effets": {},
+          "defaut": true
         },
         {
           "id": "couper",
@@ -113,7 +115,8 @@
             "reputation": 0.1,
             "dureeMission": 20
           },
-          "drapeau": "fonderie_honnete"
+          "drapeau": "fonderie_honnete",
+          "defaut": true
         },
         {
           "id": "seul",
@@ -169,7 +172,8 @@
           "effets": {
             "dureeMission": 20,
             "reputation": -0.05
-          }
+          },
+          "defaut": true
         }
       ]
     },
@@ -190,7 +194,8 @@
           "reponse": "« Elle repart à 15 h. Vous aimez le café de distributeur ? »",
           "effets": {
             "dureeMission": 20
-          }
+          },
+          "defaut": true
         },
         {
           "id": "quandmeme",
@@ -246,7 +251,8 @@
           "effets": {
             "dureeMission": 30,
             "reputation": 0.05
-          }
+          },
+          "defaut": true
         },
         {
           "id": "insister",
@@ -280,7 +286,8 @@
               "texte": "Le client a apprécié ton honnêteté. +réputation"
             }
           },
-          "drapeau": "rapport_honnete"
+          "drapeau": "rapport_honnete",
+          "defaut": true
         },
         {
           "id": "conclure",
@@ -927,7 +934,8 @@
             },
             "reputation": 0.05,
             "fideleClient": true
-          }
+          },
+          "defaut": true
         },
         {
           "id": "secours",
@@ -975,7 +983,8 @@
           "effets": {
             "dureeMission": 35,
             "reputation": 0.05
-          }
+          },
+          "defaut": true
         },
         {
           "id": "continuer",
@@ -1328,7 +1337,8 @@
           "reponse": "Tu attends sa réponse. Il compare.",
           "effets": {
             "chanceDevis": -0.15
-          }
+          },
+          "defaut": true
         }
       ]
     },
@@ -1443,7 +1453,8 @@
           "reponse": "Une heure de perdue, mais il arrive en s’excusant.",
           "effets": {
             "dureeMission": 30
-          }
+          },
+          "defaut": true
         },
         {
           "id": "directeur",
@@ -1485,7 +1496,8 @@
           "reponse": "Deux heures plus tard, ça redémarre. La mesure est juste.",
           "effets": {
             "dureeMission": 45
-          }
+          },
+          "defaut": true
         },
         {
           "id": "mesurer",
@@ -1528,7 +1540,8 @@
           "effets": {
             "dureeMission": 15,
             "reputation": 0.03
-          }
+          },
+          "defaut": true
         },
         {
           "id": "chef",
@@ -1586,7 +1599,8 @@
           "effets": {
             "dureeMission": 55,
             "humeur": -0.5
-          }
+          },
+          "defaut": true
         }
       ]
     },
@@ -1610,7 +1624,8 @@
           "reponse": "Quarante minutes à l’abri. Ça repart au sec.",
           "effets": {
             "dureeMission": 35
-          }
+          },
+          "defaut": true
         },
         {
           "id": "bache",
@@ -1668,7 +1683,8 @@
           "reponse": "Aller-retour. La mesure démarre tard.",
           "effets": {
             "dureeMission": 45
-          }
+          },
+          "defaut": true
         }
       ]
     },
@@ -1701,7 +1717,8 @@
           "reponse": "« Appelez-moi la semaine prochaine. » Il est content qu’on ne bâcle pas.",
           "effets": {
             "humeur": 0.5
-          }
+          },
+          "defaut": true
         }
       ]
     },

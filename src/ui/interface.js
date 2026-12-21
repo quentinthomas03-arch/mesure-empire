@@ -186,7 +186,8 @@ export class Interface {
     j.on('premierLundi', () => setTimeout(() => this.direGerard(G.premierLundi, 7), 300));
     j.on('jaunesPrennent', (liste) => setTimeout(() => this.direGerard(remplir(G.jaunesPrennent, { clients: liste.map((a) => j.client(a.client).nom).join(' et ') }), 7), 1500));
     j.on('plusTard', (p) => { if (p.texte) this.direGerard(remplir(G.plusTard, { texte: p.texte }), 7); });
-    j.on('scene', () => { if (this._reponseOuverte) return; this.fermerFeuille(); this.montrerScene(); });
+    j.on('scene', () => { if (this._reponseOuverte || j.absence) return; this.fermerFeuille(); this.montrerScene(); });
+    j.on('trancheSansToi', (r) => { if (j.absence) return; if (this.modale.querySelector('.modale.scene')) this.modale.classList.remove('vu'); this.montrerToast(remplir(this.U.tranche.toast, { t: r.scene.titre })); this.majBulles(); });
     j.on('piece', (d) => { this.direGerard(remplir(G.piece, { nom: d.piece.nom, etoiles: d.etoiles }), 4); this.interieur && this.interieur.reconstruire(); this.feuilleMaj && this.feuilleMaj(true); });
     j.on('boost', () => this.direGerard(G.boost, 4));
     j.on('charges', () => {}); // prélevées en continu : visibles dans la pastille (net par minute)
@@ -1567,6 +1568,7 @@ export class Interface {
       <div class="s-tete">${this.img(a ? 'client' : 'gerard', 'mini')}<div><small>${esc(a ? U.imprevu : U.decision)}</small><div class="m-titre">${esc(s.titre)}</div></div></div>
       <p class="s-texte">${esc(remplir(s.texte, vars))}</p>
       ${s.gerard ? `<p class="s-gerard"><b>Gérard</b> « ${esc(s.gerard)} »</p>` : ''}
+      ${(() => { const d = j.delaiImprevu(), c = d != null && j.choixParDefaut(); if (!c) return ''; const f = new Date(Date.now() + Math.max(0, d) * j.echelle() * 1000); return `<p class="s-delai">⏱ ${esc(remplir(this.U.tranche.delai, { h: f.getHours() + ' h ' + String(f.getMinutes()).padStart(2, '0'), c: remplir(c.texte, vars) }))}</p>`; })()}
       <div class="s-choix">${s.choix.filter((c) => !(c.condition && (c.condition.pasDansEquipe || c.condition.localEst)) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(remplir(c.texte, vars))}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}</button>`).join('')}</div></div>`;
     this.modale.classList.add('vu');
     this.modale.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
@@ -1616,7 +1618,7 @@ export class Interface {
   montrerAbsence(secondes, gain, r = {}) {
     const T = this.T.absence, UA = this.U.absence;
     const ligne = (nom, val, cls = '') => `<div class="bl-ligne"><span>${esc(nom)}</span><b class="${cls}">${val}</b></div>`;
-    const detail = r.charges != null ? `<div class="bl-liste">${ligne(UA.devis, r.devis)}${ligne(UA.missions, r.missions)}${ligne(UA.encaisse, '+' + formatArgent(Math.round(r.encaisse)) + ' €', 'vert')}${ligne(UA.charges, '−' + formatArgent(r.charges) + ' €', 'rouge')}${r.frais ? ligne(UA.frais, '−' + formatArgent(r.frais) + ' €', 'rouge') : ''}${ligne(UA.net, (gain >= 0 ? '+' : '−') + formatArgent(Math.abs(gain)) + ' €', gain >= 0 ? 'vert' : 'rouge')}</div>${r.gerants ? '' : `<p class="alerte">${esc(UA.conseil)}</p>`}${r.perdu > 0 ? `<p class="alerte">${esc(remplir(UA.perdu, { p: formatArgent(r.perdu) }))}</p>` : ''}` : '';
+    const detail = r.charges != null ? `<div class="bl-liste">${ligne(UA.devis, r.devis)}${ligne(UA.missions, r.missions)}${ligne(UA.encaisse, '+' + formatArgent(Math.round(r.encaisse)) + ' €', 'vert')}${ligne(UA.charges, '−' + formatArgent(r.charges) + ' €', 'rouge')}${r.frais ? ligne(UA.frais, '−' + formatArgent(r.frais) + ' €', 'rouge') : ''}${ligne(UA.net, (gain >= 0 ? '+' : '−') + formatArgent(Math.abs(gain)) + ' €', gain >= 0 ? 'vert' : 'rouge')}</div>${r.gerants ? '' : `<p class="alerte">${esc(UA.conseil)}</p>`}${r.perdu > 0 ? `<p class="alerte">${esc(remplir(UA.perdu, { p: formatArgent(r.perdu) }))}</p>` : ''}${(r.tranches || []).length ? `<div class="bl-tranches"><b>${esc(this.U.tranche.titre)}</b>${r.tranches.map((x) => `<p><b>${esc(x.titre)}</b> → ${esc(x.choix)}<br><small>${esc(x.reponse)}</small></p>`).join('')}</div>` : ''}` : '';
     const hres = Math.floor(secondes / 3600), min = Math.round((secondes % 3600) / 60);
     const duree = hres ? `${hres} h ${String(min).padStart(2, '0')}` : `${min} min`;
     this.modale.innerHTML = `<div class="modale">
@@ -1632,7 +1634,7 @@ export class Interface {
       const g = this.jeu.recolter();
       this.modale.classList.remove('vu');
       if (g > 0) this.flotter(`+${formatArgent(g)}`, 'gainvol');
-      setTimeout(() => { const v = this._nouveautesApres; if (v) { this._nouveautesApres = null; this._pointApres = true; this.montrerNouveautes(v); } else this.montrerPointJour(); }, 700);
+      setTimeout(() => { const v = this._nouveautesApres; if (v) { this._nouveautesApres = null; this._pointApres = true; this.montrerNouveautes(v); } else if (this.jeu.e.scene) this.montrerScene(); else this.montrerPointJour(); }, 700);
     };
   }
 

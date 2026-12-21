@@ -500,3 +500,9 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 .demandes .demande .large { min-width: 0; }
 .demandes .demande b { line-height: 1.15; }
 .b-laisser { height: 28px; padding: 0 10px; border-radius: 10px; background: #eef1f6; color: #6a7790; font-weight: 800; font-size: 12px; }
+
+/* Imprévus tranchés par Gérard (1.0) */
+.s-delai { margin: 6px 0 2px; font-size: 13px; font-weight: 800; color: #6a7790; }
+.bl-tranches { margin-top: 10px; text-align: left; background: #f3f6fb; border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+.bl-tranches p { margin: 6px 0 0; }
+.bl-tranches small { color: #6a7790; }

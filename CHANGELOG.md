@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.41.0 — refonte 1.0, étape 4 : les imprévus jeu fermé
+
+- Les scènes se déclenchent aussi pendant l’absence (temps réel). La mission concernée attend la réponse.
+- reglages.imprevus : un imprévu (mission, missionHasard, annulation, contreOffre, rapportIncomplet) resté sans réponse 180 s de jeu (3 h) est tranché par Gérard (Jeu.trancherSiOublie) avec le choix marqué « defaut » dans scenes.json (le plus prudent). Les scènes d’histoire attendent toujours le joueur.
+- La carte de l’imprévu affiche l’heure limite et le choix par défaut ; le bilan du retour liste les décisions prises par Gérard (e.tranches).
+
 ## 0.40.0 — refonte 1.0, étape 3 : heures de bureau et planning
 
 - Heures de bureau (reglages.temps.heureOuverture 7,5 / heureFermeture 18, heure du téléphone) : pas de départ en mission la nuit (manque « horaires », bulle « Départ demain matin »). Une mission commencée se termine ; labo, rapports et paiements tournent la nuit.

@@ -193,6 +193,11 @@
       "vide": "Plus de demande pour l’instant."
     },
     "virement": "{c} a payé : +{p} €",
+    "tranche": {
+      "delai": "Sans réponse d’ici {h}, Gérard choisira : « {c} ».",
+      "titre": "Gérard a tranché pour toi",
+      "toast": "Gérard a tranché : {t}"
+    },
     "reputation": "Réputation",
     "etapes": {
       "appel": "Appel à prendre",
@@ -477,7 +482,7 @@
       "encaisse": "Encaissé (dont prestations)",
       "charges": "Charges payées",
       "net": "Résultat",
-      "conseil": "Sans gérant, l’agence s’arrête quand tu pars : embauche-en dans Agence → Équipe.",
+      "conseil": "Sans gérant, les devis et les rapports t’attendent : embauche-en dans Agence → Équipe.",
       "frais": "Frais de mission (labo, route)",
       "perdu": "Coffre plein : {p} € n’ont pas pu être gardés. Agrandis-le dans Agence › Améliorer."
     },

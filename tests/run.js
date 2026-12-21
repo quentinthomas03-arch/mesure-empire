@@ -834,5 +834,24 @@ test('planning automatique : la mission signée va seule dans une file, même je
   jeu.hasard = () => 0; jeu.tick(1.5); egal(a.etape, 'aPlanifier'); vrai(jeu.techDeFile(a.id), 'en file');
 });
 
+console.log('Imprévus jeu fermé (1.0)');
+test('imprévu jeu fermé : il arrive, la mission attend, puis Gérard tranche au plus prudent au bout de 3 h', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.prochainAppel = -1; jeu.e.offensiveDans = 1e9;
+  const a = { id: 'I1', client: 'fonderie_kessler', etape: 'mission', prix: 2000, fin: jeu.e.t + 500, duree: 500, debutMission: jeu.e.t - 400, techs: [jeu.e.equipe[0].id], tech: jeu.e.equipe[0].id };
+  jeu.e.affaires.push(a); jeu.e.scenesVues = jeu.e.scenesVues.filter((x) => x !== 'imprevu_fonderie');
+  jeu.e.scene = { id: 'imprevu_fonderie', affaire: a.id, vars: {}, depuis: jeu.e.t };
+  egal(jeu.choixParDefaut().id, 'revenir', 'choix prudent :'); vrai(jeu.delaiImprevu() > 0, 'délai');
+  const fin0 = a.fin; const r = jeu.simulerAbsence(4 * 3600);
+  egal(jeu.e.scene, null, 'tranché :'); egal(r.tranches.length, 1); egal(r.tranches[0].titre, D.scenes.scenes.find((s) => s.id === 'imprevu_fonderie').titre);
+  vrai(a.fin > fin0, 'la mission a attendu la réponse');
+});
+test('imprévu : une scène d’histoire n’est jamais tranchée à ta place', () => {
+  const jeu = finTuto(); sansScenes(jeu); const s = D.scenes.scenes.find((x) => x.declencheur.type === 'missions');
+  jeu.e.scene = { id: s.id, affaire: null, vars: {}, depuis: jeu.e.t - 1e6 }; egal(jeu.delaiImprevu(), null); egal(jeu.trancherSiOublie(), null); vrai(jeu.e.scene, 'toujours là');
+});
+test('scenes.json : chaque imprévu concerné a un choix par défaut', () => {
+  const T = D.reglages.imprevus.types; for (const s of D.scenes.scenes.filter((x) => T.includes(x.declencheur.type))) vrai(s.choix.filter((c) => c.defaut).length === 1, s.id);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

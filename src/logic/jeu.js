@@ -158,7 +158,8 @@ export class Jeu {
       else this.gagnerEtoile(t, 'formation');
     }
     if (!this.tutoriel) this.majGerants();
-    if (!e.scene && !this.absence) this.verifierScenes();
+    if (!e.scene && (!this.absence || this.tempsReel())) this.verifierScenes();
+    if (e.scene && this.tempsReel()) this.trancherSiOublie();
     // Petites tâches terminées.
     for (const [id, s] of Object.entries(e.taches)) if (s.etat === 'enCours' && e.t >= s.fin) { s.etat = 'finie'; if (this.absence || this.tempsReel()) this.recolterTache(id); else this.emettre('tacheFinie', id); }
     // Le moral remonte doucement vers le niveau de repos.
@@ -666,7 +667,7 @@ export class Jeu {
       const vars = this.varsScene(s);
       const sj = s.variantes ? { ...s, ...this.D.scenes.variantes[s.variantes][vars.variante] } : s;
       if (sj.choix.every((c) => !this.choixPossible(c))) { if (!s.repetable) e.scenesVues.push(s.id); continue; }
-      e.scene = { id: s.id, affaire: a ? a.id : null, vars };
+      e.scene = { id: s.id, affaire: a ? a.id : null, vars, depuis: e.t };
       e.scenesCompte = { ...(e.scenesCompte || {}), [s.id]: ((e.scenesCompte || {})[s.id] || 0) + 1 };
       if (d.intervalleMin) e.scenesReport[s.id] = e.t + d.intervalleMin;
       this.emettre('scene', { scene: s, affaire: a });
@@ -721,6 +722,27 @@ export class Jeu {
     if (k.reputationMin && this.e.reputation < k.reputationMin) return false;
     return true;
   }
+  // Temps réel : un imprévu resté sans réponse trop longtemps est tranché par Gérard (choix « defaut », sinon le dernier possible).
+  delaiImprevu() {
+    const I = this.R.imprevus, sc = this.e.scene, s = sc && this.scene(sc.id);
+    if (!I || !s || !this.tempsReel() || !(I.types || []).includes(s.declencheur.type)) return null;
+    return (sc.depuis ?? this.e.t) + I.delaiSecondes - this.e.t;
+  }
+  choixParDefaut() {
+    const sj = this.sceneJouee(); if (!sj) return null;
+    const P = sj.choix.filter((c) => this.choixPossible(c));
+    return P.find((c) => c.defaut) || P[P.length - 1] || null;
+  }
+  trancherSiOublie() {
+    const d = this.delaiImprevu(); if (d == null || d > 0) return null;
+    const sj = this.sceneJouee(), c = this.choixParDefaut(); if (!c) return null;
+    const r = this.choisir(c.id); if (!r) return null;
+    const L = this.e.tranches || (this.e.tranches = []);
+    L.push({ t: this.e.t, titre: sj.titre, choix: c.texte, reponse: c.reponse || '' }); if (L.length > 8) L.shift();
+    this.emettre('trancheSansToi', r);
+    return r;
+  }
+
   choisir(choixId) {
     const e = this.e; if (!e.scene) return null;
     const s = this.sceneJouee(); const c = s.choix.find((x) => x.id === choixId);
@@ -1504,7 +1526,7 @@ export class Jeu {
     const max = this.R.temps.absenceMaxHeuresReelles ? this.R.temps.absenceMaxHeuresReelles * 3600 : this.R.temps.gainsHorsLigneMaxHeures * 3600;
     const s = Math.max(0, Math.min(secondes, max));
     this.absence = true; this._repris = 0;
-    const avant = this.e.coffre, S0 = { ...this.e.stats };
+    const avant = this.e.coffre, S0 = { ...this.e.stats }, t0 = this.e.t;
     let reste = s;
     const fin = this.horloge(); if (fin) this._horlogeSim = fin - s * 1000;
     while (reste > 0) { const k = this.echelle(), pas = Math.min(5, reste / k); this.tick(pas); reste -= pas * k; if (this._horlogeSim != null) this._horlogeSim = fin - reste * 1000; }
@@ -1519,7 +1541,7 @@ export class Jeu {
     if (this.e.chiffreFacture != null) this.e.chiffreFacture += Math.max(0, (this.e.stats.chiffre - (S0.chiffre || 0)) - Math.max(0, this.e.coffre - Math.round(avant)));
     const d = (k) => (this.e.stats[k] || 0) - (S0[k] || 0);
     const gain = this.e.coffre - Math.round(avant);
-    return { secondes: s, gain, perdu, missions: d('missions'), devis: d('devisGagnes'), encaisse: gain + d('charges') + d('depenses'), charges: d('charges'), frais: d('depenses'), gerants: Object.keys(this.e.gerants || {}).length };
+    return { tranches: (this.e.tranches || []).filter((x) => x.t >= t0), secondes: s, gain, perdu, missions: d('missions'), devis: d('devisGagnes'), encaisse: gain + d('charges') + d('depenses'), charges: d('charges'), frais: d('depenses'), gerants: Object.keys(this.e.gerants || {}).length };
   }
 
   // ---------- Coffre (reglages.coffre) ----------

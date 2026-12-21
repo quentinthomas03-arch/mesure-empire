@@ -347,6 +347,11 @@
     "_note": "Recruter : pas de frais d’embauche, le salaire tombe chaque jour.",
     "candidatsVisibles": 2
   },
+  "imprevus": {
+    "_note": "Temps réel (1.0) : les imprévus arrivent aussi jeu fermé. Un imprévu de ces types resté sans réponse delaiSecondes (secondes de jeu : 180 = 3 h) est tranché par Gérard : le choix marqué « defaut » dans scenes.json, sinon le dernier choix possible. La mission concernée attend la réponse.",
+    "delaiSecondes": 180,
+    "types": ["mission", "missionHasard", "annulation", "contreOffre", "rapportIncomplet"]
+  },
   "boost": {
     "_note": "Coup de boost gratuit (bouton doré) : tout va deux fois plus vite et les prestations doublent. Retiré en 1.0 (bouton à toucher sans décision) : actif = false.",
     "actif": false,
