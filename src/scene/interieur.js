@@ -173,9 +173,10 @@ export class Interieur {
     const def = this.def, j = this.jeu;
     const enMission = new Map(j.enMission().map((a) => [a.tech, a]));
     if (this.id === 'agence') {
-      const presents = j.e.equipe.filter((t) => !enMission.has(t.id));
+      // Une place par personne : au-delà, les autres sont « sur le terrain » (plus personne ne se superpose).
+      const presents = j.e.equipe.filter((t) => !enMission.has(t.id)).slice(0, def.places.length);
       presents.forEach((t, i) => {
-        const pl = def.places[i % def.places.length];
+        const pl = def.places[i];
         const p = this.personne(t.modele, pl.x, pl.z, pl.rot, pl.anim, pl.y || 0, t.prenom, t.phrase || null);
         if (p) p.tech = t;
       });
