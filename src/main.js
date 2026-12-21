@@ -131,7 +131,7 @@ async function demarrer() {
   let depuisSauvegarde = 0, depuisAmbiance = 1;
   moteur.miseAJour.push((dt, t) => {
     const vitesse = options.rapide ? D.reglages.temps.vitesseModeRapide : 1;
-    if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse);
+    if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse / jeu.echelle()); // temps réel : 1 s de jeu = echelle s réelles
     ctrl.animer(); ctrl.animerVisee(dt);
     ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ambiance.animer(dt);
     if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
@@ -143,9 +143,10 @@ async function demarrer() {
   // Retour dans l'appli après une absence : gains de la période, plafonnés.
   const revenir = (secondes) => {
     if (secondes < 60) return;
-    const r = jeu.simulerAbsence(secondes);
+    const r = jeu.simulerAbsence(secondes); // secondes réelles
     ui.majBulles();
-    ui.montrerAbsence(r.secondes, r.gain, r);
+    if (secondes >= (D.reglages.temps.bilanApresMinutes || 1) * 60) ui.montrerAbsence(r.secondes, r.gain, r);
+    else if (r.gain) jeu.recolter();
   };
   let cache = null;
   document.addEventListener('visibilitychange', () => {

@@ -80,7 +80,11 @@ export class Jeu {
   affairesActives() { return this.e.affaires.filter(ACTIVES); }
   hasard() { return R.aleatoire(this.e); }
   moisReel() { return globalThis.__moisReel ?? new Date().getMonth() + 1; } // forçable pour les tests
-  date() { return R.dateDeJeu(this.R, this.e.t); }
+  date() { const h = this.R.temps.echelle && this.horloge(); return h ? R.dateReelle(h) : R.dateDeJeu(this.R, this.e.t); }
+  // Temps réel (1.0) : le moteur compte en « secondes de jeu » ; une seconde de jeu dure 'echelle' secondes réelles.
+  // Le tutoriel reste rapide (échelle 1) pour voir toute la boucle en quelques minutes.
+  echelle() { const k = this.R.temps.echelle; return k && !this.tutoriel ? k : 1; }
+  tempsReel() { return !!this.R.temps.echelle && !this.tutoriel; }
 
   depenser(montant, motif) {
     // En ton absence, tout passe par le coffre : le bilan du retour est complet et l'argent ne baisse pas en cachette.
@@ -122,7 +126,7 @@ export class Jeu {
     if (e.scene) { const a = this.affaire(e.scene.affaire); if (a && a.fin != null) a.fin += dt; }
     for (const p of e.plusTard.filter((x) => e.t >= x.t)) { e.plusTard.splice(e.plusTard.indexOf(p), 1); if (this.appliquer(p.effets, null) !== null) this.emettre('plusTard', p); }
     this.majParts(dt);
-    if (!this.absence) this.majOffensive(dt);
+    if (!this.absence || this.tempsReel()) this.majOffensive(dt);
     // Coup de boost : les chronos des affaires et des petits boulots avancent plus vite.
     if (this.boostActif()) {
       const plus = dt * (this.R.boost.multiplicateur - 1);
@@ -130,7 +134,7 @@ export class Jeu {
       for (const s of Object.values(e.taches)) if (s.etat === 'enCours') s.fin -= plus;
     }
     if (e.prochainAppel >= 0 && e.t >= e.prochainAppel) this.nouvelAppel();
-    if (!this.absence) this.majAppelsOffres();
+    if (!this.absence || this.tempsReel()) this.majAppelsOffres();
     this.majQuartiers();
     if (this.R.planning && !this.tutoriel) {
       const enMission = new Set(this.enMission().flatMap((a) => this.techsDe(a)));
@@ -154,7 +158,7 @@ export class Jeu {
     if (!this.tutoriel) this.majGerants();
     if (!e.scene && !this.absence) this.verifierScenes();
     // Petites tâches terminées.
-    for (const [id, s] of Object.entries(e.taches)) if (s.etat === 'enCours' && e.t >= s.fin) { s.etat = 'finie'; if (this.absence) this.recolterTache(id); else this.emettre('tacheFinie', id); }
+    for (const [id, s] of Object.entries(e.taches)) if (s.etat === 'enCours' && e.t >= s.fin) { s.etat = 'finie'; if (this.absence || this.tempsReel()) this.recolterTache(id); else this.emettre('tacheFinie', id); }
     // Le moral remonte doucement vers le niveau de repos.
     const repos = this.reposMoral();
     if (e.moral < repos) e.moral = Math.min(repos, e.moral + this.R.moral.remonteParMinute * dt / 60);
@@ -162,7 +166,10 @@ export class Jeu {
     const P = this.R.prestations;
     const parSec = this.revenuPassifParMinute() / 60;
     if (this.absence) e.coffre += parSec * dt * this.rendementAbsence();
-    else {
+    else if (this.tempsReel()) { // temps réel : les prestations tombent seules dans la caisse
+      e.caisseAgence += parSec * dt;
+      if (e.caisseAgence >= Math.max(1, this.seuilBulleAgence())) this.recolterAgence();
+    } else {
       const avant = e.caisseAgence;
       e.caisseAgence = Math.min(this.revenuPassifParMinute() * P.plafondMinutes, e.caisseAgence + parSec * dt);
       const seuil = this.seuilBulleAgence();
@@ -362,7 +369,7 @@ export class Jeu {
   }
 
   // Mini-jeu facultatif : poser soi-même une pompe accélère la mission.
-  posePossible(a) { return a.etape === 'mission' && a.poses < a.posesMax && this.e.t >= a.prochainePose; }
+  posePossible(a) { return this.R.mission.pose.actif !== false && a.etape === 'mission' && a.poses < a.posesMax && this.e.t >= a.prochainePose; }
   poserPompe(id) {
     const a = this.affaire(id); if (!a || !this.posePossible(a)) return false;
     const P = this.R.mission.pose;
@@ -445,7 +452,7 @@ export class Jeu {
 
   paiementRecu(a) {
     a.etape = 'aEncaisser';
-    if (this.absence) { this.encaisser(a.id); return; }
+    if (this.absence || this.tempsReel()) { this.encaisser(a.id); return; } // temps réel : le virement arrive seul
     this.emettre('paiement', a);
   }
 
@@ -1012,7 +1019,7 @@ export class Jeu {
   deplacerParts(vers, depuis, points) {
     const p = this.e.parts; if (!p || points <= 0 || this.e.drapeaux[vers + '_absorbes']) return 0;
     if (vers === 'bleus') { // jeu fermé : les gérants gardent les clients, la conquête se fait en jouant ; chaque agence du réseau rend la suivante plus dure
-      points *= (this.absence ? (this.R.absence.partsBleus ?? 1) : 1) / (1 + ((this.R.prestige || {}).partsDifficulteParAgence || 0) * (this.e.reseau || []).length);
+      points *= (this.absence && !this.tempsReel() ? (this.R.absence.partsBleus ?? 1) : 1) / (1 + ((this.R.prestige || {}).partsDifficulteParAgence || 0) * (this.e.reseau || []).length);
       if (points <= 0) return 0;
     }
     const min = (c) => (c === 'bleus' ? this.R.parts.bleusMin : 0);
@@ -1036,7 +1043,7 @@ export class Jeu {
   clientPerdu() {
     if (this.e.drapeaux.jaunes_absorbes) return;
     let pts = this.R.parts.clientPerduVersJaunes;
-    if (this.absence) { // jeu fermé : les devis perdus comptent dans le plafond de reprise des Jaunes (parts.absence.max)
+    if (this.absence && !this.tempsReel()) { // jeu fermé : les devis perdus comptent dans le plafond de reprise des Jaunes (parts.absence.max)
       pts = Math.min(pts, this.R.parts.absence.max - (this._repris || 0)); if (pts <= 0) return;
       this._repris = (this._repris || 0) + this.deplacerParts('jaunes', { independants: 1, bleus: 0.3 }, pts); return;
     }
@@ -1044,7 +1051,7 @@ export class Jeu {
   }
   majParts(dt) {
     const P = this.R.parts, e = this.e; if (!e.parts || e.drapeaux.jaunes_absorbes || this.tutoriel) return;
-    if (this.absence) {
+    if (this.absence && !this.tempsReel()) {
       // Les Jaunes reprennent un peu de terrain pendant l'absence, plafonné.
       const reste = P.absence.max - (this._repris || 0); if (reste <= 0) return;
       const x = Math.min(reste, P.absence.jaunesParHeure * dt / 3600);
@@ -1262,6 +1269,7 @@ export class Jeu {
     this.depenser(prix, 'Formation'); this.e.gerants[id] = n + 1; this.emettre('gerantForme', { G: this.gerant(id), n: n + 1 }); return true;
   }
   rendementAbsence() {
+    if (this.tempsReel()) return 1; // temps réel : l'agence tourne pareil, que tu sois là ou non
     const base = this.R.temps.rendementAbsence || 1, F = (this.R.gerants || {}).formation;
     const plus = F ? Object.keys(this.e.gerants || {}).reduce((s, id) => s + (this.niveauGerant(id) - 1) * F.rendementParNiveau, 0) : 0;
     return Math.min(1, base + plus + (this.bonusReseau('rendement') - 1));
@@ -1308,7 +1316,7 @@ export class Jeu {
     this.emettre('accreditation', this.D.metiers.metiers.find((x) => x.id === metier)); return true;
   }
   // ---------- Défis du jour et bilan de la journée ----------
-  jourDeJeu() { return Math.floor(this.e.t / R.secondesParJourDeJeu(this.R)); }
+  jourDeJeu() { const h = this.R.temps.echelle && this.horloge(); return h ? R.jourReel(h) : Math.floor(this.e.t / R.secondesParJourDeJeu(this.R)); }
   photoStats() { const s = this.e.stats; return { missions: s.missions, devisGagnes: s.devisGagnes, poses: s.poses, chiffre: s.chiffre, depenses: s.depenses, charges: s.charges || 0, retards: s.retards || 0, contestations: s.contestations || 0, soignes: s.soignes || 0, relus: s.relus || 0 }; }
   valeurDefi(d) {
     const D0 = (this.e.defis || {}).debut || {}, S = this.photoStats(), delta = (k) => (S[k] || 0) - (D0[k] || 0);
@@ -1331,11 +1339,11 @@ export class Jeu {
     const E = this.e.defis, j = this.jourDeJeu();
     if (!E) { this.tirerDefis(); return; }
     if (j !== E.jour) {
-      if (!this.absence) {
+      if (!this.absence || this.tempsReel()) {
         const D0 = E.debut, S = this.photoStats(), d = (k) => (S[k] || 0) - (D0[k] || 0);
         const reussis = E.liste.filter((x) => x.fait).length;
         this.e.bilanJour = { jour: E.jour, missions: d('missions'), chiffre: d('chiffre'), depenses: d('depenses') + d('charges'), retards: d('retards'), contestations: d('contestations'), reussis, total: E.liste.length, bonus: reussis === E.liste.length && E.liste.length > 0 };
-        this.emettre('bilanJour', this.e.bilanJour);
+        if (!this.absence) this.emettre('bilanJour', this.e.bilanJour);
       }
       this.tirerDefis(); return;
     }
@@ -1428,7 +1436,7 @@ export class Jeu {
 
   // ---------- Coup de boost ----------
   boostActif() { return this.e.boost && this.e.t < this.e.boost.fin; }
-  boostPret() { return !this.boostActif() && this.e.t >= (this.e.boost?.pret || 0); }
+  boostPret() { return this.R.boost.actif !== false && !this.boostActif() && this.e.t >= (this.e.boost?.pret || 0); }
   activerBoost() {
     if (!this.boostPret() || this.tutoriel) return false;
     const B = this.R.boost;
@@ -1447,13 +1455,14 @@ export class Jeu {
   }
 
   // ---------- Absence ----------
+  // secondes : durée RÉELLE de l'absence. Le tutoriel peut finir en route : l'échelle est relue à chaque pas.
   simulerAbsence(secondes) {
-    const max = this.R.temps.gainsHorsLigneMaxHeures * 3600;
+    const max = this.R.temps.absenceMaxHeuresReelles ? this.R.temps.absenceMaxHeuresReelles * 3600 : this.R.temps.gainsHorsLigneMaxHeures * 3600;
     const s = Math.max(0, Math.min(secondes, max));
     this.absence = true; this._repris = 0;
     const avant = this.e.coffre, S0 = { ...this.e.stats };
     let reste = s;
-    while (reste > 0) { const pas = Math.min(5, reste); this.tick(pas); reste -= pas; }
+    while (reste > 0) { const k = this.echelle(), pas = Math.min(5, reste / k); this.tick(pas); reste -= pas * k; }
     this.absence = false;
     this.e.coffre = Math.round(this.e.coffre);
     // Coffre plein : le surplus est perdu (reglages.coffre).
@@ -1469,7 +1478,7 @@ export class Jeu {
 
   // ---------- Coffre (reglages.coffre) ----------
   niveauCoffre() { return this.e.coffreNiveau || 0; }
-  capaciteCoffre() { const N = (this.R.coffre || {}).niveaux; return N ? N[Math.min(this.niveauCoffre(), N.length - 1)].capacite : null; }
+  capaciteCoffre() { if (this.tempsReel()) return null; const N = (this.R.coffre || {}).niveaux; return N ? N[Math.min(this.niveauCoffre(), N.length - 1)].capacite : null; }
   prochainCoffre() { const N = (this.R.coffre || {}).niveaux; return N && N[this.niveauCoffre() + 1] || null; }
   agrandirCoffre() {
     const p = this.prochainCoffre(); if (!p || this.e.argent < p.prix) return false;
@@ -1481,6 +1490,18 @@ export class Jeu {
     const avait = e.argent < 0 || e.coffre < 0; if (e.coffre < 0) e.coffre = 0; if (e.argent < 0) e.argent = 0; return avait;
   }
   recolter() { const g = Math.round(this.e.coffre); this.e.argent += g; this.e.coffre = 0; this.emettre('argent', { delta: g, motif: 'Coffre' }); return g; }
+
+  // Temps réel : dans combien de secondes de jeu une décision t'attendra (réponse d'un client, rapport à écrire, nouvel appel).
+  prochaineDecision() {
+    const e = this.e; let d = Infinity;
+    for (const a of e.affaires) {
+      if (a.fin == null) continue;
+      if (a.etape === 'reponse' || a.etape === 'labo') d = Math.min(d, a.fin - e.t);
+      else if (a.etape === 'mission') d = Math.min(d, a.fin - e.t + R.dureeLaboSecondes(this.R, this.tutoriel));
+    }
+    if (e.prochainAppel >= 0) d = Math.min(d, e.prochainAppel - e.t);
+    return d === Infinity ? null : Math.max(0, d);
+  }
 
   // ---------- Aide « Que faire maintenant ? » ----------
   prochaineAction() {
@@ -1499,7 +1520,7 @@ export class Jeu {
     }
     if (this.e.caisseAgence >= this.seuilBulleAgence() && this.seuilBulleAgence() > 0) return { etape: 'caisse', affaire: null };
     const tache = this.D.taches.taches.find((T) => ['dispo', 'finie'].includes(this.etatTache(T.id).etat));
-    if (tache && this.e.drapeaux.departChoisi) return { etape: 'tache', affaire: null, tache };
+    if (tache && this.e.drapeaux.departChoisi && !this.tempsReel()) return { etape: 'tache', affaire: null, tache };
     for (const etape of ['aPlanifier', 'redaction', 'mission', 'labo', 'reponse', 'attentePaiement']) {
       const a = A.find((x) => x.etape === etape);
       if (a) return { etape: etape === 'aPlanifier' ? 'bloque' : etape, affaire: a };

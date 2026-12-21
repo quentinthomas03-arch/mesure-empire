@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.38.0 — refonte 1.0, étape 1 : le temps réel
+
+- reglages.temps.echelle = 60 : une seconde de jeu dure une minute réelle (mission 2 h 30, labo 1 h 15, rapport 45 min, paiement 3 h). Tutoriel à l’échelle 1. Jeu.echelle(), Jeu.tempsReel().
+- Date du jeu = date du téléphone (dateReelle, jourReel : défis et bilan changent à minuit).
+- Absence = même moteur, même rendement : simulerAbsence prend des secondes réelles (plafond absenceMaxHeuresReelles = 48), plus de pénalité de parts ni de reprise des Jaunes, coffre sans plafond, offensives et appels d’offres tournent jeu fermé.
+- Gestes retirés : pose des pompes, boost, bulle de caisse, bouton Encaisser (paiements et petites tâches arrivent seuls).
+- Bouton du milieu : « Reviens vers 11 h 40 » quand il n’y a rien à décider (Jeu.prochaineDecision). Durées affichées en temps réel (ui.duree, regles.dureeTexte), revenus en /h.
+- docs/refonte-1.0.md : le plan complet.
+
 ## 0.37.0 — correctifs iPhone (retour de Quentin)
 
 - Absence : le coffre ne descend plus sous zéro (les charges ne mangent que les gains) ; dette due au bug effacée une fois (drapeau detteEffacee).

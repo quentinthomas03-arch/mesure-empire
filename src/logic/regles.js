@@ -71,6 +71,27 @@ export function dateDeJeu(R, t) {
   };
 }
 
+// Temps réel (1.0) : la date du jeu est celle du téléphone.
+export function dateReelle(ms) {
+  const d = new Date(ms), mois = d.getMonth();
+  return {
+    jour: d.getDate(), mois: mois + 1, annee: d.getFullYear(), heure: d.getHours(), minute: d.getMinutes(),
+    jourSemaine: JOURS[d.getDay()], nomMois: MOIS[mois], saison: SAISONS[mois],
+    texte: `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[mois]}`,
+    heureTexte: `${d.getHours()} h ${String(d.getMinutes()).padStart(2, '0')}`
+  };
+}
+// Numéro du jour (heure locale) : les défis et le bilan changent à minuit.
+export function jourReel(ms) { return Math.floor((ms - new Date(ms).getTimezoneOffset() * 60000) / 86400000); }
+// Durée lisible à partir de secondes réelles : « 40 s », « 25 min », « 2 h 30 », « 3 j ».
+export function dureeTexte(s) {
+  s = Math.max(0, Math.round(s));
+  if (s < 60) return s + ' s';
+  if (s < 3600) return Math.ceil(s / 60) + ' min';
+  if (s < 48 * 3600) { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return m ? `${h} h ${String(m).padStart(2, '0')}` : h + ' h'; }
+  return Math.round(s / 86400) + ' j';
+}
+
 export function formatArgent(n) {
   const s = Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   return (n < 0 ? '−' : '') + s;

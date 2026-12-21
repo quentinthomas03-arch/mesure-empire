@@ -5,6 +5,15 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.38.0",
+      "points": [
+        "Le jeu passe au vrai rythme : une mission dure 2 à 3 heures, un rapport environ une heure. Passe 3 ou 4 fois par jour.",
+        "Plus de pompes à poser ni de boost à toucher : les clients paient tout seuls, les gains de l’agence arrivent seuls.",
+        "Quand il n’y a rien à décider, le bouton du milieu te dit à quelle heure revenir.",
+        "Jeu fermé, ton agence tourne exactement comme quand tu joues."
+      ]
+    },
+    {
       "version": "0.37.0",
       "points": [
         "Corrigé : jeu fermé, l’agence ne peut plus creuser de dette. Si ta partie était dans le rouge à cause de ce bug, l’ardoise est effacée.",

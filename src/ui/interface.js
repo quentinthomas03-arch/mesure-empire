@@ -1,6 +1,6 @@
 // Interface : pastilles du haut, colonne de droite, gros bouton, bulles 3D, feuilles du bas, fenêtres.
 import * as THREE from 'three';
-import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission } from '../logic/regles.js';
+import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
 import { exporterCode, importerCode } from '../logic/sauvegarde.js';
 
 // Met à jour un bloc sans recréer ce qui n'a pas changé : un bouton touché pendant que les chiffres
@@ -76,7 +76,7 @@ export class Interface {
       b.dataset.k = k; this.rail.appendChild(b);
     }
     this.boutonBoost = h('button', 'boost', `${this.img('piece')}<b>×2</b><i class="anneau"></i>`);
-    this.rail.appendChild(this.boutonBoost);
+    if (this.D.reglages.boost.actif !== false) this.rail.appendChild(this.boutonBoost); // 1.0 : plus de boost à toucher
     R.appendChild(this.rail);
 
     this.bas = h('div', 'bas');
@@ -135,7 +135,7 @@ export class Interface {
     j.on('semaineFinie', () => { this.direGerard(this.T.gerard.semaineFinie, 7, true); this.confettis(this.rail || document.body); });
     j.on('offensive', ({ O, fin, g }) => {
       const camp = this.U.parts.camps[O.camp], T = this.T.gerard;
-      if (!fin) this.direGerard(remplir(T.offensive, { camp, m: O.missions, min: Math.round(O.duree / 60) }), 6, true);
+      if (!fin) this.direGerard(remplir(T.offensive, { camp, m: O.missions, min: this.duree(O.duree) }), 6, true);
       else if (fin === 'gagnee') { this.direGerard(remplir(T.offensiveGagnee, { camp, p: formatArgent(this.jeu.primeOffensive(O)) }), 6, true); this.confettis(); }
       else this.direGerard(remplir(T.offensivePerdue, { camp, g: (g || 0).toFixed(1).replace('.', ',') }), 6, true);
       this._jauge = null; this.majJauge();
@@ -159,7 +159,11 @@ export class Interface {
     j.on('clientFache', (c) => { if (c) this.direGerard(remplir(G.clientFache, { client: c.nom }), 8); });
     j.on('veutPartir', (t) => { this.direGerard(remplir(G.veutPartir, { prenom: t.prenom }), 6); });
     j.on('paiement', () => { this.direGerard(G.paiement); this.majBulles(); });
-    j.on('encaisse', (d) => { this.direGerard(d.premier ? G.premierEncaisse : G.encaisse, d.premier ? 9 : 6); this.majBulles(); });
+    j.on('encaisse', (d) => {
+      if (d.premier) { this.direGerard(G.premierEncaisse, 9); if (j.R.temps.echelle) setTimeout(() => this.direGerard(G.tempsReel, 14, true), 9500); }
+      else if (!j.absence) this.montrerToast(remplir(this.U.virement, { c: j.client(d.affaire.client).nom, p: formatArgent(d.montant) }));
+      this.majBulles();
+    });
     j.on('caisseAgence', () => { if (!j.e.drapeaux.caisseVue && !j.tutoriel) { j.e.drapeaux.caisseVue = true; this.direGerard(G.caisse, 7); } this.majBulles(); });
     j.on('tacheFinie', () => { if (!j.e.drapeaux.tacheVue) { j.e.drapeaux.tacheVue = true; this.direGerard(G.tache, 5); } this.majBulles(); });
     j.on('tacheLancee', () => this.majBulles());
@@ -223,9 +227,8 @@ export class Interface {
   ouvrirOffensive() {
     const O = this.jeu.offensive(); if (!O) return this.ouvrirParts();
     const U = this.U.offensive, camp = this.U.parts.camps[O.camp], C = this.D.reglages.parts.couleurs[O.camp];
-    const mm = Math.floor(O.reste / 60), ss = String(Math.max(0, Math.floor(O.reste % 60))).padStart(2, '0');
     this.ouvrirFeuille({ icone: 'stats', titre: '⚔ ' + U.titre, corps: `<div class="carte-offensive" style="--camp:${C}"><b>${esc(O.titre)}</b><p>${esc(O.texte)}</p>
-      <div class="rangee"><div class="large"><b>${esc(remplir(U.objectif, { m: O.missions }))}</b><div class="barre"><i style="width:${Math.round(O.fait / O.missions * 100)}%"></i></div><small>${O.fait} / ${O.missions} · ${esc(remplir(U.reste, { t: mm + ':' + ss }))}</small></div></div>
+      <div class="rangee"><div class="large"><b>${esc(remplir(U.objectif, { m: O.missions }))}</b><div class="barre"><i style="width:${Math.round(O.fait / O.missions * 100)}%"></i></div><small>${O.fait} / ${O.missions} · ${esc(remplir(U.reste, { t: this.duree(O.reste) }))}</small></div></div>
       <p class="petit">✅ ${esc(remplir(U.gain, { g: String(O.gain).replace('.', ','), p: formatArgent(O.prime) }))}<br>❌ ${esc(remplir(U.perte, { camp, g: String(O.perte).replace('.', ',') }))}<br>⏸ ${esc(U.pause)}</p></div>` });
   }
   // Fiche de l'agence des Jaunes : où en est la conquête, comment avancer, et le rachat quand c'est possible.
@@ -279,7 +282,9 @@ export class Interface {
   // ---------- Gros bouton et aide ----------
   majBouton() {
     const p = this.jeu.prochaineAction();
-    const libelle = (p.etape === 'tache' && p.tache && this.jeu.etatTache(p.tache.id).etat === 'dispo') ? `${this.U.action.tache}` : (this.U.action[p.etape] || this.U.action.rien);
+    let libelle = (p.etape === 'tache' && p.tache && this.jeu.etatTache(p.tache.id).etat === 'dispo') ? `${this.U.action.tache}` : (this.U.action[p.etape] || this.U.action.rien);
+    // Temps réel : rien à décider pour l'instant, le bouton dit à quelle heure revenir.
+    if (this.jeu.tempsReel() && !ACTIONS.includes(p.etape) && p.etape !== 'bloque') { const d = this.jeu.prochaineDecision(); if (d != null && d * this.jeu.echelle() > 90) { const f = new Date(Date.now() + d * this.jeu.echelle() * 1000); libelle = remplir(this.U.action.prochaine, { h: f.getHours() + ' h ' + String(f.getMinutes()).padStart(2, '0') }); } }
     const actif = ACTIONS.includes(p.etape);
     const icone = { ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
     const cle = libelle + actif;
@@ -563,6 +568,7 @@ export class Interface {
 
   // Bouton doré : prêt, actif (anneau qui se vide) ou en recharge (grisé avec minutes).
   majBoost() {
+    if (this.D.reglages.boost.actif === false) return;
     const j = this.jeu, b = this.boutonBoost, B = this.D.reglages.boost, e = j.e;
     const etat = j.tutoriel ? 'off' : j.boostActif() ? 'actif' : j.boostPret() ? 'pret' : 'recharge';
     let txt = '×2', k = 1;
@@ -580,6 +586,9 @@ export class Interface {
     if (j.boostActif()) return this.montrerToast(U.texte);
     this.montrerToast(`${U.bientot} ${Math.ceil((j.e.boost.pret - j.e.t) / 60)} min`);
   }
+
+  // Durée de jeu (secondes du moteur) affichée en temps réel.
+  duree(s) { return dureeTexte(s * this.jeu.echelle()); }
 
   // Petite fête : confettis qui partent d'un élément.
   confettis(el) {
@@ -836,7 +845,7 @@ export class Interface {
     this.ville.selectionner(id);
     if (id === 'agence') return this.ouvrirAgence(onglet);
     if (id.startsWith('q_')) return this.ouvrirQuartier(id.slice(2));
-    { const cl = this.D.clients.clients.find((c) => c.batiment === id); if (cl && !this.jeu.clientInstalle(cl)) return this.ouvrirFeuille({ icone: 'batiment', titre: cl.nom, sousTitre: esc(this.U.quartier.chantier.replace('{m}', Math.max(1, Math.ceil(((this.jeu.chantiersE()[id] || {}).fin - this.jeu.e.t) / 60)))), corps: `<p class="texte">${esc(cl.caractere)}</p>` }); }
+    { const cl = this.D.clients.clients.find((c) => c.batiment === id); if (cl && !this.jeu.clientInstalle(cl)) return this.ouvrirFeuille({ icone: 'batiment', titre: cl.nom, sousTitre: esc(this.U.quartier.chantier.replace('{m}', this.duree(Math.max(1, ((this.jeu.chantiersE()[id] || {}).fin - this.jeu.e.t))))), corps: `<p class="texte">${esc(cl.caractere)}</p>` }); }
     if (id === 'jaunes') return this.ouvrirJaunes();
     const lieu = this.T.lieux[id];
     const a = this.jeu.affairesActives().find((x) => this.jeu.client(x.client).batiment === id);
@@ -852,7 +861,7 @@ export class Interface {
     const c = this.jeu.client(a.client);
     const corps = h('div');
     let pied = null;
-    if (a.etape === 'mission') {
+    if (a.etape === 'mission' && this.jeu.R.mission.pose.actif !== false) {
       pied = h('div');
       pied.appendChild(this.boutonJaune(this.jeu.metierDe(a).actionPose || this.U.mission.poser, () => this.poser(a)));
     }
@@ -860,14 +869,14 @@ export class Interface {
       const reste = a.fin != null ? Math.max(0, Math.ceil(a.fin - this.jeu.e.t)) : null;
       const k = a.fin != null ? 1 - (a.fin - this.jeu.e.t) / (a.duree || 1) : 1;
       let poses = '';
-      if (a.etape === 'mission') {
+      if (a.etape === 'mission' && this.jeu.R.mission.pose.actif !== false) {
         const attente = Math.max(0, Math.ceil(a.prochainePose - this.jeu.e.t));
         poses = `<div class="pompes">${Array.from({ length: a.posesMax }, (_, i) => `<i class="${i < a.poses ? 'posee' : ''}"></i>`).join('')}<span>${this.jeu.metierDe(a).unitePose || this.U.mission.poses} ${a.poses}/${a.posesMax}${a.poses < a.posesMax && attente > 0 ? ` · ${this.U.mission.attendre} ${attente} s` : ''}</span></div>`;
         const b = pied && pied.querySelector('.b-jaune'); if (b) b.disabled = !this.jeu.posePossible(a);
       }
       const L = (this.D.reglages.combos || {}).liste || [];
       const cb = (a.combos || []).map((id) => L.find((k) => k.id === id)).filter(Boolean).map((k) => `<span class="badge-combo">★ ${esc(k.nom)}</span>`).join('');
-      corps.innerHTML = (cb ? `<div class="combos-mission">${cb}</div>` : '') + `<div class="ligne-etat"><b>${esc(this.U.etapes[a.etape])}</b>${reste != null ? `<span>${reste} s</span>` : ''}</div>
+      corps.innerHTML = (cb ? `<div class="combos-mission">${cb}</div>` : '') + `<div class="ligne-etat"><b>${esc(this.U.etapes[a.etape])}</b>${reste != null ? `<span>${this.duree(reste)}</span>` : ''}</div>
         <div class="barre"><i style="width:${Math.round(Math.max(0, Math.min(1, k)) * 100)}%"></i></div>${poses}
         <p class="texte">${esc(c.besoin || '')}</p>`;
       if (a.etape === 'aEncaisser' || a.etape === 'rapport' || a.etape === 'labo') { this.feuilleMaj = null; }
@@ -908,8 +917,8 @@ export class Interface {
 
   etiquetteContrat(a) {
     const c = this.jeu.contrat(a.contrat), U = this.U.ao; if (!c) return '';
-    const reste = Math.ceil((c.fin - this.jeu.e.t) / 60);
-    return remplir(U.contrat, { k: a.numContrat, n: c.total }) + ' · ' + (c.retard ? U.contratRetard : remplir(U.contratReste, { m: Math.max(0, reste) }));
+    const reste = c.fin - this.jeu.e.t;
+    return remplir(U.contrat, { k: a.numContrat, n: c.total }) + ' · ' + (c.retard ? U.contratRetard : remplir(U.contratReste, { m: this.duree(Math.max(0, reste)) }));
   }
 
   segmentMissions(actif) {
@@ -952,8 +961,8 @@ export class Interface {
       }
       html += `<h4>${U.aPlanifier} <small class="places">${libresA.length}</small></h4>`;
       html += libresA.length ? `<div class="pl-puces">${libresA.map((a) => {
-        const c = j.client(a.client), reste = a.limite ? Math.ceil((a.limite - t0) / 60) : null;
-        return `<button class="pl-puce ${a.id === choisie ? 'choisi' : ''}" data-puce="${a.id}" style="--c:${coul(a)}"><b>${esc(c.nom)}</b><small>${esc((SECT[c.secteur] || {}).nom || '')}${reste != null ? ' · ' + (reste > 0 ? remplir(U.reste, { m: reste }) : U.enRetard) : ''}</small></button>`;
+        const c = j.client(a.client), reste = a.limite ? a.limite - t0 : null;
+        return `<button class="pl-puce ${a.id === choisie ? 'choisi' : ''}" data-puce="${a.id}" style="--c:${coul(a)}"><b>${esc(c.nom)}</b><small>${esc((SECT[c.secteur] || {}).nom || '')}${reste != null ? ' · ' + (reste > 0 ? remplir(U.reste, { m: this.duree(reste) }) : U.enRetard) : ''}</small></button>`;
       }).join('')}</div>` : `<p class="texte">${U.rien}</p>`;
       html += `<div class="pl-legende"><span><i class="tournee"></i>${U.tournee}</span><span><i class="retard"></i>${U.retard}</span></div>`;
       remplacerDoux(zone, html);
@@ -980,7 +989,7 @@ export class Interface {
     const maj = () => {
       const ouvert = j.quartiersE().includes(id), C = j.conditionsQuartier(id), K = q.conditions || {};
       const ligne = (ok, txt) => `<div class="rangee cond"><i class="${ok ? 'cond-ok' : 'cond-non'}">${ok ? '✓' : '·'}</i><div class="large"><b>${esc(txt)}</b></div></div>`;
-      const etatC = (c) => { if (!ouvert) return U.verrou; const ch = j.chantiersE()[c.batiment]; if (ch && j.e.t < ch.fin) return U.chantier.replace('{m}', Math.max(1, Math.ceil((ch.fin - j.e.t) / 60))); return U.pret; };
+      const etatC = (c) => { if (!ouvert) return U.verrou; const ch = j.chantiersE()[c.batiment]; if (ch && j.e.t < ch.fin) return U.chantier.replace('{m}', this.duree(Math.max(1, ch.fin - j.e.t))); return U.pret; };
       remplacerDoux(corps, `<p class="texte">${esc(q.texte)}</p>
         ${ouvert ? '' : `<h4>${U.conditions}</h4>${ligne(C.missions, U.missions.replace('{n}', K.missions || 0))}${ligne(C.reputation, U.reputation.replace('{n}', String(K.reputation || 0).replace('.', ',')))}${ligne(C.argent, U.argent.replace('{prix}', formatArgent(q.prix)))}`}
         <h4>${U.clients}</h4>${clients.filter((c) => (j.e.metiers || [j.e.metier]).includes(c.metier) || true).map((c) => `<div class="rangee">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(c.besoin)}</small><small>${esc(etatC(c))}</small></div></div>`).join('')}`);
@@ -1006,7 +1015,7 @@ export class Interface {
       const reste = Math.max(0, Math.ceil(a2.fin - j.e.t));
       const depose = a2.etat === 'depose';
       const html = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(lot.titre)} »</p></div>
-        <div class="infos"><div><small>${U.titre}</small><b>${remplir(U.missions, { n: lot.missions })}</b></div><div><small>${esc(remplir(U.delai, { m: Math.round(lot.delaiSecondes / 60) }))}</small><b>${esc(depose ? remplir(U.depose, { s: reste }) : remplir(U.reste, { s: reste }))}</b></div></div>
+        <div class="infos"><div><small>${U.titre}</small><b>${remplir(U.missions, { n: lot.missions })}</b></div><div><small>${esc(remplir(U.delai, { m: this.duree(lot.delaiSecondes) }))}</small><b>${esc(depose ? remplir(U.depose, { s: this.duree(reste) }) : remplir(U.reste, { s: this.duree(reste) }))}</b></div></div>
         <h4>${U.choisirOffre}</h4>
         <div class="choix3">${A.offres.map((o) => `<button class="carte-choix ${o.id === choix ? 'choisi' : ''}" data-o="${o.id}" ${depose ? 'disabled' : ''}><small>${esc(o.nom)}</small><b>${formatArgent(j.prixMissionAO(lot, o.facteur) * lot.missions)} €</b><span>${esc(remplir(U.prixMission, { p: formatArgent(j.prixMissionAO(lot, o.facteur)) }))}</span><em>${esc(o.texte)}</em></button>`).join('')}</div>
         <label class="rangee case-ao"><input type="checkbox" ${memoire ? 'checked' : ''} ${depose ? 'disabled' : ''}><div class="large"><b>${esc(A.memoire.nom)} · ${formatArgent(A.memoire.prix)} €</b><small>${esc(A.memoire.texte)}</small></div></label>
@@ -1027,7 +1036,7 @@ export class Interface {
     const lignes = ao.classement.map((x, i) => `<tr class="${x.camp === 'bleus' ? 'nous' : ''}"><td>${i + 1}</td><td><i class="pt" style="background:${(this.D.reglages.parts.couleurs || {})[x.camp] || '#999'}"></i>${esc(U.camps[x.camp] || x.camp)}</td><td>${formatArgent(x.prix)} €</td><td>${x.technique}</td><td><b>${x.score}</b></td></tr>`).join('');
     this.modale.innerHTML = `<div class="modale scene resultat-ao">
       <div class="s-tete">${this.img('missions', 'mini')}<div><small>${esc(c.nom)}</small><div class="m-titre">${ao.gagne ? U.gagne : U.perdu}</div></div></div>
-      <p class="s-texte">${esc(ao.gagne ? remplir(U.gagneTexte, { n: lot.missions, m: Math.round(lot.delaiSecondes / 60) }) : remplir(U.perduTexte, { camp: U.camps[gagnant.camp] }))}</p>
+      <p class="s-texte">${esc(ao.gagne ? remplir(U.gagneTexte, { n: lot.missions, m: this.duree(lot.delaiSecondes) }) : remplir(U.perduTexte, { camp: U.camps[gagnant.camp] }))}</p>
       <table class="classement-ao"><tr><th></th><th></th><th>${U.prix}</th><th>${U.note}</th><th>${U.score}</th></tr>${lignes}</table>
       <div class="s-choix"></div></div>`;
     this.modale.querySelector('.s-choix').appendChild(this.boutonJaune(U.ok, () => { this.modale.classList.remove('vu'); j.fermerResultatAO(); this.majBulles(); }));
@@ -1110,7 +1119,7 @@ export class Interface {
     const nb = (n) => formatArgent(n);
     const vueTaches = () => {
       const caisse = Math.floor(e.caisseAgence);
-      let html = `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div><button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button></div>`;
+      let html = `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div>${j.tempsReel() ? '' : `<button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button>`}</div>`;
       const em = j.etatMoral();
       html += `<div class="jauge-moral m-${em}"><div><b>${U.moral}</b><small>${U.moralEtats[em]}</small></div><div class="barre"><i style="width:${Math.round(e.moral)}%"></i><s style="left:${j.reposMoral()}%"></s></div></div>`;
       if (!j.tutoriel && j.decoListe().length) {
@@ -1124,7 +1133,7 @@ export class Interface {
         html += '</details>';
       }
       const et = j.etalonne(), reste = Math.ceil(((e.etalonneJusqua || 0) - e.t) / 60);
-      html += `<div class="etat-etal ${et ? 'etal-ok' : 'etal-non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: reste })}` : `! ${U.nonEtalonne}`}</div>`;
+      html += `<div class="etat-etal ${et ? 'etal-ok' : 'etal-non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: this.duree(reste * 60) })}` : `! ${U.nonEtalonne}`}</div>`;
       for (const T of this.D.taches.taches) {
         const s = j.etatTache(T.id);
         if (s.etat === 'impossible') continue;
@@ -1158,7 +1167,7 @@ export class Interface {
         const enForm = t.formationFin > e.t;
         const max = j.missionsPourEtoile(t);
         const prog = t.etoiles >= 5 ? U.etoileMax : remplir(U.progression, { n: t.xp || 0, max });
-        const etat = enForm ? `${U.formation} · ${Math.ceil(t.formationFin - e.t)} s` : a ? `${U.enMission} · ${esc(j.client(a.client).nom)}` : U.dispo;
+        const etat = enForm ? `${U.formation} · ${this.duree(t.formationFin - e.t)}` : a ? `${U.enMission} · ${esc(j.client(a.client).nom)}` : U.dispo;
         const conf = confirme === 'form-' + t.id, prix = j.prixFormation(t);
         const droite = enForm || a ? `<i class="non">…</i>` : t.etoiles >= 5 ? '<i class="ok">✓</i>'
           : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
@@ -1204,7 +1213,7 @@ export class Interface {
         const effet = n > 1 ? remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) }) : remplir(U.pieceProchaine, { effet: remplir(p.texte, { p: Math.round(p.parEtoile * 100) }) });
         html += `<div class="rangee">${this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small><small class="phrase">${esc(p.drole)}</small></div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
       }
-      if (this.D.reglages.coffre) {
+      if (this.D.reglages.coffre && j.capaciteCoffre() != null) { // temps réel : le coffre n’a plus de plafond
         const pc = j.prochainCoffre(), confC = confirme === 'coffre';
         html += `<h4>${U.coffreTitre}</h4><div class="rangee">${this.img('coffre', 'mini')}<div class="large"><b>${U.coffreTitre}</b><small>${remplir(U.coffreTexte, { c: nb(j.capaciteCoffre()) })}${pc ? ' · ' + remplir(U.coffreSuivant, { c: nb(pc.capacite) }) : ''}</small></div>
           ${!pc ? `<em class="chrono">${U.coffreMax}</em>` : confC ? `<div class="confirmer"><button class="b-petit" data-oui-coffre>${U.confirmer} · ${nb(pc.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-coffre ${e.argent < pc.prix ? 'disabled' : ''}>${nb(pc.prix)} €</button>`}</div>`;
@@ -1246,7 +1255,7 @@ export class Interface {
       for (const P of (R.prospection || {}).actions || []) {
         const act = j.prospectionActive(P.id), conf = confirme === 'pro-' + P.id;
         let fin = '';
-        if (act) fin = `<em class="chrono">${remplir(U.actif, { m: Math.ceil((act.fin - e.t) / 60) })}</em>`;
+        if (act) fin = `<em class="chrono">${remplir(U.actif, { m: this.duree(act.fin - e.t) })}</em>`;
         else if (conf && P.secteur) fin = `<div class="confirmer secteurs">${Object.entries(R.planning.secteurs).filter(([k]) => k === 'centre' || k === 'ouest' || k === 'est' || j.quartiersE().includes(k)).map(([k, s]) => `<button class="b-petit" style="background:${s.couleur}" data-oui-pro="${P.id}" data-sect="${k}">${esc(s.nom)}</button>`).join('')}<button class="b-gris" data-non>✕</button></div>`;
         else if (conf) fin = `<div class="confirmer"><button class="b-petit" data-oui-pro="${P.id}">${U.confirmer} · ${nb(P.prix)} €</button><button class="b-gris" data-non>✕</button></div>`;
         else fin = `<button class="b-acheter" data-pro="${P.id}" ${e.argent < P.prix ? 'disabled' : ''}>${nb(P.prix)} €</button>`;
@@ -1254,7 +1263,7 @@ export class Interface {
       }
       if (R.interim) {
         const it = e.equipe.find((t) => t.interim), conf = confirme === 'interim';
-        html += `<h4>${U.interimTitre}</h4><div class="rangee">${this.img('perso', 'mini')}<div class="large"><b>${it ? esc(it.prenom) : U.interimTitre}</b><small>${it ? remplir(U.interimLa, { m: Math.max(0, Math.ceil((it.interim - e.t) / 60)) }) : esc(U.interimTexte)}</small></div>
+        html += `<h4>${U.interimTitre}</h4><div class="rangee">${this.img('perso', 'mini')}<div class="large"><b>${it ? esc(it.prenom) : U.interimTitre}</b><small>${it ? remplir(U.interimLa, { m: this.duree(Math.max(0, it.interim - e.t)) }) : esc(U.interimTexte)}</small></div>
           ${it ? '' : conf ? `<div class="confirmer"><button class="b-petit" data-oui-interim>${U.confirmer} · ${nb(R.interim.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-interim ${e.argent < R.interim.prix ? 'disabled' : ''}>${nb(R.interim.prix)} €</button>`}</div>`;
       }
       return html;
@@ -1318,7 +1327,7 @@ export class Interface {
       const A = this.jeu.affairesActives();
       const cle = A.map((a) => a.id + a.etape + (this.jeu.posePossible(a) ? 'p' : '')).join();
       if (cle === corps.dataset.cle) {
-        corps.querySelectorAll('[data-a]').forEach((el) => { const a = this.jeu.affaire(el.dataset.a); const i = el.querySelector('.barre i'); if (i && a.fin != null) i.style.width = Math.round(Math.max(0, Math.min(1, 1 - (a.fin - this.jeu.e.t) / (a.duree || 1))) * 100) + '%'; });
+        corps.querySelectorAll('[data-a]').forEach((el) => { const a = this.jeu.affaire(el.dataset.a); const i = el.querySelector('.barre i'); if (i && a.fin != null) i.style.width = Math.round(Math.max(0, Math.min(1, 1 - (a.fin - this.jeu.e.t) / (a.duree || 1))) * 100) + '%'; const rs = el.querySelector('.reste'); if (rs && a.fin != null) { const t = this.duree(a.fin - this.jeu.e.t); if (rs.textContent !== t) rs.textContent = t; } });
         return;
       }
       corps.dataset.cle = cle;
@@ -1328,7 +1337,7 @@ export class Interface {
         const pose = this.jeu.posePossible(a);
         const action = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) || pose;
         const B = this.U.missions.boutons || {}; const lib = pose ? (B.pose || this.U.action.pose) : (B[a.etape] || this.U.action[a.etape]);
-        const r = h('div', 'rangee', `${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(this.U.etapes[a.etape])}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
+        const r = h('div', 'rangee', `${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.duree(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
         r.dataset.a = a.id;
         if (action) r.querySelector('button').onclick = () => (pose ? this.poser(a) : this.agirSur(a));
         corps.appendChild(r);
@@ -1599,8 +1608,8 @@ export class Interface {
   // Le point de Gérard : trois choses utiles à faire aujourd'hui, et l'heure à laquelle revenir.
   montrerPointJour() {
     const L = this.jeu.prioritesDuJour(); if (!L.length || this.modale.classList.contains('vu')) return;
-    const U = this.U.pointJour, H = this.D.reglages.temps.gainsHorsLigneMaxHeures || 12;
-    const fin = new Date(Date.now() + H * 3600 * 1000), now = new Date();
+    const U = this.U.pointJour, dj = this.jeu.prochaineDecision();
+    const fin = new Date(Date.now() + (dj == null ? 0 : dj * this.jeu.echelle()) * 1000), now = new Date();
     const h = fin.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h ');
     const heure = fin.getDate() !== now.getDate() ? remplir(U.demain, { h }) : remplir(U.aujourdhui, { h });
     const icone = (i) => (this.I[i] ? this.img(i, 'mini') : this.img('etoile', 'mini'));

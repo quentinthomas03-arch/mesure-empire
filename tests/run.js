@@ -96,14 +96,14 @@ test('champ manquant complété, version future refusée, texte abîmé refusé'
   egal(deserialiser('{abîmé', D), null);
   vrai(typeof MIGRATIONS === 'object', 'table des migrations');
 });
-test('absence : gains au coffre, plafonnés (réglage gainsHorsLigneMaxHeures)', () => {
+test('absence : gains au coffre, plafonnés (réglage absenceMaxHeuresReelles)', () => {
   const jeu = new Jeu(D, nouvelEtat(D));
   avancer(jeu, 9); const a = jeu.e.affaires.find((x) => x.client === 'fonderie_kessler');
   jeu.envoyerDevis(a.id, 'normal'); avancer(jeu, 7); jeu.lancerMission(a.id); avancer(jeu, 15); jeu.choisir('revenir'); avancer(jeu, 60); jeu.rediger(a.id, 'express'); avancer(jeu, a.duree + 0.5);
   egal(a.etape, 'attentePaiement');
   const argent = jeu.e.argent;
-  const r = jeu.simulerAbsence(20 * 3600);
-  egal(r.secondes, D.reglages.temps.gainsHorsLigneMaxHeures * 3600, 'plafond :'); const net = Math.round(2600 * (D.reglages.temps.rendementAbsence || 1)) - jeu.e.stats.charges; vrai(jeu.e.stats.charges > 0, 'charges prélevées');
+  const r = jeu.simulerAbsence(100 * 3600);
+  egal(r.secondes, D.reglages.temps.absenceMaxHeuresReelles * 3600, 'plafond (heures réelles) :'); const net = Math.round(2600 * (D.reglages.temps.rendementAbsence || 1)) - jeu.e.stats.charges; vrai(jeu.e.stats.charges > 0, 'charges prélevées');
   vrai(r.gain >= 0 && r.gain <= Math.max(0, net) + Math.round(2600 * (D.reglages.temps.rendementAbsence || 1)), 'jeu fermé : jamais de dette'); vrai(jeu.e.coffre >= 0); egal(jeu.e.argent, argent, 'argent inchangé avant Récolter :');
   egal(jeu.recolter(), r.gain); egal(jeu.e.argent, argent + r.gain); egal(jeu.e.coffre, 0);
 });
@@ -112,24 +112,35 @@ console.log('Rythme et agence');
 // Pas d'événement de la semaine (temps réel) dans les tests, sauf ceux qui règlent leur propre horloge.
 Jeu.prototype._horloge = () => null;
 const finTuto = () => { const jeu = new Jeu(D, nouvelEtat(D)); jeu.choisirDepart({ region: 'grand_est', ville: 'Metz', nomEntreprise: 'Test' }); jeu.e.drapeaux.tutorielFini = true; jeu.e.prochainAppel = -1; return jeu; };
-test('poser les pompes raccourcit la mission', () => {
+test('1.0 : plus de pompe à poser à la main, la mission va à son rythme', () => {
   const jeu = finTuto(); jeu.e.prochainAppel = 0; jeu.tick(0.1);
   const a = jeu.e.affaires[0]; jeu.envoyerDevis(a.id, 'bas'); jeu.e.graine = 1; avancer(jeu, 7);
   if (a.etape !== 'aPlanifier') { a.etape = 'aPlanifier'; }
-  vrai(jeu.lancerMission(a.id), 'lancée'); const fin0 = a.fin;
-  vrai(!jeu.poserPompe(a.id), 'pas tout de suite'); avancer(jeu, 2);
-  vrai(jeu.poserPompe(a.id), 'pose 1'); vrai(a.fin < fin0 - a.duree * 0.1, 'fin avancée');
-  vrai(!jeu.poserPompe(a.id), 'attendre entre deux poses');
+  vrai(jeu.lancerMission(a.id), 'lancée'); const fin0 = a.fin; avancer(jeu, 2);
+  vrai(!jeu.poserPompe(a.id), 'pas de pose'); egal(a.fin, fin0, 'fin inchangée :');
 });
-test('prestations de l’agence : bulle à récolter', () => {
+test('1.0 : temps réel — échelle 60 après le tutoriel, 1 pendant ; une mission dure des heures', () => {
+  const t = new Jeu(D, nouvelEtat(D)); egal(t.echelle(), 1, 'tutoriel :'); egal(t.tempsReel(), false);
+  const jeu = finTuto(); egal(jeu.echelle(), D.reglages.temps.echelle); vrai(jeu.tempsReel(), 'temps réel');
+  const h = R.dureeMissionSecondes(D.reglages, kessler, false) * jeu.echelle() / 3600; vrai(h >= 2 && h <= 6, 'mission en heures : ' + h);
+  egal(R.dureeTexte(150 * 60), '2 h 30'); egal(R.dureeTexte(45 * 60), '45 min'); egal(R.dureeTexte(40), '40 s'); egal(R.dureeTexte(3 * 86400), '3 j');
+});
+test('1.0 : le client paie et l’argent arrive seul, sans toucher', () => {
+  const jeu = finTuto(); jeu.verifierScenes = () => {}; const a = { id: 'p', client: 'fonderie_kessler', etape: 'attentePaiement', prix: 2600, fin: jeu.e.t + 1, duree: 1 }; jeu.e.affaires.push(a);
+  const a0 = jeu.e.argent; jeu.tick(1.5); egal(a.etape, 'fini'); vrai(jeu.e.argent >= a0 + 2600 - 50, 'encaissé');
+});
+test('1.0 : jeu fermé, l’agence tourne au même rendement que jeu ouvert', () => {
+  const jeu = finTuto(); egal(jeu.rendementAbsence(), 1); vrai(jeu.capaciteCoffre() == null, 'coffre sans plafond');
+});
+test('prestations de l’agence : elles tombent seules sur le compte', () => {
   const jeu = finTuto(); avancer(jeu, 30);
-  const g = jeu.recolterAgence(); egal(g, 15, '30 €/min pendant 30 s :'); egal(jeu.e.caisseAgence < 1, true);
+  const recu = jeu.e.encaissements.reduce((x, y) => x + y.montant, 0) + jeu.e.caisseAgence;
+  egal(Math.round(recu), 15, '30 €/min pendant 30 s :'); vrai(jeu.e.caisseAgence < jeu.seuilBulleAgence(), 'rien à récolter');
 });
-test('petite tâche : lancer, finir, récupérer, recharge', () => {
+test('petite tâche : lancer, finir (récupérée seule), recharge', () => {
   const jeu = finTuto(); const av = jeu.e.argent;
   vrai(jeu.lancerTache('ranger')); egal(jeu.etatTache('ranger').etat, 'enCours'); avancer(jeu, 5.2);
-  egal(jeu.etatTache('ranger').etat, 'finie'); jeu.recolterTache('ranger');
-  vrai(jeu.e.argent >= av + 80, 'argent de la tâche'); egal(jeu.etatTache('ranger').etat, 'recharge');
+  vrai(jeu.e.argent >= av + 80, 'argent de la tâche, récupéré seul'); egal(jeu.etatTache('ranger').etat, 'recharge');
   vrai(!jeu.lancerTache('ranger'), 'pas pendant la recharge');
 });
 test('acheter une pompe, une voiture ; embaucher ; deux missions à la fois', () => {
@@ -171,12 +182,8 @@ test('pièce à étoiles : prix croissant, effet, plafond 5', () => {
   const a = { id: 'r', client: 'fonderie_kessler', etape: 'rapport' }; jeu.e.affaires.push(a);
   jeu.rediger('r', 'standard'); const red = jeu.e.equipe.find((t) => t.id === a.redacteur); egal(Math.round(a.duree * 10) / 10, Math.round(D.reglages.rapport.styles.find((s) => s.id === 'standard').dureeSecondes * 0.4 / (D.reglages.etoiles[red.etoiles].vitesse || 1) * 10) / 10, 'durée − 60 % :');
 });
-test('coup de boost : deux fois plus vite, puis recharge', () => {
-  const jeu = finTuto(); const rev = jeu.revenuPassifParMinute();
-  const a = { id: 'b', client: 'fonderie_kessler', etape: 'labo', fin: jeu.e.t + 20, duree: 20 }; jeu.e.affaires.push(a);
-  vrai(jeu.activerBoost()); egal(jeu.revenuPassifParMinute(), rev * 2);
-  avancer(jeu, 10.2); egal(a.etape, 'rapport', 'labo fini en 10 s :');
-  vrai(!jeu.activerBoost(), 'pas deux fois'); avancer(jeu, 90); vrai(!jeu.boostActif(), 'fini');
+test('1.0 : plus de boost à toucher', () => {
+  const jeu = finTuto(); vrai(!jeu.activerBoost(), 'boost retiré'); vrai(!jeu.boostActif());
 });
 
 console.log('Départ et scénario');
@@ -230,10 +237,10 @@ test('parts : total 100, client signé pris surtout aux Jaunes, client perdu che
   vrai(p.bleus > b && p.jaunes < ja, 'Bleus montent, Jaunes baissent'); egal(Math.round(somme()), 100);
   const ja2 = p.jaunes; jeu.clientPerdu({}); vrai(p.jaunes > ja2, 'client perdu chez les Jaunes'); egal(Math.round(somme() * 1000), 100000);
 });
-test('absence : les Jaunes reprennent au plus 3 points', () => {
-  const jeu = finTuto(); const ja = jeu.e.parts.jaunes; jeu.e.parts.bleus = 30; jeu.e.parts.jaunes = ja - 25;
+test('1.0 : jeu fermé, les Jaunes ne reprennent rien en cachette (seulement devis perdus et offensives)', () => {
+  const jeu = finTuto(); jeu.e.offensiveDans = 1e9; const ja = jeu.e.parts.jaunes; jeu.e.parts.bleus = 30; jeu.e.parts.jaunes = ja - 25;
   jeu.simulerAbsence(8 * 3600); const repris = jeu.e.parts.jaunes - (ja - 25);
-  vrai(repris > 0 && repris <= 3.0001, 'repris ' + repris.toFixed(2));
+  vrai(repris <= 0, 'repris ' + repris.toFixed(2));
 });
 test('Jaunes sous 15 % : rachat, puis Gégé, puis fin du chapitre', () => {
   const jeu = finTuto(); D.scenes.scenes.forEach((s) => { if (s.declencheur.type === 'missions' || s.declencheur.type === 'argent') jeu.e.scenesVues.push(s.id); });
@@ -492,8 +499,8 @@ test('sans retard : un retard dans la journée fait échouer le défi', () => {
 });
 test('fin de journée : bilan, prime si les trois défis sont réussis, nouveaux défis', () => {
   const jeu = finTuto(); sansScenes(jeu); jeu.tick(0.1); for (const x of jeu.e.defis.liste) x.fait = true;
-  jeu.e.stats.chiffre += 4000; const j0 = jeu.e.defis.jour;
-  jeu.e.t = (j0 + 1) * R.secondesParJourDeJeu(D.reglages) + 1; jeu.tick(0.1);
+  jeu.e.stats.chiffre += 4000; const j0 = jeu.e.defis.jour; const h0 = Date.now();
+  jeu._horloge = () => h0 + 86400000; jeu.e.t += 30; jeu.tick(0.1); // 1.0 : les défis changent à minuit (vraie date)
   vrai(jeu.e.bilanJour && jeu.e.bilanJour.bonus, 'bilan'); vrai(jeu.e.bilanJour.depenses > 0, 'charges comptées'); egal(jeu.e.bilanJour.reussis, 3); vrai(jeu.e.defis.jour > j0, 'nouveaux défis');
   const a0 = jeu.e.argent; egal(jeu.fermerBilan(), D.defis.bonusTroisDefis.argent); egal(jeu.e.argent, a0 + D.defis.bonusTroisDefis.argent); egal(jeu.e.bilanJour, null);
 });
@@ -538,13 +545,13 @@ test('sans gérant tout s’arrête ; avec les trois premiers, l’agence gagne 
   const fait = (gerants) => {
     const jeu = finTuto(); sansScenes(jeu); for (const s of D.scenes.scenes) jeu.e.scenesReport[s.id] = 1e12;
     jeu.e.stats.missions = 5; jeu.e.prochainAppel = 0; for (const g of gerants) vrai(jeu.embaucherGerant(g), g);
-    const a0 = jeu.e.argent; const r = jeu.simulerAbsence(3 * 3600);
+    const a0 = jeu.e.argent; const r = jeu.simulerAbsence(48 * 3600);
     egal(jeu.e.argent, a0, 'rien ne bouge sur le compte avant Récolter');
     egal(r.encaisse - r.charges - r.frais, r.gain, 'bilan juste');
     return r;
   };
   const sans = fait([]), avec = fait(['secretaire', 'chefProjet', 'qualite']);
-  egal(sans.missions, 0); vrai(avec.missions > 20, 'missions : ' + avec.missions); vrai(avec.gain > 0, 'gain : ' + JSON.stringify(avec));
+  egal(sans.missions, 0); vrai(avec.missions > 8, 'missions : ' + avec.missions); vrai(avec.gain > 0, 'gain : ' + JSON.stringify(avec));
 });
 test('gérant : débloqué au nombre de missions, sans frais, salaire dans les charges', () => {
   const jeu = finTuto(); jeu.e.stats.missions = 0; vrai(!jeu.embaucherGerant('secretaire'), 'verrouillé');
@@ -571,10 +578,10 @@ test('jalon : compté à la fin de chaque mission, annoncé au passage du seuil'
   const a = { id: 'J1', client: c.id, etape: 'mission', prix: 1000 }; jeu.e.affaires.push(a); jeu.finMission(a);
   egal(jeu.e.parMetier.vlep, 10); vrai(annonce && annonce.metier === 'vlep', 'annonce');
 });
-test('former un gérant améliore le rendement jeu fermé, jusqu’au niveau 3', () => {
+test('former un gérant : jusqu’au niveau 3', () => {
   const jeu = finTuto(); jeu.e.stats.missions = 5; jeu.e.argent = 100000; jeu.embaucherGerant('secretaire');
-  const r0 = jeu.rendementAbsence(); vrai(jeu.formerGerant('secretaire')); egal(jeu.niveauGerant('secretaire'), 2);
-  vrai(jeu.rendementAbsence() > r0); vrai(jeu.formerGerant('secretaire')); vrai(!jeu.formerGerant('secretaire'), 'niveau max');
+  vrai(jeu.formerGerant('secretaire')); egal(jeu.niveauGerant('secretaire'), 2);
+  vrai(jeu.formerGerant('secretaire')); vrai(!jeu.formerGerant('secretaire'), 'niveau max');
   vrai(!jeu.formerGerant('qualite'), 'pas embauchée');
 });
 
@@ -588,12 +595,12 @@ test('prestige : verrouillé avant le rachat des Jaunes, puis il faut le prix de
 test('prestige : nouvelle ville, on garde nom, métiers, jalons ; bonus pour toujours', () => {
   const jeu = finTuto(); const r = D.regions.regions.find((x) => x.id !== jeu.e.region);
   jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = r.prix + 99999; jeu.e.metiers = ['vlep', 'aeration']; jeu.e.parMetier = { vlep: 30 }; jeu.e.stats.missions = 120; jeu.e.scenesVues = ['l_argent', 'premiere_recrue', 'rachat_jaunes']; jeu.e.drapeaux.matelas = true;
-  const c = D.clients.clients.find((x) => x.metier === 'vlep'); const p0 = jeu.prixDevis(c, 'normal'), r0 = jeu.rendementAbsence();
+  const c = D.clients.clients.find((x) => x.metier === 'vlep'); const p0 = jeu.prixDevis(c, 'normal');
   const n = jeu.ouvrirRegion(r.id); vrai(n, 'ouverte');
   egal(n.region, r.id); egal(n.ville, r.villes[0]); egal(n.nomEntreprise, 'Test'); egal(n.reseau.length, 1); egal(n.reseau[0].missions, 120);
   egal(n.metiers.join(), 'vlep,aeration'); egal(n.parMetier.vlep, 30); egal(n.stats.missions, 0); vrai(!n.drapeaux.jaunes_absorbes, 'Jaunes à racheter');
   egal(n.argent, D.reglages.depart.argent + D.reglages.prestige.argentParAgence);
-  const j2 = new Jeu(D, n); vrai(j2.prixDevis(c, 'normal') > p0, 'devis plus chers'); vrai(j2.rendementAbsence() > r0, 'rendement'); vrai(!j2.tutoriel, 'pas de tutoriel');
+  const j2 = new Jeu(D, n); vrai(j2.prixDevis(c, 'normal') > p0, 'devis plus chers'); vrai(!j2.tutoriel, 'pas de tutoriel');
   j2.e.stats.missions = 1; vrai(j2.embaucherGerant('comptable'), 'gérants dès la 1re mission');
   egal(j2.etatRegion(jeu.e.region), 'ouverte', 'ancienne région dans le réseau');
   egal(n.scenesVues.join(), 'l_argent', 'histoire gardée, recrues et rachat rejoués'); egal(n.drapeaux.matelas, true);
@@ -749,12 +756,12 @@ test('code de partie : aller-retour fidèle (accents compris), dernière visite 
 });
 
 console.log('Coffre et prix des régions');
-test('coffre : l’absence ne rapporte pas plus que sa capacité ; agrandir coûte et augmente ; gardé au prestige', () => {
-  const jeu = finTuto(); sansScenes(jeu); const cap = jeu.capaciteCoffre(); vrai(cap > 0);
+test('coffre (anciennes parties sans temps réel) : plafonné ; agrandir coûte et augmente ; gardé au prestige', () => {
+  const jeu = finTuto(); jeu.tempsReel = () => false; sansScenes(jeu); const cap = jeu.capaciteCoffre(); vrai(cap > 0);
   jeu.e.coffre = 0; jeu.absence = true; jeu.e.coffre = cap * 3; jeu.absence = false;
   const r = jeu.simulerAbsence(60); vrai(jeu.e.coffre <= cap, 'plafonné'); vrai(r.perdu > 0, 'perdu signalé');
   jeu.e.argent = 1e7; const p = jeu.prochainCoffre(); vrai(jeu.agrandirCoffre()); egal(jeu.capaciteCoffre(), p.capacite);
-  jeu.e.drapeaux.jaunes_absorbes = true; const reg = D.regions.regions.find((x) => jeu.etatRegion(x.id) === 'possible'); const j2 = new Jeu(D, jeu.ouvrirRegion(reg.id)); egal(j2.capaciteCoffre(), p.capacite);
+  jeu.e.drapeaux.jaunes_absorbes = true; const reg = D.regions.regions.find((x) => jeu.etatRegion(x.id) === 'possible'); const j2 = new Jeu(D, jeu.ouvrirRegion(reg.id)); j2.tempsReel = () => false; egal(j2.capaciteCoffre(), p.capacite);
 });
 test('prix des régions : grandit avec le réseau', () => {
   const jeu = finTuto(); const r = D.regions.regions.find((x) => x.prix > 0); const p0 = jeu.prixRegion(r);
@@ -762,12 +769,12 @@ test('prix des régions : grandit avec le réseau', () => {
 });
 
 console.log('Offensives des rivaux');
-test('offensive : se déclenche en jeu ouvert, gagnée avec assez de missions (prime + points), perdue sinon ; chrono figé hors ligne', () => {
+test('offensive : se déclenche, gagnée avec assez de missions (prime + points), perdue sinon ; le chrono tourne aussi jeu fermé', () => {
   const F = D.reglages.offensives;
   const jeu = finTuto(); sansScenes(jeu); jeu.e.parts.jaunes = 40; jeu.e.offensiveDans = 1; jeu.hasard = () => 0;
   let ev = []; jeu.on('offensive', (x) => ev.push(x.fin));
   jeu.majOffensive(2); const O = jeu.offensive(); vrai(!!O, 'démarrée'); egal(O.camp, 'jaunes'); egal(ev[0], null);
-  jeu.absence = true; jeu.tick(5); jeu.absence = false; egal(jeu.offensive().reste, O.duree, 'figé hors ligne');
+  jeu.absence = true; jeu.tick(5); jeu.absence = false; egal(jeu.offensive().reste, O.duree - 5, 'tourne jeu fermé :');
   const a0 = jeu.e.argent, b0 = jeu.e.parts.bleus; jeu.e.stats.missions += O.missions; jeu.majOffensive(1);
   egal(jeu.offensive(), null); egal(ev[1], 'gagnee'); vrai(jeu.e.argent >= a0 + O.prime, 'prime'); vrai(jeu.e.parts.bleus > b0, 'points');
   const j2 = finTuto(); sansScenes(j2); j2.e.parts.jaunes = 40; j2.e.parts.bleus = 20; j2.e.offensiveDans = 1; j2.hasard = () => 0; j2.majOffensive(2);
