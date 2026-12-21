@@ -54,6 +54,7 @@ export class Interface {
     this.racine = document.getElementById('ui'); this.ancres = document.getElementById('ancres');
     this.bulles = new Map(); this.tapsVersion = 0; this.depuisMaj = 0;
     this.construire();
+    this.preparerLexique();
     this.suivreDoigt();
     this.brancher();
     this.majHaut(true);
@@ -1660,6 +1661,59 @@ if (!j.tutoriel && j.attentions('clients').length) {
     montrer(G.regions.find((r) => r.id === choisie) || G.regions.find((r) => j.etatRegion(r.id) === 'possible') || G.regions.find((r) => r.id === e.region) || G.regions[0]);
   }
 
+  // 1.3 : lexique (textes.ui.lexique). Mots soulignés et touchables, posés après coup sur le DOM.
+  preparerLexique() {
+    const L = this.U.lexique; if (!L || this._lexObs) return;
+    const auto = L.termes.map((t, i) => [i, t]).filter(([, t]) => t.auto !== false);
+    const motifs = auto.map(([i, t]) => `(?<l${i}>${t.motif || t.mot.replace(/[.*+?^${}()|[\]\\]/g, '\\  ouvrirReglages() {')})`);
+    this._lexRe = new RegExp(`(?<![\\p{L}\\d])(?:${motifs.join('|')})(?![\\p{L}\\d])`, 'gu');
+    const zones = '.gerard, .modale, .f-corps';
+    const passer = () => { this._lexPrevu = false; for (const z of this.racine.querySelectorAll(zones)) this.lexiquer(z); };
+    this._lexObs = new MutationObserver(() => { if (!this._lexPrevu) { this._lexPrevu = true; requestAnimationFrame(passer); } });
+    this._lexObs.observe(this.racine, { childList: true, subtree: true });
+    // Un tap sur un mot : sa définition, sans déclencher ce qu'il y a dessous (page suivante de Gérard, choix…).
+    this.racine.addEventListener('click', (ev) => {
+      const m = ev.target.closest && ev.target.closest('.lex');
+      const ouverte = this.racine.querySelector('.lex-bulle');
+      if (ouverte) ouverte.remove();
+      if (!m) return;
+      ev.stopPropagation(); ev.preventDefault();
+      const t = L.termes[+m.dataset.lex], b = h('div', 'lex-bulle', `<b>${esc(t.mot)}</b><span>${esc(t.def)}</span>`);
+      this.racine.appendChild(b);
+      const r = m.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, bw = Math.min(300, W - 24);
+      b.style.width = bw + 'px'; b.style.left = Math.max(12, Math.min(W - bw - 12, r.left + r.width / 2 - bw / 2)) + 'px';
+      const bh = b.offsetHeight; const dessus = r.top > H / 2 && r.top - 8 - bh > 10; b.style.top = (!dessus && r.bottom + 8 + bh < H - 10 ? r.bottom + 8 : Math.max(10, r.top - 8 - bh)) + 'px';
+    }, true);
+  }
+  lexiquer(zone) {
+    const re = this._lexRe; if (!re) return;
+    const faits = new Set([...zone.querySelectorAll('.lex')].map((x) => x.dataset.lex));
+    const w = document.createTreeWalker(zone, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.trim().length > 1 && !n.parentElement.closest('.lex, button, input, textarea, svg, .lex-bulle, .lexique b') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+    const noeuds = []; while (w.nextNode()) noeuds.push(w.currentNode);
+    for (const n of noeuds) {
+      const v = n.nodeValue; re.lastIndex = 0; let m, pos = 0; const morceaux = [];
+      while ((m = re.exec(v))) {
+        const k = Object.keys(m.groups).find((g) => m.groups[g] !== undefined); const i = k.slice(1);
+        if (faits.has(i)) continue;
+        faits.add(i); morceaux.push([m.index, m[0], i]);
+      }
+      if (!morceaux.length) continue;
+      const f = document.createDocumentFragment();
+      for (const [ix, mot, i] of morceaux) {
+        f.appendChild(document.createTextNode(v.slice(pos, ix)));
+        const e = document.createElement('span'); e.className = 'lex'; e.dataset.lex = i; e.textContent = mot; f.appendChild(e);
+        pos = ix + mot.length;
+      }
+      f.appendChild(document.createTextNode(v.slice(pos)));
+      n.parentNode.replaceChild(f, n);
+    }
+  }
+  ouvrirLexique() {
+    const L = this.U.lexique, corps = h('div', 'lexique');
+    corps.innerHTML = `<p class="petit">${esc(L.aide)}</p><div class="liste">${[...L.termes].sort((a, b) => a.mot.localeCompare(b.mot, 'fr')).map((t) => `<div class="rangee"><div class="large"><b>${esc(t.mot)}</b><small>${esc(t.def)}</small></div></div>`).join('')}</div>`;
+    this.ouvrirFeuille({ icone: 'livre', titre: L.titre, corps });
+  }
+
   ouvrirReglages() {
     const U = this.U.reglages, e = this.jeu.e, R = this.D.reglages;
     const corps = h('div');
@@ -1672,6 +1726,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <h4>${U.sauvegardeTitre}</h4><p class="petit">${esc(U.sauvegardeAide)}</p>
       <button class="b-ligne b-export">💾 ${U.exporter}</button>
       <button class="b-ligne b-import">📥 ${U.importer}</button><div class="zone-import"></div>
+      <button class="b-ligne b-lexique">${U.lexique}</button>
       <button class="b-ligne b-conseils">💡 ${U.revoirConseils}</button>
       <button class="b-ligne b-bug">🐞 ${U.bug}</button>
       <button class="b-ligne b-reco">↺ ${U.recommencer}</button>
@@ -1702,6 +1757,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
         if (confirm(U.importerConfirme)) this.options.demenager(etat);
       };
     };
+    corps.querySelector('.b-lexique').onclick = () => { this.fermerFeuille(); setTimeout(() => this.ouvrirLexique(), 300); };
     corps.querySelector('.b-conseils').onclick = () => { e.drapeaux.conseils = {}; this.montrerToast(U.conseilsRemis); };
     corps.querySelector('.b-reco').onclick = () => { if (confirm(U.recommencerConfirme)) this.options.recommencer(); };
     corps.querySelector('.version').onclick = () => {

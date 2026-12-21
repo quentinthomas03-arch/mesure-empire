@@ -535,7 +535,8 @@
       "texteGrand": "Texte plus grand dans les menus",
       "daltonien": "Couleurs adaptées au daltonisme",
       "oui": "Oui",
-      "non": "Non"
+      "non": "Non",
+      "lexique": "📖 Lexique du métier"
     },
     "absence": {
       "parti": "Tu es parti",
@@ -968,6 +969,133 @@
       "refuser": "Pas cette semaine",
       "nationalEnCours": "{groupe} : {f} / {n} sites faits · reste {d}",
       "nationalRetard": "{groupe} : en retard, pénalités sur les sites restants"
+    },
+    "lexique": {
+      "_note": "Lexique (1.3) : les mots du métier sont soulignés dans les bulles de Gérard, les fenêtres et les panneaux (première apparition seulement) ; un tap affiche la définition. motif = expression régulière facultative (sinon le mot lui-même) ; auto:false = seulement dans la page Lexique.",
+      "titre": "Lexique du métier",
+      "aide": "Les mots soulignés en pointillé se touchent : la définition s’affiche.",
+      "bouton": "Lexique du métier",
+      "termes": [
+        {
+          "mot": "VLEP",
+          "def": "Valeur limite d’exposition professionnelle : la quantité maximale d’un produit qu’un salarié peut respirer, sur sa journée de 8 h ou sur un pic de 15 min. On mesure pour vérifier qu’on reste en dessous."
+        },
+        {
+          "mot": "Rejets atmosphériques",
+          "motif": "rejets atmosphériques|rejets",
+          "def": "Ce qui sort des cheminées d’une usine (poussières, gaz). L’usine doit respecter les limites fixées par la préfecture ; on mesure directement dans la cheminée."
+        },
+        {
+          "mot": "COFRAC",
+          "motif": "COFRAC|Cofrac",
+          "def": "Comité français d’accréditation. Il vérifie qu’un organisme de mesure travaille selon les normes. Beaucoup de clients n’acceptent qu’un organisme accrédité."
+        },
+        {
+          "mot": "Accréditation",
+          "motif": "accréditations?|accrédité[es]*",
+          "def": "Reconnaissance officielle (par le COFRAC) qu’on sait faire un type de mesure dans les règles. Sans elle, certains clients ne peuvent pas te choisir."
+        },
+        {
+          "mot": "Prélèvement",
+          "motif": "prélèvements?",
+          "def": "L’air (ou la terre) récolté pendant la mesure, sur un filtre ou dans un tube, puis analysé au laboratoire."
+        },
+        {
+          "mot": "Pompe",
+          "motif": "pompes?",
+          "def": "Petite pompe accrochée à la ceinture du salarié : elle aspire l’air près de son visage, à travers un filtre, pendant toute la mesure."
+        },
+        {
+          "mot": "Étalonnage",
+          "motif": "étalonn\\p{L}*",
+          "def": "Vérifier un appareil avec une référence connue pour que ses chiffres soient justes. Une pompe mal étalonnée donne des résultats faux."
+        },
+        {
+          "mot": "Débit",
+          "motif": "débits?",
+          "def": "La quantité d’air aspirée chaque minute par la pompe. Il faut la connaître pour calculer la concentration."
+        },
+        {
+          "mot": "Blanc",
+          "auto": false,
+          "def": "Un filtre qui fait tout le trajet sans aspirer d’air. Il sert à vérifier qu’il n’a pas été contaminé en route."
+        },
+        {
+          "mot": "ATEX",
+          "def": "Atmosphère explosive. Dans ces zones, le matériel doit être certifié pour ne pas faire d’étincelle."
+        },
+        {
+          "mot": "ICPE",
+          "def": "Installation classée pour la protection de l’environnement : une usine suivie de près par l’État, avec des contrôles obligatoires."
+        },
+        {
+          "mot": "SSP",
+          "motif": "SSP|sols pollués",
+          "def": "Sites et sols pollués : on sonde le sol d’anciens terrains industriels pour savoir ce qu’il contient avant d’y construire."
+        },
+        {
+          "mot": "Sondage",
+          "motif": "sondages?",
+          "def": "Un trou fait dans le sol avec une foreuse, pour prélever de la terre à différentes profondeurs."
+        },
+        {
+          "mot": "Radon",
+          "def": "Gaz radioactif naturel qui sort du sol, surtout dans les régions granitiques. Il s’accumule dans les bâtiments mal aérés."
+        },
+        {
+          "mot": "Bq/m³",
+          "motif": "Bq/m³|Bq",
+          "def": "Becquerel par mètre cube : l’unité du radon dans l’air. Au-dessus de 300 Bq/m³, il faut agir."
+        },
+        {
+          "mot": "dB(A)",
+          "motif": "dB\\(A\\)",
+          "def": "Décibel « A » : l’unité du bruit, ajustée à ce qu’entend l’oreille. À partir de 80 dB(A) sur la journée, l’employeur doit protéger ses salariés."
+        },
+        {
+          "mot": "Dosimètre",
+          "motif": "dosimètres?",
+          "def": "Petit appareil porté par le salarié, qui enregistre tout le bruit reçu dans la journée."
+        },
+        {
+          "mot": "Sonomètre",
+          "motif": "sonomètres?",
+          "def": "Appareil tenu à la main pour mesurer le bruit à un endroit précis."
+        },
+        {
+          "mot": "Silice",
+          "def": "Poussière très fine qui vient de la pierre, du sable ou du béton. Respirée longtemps, elle abîme les poumons."
+        },
+        {
+          "mot": "EPI",
+          "def": "Équipement de protection individuelle : masque, bouchons d’oreilles, gants, lunettes…"
+        },
+        {
+          "mot": "Norme",
+          "motif": "NF X ?[\\d-]+|NF EN [\\d-]+|NF EN ISO [\\d-]+",
+          "def": "Règle écrite qui dit comment faire une mesure, pour que tout le monde obtienne le même résultat. Les clients et les auditeurs vérifient qu’on la suit."
+        },
+        {
+          "mot": "Mémoire technique",
+          "motif": "mémoires? techniques?",
+          "def": "Le document joint à une offre pour expliquer comment on va travailler : méthode, matériel, équipe."
+        },
+        {
+          "mot": "Aération",
+          "motif": "aération",
+          "def": "Le renouvellement de l’air dans les locaux. On vérifie que la ventilation apporte assez d’air neuf."
+        },
+        {
+          "mot": "Devis",
+          "auto": false,
+          "def": "Le prix proposé au client avant la mission. Une fois signé, il devient une commande."
+        },
+        {
+          "mot": "Rapport",
+          "auto": false,
+          "def": "Le document remis au client à la fin : résultats, comparaison aux limites, conseils."
+        }
+      ]
     }
   },
   "auditeurs": [
