@@ -204,7 +204,10 @@ export class Interface {
     j.on('aoNouveau', (ao) => { const lot = j.lotAO(ao.lot); this.direGerard(remplir(G.aoNouveau, { client: j.client(lot.client).nom }), 8); this.majBulles(); });
     j.on('aoRate', () => { this.direGerard(G.aoRate, 6); this.majBulles(); });
     j.on('aoResultat', (ao) => { this.direGerard(ao.gagne ? G.aoGagne : remplir(G.aoPerdu, { camp: this.U.ao.camps[ao.classement[0].camp] }), 8); this.majBulles(); if (!this.modale.classList.contains('vu') && !j.e.scene) this.montrerResultatAO(); });
-    j.on('contratRetard', ({ contrat }) => { this.direGerard(remplir(G.contratRetard, { client: j.client(contrat.client).nom }), 8); });
+    j.on('contratRetard', ({ contrat }) => { this.direGerard(remplir(G.contratRetard, { client: contrat.national ? (j.groupeNational(contrat.national) || {}).nom : j.client(contrat.client).nom }), 8); });
+    j.on('nationalOffre', (x) => this.direGerard(remplir(G.nationalOffre, x), 8));
+    j.on('nationalRefus', () => this.direGerard(G.nationalRefus, 6));
+    j.on('nationalFini', (x) => { if (!j.absence) { this.direGerard(remplir(G.nationalFini, { groupe: x.groupe, p: formatArgent(x.prime) }), 8, true); this.confettis(); } });
     j.on('contratFini', (c) => { this.direGerard(remplir(G.contratFini, { client: j.client(c.client).nom }), 7); this.confettis(); });
     j.on('depart', (t) => { this.direGerard(remplir(G.depart, { prenom: t.prenom }), 7); });
     j.on('etoile', ({ tech, origine, salaire }) => { this.direGerard(origine === 'formation' ? remplir(G.formationFinie, { prenom: tech.prenom, n: tech.etoiles }) : remplir(tech.joueur ? G.etoileToi : G.etoile, { prenom: tech.prenom, n: tech.etoiles, salaire: formatArgent(salaire) }), 7); this.confettis(); this.montrerToast(`${tech.prenom} ${'★'.repeat(tech.etoiles)}`); });
@@ -707,7 +710,15 @@ export class Interface {
     return `<div class="carte-direction"><div class="citation">${this.I['p-direction'] ? this.img('p-direction', 'mini portrait') : this.img('telephone', 'mini')}<div><small>${esc(P.role)} · ${esc(P.prenom)}</small><b>${esc(U.titre)}</b></div></div>
       <div class="barre"><i style="width:${Math.min(100, Math.round(d.valeur / d.cible * 100))}%"></i></div>
       <small>${remplir(U.progres, { v: formatArgent(d.valeur), c: formatArgent(d.cible), j: reste })}</small>
-      <p class="petit">${esc(d.fait ? remplir(U.atteint, { p: formatArgent(d.prime) }) : remplir(U.enjeu, { p: formatArgent(d.prime) }))}</p></div>`;
+      <p class="petit">${esc(d.fait ? remplir(U.atteint, { p: formatArgent(d.prime) }) : remplir(U.enjeu, { p: formatArgent(d.prime) }))}</p>${this.vueNational()}</div>`;
+  }
+  vueNational() {
+    const n = this.jeu.etatNational(), U = this.U.direction; if (!n || !n.groupe) return '';
+    if (n.enCours) { const c = n.enCours; return `<div class="national"><small class="nat-titre">${esc(U.nationalTitre)}</small><b>${esc(c.retard ? remplir(U.nationalRetard, { groupe: n.groupe.nom }) : remplir(U.nationalEnCours, { groupe: n.groupe.nom, f: c.faites, n: c.total, d: this.duree(Math.max(0, n.resteJeu)) }))}</b><div class="barre"><i style="width:${Math.round(c.faites / c.total * 100)}%"></i></div></div>`; }
+    const o = n.offre;
+    return `<div class="national"><small class="nat-titre">${esc(U.nationalTitre)}</small><b>${esc(n.groupe.nom)}</b><p>${esc(remplir(U.nationalOffre, { groupe: n.groupe.nom, secteur: n.groupe.secteur, n: o.sites.length }))}</p>
+      <small>${esc(remplir(U.nationalDetail, { n: o.sites.length, t: formatArgent(o.total), d: this.duree(n.delai) }))}</small><small class="nat-prime">${esc(remplir(U.nationalPrime, { p: formatArgent(o.prime) }))}</small>
+      <div class="nat-boutons"><button class="b-acheter" data-national="oui">${esc(U.accepter)}</button><button class="b-gris large-b" data-national="non">${esc(U.refuser)}</button></div></div>`;
   }
   vueSemaine() {
     const s = this.jeu.etatSemaine(), U = this.U.semaine; if (!s) return '';
@@ -756,6 +767,7 @@ export class Interface {
       html += '</div>' + jalonsHtml;
       if (html === derniere && !force) return;
       derniere = html; remplacerDoux(corps, html);
+        corps.querySelectorAll('[data-national]').forEach((b) => { b.onclick = () => { if (b.dataset.national === 'oui') { if (j.accepterNational()) this.confettis(b); } else j.refuserNational(); maj(true); }; });
         { const bs = corps.querySelector('.b-semaine'); if (bs) bs.onclick = () => { const g = j.recupererSemaine(); if (g) { this.confettis(bs); this.flotter(`+${formatArgent(g)}`, 'gainvol'); } maj(true); }; }
       corps.querySelectorAll('[data-defi]').forEach((b) => b.onclick = () => {
         const g = j.recupererDefi(b.dataset.defi);
@@ -1057,6 +1069,7 @@ export class Interface {
 
   etiquetteContrat(a) {
     const c = this.jeu.contrat(a.contrat), U = this.U.ao; if (!c) return '';
+    if (c.national) { const g = this.jeu.groupeNational(c.national); if (g) { const reste = c.fin - this.jeu.e.t; return g.nom + ' · ' + remplir(U.contrat, { k: a.numContrat, n: c.total }) + ' · ' + (c.retard ? U.contratRetard : remplir(U.contratReste, { m: this.duree(Math.max(0, reste)) })); } }
     const reste = c.fin - this.jeu.e.t;
     return remplir(U.contrat, { k: a.numContrat, n: c.total }) + ' · ' + (c.retard ? U.contratRetard : remplir(U.contratReste, { m: this.duree(Math.max(0, reste)) }));
   }

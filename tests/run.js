@@ -1076,5 +1076,20 @@ test('façade de l’agence : la première est offerte, une autre se paie une fo
   vrai(j.choisirStyle('facades', 'marine')); egal(j.styleAgence().facade.id, 'marine'); egal(j.e.argent, 20000 - 6000);
 });
 
+test('contrat national : offre du directeur, missions créées, prime si tout est fini à temps', () => {
+  const j = finTuto(); j.e.stats.missions = 30; j.majDirection(); j.majNational();
+  const n = j.etatNational(); vrai(n && n.offre, 'une offre'); vrai(n.offre.sites.length >= 2);
+  const avant = j.e.affaires.length; vrai(j.accepterNational());
+  egal(j.e.affaires.length, avant + n.offre.sites.length);
+  const c = j.etatNational().enCours; vrai(c && c.national);
+  const arg = j.e.argent;
+  for (const a of j.e.affaires.filter((x) => x.contrat === c.id)) j.missionContratFaite(a);
+  vrai(c.clos); egal(j.e.argent, arg + c.prime);
+});
+test('contrat national : refuser retire l’offre, une seule offre par semaine', () => {
+  const j = finTuto(); j.e.stats.missions = 30; j.majDirection(); j.majNational();
+  vrai(j.refuserNational()); egal(j.etatNational(), null); j.majNational(); egal(j.etatNational(), null);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

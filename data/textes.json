@@ -120,7 +120,10 @@
     "directionAtteint": "Vasseur est ravi : objectif atteint, prime de {p} € ! L’équipe a la banane.",
     "directionRate": "Vasseur a appelé. On a manqué l’objectif de la semaine… Il n’était pas content. On se reprend.",
     "entraideOk": "L’agence de {region} s’en est sortie grâce à toi. Elle t’envoie {p} € de travail en retour !",
-    "entraideRate": "L’agence de {region} a coulé sa semaine malgré ton aide. Ça arrive."
+    "entraideRate": "L’agence de {region} a coulé sa semaine malgré ton aide. Ça arrive.",
+    "nationalOffre": "Bernard au téléphone : {groupe} veut nous confier {n} sites. Regarde dans Objectifs.",
+    "nationalFini": "Contrat {groupe} bouclé à temps. Bernard est ravi : prime de {p} €.",
+    "nationalRefus": "Refusé. Bernard le donnera à une autre agence… il s’en souviendra."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -956,7 +959,15 @@
       },
       "aider": "Aider",
       "aidee": "Aidée cette semaine",
-      "entraideTexte": "Envoyer {p} € et un week-end de technicien : souvent, l’agence te renvoie l’ascenseur."
+      "entraideTexte": "Envoyer {p} € et un week-end de technicien : souvent, l’agence te renvoie l’ascenseur.",
+      "nationalTitre": "Contrat national",
+      "nationalOffre": "{groupe}, {secteur}, a {n} sites dans ta ville. Le siège a signé avec nous : à toi de faire les missions.",
+      "nationalDetail": "{n} missions · {t} € (remise de volume) · à finir en {d}",
+      "nationalPrime": "Tout à temps : prime de {p} € et de la réputation.",
+      "accepter": "Accepter",
+      "refuser": "Pas cette semaine",
+      "nationalEnCours": "{groupe} : {f} / {n} sites faits · reste {d}",
+      "nationalRetard": "{groupe} : en retard, pénalités sur les sites restants"
     }
   },
   "auditeurs": [

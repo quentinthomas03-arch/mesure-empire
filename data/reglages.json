@@ -1104,7 +1104,17 @@
     "moralGagne": 10,
     "moralPerdu": 10,
     "meteo": { "soleil": 0.5, "nuages": 0.3, "orage": 0.2 },
-    "entraide": { "prix": 3000, "chance": 0.75, "retour": 2.2, "reputation": 0.1 }
+    "entraide": { "prix": 3000, "chance": 0.75, "retour": 2.2, "reputation": 0.1 },
+    "contrats": {
+      "_note": "Contrats nationaux : chaque semaine (dès apresMissions missions ou une 2e agence), le directeur propose un groupe (inventé) qui a plusieurs sites dans ta ville. Accepter crée d'un coup une mission par site (de 2 à sites), au prix du client moins la remise de volume, à finir en delaiSecondes (secondes de jeu = minutes réelles). Tout livré à temps : prime = part du total, plus de la réputation. En retard : les pénalités des appels d'offres s'appliquent.",
+      "apresMissions": 25, "sites": 3, "remise": 0.1, "delaiSecondes": 2880, "prime": 0.4, "reputation": 0.15,
+      "groupes": [
+        { "id": "bellorme", "nom": "Groupe Bellorme", "secteur": "un groupe familial qui rachète des PME" },
+        { "id": "tarvel", "nom": "Tarvel Holding", "secteur": "un fonds qui possède des usines un peu partout" },
+        { "id": "ombrelle", "nom": "Groupe Ombrelle", "secteur": "un conglomérat régional" },
+        { "id": "cadrelle", "nom": "Cadrelle Participations", "secteur": "un holding discret mais exigeant" }
+      ]
+    }
   },
   "attentions": {
     "_note": "1.3 : dépenser pour l'ambiance, sans être du métier. moral = points de moral immédiats (plafond 100) ; humeur = +1 d'humeur à chaque client déjà servi ; reputation = réputation en plus. recharge en secondes de jeu (= minutes réelles).",

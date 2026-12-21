@@ -213,7 +213,7 @@ export class Jeu {
     if (this.tutoriel) e.prochainPrelevement = e.t + pas;
     else while (e.t >= e.prochainPrelevement) { this.prelever(pas); e.prochainPrelevement += pas; }
     if (!this.tutoriel && this.D.defis) this.majDefis();
-    if (!this.tutoriel) { this.majEtoilesVille(); this.majSemaine(); this.majDirection(); }
+    if (!this.tutoriel) { this.majEtoilesVille(); this.majSemaine(); this.majDirection(); this.majNational(); }
     // Intérimaire : il repart à la fin de son contrat (après sa mission en cours).
     for (const t of e.equipe.filter((x) => x.interim && e.t >= x.interim)) {
       if (this.enMission().some((a) => this.techsDe(a).includes(t.id)) || e.affaires.some((a) => a.redacteur === t.id || a.relecteur === t.id)) continue;
@@ -1189,6 +1189,7 @@ export class Jeu {
     if (c.faites >= c.total) {
       c.clos = true;
       if (!c.retard) { const A = this.D.appelsOffres; this.e.reputation = Math.min(5, Math.round((this.e.reputation + A.gain.finiATemps) * 100) / 100); }
+      if (c.national && !c.retard) { const K = this.R.direction.contrats; if (this.absence) this.e.coffre += c.prime; else this.e.argent += c.prime; this.e.reputation = Math.min(5, Math.round((this.e.reputation + K.reputation) * 100) / 100); this.emettre('nationalFini', { groupe: (this.groupeNational(c.national) || {}).nom, prime: c.prime }); return; }
       this.emettre('contratFini', c);
     }
   }
@@ -1698,6 +1699,44 @@ export class Jeu {
     const v = Math.max(0, (this.e.stats.chiffre || 0) - E.depart), fin = (this.numeroSemaine() + 1) * 7 * 86400000 - 3 * 86400000;
     return { cible: E.cible, valeur: v, fait: v >= E.cible, resteMs: fin - this.horloge(), prime: Math.round(E.cible * this.R.direction.primePart / 100) * 100, dernier: E.dernier };
   }
+  // 1.3 : contrats nationaux (reglages.direction.contrats).
+  nationalDispo() { const K = (this.R.direction || {}).contrats; return !!(K && this.directionActive() && (this.e.stats.missions >= K.apresMissions || (this.e.reseau || []).length)); }
+  majNational() {
+    if (!this.nationalDispo()) return;
+    const K = this.R.direction.contrats, n = this.numeroSemaine(), N = this.e.national || (this.e.national = { n: null, offre: null, contrat: null });
+    if (N.n === n) return;
+    const enCours = N.contrat && this.contrat(N.contrat); if (enCours && !enCours.clos) return; // un seul à la fois
+    N.n = n; N.offre = null;
+    const metiers = new Set(this.e.metiers || [this.e.metier]);
+    const pris = new Set(this.e.affaires.filter((x) => !['fini', 'perdu'].includes(x.etape)).map((x) => x.client));
+    const sites = this.D.clients.clients.filter((c) => metiers.has(c.metier) && c.batiment && !pris.has(c.id) && !this.clientFache(c.id));
+    if (sites.length < 2) return;
+    let h = n * 17; for (const c of String(this.e.region || '')) h = (h * 31 + c.charCodeAt(0)) % 10007;
+    const g = K.groupes[h % K.groupes.length];
+    const choix = []; const reste = [...sites];
+    while (choix.length < Math.min(K.sites, sites.length)) choix.push(reste.splice(Math.floor(this.hasard() * reste.length), 1)[0].id);
+    const total = choix.reduce((t, id) => t + Math.round(this.client(id).prix * (1 - K.remise) / 10) * 10, 0);
+    N.offre = { groupe: g.id, sites: choix, total, prime: Math.round(total * K.prime / 100) * 100 };
+    if (!this.absence) this.emettre('nationalOffre', { groupe: g.nom, n: choix.length });
+  }
+  groupeNational(id) { return ((this.R.direction || {}).contrats || { groupes: [] }).groupes.find((g) => g.id === id); }
+  etatNational() {
+    const N = this.e.national; if (!N || !this.nationalDispo()) return null;
+    const c = N.contrat && this.contrat(N.contrat);
+    if (c && !c.clos) return { enCours: c, groupe: this.groupeNational(c.national), resteJeu: c.fin - this.e.t };
+    if (N.offre) return { offre: N.offre, groupe: this.groupeNational(N.offre.groupe), delai: this.R.direction.contrats.delaiSecondes };
+    return null;
+  }
+  accepterNational() {
+    const N = this.e.national, o = N && N.offre; if (!o) return false;
+    const K = this.R.direction.contrats, e = this.e, S = this.aoEtat();
+    const c = { id: 'N' + (S.contrats.length + 1), national: o.groupe, client: o.sites[0], total: o.sites.length, faites: 0, debut: e.t, fin: e.t + K.delaiSecondes, prime: o.prime };
+    S.contrats.push(c);
+    o.sites.forEach((id, i) => e.affaires.push({ id: 'A' + (++e.numeroAffaire), client: id, etape: 'aPlanifier', debut: e.t, signe: e.t, fin: null, niveau: 'normal', prix: Math.round(this.client(id).prix * (1 - K.remise) / 10) * 10, style: null, contrat: c.id, numContrat: i + 1 }));
+    N.offre = null; N.contrat = c.id;
+    this.emettre('nationalAccepte', c); return true;
+  }
+  refuserNational() { const N = this.e.national; if (!N || !N.offre) return false; N.offre = null; this.emettre('nationalRefus', {}); return true; }
   meteoAgence(region) {
     const P = this.R.direction; if (!P) return 'soleil';
     let h = this.numeroSemaine() * 31; for (const c of region) h = (h * 33 + c.charCodeAt(0)) % 100003;
