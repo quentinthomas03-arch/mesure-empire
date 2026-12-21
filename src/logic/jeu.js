@@ -1189,7 +1189,7 @@ export class Jeu {
     if (c.faites >= c.total) {
       c.clos = true;
       if (!c.retard) { const A = this.D.appelsOffres; this.e.reputation = Math.min(5, Math.round((this.e.reputation + A.gain.finiATemps) * 100) / 100); }
-      if (c.national && !c.retard) { const K = this.R.direction.contrats; if (this.absence) this.e.coffre += c.prime; else this.e.argent += c.prime; this.e.reputation = Math.min(5, Math.round((this.e.reputation + K.reputation) * 100) / 100); this.emettre('nationalFini', { groupe: (this.groupeNational(c.national) || {}).nom, prime: c.prime }); return; }
+      if (c.national && !c.retard) { const K = this.R.direction.contrats; this.e.drapeaux.national_fini = true; if (this.absence) this.e.coffre += c.prime; else this.e.argent += c.prime; this.e.reputation = Math.min(5, Math.round((this.e.reputation + K.reputation) * 100) / 100); this.emettre('nationalFini', { groupe: (this.groupeNational(c.national) || {}).nom, prime: c.prime }); return; }
       this.emettre('contratFini', c);
     }
   }

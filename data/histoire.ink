@@ -185,3 +185,28 @@ sylvie: Alors, patron ? Qu'est-ce qu'on fait de moi ?
 - gerard: Bon. La ville est bleue. Il reste toute la France.
 gerard: Et moi, je vais enfin ouvrir le carton suivant.
 -> END
+
+=== siege ===
+Une berline grise se gare devant l'agence. Un homme en costume en descend, le téléphone collé à l'oreille.
+bernard: Bernard Vasseur, directeur national. On s'est déjà eus au téléphone. Souvent. Le lundi.
+gerard: Bernard. Toujours un objectif d'avance.
+bernard: Et toi toujours un café d'avance, Gérard.
+martine: Café normal ou café « audit » ?
+bernard: Normal. Le café « audit », c'est moi qui l'ai inventé.
+bernard: Le contrat national est bouclé à temps. Au siège, on a regardé le tableau deux fois pour être sûrs.
+bernard: Je vais être franc : les autres agences du réseau vous regardent. Certaines tirent la langue.
+* [On partagera nos méthodes avec tout le réseau]
+    bernard: Partager, dans un réseau, sans qu'on le demande. C'est une première.
+    gerard: Il est comme ça. Il prête même ses stylos.
+    >>reputation:0.2
+* [Alors donnez-nous plus de moyens]
+    bernard: Direct. J'aime bien. Je débloque une enveloppe. Ne me faites pas regretter.
+    >>argent:8000
+* [Mettez moins la pression à l'équipe]
+    bernard: Moins de pression… (il note quelque chose) D'accord.
+    lucas: Il a noté quoi ?
+    gerard: « Lundi ». Il note toujours « lundi ».
+    >>moral:20
+- bernard: Continuez comme ça. Et décrochez le lundi matin.
+gerard: Tu vois ? Même le siège finit par venir jusqu'ici.
+-> END

@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.63.0",
+      "points": [
+        "Contrats nationaux : le directeur te confie plusieurs sites d’un coup.",
+        "Nouveau chapitre : le siège débarque à l’agence.",
+        "Icônes redessinées, plus nettes."
+      ]
+    },
+    {
       "version": "0.62.0",
       "points": [
         "Nouveau look : interface plus nette et plus sobre.",

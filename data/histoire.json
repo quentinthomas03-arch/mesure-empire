@@ -1,5 +1,5 @@
 {
-  "_note": "Campagne (1.2). Le texte des chapitres est dans data/histoire.ink (langage ink d'inkle, licence MIT, joué par inkjs). Chaque chapitre se déclenche une seule fois, quand toutes ses conditions sont remplies et qu'aucune autre fenêtre n'est ouverte. Conditions possibles : missions (missions terminées), reputation, partsBleus (part de marché minimale), jaunesMax (part maximale des Jaunes), agences (nombre d'agences ouvertes après la première), drapeau (drapeau d'état). personnages : modele = personnage 3D utilisé pour le portrait.",
+  "_note": "Campagne (1.2). Le texte des chapitres est dans data/histoire.ink (langage ink d'inkle, licence MIT, joué par inkjs). Chaque chapitre se déclenche une seule fois, quand toutes ses conditions sont remplies et qu'aucune autre fenêtre n'est ouverte. Conditions possibles : missions (missions terminées), reputation, partsBleus (part de marché minimale), jaunesMax (part maximale des Jaunes), agences (nombre d'agences ouvertes après la première), drapeau (drapeau d'état ; national_fini = premier contrat national bouclé à temps). personnages : modele = personnage 3D utilisé pour le portrait.",
   "personnages": {
     "gerard": {
       "nom": "Gérard",
@@ -36,6 +36,12 @@
       "role": "Secrétaire commerciale",
       "modele": "character-female-b",
       "couleur": "#7C4DDB"
+    },
+    "bernard": {
+      "nom": "Bernard Vasseur",
+      "role": "Directeur national",
+      "modele": "character-male-b",
+      "couleur": "#334155"
     }
   },
   "chapitres": [
@@ -95,6 +101,14 @@
       "titre": "La plante en plastique",
       "condition": {
         "drapeau": "jaunes_absorbes"
+      }
+    },
+    {
+      "id": "siege",
+      "numero": 8,
+      "titre": "Le siège",
+      "condition": {
+        "drapeau": "national_fini"
       }
     }
   ],

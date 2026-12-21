@@ -88,20 +88,20 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | Idée de Quentin | Analyse | Statut |
 |---|---|---|
 | « intégrer le SSP dès le début, un autre métier, plus coûteux, un autre business » | 3e choix au départ : sites et sols pollués, moins de missions mais très chères | ✅ 0.61 : départ avec Agathe et un camion de sondage, 3 clients (friche de fonderie, dépôt de carburant, station-service) à 5 à 10 k€, références réelles (NF X31-620, loi ALUR), foreuse en 3D ; accréditation SSP pour les autres départs (25 000 €). Simulation : viable, peu de missions, gros chèques |
-| Direction nationale : « contrats nationaux, le directeur qui met la pression pour les objectifs, les agences qui vont mieux ou moins bien » | Objectif hebdo du directeur, météo des agences, contrats nationaux | 🟡 0.61 : Bernard Vasseur fixe chaque lundi le chiffre attendu (+10 % sur la semaine passée), prime si atteint, moral en baisse sinon ; météo du réseau dans Régions. **À faire :** contrats nationaux multi-sites |
+| Direction nationale : « contrats nationaux, le directeur qui met la pression pour les objectifs, les agences qui vont mieux ou moins bien » | Objectif hebdo du directeur, météo des agences, contrats nationaux | 🟡 0.61 : Bernard Vasseur fixe chaque lundi le chiffre attendu (+10 % sur la semaine passée), prime si atteint, moral en baisse sinon ; météo du réseau dans Régions. Contrats nationaux multi-sites ✅ 0.63 |
 | « l'entraide entre les agences qui peut rapporter ou non » | Aider une agence à l'orage | ✅ 0.61 : 3 000 €, 3 chances sur 4 qu'elle renvoie l'ascenseur (6 600 € et de la réputation) ; le renfort dans l'autre sens existait déjà |
 | « pour les gens hors métier : l'esthétique, les petites améliorations visuelles » | Façade et enseigne personnalisables | ✅ sol et murs (0.60), façade et enseigne en 5 couleurs (0.61) |
 | « payer pour améliorer le moral d'équipe local, national, contact client » | Repas, séminaire, petit-déjeuner clients, colis | ✅ 0.61 : repas d'équipe, séminaire au vert, petit-déjeuner clients, colis de fin d'année (le salon et le mailing existaient déjà). **Plus tard :** fête nationale du réseau |
-| « il faut encore que tu trouves du mieux sur le graphique, la jouabilité, les idées, le scénario, tout » (21/12, après la 0.62) | Pictogrammes plats ; contrats nationaux ; coffre ; nouveau chapitre d'histoire ; conseils en langage courant | 🟡 en cours (0.63) |
+| « il faut encore que tu trouves du mieux sur le graphique, la jouabilité, les idées, le scénario, tout » (21/12, après la 0.62) | Pictogrammes plats ; contrats nationaux ; nouveau chapitre d'histoire | ✅ 0.63 : pictogrammes plats maison, contrats nationaux multi-sites, chapitre 8 « Le siège ». **Suite :** conseils de Gérard en langage courant, lexique, fête nationale du réseau, nouveaux visuels de ville |
 | « si t'as d'autres visuels de projets dingues à copier, n'hésite pas » | Chercher des visuels sous licence MIT/CC0 (Kenney, Quaternius) | ⬜ |
 
 ## Ordre de travail (mis à jour à chaque version)
 
-- ✅ 0.62 (21/12) : « ça fait encore appli de bébé » → thème « pro » (police système, verre dépoli, un seul bleu d'action, décisions en liste, étiquettes discrètes, étalonnage 3D moins saturé). **Suite possible :** remplacer les icônes 3D chibi des listes par des pictogrammes plats.
+- ✅ 0.62 (21/12) : « ça fait encore appli de bébé » → thème « pro » (police système, verre dépoli, un seul bleu d'action, décisions en liste, étiquettes discrètes, étalonnage 3D moins saturé). ✅ 0.63 : pictogrammes plats.
 1. ✅ Prénoms par agence et explications simples des métiers (0.59).
 2. ✅ Intérieur à ton goût, véhicules, clients typiques de chaque région, personnages de l'agence, retour d'absence allégé, économie vérifiée (0.60).
 3. ✅ Moral et relation client, direction nationale et entraide, SSP au départ, façade de l'agence (0.61).
-4. Contrats nationaux multi-sites, fête nationale du réseau.
+4. ✅ Contrats nationaux (0.63). Reste : fête nationale du réseau.
 5. Conseils de Gérard en langage courant et petit lexique pour les non-initiés.
 6. Nouveaux visuels libres (Kenney, Quaternius) pour la ville.
 7. Coffre : avertir avant qu'il déborde (le SSP le remplit vite).

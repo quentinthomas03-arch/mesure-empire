@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 0.63.0 — 1.3 : pictogrammes, contrats nationaux, chapitre 8
+
+- Pictogrammes plats dessinés pour le jeu (src/ui/pictos.js) dans les listes, la barre d'onglets, le haut de l'écran et les bulles ; les portraits restent en 3D.
+- Contrats nationaux (reglages.direction.contrats) : chaque semaine, le directeur propose un groupe (inventé) qui a plusieurs sites dans ta ville. Accepter crée les missions d'un coup, avec une remise de volume ; tout livré à temps rapporte une prime et de la réputation.
+- Chapitre 8 « Le siège » : Bernard Vasseur passe à l'agence après le premier contrat national réussi.
+
 ## 0.62.0 — 1.3 : cap graphique « pro »
 
 - Nouveau thème d'interface (src/ui/theme-pro.css, chargé après style.css) : police système (SF Pro sur iPhone) au lieu de la police ronde, graisses mesurées, chiffres alignés, ombres douces au lieu des ombres dures sous chaque bouton.
