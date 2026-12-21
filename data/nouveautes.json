@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.47.0",
+      "points": [
+        "Contrats-cadres : tes clients fidèles te proposent un abonnement. Ils paient chaque jour, même la nuit, contre une mission de contrôle tous les 3 jours. Attention aux retards : ils rompent le contrat."
+      ]
+    },
+    {
       "version": "0.46.0",
       "points": [
         "À chaque étoile gagnée, toi et tes techniciens choisissez un talent : Négociateur, Rapide, Belle plume, Formateur… Chaque personne devient unique."

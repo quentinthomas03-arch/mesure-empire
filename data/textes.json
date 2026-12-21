@@ -107,7 +107,10 @@
     "debauche": "{prenom} quitte les Jaunes pour nous. Chez eux, ça va jaser à la machine à café.",
     "palierPiece": "{piece} ★{n} : {t}. Ça, ça se voit.",
     "talent": "{prenom} devient {talent}. On le sentait venir.",
-    "talentToi": "Te voilà {talent}. Je l’avais vu venir."
+    "talentToi": "Te voilà {talent}. Je l’avais vu venir.",
+    "cadreOffre": "{client} veut un contrat-cadre : de l’argent tous les jours, même la nuit. Regarde dans les demandes.",
+    "cadreRompu": "{client} rompt son contrat-cadre : la mission de contrôle est arrivée en retard.",
+    "cadreFini": "Contrat-cadre terminé avec {client}, sans un retard. Ils en reproposent un, un peu plus cher."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -233,7 +236,8 @@
       "bloque": "Il manque du monde",
       "objectif": "Objectif atteint !",
       "scene": "Décision à prendre",
-      "ao": "Appel d’offres"
+      "ao": "Appel d’offres",
+      "cadres": "Contrat-cadre à signer"
     },
     "bulles": {
       "appel": "Appel !",
@@ -877,6 +881,16 @@
       "sousToi": "Tu passes ★{n}. Choisis ton talent :",
       "choisir": "Choisir un talent",
       "aChoisir": "{prenom} : talent à choisir"
+    },
+    "cadres": {
+      "offresTitre": "Contrats-cadres proposés",
+      "offre": "{p} € par jour pendant 7 jours, jeu ouvert ou fermé. Une mission de contrôle tous les 3 jours, à livrer à temps.",
+      "accepter": "Signer",
+      "refuser": "Non merci",
+      "plein": "Tu as déjà {n} contrats-cadres : monte le Bureau du chef pour en gérer plus.",
+      "enCoursTitre": "Tes contrats-cadres",
+      "enCours": "{p} € par jour · reste {r} · prochaine mission dans {m}",
+      "expire": "Offre valable encore {m}"
     }
   },
   "auditeurs": [

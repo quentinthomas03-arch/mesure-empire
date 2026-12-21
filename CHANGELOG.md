@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 0.47.0 — 1.1, lot 4 : les contrats-cadres
+
+- reglages.cadres : un client fidèle (★ de fidélité) propose un contrat-cadre. Il paie 80 % de son prix par jour réel pendant 7 jours, jeu ouvert ou fermé (donc aussi dans la caisse), et une mission de contrôle part seule tous les 3 jours. Livrée en retard, le client rompt le contrat ; menée à bout sans retard, il en repropose un 10 % plus cher.
+- 3 contrats en même temps, 4 avec le Bureau du chef ★3, 5 à ★5.
+- Les offres s’affichent dans le tableau des demandes et sur le bouton central ; Gérard annonce offres, ruptures et renouvellements.
+- Les grands comptes existent déjà sous la forme des appels d’offres (plusieurs missions, date limite).
+
 ## 0.46.0 — 1.1, lot 3 : des talents à chaque étoile
 
 - data/talents.json : 7 talents (Négociateur +4 % sur les devis, Commercial +3 points de signature, Rapide −15 % sur ses missions, Belle plume −30 % sur ses rapports, Infatigable −40 % de fatigue, Formateur ×2 sur la progression de ceux qu’il emmène, Boute-en-train +5 de moral pour toute l’équipe).

@@ -939,5 +939,24 @@ test('talents : effets réels sur prix, signature, rapports, fatigue, moral, men
   t.talents = ['infatigable']; egal(jeu.effetTalent('fatigue', t, 1), 0.6);
 });
 
+console.log('Contrats-cadres 1.1');
+test('contrat-cadre : un client fidèle le propose ; signé, il paie chaque heure et lance une mission de contrôle', () => {
+  const jeu = finTuto(); jeu.tempsReel = () => true; const id = 'fonderie_kessler';
+  for (let i = 0; i < 3; i++) jeu.compterClient(id);
+  const o = jeu.offresCadre()[0]; vrai(o && o.client === id, 'offre'); egal(jeu.prochaineAction().etape, 'cadres');
+  const r0 = jeu.revenuPassifParMinute(); vrai(jeu.signerCadre(o.id)); vrai(jeu.revenuPassifParMinute() > r0, 'revenu horaire'); egal(jeu.offresCadre().length, 0);
+  jeu.e.t += 61; jeu.majCadres(); const a = jeu.e.affaires.find((x) => x.cadre === o.id); vrai(a && a.etape === 'aPlanifier' && a.limite, 'mission de contrôle');
+});
+test('contrat-cadre : une mission de contrôle en retard rompt le contrat ; au bout de 7 jours sans retard, il est reproposé plus cher', () => {
+  const jeu = finTuto(); jeu.tempsReel = () => true; const id = 'fonderie_kessler'; for (let i = 0; i < 3; i++) jeu.compterClient(id);
+  const o = jeu.offresCadre()[0]; jeu.signerCadre(o.id); const c = jeu.e.cadres[0];
+  jeu.verifierCadre({ cadre: c.id, enRetard: true }); vrai(c.rompu, 'rompu'); egal(jeu.cadresActifs().length, 0);
+  const j2 = finTuto(); j2.tempsReel = () => true; for (let i = 0; i < 3; i++) j2.compterClient(id); const o2 = j2.offresCadre()[0]; j2.signerCadre(o2.id);
+  j2.e.t = j2.e.cadres[0].fin + 1; j2.majCadres(); vrai(j2.e.cadres[0].fini, 'fini'); const o3 = j2.offresCadre()[0]; vrai(o3 && o3.parJour > o2.parJour, 'renouvelé plus cher');
+});
+test('contrat-cadre : 3 au plus, un de plus avec le Bureau du chef ★3', () => {
+  const jeu = finTuto(); egal(jeu.cadresMax(), 3); jeu.e.pieces = { chef: 3 }; egal(jeu.cadresMax(), 4); jeu.e.pieces = { chef: 5 }; egal(jeu.cadresMax(), 5);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

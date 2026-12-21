@@ -139,6 +139,7 @@ export class Jeu {
     if (this.tempsReel()) for (const a of e.affaires) if (a.etape === 'appel' && this.expireDans(a) <= 0) { a.etape = 'perdu'; a.expire = true; this.clientPerdu(a); this.emettre('appelExpire', a); }
     if (!this.absence || this.tempsReel()) this.majAppelsOffres();
     this.majVivier();
+    this.majCadres();
     this.majQuartiers();
     if (this.R.planning && !this.tutoriel) {
       const enMission = new Set(this.enMission().flatMap((a) => this.techsDe(a)));
@@ -253,7 +254,7 @@ export class Jeu {
     if (!this.e.drapeaux.departChoisi) return 0;
     const dureeContrat = (this.D.scenes.contrat?.dureeSecondes || 1800) / 60;
     const contrats = (this.e.contrats || []).filter((c) => this.e.t < c.fin).reduce((s, c) => s + c.montant / dureeContrat, 0);
-    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces();
+    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces() + this.revenuCadres();
     return Math.round(base * (1 + this.bonus('prestations')) * (this.boostActif() ? this.R.boost.multiplicateur : 1));
   }
   seuilBulleAgence() { return this.revenuPassifParMinute() * this.R.prestations.bulleToutesLesSecondes / 60; }
@@ -424,7 +425,7 @@ export class Jeu {
     if (this.R.planning && !this.tutoriel) {
       const PL = this.R.planning, sect = (c || {}).secteur;
       for (const id of this.techsDe(a)) { const t = this.e.equipe.find((x) => x.id === id); if (!t) continue; t.dernierSecteur = sect; t.finDerniere = this.e.t; t.fatigue = Math.min(100, (t.fatigue || 0) + PL.fatigueParMission * this.effetTalent('fatigue', t, 1)); }
-      if (a.limite && this.e.t > a.limite && !a.contrat) { a.enRetard = true; this.e.stats.retards = (this.e.stats.retards || 0) + 1; this.e.reputation = Math.max(0, Math.round((this.e.reputation + PL.retardReputation) * 100) / 100); this.emettre('retardClient', a); }
+      if (a.limite && this.e.t > a.limite && !a.contrat) { a.enRetard = true; this.e.stats.retards = (this.e.stats.retards || 0) + 1; this.e.reputation = Math.max(0, Math.round((this.e.reputation + PL.retardReputation) * 100) / 100); this.emettre('retardClient', a); this.verifierCadre(a); }
     }
     if (!this.tutoriel) this.e.moral = Math.max(0, this.e.moral + this.R.moral.parMission);
     if (!this.tutoriel && !this.absence && this.R.pannes && this.hasard() < this.R.pannes.chanceParMission) {
@@ -1284,11 +1285,49 @@ export class Jeu {
     this.emettre('argent', { delta: s.prime, motif: s.nom }); return s.prime;
   }
   // ---------- Album des clients (reglages.fidelite) ----------
+  // ---------- Contrats-cadres (reglages.cadres) ----------
+  cadresMax() { const K = this.R.cadres; if (!K) return 0; const n = this.niveauPiece('chef'); return K.max + (n >= 5 ? 2 : n >= 3 ? 1 : 0) * K.maxParChef; }
+  cadresActifs() { return (this.e.cadres || []).filter((c) => !c.fini && !c.rompu); }
+  offresCadre() { return (this.e.offresCadre || []).filter((o) => o.expire > this.e.t); }
+  proposerCadre(id, bonus = 0) {
+    const K = this.R.cadres; if (!K || this.tutoriel || !this.tempsReel()) return null;
+    if (this.etoilesClient(id) < K.fideliteMin) return null;
+    if (this.cadresActifs().some((c) => c.client === id) || this.offresCadre().some((o) => o.client === id)) return null;
+    const c = this.client(id); if (!c) return null;
+    const o = { id: 'K' + ((this.e.nbCadres = (this.e.nbCadres || 0) + 1)), client: id, parJour: Math.round(c.prix * K.parJourFacteur * (1 + bonus) / 10) * 10, expire: this.e.t + K.offreSecondes };
+    (this.e.offresCadre || (this.e.offresCadre = [])).push(o); this.emettre('cadreOffre', o); return o;
+  }
+  signerCadre(oid) {
+    const K = this.R.cadres, o = this.offresCadre().find((x) => x.id === oid); if (!o || this.cadresActifs().length >= this.cadresMax()) return false;
+    this.e.offresCadre = this.e.offresCadre.filter((x) => x !== o);
+    (this.e.cadres || (this.e.cadres = [])).push({ id: o.id, client: o.client, parJour: o.parJour, debut: this.e.t, fin: this.e.t + K.dureeSecondes, prochaine: this.e.t + 60 });
+    this.emettre('cadreSigne', o); return true;
+  }
+  refuserCadre(oid) { const n = (this.e.offresCadre || []).length; this.e.offresCadre = (this.e.offresCadre || []).filter((x) => x.id !== oid); return this.e.offresCadre.length < n; }
+  revenuCadres() { return this.cadresActifs().reduce((s, c) => s + c.parJour / 24, 0); } // € par minute de jeu = par heure réelle
+  majCadres() {
+    const K = this.R.cadres, e = this.e; if (!K || !e.cadres) return;
+    for (const c of e.cadres) {
+      if (c.fini || c.rompu) continue;
+      if (e.t >= c.fin) { c.fini = true; this.emettre('cadreFini', c); this.proposerCadre(c.client, K.renouvellementBonus); continue; }
+      if (e.t >= c.prochaine) {
+        c.prochaine = e.t + K.missionSecondes;
+        const a = { id: 'A' + (++e.numeroAffaire), client: c.client, etape: 'aPlanifier', debut: e.t, signe: e.t, fin: null, niveau: 'normal', prix: 0, cadre: c.id, limite: e.t + K.delaiSecondes };
+        e.affaires.push(a); if (this.planningAuto()) this.planifierAuto(a);
+      }
+    }
+  }
+  // Une mission de contrôle livrée en retard : le client rompt le contrat.
+  verifierCadre(a) {
+    if (!a.cadre || !a.enRetard) return; const c = (this.e.cadres || []).find((x) => x.id === a.cadre); if (!c || c.rompu || c.fini) return;
+    c.rompu = true; if (this.R.humeur) this.humeur(c.client, this.R.humeur.retard); this.emettre('cadreRompu', c);
+  }
   compterClient(id) {
     const P = this.e.parClient || (this.e.parClient = {}), avant = this.etoilesClient(id);
     P[id] = (P[id] || 0) + 1; const apres = this.etoilesClient(id);
     const V = this.e.servisVille || (this.e.servisVille = {}); V[id] = (V[id] || 0) + 1; // clients servis dans cette ville (remis à zéro au prestige)
     if (apres > avant && !this.tutoriel) this.emettre('fidelite', { client: id, etoiles: apres, palier: this.palierClient(id) });
+    this.proposerCadre(id);
   }
   etoilesClient(id) { const L = (this.R.fidelite || {}).paliers || [], n = (this.e.parClient || {})[id] || 0; return L.filter((p) => n >= p.n).length; }
   palierClient(id) { const L = (this.R.fidelite || {}).paliers || [], k = this.etoilesClient(id); return k ? L[k - 1] : null; }
@@ -1694,6 +1733,7 @@ export class Jeu {
     if (pose) return { etape: 'pose', affaire: pose };
     const obj = this.objectifsVisibles().find((o) => o.fini);
     if (obj) return { etape: 'objectif', affaire: null, objectif: obj };
+    if (this.offresCadre().length && this.cadresActifs().length < this.cadresMax()) return { etape: 'cadres', affaire: null };
     for (const etape of ['appel', 'rapport', 'aPlanifier']) {
       const a = A.find((x) => x.etape === etape);
       if (a && !(etape === 'aPlanifier' && this.manque(a))) return { etape, affaire: a };

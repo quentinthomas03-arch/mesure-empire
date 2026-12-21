@@ -28,7 +28,7 @@ const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const remplir = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 const SAISON_PICTO = { hiver: '❄️', printemps: '🌱', ete: '☀️', automne: '🍂' };
-const ACTIONS = ['scene', 'ao', 'appel', 'aPlanifier', 'rapport', 'aEncaisser', 'pose', 'caisse', 'tache', 'objectif'];
+const ACTIONS = ['scene', 'ao', 'cadres', 'appel', 'aPlanifier', 'rapport', 'aEncaisser', 'pose', 'caisse', 'tache', 'objectif'];
 
 // Argent dans la barre du haut : compact au-delà de 100 000 (« −158,3 k », « 2,45 M ») pour ne jamais déborder.
 function argentCourt(n) {
@@ -153,6 +153,9 @@ export class Interface {
     j.on('saison', (m) => { const t = (G.saison || {})[m]; if (t) this.direGerard(t, 7); });
     j.on('prospection', (P) => this.direGerard(remplir(G.prospection, { nom: P.nom }), 4));
     j.on('interimArrive', (t) => this.direGerard(remplir(G.interimArrive, { prenom: t.prenom }), 5));
+    j.on('cadreOffre', (o) => { if (!j.absence) this.direGerard(remplir(G.cadreOffre, { client: j.client(o.client).nom }), 6); });
+    j.on('cadreRompu', (c) => { if (!j.absence) this.direGerard(remplir(G.cadreRompu, { client: j.client(c.client).nom }), 6); });
+    j.on('cadreFini', (c) => { if (!j.absence) this.direGerard(remplir(G.cadreFini, { client: j.client(c.client).nom }), 6); });
     j.on('talentAChoisir', (t) => { if (j.absence || this._reponseOuverte || j.e.scene || this.modale.classList.contains('vu')) return; setTimeout(() => this.montrerTalent(t), 1200); });
     j.on('talent', ({ tech, talent }) => this.direGerard(remplir(tech.joueur ? G.talentToi : G.talent, { prenom: tech.prenom, talent: talent.nom.toLowerCase() }), 5));
     j.on('palierPiece', (x) => this.direGerard(remplir(G.palierPiece, { piece: x.piece.nom, n: x.etoiles, t: x.texte }), 6));
@@ -165,7 +168,7 @@ export class Interface {
     j.on('paiement', () => { this.direGerard(G.paiement); this.majBulles(); });
     j.on('encaisse', (d) => {
       if (d.premier) { this.direGerard(G.premierEncaisse, 9); if (j.R.temps.echelle) setTimeout(() => this.direGerard(G.tempsReel, 14, true), 9500); }
-      else if (!j.absence) this.montrerToast(remplir(this.U.virement, { c: j.client(d.affaire.client).nom, p: formatArgent(d.montant) }));
+      else if (!j.absence && d.montant > 0) this.montrerToast(remplir(this.U.virement, { c: j.client(d.affaire.client).nom, p: formatArgent(d.montant) }));
       this.majBulles();
     });
     j.on('caisseAgence', () => { if (!j.e.drapeaux.caisseVue && !j.tutoriel) { j.e.drapeaux.caisseVue = true; this.direGerard(G.caisse, 7); } this.majBulles(); });
@@ -290,9 +293,10 @@ export class Interface {
     let libelle = (p.etape === 'tache' && p.tache && this.jeu.etatTache(p.tache.id).etat === 'dispo') ? `${this.U.action.tache}` : (this.U.action[p.etape] || this.U.action.rien);
     // Temps réel : rien à décider pour l'instant, le bouton dit à quelle heure revenir.
     if (p.etape === 'appel' && this.jeu.tempsReel() && this.jeu.demandes().length > 1) libelle = remplir(this.U.action.demandes, { n: this.jeu.demandes().length });
+    if (p.etape === 'cadres') libelle = remplir(this.U.action.cadres, { n: this.jeu.offresCadre().length });
     if (this.jeu.tempsReel() && !ACTIONS.includes(p.etape) && p.etape !== 'bloque') { const d = this.jeu.prochaineDecision(); if (d != null && d * this.jeu.echelle() > 90) { const f = new Date(Date.now() + d * this.jeu.echelle() * 1000); libelle = remplir(this.U.action.prochaine, { h: f.getHours() + ' h ' + String(f.getMinutes()).padStart(2, '0') }); } }
     const actif = ACTIONS.includes(p.etape);
-    const icone = { ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
+    const icone = { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
     const cle = libelle + actif;
     if (cle !== this._bouton) {
       this.bouton.innerHTML = `${this.img(icone)}<span>${esc(libelle)}</span>`;
@@ -317,6 +321,7 @@ export class Interface {
     const p = this.jeu.prochaineAction();
     if (p.etape === 'pose') return this.poser(p.affaire);
     if (p.etape === 'objectif') return this.ouvrirObjectifs();
+    if (p.etape === 'cadres') return this.ouvrirDemandes();
     if (p.etape === 'ao') return this.ouvrirAO();
     if (p.etape === 'caisse') return this.recolterAgence();
     if (p.etape === 'tache') {
@@ -926,10 +931,19 @@ export class Interface {
   ouvrirDemandes() {
     const j = this.jeu, U = this.U.demandes, R = this.D.reglages, SECT = R.planning.secteurs;
     const corps = h('div', 'liste demandes');
+    const UC = this.U.cadres;
+    const blocCadres = () => {
+      const O = j.offresCadre(), A = j.cadresActifs(); let x = '';
+      if (O.length) { x += `<h4>${esc(UC.offresTitre)}</h4>`; if (A.length >= j.cadresMax()) x += `<p class="alerte">${esc(remplir(UC.plein, { n: A.length }))}</p>`;
+        for (const o of O) { const c = j.client(o.client); x += `<div class="rangee demande cadre">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)} <span class="fid">${this.etoilesTexte(c.id)}</span></b><small>${esc(remplir(UC.offre, { p: formatArgent(o.parJour) }))}</small><small class="expire">⏱ ${esc(remplir(UC.expire, { m: this.duree(o.expire - j.e.t) }))}</small></div><div class="dem-boutons"><button class="b-petit" data-cadre="${o.id}" ${A.length >= j.cadresMax() ? 'disabled' : ''}>${esc(UC.accepter)}</button><button class="b-laisser" data-cadre-non="${o.id}">${esc(UC.refuser)}</button></div></div>`; } }
+      if (A.length) { x += `<h4>${esc(UC.enCoursTitre)} · ${A.length}/${j.cadresMax()}</h4>`; for (const k of A) { const c = j.client(k.client); x += `<div class="rangee">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(remplir(UC.enCours, { p: formatArgent(k.parJour), r: this.duree(k.fin - j.e.t), m: this.duree(Math.max(0, k.prochaine - j.e.t)) }))}</small></div></div>`; } }
+      return x;
+    };
     const maj = () => {
       const L = j.demandes();
-      if (!L.length) { corps.dataset.cle = ''; corps.innerHTML = `<p class="texte">${esc(U.vide)}</p>`; return; }
-      const cle = L.map((a) => a.id).join();
+      const cleC = j.offresCadre().map((o) => o.id).join() + '|' + j.cadresActifs().map((c) => c.id).join();
+      if (!L.length) { if (corps.dataset.cle === '§' + cleC) return; corps.dataset.cle = '§' + cleC; corps.innerHTML = blocCadres() || `<p class="texte">${esc(U.vide)}</p>`; if (blocCadres()) corps.insertAdjacentHTML('afterbegin', `<p class="texte petit">${esc(U.vide)}</p>`); return; }
+      const cle = L.map((a) => a.id).join() + '|' + cleC;
       if (corps.dataset.cle === cle) {
         corps.querySelectorAll('[data-dem]').forEach((el) => { const a = j.affaire(el.dataset.dem), s = el.querySelector('.reste'); if (a && s) { const t = this.duree(j.expireDans(a)); if (s.textContent !== t) s.textContent = t; } });
         return;
@@ -940,9 +954,11 @@ export class Interface {
         const c = j.client(a.client), m = j.metierDe(a), ex = j.expireDans(a);
         const urgent = ex < 3600 / j.echelle();
         return `<div class="rangee demande" data-dem="${a.id}">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}${j.etoilesClient(c.id) ? ' <span class="fid">' + this.etoilesTexte(c.id) + '</span>' : ''}</b><small>${esc(m.nom)} · ${esc((SECT[c.secteur] || {}).nom || '')} · ${this.duree(R.mission.dureeSecondesParDefaut * (c.jours || 1))}</small>${ex < Infinity ? `<small class="expire ${urgent ? 'urgent' : ''}">⏱ ${esc(U.expire).replace('{d}', `<span class="reste">${this.duree(ex)}</span>`)}</small>` : ''}</div><div class="dem-boutons"><button class="b-acheter" data-devis="${a.id}">${formatArgent(j.prixDevis(c, 'normal'))} €</button><button class="b-laisser" data-laisser="${a.id}">${esc(U.laisser)}</button></div></div>`;
-      }).join('');
+      }).join('') + blocCadres();
     };
     corps.onclick = (ev) => {
+      const kc = ev.target.closest('[data-cadre]'); if (kc) { if (j.signerCadre(kc.dataset.cadre)) { this.confettis(kc); this.majBulles(); } corps.dataset.cle = 'x'; maj(); return; }
+      const kn = ev.target.closest('[data-cadre-non]'); if (kn) { j.refuserCadre(kn.dataset.cadreNon); corps.dataset.cle = 'x'; maj(); return; }
       const d = ev.target.closest('[data-devis]'); if (d) { const a = j.affaire(d.dataset.devis); if (a) this.ouvrirDevis(a); return; }
       const l = ev.target.closest('[data-laisser]');
       if (l) { const a = j.affaire(l.dataset.laisser); if (a && j.laisserAppel(a.id)) { this.montrerToast(remplir(U.laisse, { c: j.client(a.client).nom })); this.majBulles(); maj(); } }

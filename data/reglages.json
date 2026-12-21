@@ -1117,6 +1117,18 @@
     "etoilesParPlace": 2,
     "placesMax": 3
   },
+  "cadres": {
+    "_note": "1.1 (abonnements de Big Pharma, contrats de Two Point Hospital) : un client fidèle (au moins fideliteMin étoiles de fidélité) propose un contrat-cadre. Il paie parJourFacteur × son prix par jour réel, jeu ouvert ou fermé, pendant dureeSecondes (secondes de jeu : 10080 = 7 jours). Une mission de contrôle part toutes les missionSecondes (4320 = 3 jours), à faire sous delaiSecondes ; en retard, le client rompt le contrat. Une offre reste offreSecondes. Au plus max contrats en même temps (+ maxParChef par palier ★3/★5 du Bureau du chef).",
+    "fideliteMin": 1,
+    "parJourFacteur": 0.8,
+    "dureeSecondes": 10080,
+    "missionSecondes": 4320,
+    "delaiSecondes": 1500,
+    "offreSecondes": 1440,
+    "max": 3,
+    "maxParChef": 1,
+    "renouvellementBonus": 0.1
+  },
   "coffre": {
     "_note": "Coffre de l’agence (inspiré du coffre d’Idle Miner) : ce que les gérants gagnent jeu fermé s’y accumule, jusqu’à sa capacité ; au-delà, c’est perdu. On l’agrandit dans Agence › Améliorer. Gardé après un prestige. Chaque agrandissement coûte environ deux absences à coffre plein. 1.1 (temps réel) : la caisse se remplit pendant l’absence (missions payées, prestations, réseau) ; au-delà de la capacité, c’est perdu.",
     "niveaux": [
