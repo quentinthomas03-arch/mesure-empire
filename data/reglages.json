@@ -35,7 +35,8 @@
     "actif": true,
     "echelle": 1.5,
     "dureeSecondes": 240,
-    "rechargeHeures": 2.5
+    "rechargeHeures": 2.5,
+    "premiere": { "_note": "Toute première visite : 1200 × 0,6 = 12 minutes réelles où une mission dure 1 min 30. Un débutant ne doit jamais attendre longtemps.", "echelle": 0.6, "dureeSecondes": 1200 }
   },
   "caps": {
     "_note": "Cap du jour : une ligne de conduite pour toute l'agence, un seul changement par jour réel. effet : mêmes clés que les règles de région (duree, prix, appels, charges multiplient ; chance s'ajoute).",
@@ -279,7 +280,8 @@
     "_note": "Le tout premier client va vite pour que le joueur voie la boucle en 5 minutes (fiche : « Le tutoriel »).",
     "dureeMissionSecondes": 30,
     "dureeLaboSecondes": 10,
-    "delaiPaiementSecondes": 20,
+    "delaiPaiementSecondes": 8,
+    "redactionFacteur": 0.3,
     "premierDevisToujoursAccepte": true
   },
   "difficulte": {
@@ -1103,6 +1105,8 @@
   "cadenceImprevus": {
     "_note": "1.3 : un jeu de gestion se visite 3-4 fois par jour, 5-10 min. Entre deux imprévus de terrain (scènes de mission, annulations, contre-offres, rapports incomplets), au moins ecartImprevus secondes de jeu (1 s de jeu = 1 min réelle) : environ un imprévu par visite. Ceux qui tombent pendant l'absence sont tranchés par Gérard (choix par défaut). Les scènes d'histoire ne sont pas concernées.",
     "ecartImprevus": 260,
+    "_ecartScenesReel": "Secondes réelles sans nouveau dilemme ni chapitre après en avoir réglé un.",
+    "ecartScenesReel": 90,
     "types": ["mission", "missionHasard", "annulation", "contreOffre", "rapportIncomplet",
       "pression",
       "controle"]
@@ -1620,7 +1624,7 @@
       }
     ]
   },
-  "bureau": {"_note":"1.1 : gestes, clients impossibles, défi du jour, Gazette (src/logic/bureau.js).","geste":{"apresMissions":3,"ecartMinutes":8,"passerMinutes":180,"parfait":0.04,"bien":0.02,"max":160},"impossible":{"apresMissions":9,"heures":42,"prime":{"base":350,"parMission":12,"max":1500},"facteur":{"parfait":1.3,"bien":1,"rate":0.4},"ose":1.5,"coeurs":1,"cadeau":{"n":5,"meuble":"fantome_manoir"}},"defi":{"apresMissions":4,"premierJour":"2026-12-22","trouve":40,"capteur":10,"capteursMax":2,"alerte":40,"parPoint":6,"coeurs":1,"collegues":40},"gazette":{"apresMissions":6,"jours":5,"faitsMax":24}},
+  "bureau": {"_note":"1.1 : gestes, clients impossibles, défi du jour, Gazette (src/logic/bureau.js).","geste":{"apresMissions":3,"ecartMinutes":8,"passerMinutes":180,"parfait":0.04,"bien":0.02,"max":160},"impossible":{"apresMissions":9,"heures":42,"prime":{"base":350,"parMission":12,"max":1500},"facteur":{"parfait":1.3,"bien":1,"rate":0.4},"ose":1.5,"coeurs":1,"cadeau":{"n":5,"meuble":"fantome_manoir"}},"defi":{"apresMissions":6,"premierJour":"2026-12-22","trouve":40,"capteur":10,"capteursMax":2,"alerte":40,"parPoint":6,"coeurs":1,"collegues":40},"gazette":{"apresMissions":8,"jours":5,"faitsMax":24}},
   "monde": {
     "caisseHeures": 8,
     "_note": "1.0 : le monde (src/logic/monde.js, contenu data/monde.json). poussieres : legendaire, meteo, metier, nouvelle = seuils de tirage par mission ; doree = nombre de prises pour la version dorée. meteo : change toutes les `heures` heures réelles ; prix et duree par métier. alerte : durée en secondes réelles. finale : base + force × poids + tactique, contre sylvie + hasard.",
@@ -1662,7 +1666,7 @@
     },
     "meteo": {
       "heures": 6,
-      "apresMissions": 6,
+      "apresMissions": 7,
       "saisons": {
         "hiver": {
           "soleil": 30,
@@ -1757,7 +1761,7 @@
       }
     },
     "mascotte": {
-      "apresMissions": 6,
+      "apresMissions": 9,
       "calinHeures": 3,
       "moral": 3
     },
@@ -1884,7 +1888,7 @@
       }
     },
     "fetes": {
-      "apresMissions": 3
+      "apresMissions": 10
     }
   },
   "garage": {

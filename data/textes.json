@@ -548,8 +548,6 @@
         "moyenne": "Moyenne",
         "economie": "Économie"
       },
-      "bug": "Signaler un bug",
-      "bugCopie": "Rapport copié. Colle-le dans un message.",
       "version": "Version",
       "rapide": "Mode rapide",
       "rapideOn": "Mode rapide activé (×30).",
@@ -2188,6 +2186,17 @@
         "message": "Bons baisers de {v} !",
         "erreur": "La photo n’a pas pu partir. Essaie « Enregistrer »."
       }
+    },
+    "signaler": {
+      "bouton": "Signaler un problème",
+      "titre": "Un souci ?",
+      "sous": "Dis ce qui s’est passé, avec tes mots.",
+      "exemple": "Exemple : je touche la bulle et rien ne se passe.",
+      "envoyer": "Envoyer le message",
+      "entete": "Mesure Empire, un souci",
+      "vide": "(pas de description)",
+      "copie": "Message copié : colle-le dans une conversation.",
+      "aMain": "Copie ce texte et envoie-le."
     }
   },
   "auditeurs": [

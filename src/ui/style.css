@@ -23,7 +23,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe0f2; fon
 .chargement-texte { margin-top: 10px; color: var(--gris); font-size: 14px; }
 
 /* ---------- Interface ---------- */
-#ui > * { pointer-events: auto; }
+/* « :where » ne pèse rien : un calque qui dit « pointer-events: none » dans sa propre règle laisse toujours passer le doigt. */
+:where(#ui > *) { pointer-events: auto; }
 #ui > .voile:not(.vu), #ui > .modale-fond:not(.vu), #ui > .toast, #ui > .volants { pointer-events: none; }
 .ico { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
@@ -569,7 +570,7 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 h4 { color: var(--nuit); font-size: 13.5px; letter-spacing: .4px; display: flex; align-items: center; gap: 8px; }
 h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; background: linear-gradient(var(--bleu), #5b5bd6); flex: none; }
 /* Le doigt se pose sur le bouton : sa consigne ne cache plus les cartes de prix (1.2) */
-.doigt.dessus { margin-top: -50px; }
+.doigt.dessus { margin-top: -62px; }
 
 /* Écran de départ en puces (1.2) : plus de listes déroulantes */
 .puces { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }

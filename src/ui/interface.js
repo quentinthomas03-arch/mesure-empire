@@ -652,7 +652,7 @@ export class Interface {
       if (this.feuille.classList.contains('ouverte')) {
         cible = [...this.feuille.querySelectorAll('.f-pied .b-jaune, .b-jaune')].find((b) => !b.disabled && b.offsetParent);
         const etape = j.prochaineAction().etape;
-        texte = U[{ appel: 'devis', aPlanifier: 'planning', rapport: 'rapport', aEncaisser: 'encaisser' }[etape]] || U.valider;
+        texte = etape === 'appel' ? U.devis : ''; // ailleurs, le bouton dit déjà quoi faire : l'étiquette cacherait les choix
       } else {
         const b = [...this.bulles.values()].filter((x) => x.actif).sort((x, y) => this.priorite(x) - this.priorite(y))[0];
         if (b) { cible = b.el; texte = U[b.type === 'affaire' ? ({ appel: 'appel', aPlanifier: 'aPlanifier', rapport: 'bulleRapport', aEncaisser: 'bulleEncaisser', mission: 'pose' }[b.affaire.etape] || 'toucher') : 'toucher']; }
@@ -666,6 +666,8 @@ export class Interface {
     this.doigt.classList.toggle('dessus', bas);
     this.doigt.style.transform = `translate(${Math.round(r.left + r.width / 2)}px, ${Math.round(bas ? r.top - 8 : r.bottom + 6)}px) translateX(-50%)`;
     const sp = this.doigt.querySelector('span'); if (sp.textContent !== texte) sp.textContent = texte;
+    const x = r.left + r.width / 2, d = sp.offsetWidth / 2 + 8; // l'étiquette reste entière dans l'écran
+    sp.style.left = Math.round(Math.max(0, d - x) + Math.min(0, innerWidth - d - x)) + 'px';
   }
 
   // Appelé à chaque image : place les bulles sur l'écran et anime les anneaux de progression.
@@ -1819,7 +1821,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <button class="b-ligne b-installer">${this.U.installer.reglages}</button>
       <button class="b-ligne b-lexique">${U.lexique}</button>
       <button class="b-ligne b-conseils">💡 ${U.revoirConseils}</button>
-      <button class="b-ligne b-bug">🐞 ${U.bug}</button>
+      <button class="b-ligne b-bug">🐞 ${this.U.signaler.bouton}</button>
       <button class="b-ligne b-reco">↺ ${U.recommencer}</button>
       <p class="version">${U.version} ${esc(this.version)}</p>`;
     corps.querySelectorAll('.s-diff button').forEach((b) => b.onclick = () => { e.difficulte = b.dataset.v; this.ouvrirReglages(); });
@@ -1829,11 +1831,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       this._jauge = null; this.majJauge(); this.ouvrirReglages();
     });
     corps.querySelectorAll('.s-qual button').forEach((b) => b.onclick = () => { this.options.qualite = b.dataset.v; this.options.changerQualite(b.dataset.v); this.ouvrirReglages(); });
-    corps.querySelector('.b-bug').onclick = async () => {
-      const rapport = JSON.stringify({ version: this.version, appareil: navigator.userAgent, ecran: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, qualite: this.options.qualite + ' / ' + this.moteur.qualiteNom, fps: this.moteur.fps, sauvegarde: e }, null, 1);
-      try { await navigator.clipboard.writeText(rapport); this.montrerToast(U.bugCopie); }
-      catch { const t = h('textarea', 'copie'); t.value = rapport; corps.appendChild(t); t.select(); }
-    };
+    corps.querySelector('.b-bug').onclick = () => this.signaler();
     corps.querySelector('.b-export').onclick = async () => {
       const code = exporterCode(e);
       try { await navigator.clipboard.writeText(code); this.montrerToast(U.exporte); }
@@ -1969,6 +1967,18 @@ if (!j.tutoriel && j.attentions('clients').length) {
   // ---------- 1.4 : logo de la société ----------
   logoSociete(cls) { return svgLogo(this.D.reglages.logo, this.jeu.logo(), this.jeu.nomSociete(), cls); }
   // Fenêtre posée au-dessus de tout (même de l'écran de départ).
+  // Un souci : le joueur écrit une phrase, le jeu ajoute de quoi comprendre, et le partage du téléphone l'envoie à qui il veut.
+  signaler() {
+    const U = this.U.signaler, j = this.jeu, E = JSON.parse(localStorage.getItem('me-erreurs') || '[]'), app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const { m, fermer } = this.surModale(`<div class="m-titre">${esc(U.titre)}</div><p class="m-sous">${esc(U.sous)}</p><textarea class="sig-texte" rows="4" maxlength="500" placeholder="${esc(U.exemple)}"></textarea><button class="b-jaune">${esc(U.envoyer)}</button><button class="b-lien sig-non">${esc(this.U.fermer)}</button>`, 'signaler');
+    m.querySelector('.sig-non').onclick = fermer;
+    m.querySelector('.b-jaune').onclick = async () => {
+      const t = m.querySelector('.sig-texte').value.trim() || U.vide, ap = (navigator.userAgent.match(/iPhone OS [\d_]+|iPad|Android [\d.]+(?:; [^;)]+)?|Windows NT|Macintosh/) || ['?'])[0].replace(/_/g, '.');
+      const msg = [`${U.entete} : ${t}`, '', `v${this.version} · ${ap} · ${app ? 'app' : 'navigateur'} · ${innerWidth}×${innerHeight} · ${this.moteur.qualiteNom} · ${Math.round(this.moteur.fps || 0)} i/s`, `${j.e.metier} · ${j.e.ville || j.e.region} · ${j.e.stats.missions} missions`, ...E.slice(-3).map((x) => '⚠ ' + x)].join('\n');
+      try { if (navigator.share) await navigator.share({ text: msg }); else { await navigator.clipboard.writeText(msg); this.montrerToast(U.copie); } fermer(); }
+      catch (x) { if (x && x.name === 'AbortError') return; const z = m.querySelector('.sig-texte'); z.value = msg; z.select(); this.montrerToast(U.aMain); }
+    };
+  }
   surModale(html, cls) { const f = h('div', 'modale-fond vu sur-modale'); f.innerHTML = `<div class="modale ${cls}">${html}</div>`; this.racine.appendChild(f); return { f, m: f.firstElementChild, fermer: () => f.remove() }; }
   // depart = { nom, logo } : réglage avant la partie ; sinon, modification en cours de partie.
   editerLogo(fini, depart) {

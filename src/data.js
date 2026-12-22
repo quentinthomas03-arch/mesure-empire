@@ -4,7 +4,8 @@ export const FICHIERS = ['reglages', 'textes', 'clients', 'techniciens', 'traits
 export async function chargerDonnees(base = 'data/') {
   const D = {};
   await Promise.all(FICHIERS.map(async (f) => {
-    const r = await fetch(base + f + '.json', { cache: 'no-cache' });
+    const tot = (globalThis.__donnees || {})[f]; let r = tot && await tot.catch(() => null); // déjà demandé par index.html
+    if (!r || !r.ok || r.bodyUsed) r = await fetch(base + f + '.json', { cache: 'no-cache' });
     if (!r.ok) throw new Error('Fichier de données manquant : ' + f);
     D[f] = await r.json();
   }));

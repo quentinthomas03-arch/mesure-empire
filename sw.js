@@ -3,7 +3,7 @@
 //   (cache d'abord). Ils ne changent presque jamais : si l'un d'eux change, augmenter CACHE_LOURD.
 // - Code et données : réseau d'abord (pour recevoir les mises à jour), le cache si le réseau manque
 //   ou tarde plus de 3 s.
-const CACHE = 'mesure-empire-v87';
+const CACHE = 'mesure-empire-v88';
 const CACHE_LOURD = 'mesure-empire-lourd-v1';
 const LOURD = /\/(assets|vendor|icons)\//;
 

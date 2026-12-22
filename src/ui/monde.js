@@ -62,8 +62,8 @@ export const EcransMonde = {
 
   // ---------- Météo ----------
   majMeteo() {
-    const m = this.jeu.mondeActif() && this.jeu.meteo(), id = m ? m.id : null; if (this.ville.meteo !== id) { this.ville.meteo = id; if (id) this.ville.tomber(id); } if (!this._voile) { this._voile = creer('div', 'voile-meteo'); this.racine.insertBefore(this._voile, this.racine.firstChild); }
-    const dedans = !!this.interieur.id; if (this._dedans !== dedans) { this._dedans = dedans; if (id) this.ville.tomber(dedans ? '' : id); } const v = dedans ? '' : this._ciel ? 'alerte' : id || ''; if (this._ciel) this._voile.style.setProperty('--ciel', this._ciel.teinte); if (this._voile.dataset.m !== v) this._voile.dataset.m = v; if (!m) return null;
+    const m = this.jeu.meteoCompte() && this.jeu.meteo(), id = m ? m.id : null; if (this.ville.meteo !== id) { this.ville.meteo = id; if (id) this.ville.tomber(id); } if (!this._voile) { this._voile = creer('div', 'voile-meteo'); this.racine.insertBefore(this._voile, this.racine.firstChild); }
+    const dedans = !!this.interieur.id; if (this._dedans !== dedans) { this._dedans = dedans; if (id) this.ville.tomber(dedans ? '' : id); } const v = dedans ? '' : this._ciel ? 'alerte' : id || ''; if (this._ciel) this._voile.style.setProperty('--ciel', this._ciel.teinte); if (this._voile.dataset.m !== v) this._voile.dataset.m = v; if (!m) return this._ciel || null;
     const U = this.U.monde.meteo; if (this._meteoVue !== id && this.jeu.meteoCompte() && this.ecranLibre && this.ecranLibre()) { const avant = this._meteoVue; this._meteoVue = id; if (avant !== undefined || U.dit[id]) this.direGerard(`${U.dit[id]} ${this.effetsMeteo()}`.trim(), 7); }
     return this._ciel || (this.D.monde.cieux || {})[id] || null;
   },
@@ -72,7 +72,7 @@ export const EcransMonde = {
     if (quoi !== 'duree') for (const [k, v] of Object.entries(m.prix || {})) if (!metier || k === metier) L.push(remplir(U.prix, { m: nom(k), p: Math.round((v - 1) * 100) })); for (const [k, v] of Object.entries(m.duree || {})) if ((!metier || k === metier) && (metier || (this.jeu.e.metiers || []).includes(k))) L.push(remplir(U.duree, { m: nom(k), p: Math.round((v - 1) * 100) }));
     return (metier ? L : L.slice(0, 2)).join(' ');
   },
-  pictoMeteo() { const m = this.jeu.mondeActif() && this.jeu.meteo(); return m ? this.U.monde.meteo.pictos[m.id] : null; },
+  pictoMeteo() { const m = this.jeu.meteoCompte() && this.jeu.meteo(); return m ? this.U.monde.meteo.pictos[m.id] : null; },
   ligneMeteo(metier, quoi) { const t = this.effetsMeteo(metier, quoi); return t ? `<div class="ligne-meteo"><i>${this.pictoMeteo()}</i><p>${esc(t)}</p></div>` : ''; },
 
   // ---------- Invitations du monde ----------

@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.2.0 — Répétition générale
+
+Aucune nouvelle activité : tout pour qu'une première visite se passe bien.
+
+- **Corrigé** : la main du tutoriel bloquait la bulle qu'elle montrait. La règle générale « tout est touchable » n'écrase plus celle des calques.
+- **Première visite** : douze minutes plus rapides (`reglages.elan.premiere`), environ sept missions au lieu de deux. Premier rapport et premier paiement plus courts.
+- **Une chose à la fois** : 90 secondes réelles entre deux dilemmes ou chapitres (`cadenceImprevus.ecartScenesReel`). Nouveautés mieux étalées : coup de main 3, enquête 4, défi 6, météo 7, Gazette 8, mascotte 9, fêtes 10.
+- **Chargement** : modules et données demandés d'un coup (`outils/precharger.mjs`), barre qui avance tout de suite, première ouverture annoncée, bouton « Réessayer » si le réseau manque.
+- **Signaler un problème** : une phrase du joueur, la version, l'appareil et les dernières erreurs, envoyés par le partage du téléphone.
+- **Petits écrans** : « C'est parti ! » toujours visible ; étiquettes du tutoriel jamais coupées.
+- **Outils** : `outils/premiers-jours.mjs` (arrivée des nouveautés), `outils/singe.js` (joueur automatique).
+
 ## 1.1.0 — Entre collègues
 
 Règles : `src/logic/bureau.js`. Contenu : `data/bureau.json`. Chiffres : `reglages.bureau`.

@@ -23,11 +23,15 @@ addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); offre = e
 addEventListener('appinstalled', () => { offre = null; });
 
 const $ = (id) => document.getElementById(id);
-const progres = (k, t) => { performance.mark('etape ' + (t || k)); $('chargement-progres').style.width = Math.round(k * 100) + '%'; if (t) $('chargement-texte').textContent = t; };
+const progres = (k, t) => { performance.mark('etape ' + (t || k)); const x = window.__attente; if (x) x.max = Math.max(x.max, k * 100); $('chargement-progres').style.width = Math.round(x ? x.max : k * 100) + '%'; if (t) $('chargement-texte').textContent = t; };
 const params = new URLSearchParams(location.search);
+// Dernières erreurs, gardées sur le téléphone : jointes au message de « Signaler un problème ».
+const noterErreur = (t) => { try { const L = JSON.parse(localStorage.getItem('me-erreurs') || '[]'); if (L[L.length - 1] !== t) { L.push(t); localStorage.setItem('me-erreurs', JSON.stringify(L.slice(-5))); } } catch { /* stockage plein */ } };
+addEventListener('error', (e) => { if (e.message) noterErreur(`${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`.slice(0, 160)); });
+addEventListener('unhandledrejection', (e) => noterErreur(String((e.reason && e.reason.message) || e.reason).slice(0, 160)));
 
 async function demarrer() {
-  const version = (await (await fetch('VERSION', { cache: 'no-cache' })).text()).trim();
+  const v0 = await ((globalThis.__donnees || {}).VERSION || Promise.reject()).catch(() => null), version = (await (v0 && v0.ok ? v0 : await fetch('VERSION', { cache: 'no-cache' })).text()).trim();
   const D = await chargerDonnees();
   progres(0.05, 'Gérard sort les plans de la ville…');
   const mobile = matchMedia('(pointer: coarse)').matches;
@@ -226,4 +230,8 @@ async function demarrer() {
   if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js');
 }
 
-demarrer().catch((e) => { console.error(e); $('chargement-texte').textContent = 'Erreur : ' + e.message; });
+demarrer().catch((e) => {
+  console.error(e); noterErreur('Démarrage : ' + e.message); if (window.__attente) clearInterval(__attente.id);
+  $('chargement-texte').innerHTML = 'Le jeu n’a pas pu démarrer. Vérifie ta connexion.<br><small></small><br><button class="b-relancer">Réessayer</button>';
+  $('chargement-texte').querySelector('small').textContent = e.message; $('chargement-texte').querySelector('button').onclick = () => location.reload();
+});

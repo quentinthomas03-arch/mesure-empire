@@ -28,6 +28,78 @@
   <script type="importmap">
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
   </script>
+  <!-- précharge : écrit par outils/precharger.mjs -->
+  <link rel="modulepreload" href="src/main.js">
+  <link rel="modulepreload" href="src/data.js">
+  <link rel="modulepreload" href="src/scene/moteur.js">
+  <link rel="modulepreload" href="src/scene/assets.js">
+  <link rel="modulepreload" href="src/scene/ville.js">
+  <link rel="modulepreload" href="src/scene/controles.js">
+  <link rel="modulepreload" href="src/scene/foule.js">
+  <link rel="modulepreload" href="src/scene/trafic.js">
+  <link rel="modulepreload" href="src/scene/fumee.js">
+  <link rel="modulepreload" href="src/scene/scenario.js">
+  <link rel="modulepreload" href="src/scene/interieur.js">
+  <link rel="modulepreload" href="src/scene/ambiance.js">
+  <link rel="modulepreload" href="src/scene/reperes.js">
+  <link rel="modulepreload" href="src/logic/jeu.js">
+  <link rel="modulepreload" href="src/logic/sauvegarde.js">
+  <link rel="modulepreload" href="src/ui/icones.js">
+  <link rel="modulepreload" href="src/ui/recit.js">
+  <link rel="modulepreload" href="src/ui/interface.js">
+  <link rel="modulepreload" href="vendor/three/three.module.js">
+  <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
+  <link rel="modulepreload" href="vendor/three/addons/postprocessing/EffectComposer.js">
+  <link rel="modulepreload" href="vendor/three/addons/postprocessing/RenderPass.js">
+  <link rel="modulepreload" href="vendor/three/addons/postprocessing/ShaderPass.js">
+  <link rel="modulepreload" href="vendor/three/addons/postprocessing/OutputPass.js">
+  <link rel="modulepreload" href="vendor/three/addons/postprocessing/GTAOPass.js">
+  <link rel="modulepreload" href="vendor/three/addons/postprocessing/UnrealBloomPass.js">
+  <link rel="modulepreload" href="vendor/three/addons/loaders/GLTFLoader.js">
+  <link rel="modulepreload" href="vendor/three/addons/utils/SkeletonUtils.js">
+  <link rel="modulepreload" href="vendor/three/addons/libs/meshopt_decoder.module.js">
+  <link rel="modulepreload" href="src/scene/matiere.js">
+  <link rel="modulepreload" href="vendor/three/addons/utils/BufferGeometryUtils.js">
+  <link rel="modulepreload" href="vendor/three/addons/geometries/RoundedBoxGeometry.js">
+  <link rel="modulepreload" href="src/scene/eau.js">
+  <link rel="modulepreload" href="src/scene/terrasse.js">
+  <link rel="modulepreload" href="src/scene/habillage.js">
+  <link rel="modulepreload" href="src/ui/logo.js">
+  <link rel="modulepreload" href="src/scene/vegetation.js">
+  <link rel="modulepreload" href="src/scene/monde.js">
+  <link rel="modulepreload" href="src/scene/embellie.js">
+  <link rel="modulepreload" href="src/scene/projets.js">
+  <link rel="modulepreload" href="src/scene/vehicules.js">
+  <link rel="modulepreload" href="src/scene/mobilier.js">
+  <link rel="modulepreload" href="src/logic/style.js">
+  <link rel="modulepreload" href="src/logic/regles.js">
+  <link rel="modulepreload" href="src/logic/visite.js">
+  <link rel="modulepreload" href="src/logic/vie.js">
+  <link rel="modulepreload" href="src/logic/monde.js">
+  <link rel="modulepreload" href="src/logic/bureau.js">
+  <link rel="modulepreload" href="src/logic/renommee.js">
+  <link rel="modulepreload" href="src/ui/pictos.js">
+  <link rel="modulepreload" href="src/ui/effets.js">
+  <link rel="modulepreload" href="src/ui/style.js">
+  <link rel="modulepreload" href="src/ui/visite.js">
+  <link rel="modulepreload" href="src/ui/vie.js">
+  <link rel="modulepreload" href="src/ui/monde.js">
+  <link rel="modulepreload" href="src/ui/bureau.js">
+  <link rel="modulepreload" href="vendor/three/three.core.js">
+  <link rel="modulepreload" href="vendor/three/addons/shaders/CopyShader.js">
+  <link rel="modulepreload" href="vendor/three/addons/postprocessing/MaskPass.js">
+  <link rel="modulepreload" href="vendor/three/addons/postprocessing/Pass.js">
+  <link rel="modulepreload" href="vendor/three/addons/shaders/OutputShader.js">
+  <link rel="modulepreload" href="vendor/three/addons/shaders/GTAOShader.js">
+  <link rel="modulepreload" href="vendor/three/addons/shaders/PoissonDenoiseShader.js">
+  <link rel="modulepreload" href="vendor/three/addons/math/SimplexNoise.js">
+  <link rel="modulepreload" href="vendor/three/addons/shaders/LuminosityHighPassShader.js">
+  <link rel="modulepreload" href="src/scene/rayons.js">
+  <script>
+    window.__donnees = {}; for (const f of ["reglages","textes","clients","techniciens","traits","regions","metiers","concurrents","chapitres","histoire","vie","monde","bureau","scenes","evenements","anecdotes","ville","taches","interieurs","objectifs","pieces","nouveautes","appelsOffres","defis","talents"]) { const p = fetch('data/' + f + '.json', { cache: 'no-cache' }); p.catch(() => {}); __donnees[f] = p; }
+    __donnees.VERSION = fetch('VERSION', { cache: 'no-cache' }); __donnees.VERSION.catch(() => {});
+  </script>
+  <!-- fin précharge -->
 </head>
 <body>
   <div id="scene3d"></div>
@@ -38,8 +110,15 @@
       <img class="chargement-logo" src="assets/logo.webp" alt="Mesure Empire" width="230" height="230" fetchpriority="high">
       <div class="chargement-barre"><div id="chargement-progres"></div></div>
       <div class="chargement-texte" id="chargement-texte">Gérard prépare le café…</div>
+      <div class="chargement-note" id="chargement-note" hidden>Première ouverture : une dizaine de secondes.<br>Ensuite, c’est plus rapide.</div>
     </div>
   </div>
+  <script>
+    // La barre avance dès la première seconde, et la première ouverture (plus longue) est annoncée.
+    window.__attente = { max: 0 };
+    __attente.id = setInterval(() => { const x = __attente; if (x.max >= 60) return clearInterval(x.id); x.max += (62 - x.max) * 0.025; document.getElementById('chargement-progres').style.width = x.max + '%'; }, 200);
+    try { if (!localStorage.getItem('me-version-vue')) document.getElementById('chargement-note').hidden = false; } catch { /* stockage bloqué */ }
+  </script>
   <script type="module" src="src/main.js"></script>
 </body>
 </html>

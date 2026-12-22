@@ -107,23 +107,25 @@ export class Jeu {
   date() { const h = this.R.temps.echelle && this.horloge(); return h ? R.dateReelle(h) : R.dateDeJeu(this.R, this.e.t); }
   // Temps réel (1.0) : le moteur compte en « secondes de jeu » ; une seconde de jeu dure 'echelle' secondes réelles.
   // Le tutoriel reste rapide (échelle 1) pour voir toute la boucle en quelques minutes.
-  echelle() { const k = this.R.temps.echelle; return k && !this.tutoriel ? (this.elanActif() ? this.R.elan.echelle : k) : 1; }
+  echelle() { const k = this.R.temps.echelle; return k && !this.tutoriel ? (this.elanActif() ? this.echelleElan() : k) : 1; }
+  echelleElan() { return (this.e.elan && this.e.elan.echelle) || this.R.elan.echelle; } // la toute première visite va plus vite (reglages.elan.premiere)
   // Coup d'accélérateur (reglages.elan) : à ton arrivée, le temps file pendant quelques minutes, puis reprend son rythme.
   elanActif() { const E = this.R.elan; return !!(E && E.actif && this.e.elan && this.e.t < this.e.elan.fin); }
   debutVisite() {
     const E = this.R.elan, h = this.horloge(); if (!E || !E.actif || !this.tempsReel() || !this.e.drapeaux.departChoisi || h == null || this.elanActif()) return false;
     const x = this.e.elan; if (x && h >= x.debut && h - x.debut < E.rechargeHeures * 3600000) return false;
-    this.e.elan = { debut: h, fin: this.e.t + E.dureeSecondes }; this.emettre('elan', this.e.elan); return true;
+    const P = !x && !(this.e.reseau || []).length && this.e.stats.missions <= 1 && E.premiere;
+    this.e.elan = P ? { debut: h, fin: this.e.t + P.dureeSecondes, echelle: P.echelle } : { debut: h, fin: this.e.t + E.dureeSecondes }; this.emettre('elan', this.e.elan); return true;
   }
   elanProchain() { const E = this.R.elan, x = this.e.elan; return E && E.actif && x ? x.debut + E.rechargeHeures * 3600000 : null; } // heure (ms) du prochain
   // Secondes de jeu → secondes réelles à partir de maintenant (accélérateur compris), et l'inverse.
   enReel(s) {
     if (!this.tempsReel() || !this.elanActif()) return s * this.echelle();
-    const r = this.e.elan.fin - this.e.t; return s <= r ? s * this.R.elan.echelle : r * this.R.elan.echelle + (s - r) * this.R.temps.echelle;
+    const r = this.e.elan.fin - this.e.t; const k = this.echelleElan(); return s <= r ? s * k : r * k + (s - r) * this.R.temps.echelle;
   }
   enJeu(s) {
     if (!this.tempsReel() || !this.elanActif()) return s / this.echelle();
-    const r = this.e.elan.fin - this.e.t, x = r * this.R.elan.echelle; return s <= x ? s / this.R.elan.echelle : r + (s - x) / this.R.temps.echelle;
+    const r = this.e.elan.fin - this.e.t, k = this.echelleElan(), x = r * k; return s <= x ? s / k : r + (s - x) / this.R.temps.echelle;
   }
   tempsReel() { return !!this.R.temps.echelle && !this.tutoriel; }
 
@@ -235,7 +237,7 @@ export class Jeu {
     if (e.moral < repos) e.moral = Math.min(repos, e.moral + this.R.moral.remonteParMinute * dt / 60);
     // Prestations de l'agence : un peu d'argent chaque seconde.
     const P = this.R.prestations;
-    const parSec = this.revenuPassifParMinute() / 60 * (this.elanActif() ? this.R.elan.echelle / this.R.temps.echelle : 1); // l'accélérateur fait avancer le travail, pas les rentes
+    const parSec = this.revenuPassifParMinute() / 60 * (this.elanActif() ? this.echelleElan() / this.R.temps.echelle : 1); // l'accélérateur fait avancer le travail, pas les rentes
     if (this.absence) e.coffre += parSec * dt * this.rendementAbsence();
     else if (this.tempsReel()) { // temps réel : les prestations tombent seules dans la caisse
       e.caisseAgence += parSec * dt;
@@ -548,7 +550,7 @@ export class Jeu {
   dureeRedaction(style, redacteurId, relecteurId) {
     const s = this.R.rapport.styles.find((x) => x.id === style); if (!s) return 0;
     const t = this.e.equipe.find((x) => x.id === redacteurId), v = t ? ((this.R.etoiles[t.etoiles] || {}).vitesse || 1) : 1;
-    return s.dureeSecondes * (1 - this.bonus('redaction')) / v * (t ? this.effetTalent('redaction', t, 1) : 1) * (relecteurId ? 1 + ((this.R.equipe || {}).relecture || {}).dureeFacteur : 1);
+    return s.dureeSecondes * (this.tutoriel ? this.R.tutoriel.redactionFacteur || 1 : 1) * (1 - this.bonus('redaction')) / v * (t ? this.effetTalent('redaction', t, 1) : 1) * (relecteurId ? 1 + ((this.R.equipe || {}).relecture || {}).dureeFacteur : 1);
   }
   rediger(id, style, redacteurId, relecteurId) {
     const a = this.affaire(id); if (!a || a.etape !== 'rapport') return false;
@@ -814,6 +816,7 @@ export class Jeu {
   scene(id) { return this.D.scenes.scenes.find((s) => s.id === id); }
   verifierScenes() {
     const e = this.e;
+    if (!this.tutoriel && e.t < (e.sceneLibre || 0)) return; // une histoire à la fois : on laisse souffler entre deux dilemmes
     for (const s of this.D.scenes.scenes) {
       if (s.metier && s.metier !== e.metier) continue;
       if (!s.repetable && e.scenesVues.includes(s.id)) continue;
@@ -954,7 +957,7 @@ export class Jeu {
     if (!c || !this.choixPossible(c)) return null;
     const a = this.affaire(e.scene.affaire);
     if (!s.repetable) e.scenesVues.push(s.id);
-    e.scene = null;
+    e.scene = null; this.souffler();
     if (c.drapeau) e.drapeaux[c.drapeau] = true;
     this._sceneChoisie = s.id;
     const resultat = this.appliquer(c.effets || {}, a) || '';
@@ -964,6 +967,8 @@ export class Jeu {
     this.emettre('sceneChoisie', r);
     return r;
   }
+  // Après un dilemme ou un chapitre : rien de nouveau à trancher pendant ecartScenesReel secondes réelles.
+  souffler() { const s = this.R.cadenceImprevus && this.R.cadenceImprevus.ecartScenesReel; if (s && !this.tutoriel && !this.absence) this.e.sceneLibre = this.e.t + s / Math.min(this.echelle(), this.R.elan ? this.R.elan.echelle : 1); }
   // Applique des effets ; renvoie un texte de résultat éventuel (hasard, contrat perdu…).
   appliquer(f, a) {
     const e = this.e; let texte = '';
@@ -975,7 +980,7 @@ export class Jeu {
     if (a && f.dossier) this.ouvrirDossier(a);
     if (f.moral) e.moral = Math.max(0, Math.min(100, e.moral + f.moral));
     if (a && f.dureeMission && a.etape === 'mission') { a.fin += f.dureeMission; a.duree += f.dureeMission; }
-    if (a && f.incomplet) a.incomplet = true;
+    if (a && f.incomplet && !this.tutoriel) a.incomplet = true; // première mission : un seul imprévu, sans suite
     if (a && f.paiementRetard) a.paiementFacteur = f.paiementRetard;
     if (a && f.prixFacteur) a.prix = Math.round(a.prix * f.prixFacteur / 10) * 10;
     if (a && f.refaireLabo) { a.incomplet = false; a.etape = 'labo'; a.duree = f.refaireLabo; a.fin = e.t + f.refaireLabo; }
@@ -1692,14 +1697,14 @@ export class Jeu {
     return true;
   }
   chapitreAJouer() {
-    const H = this.D.histoire; if (!H || this.tutoriel || this.e.scene) return null;
+    const H = this.D.histoire; if (!H || this.tutoriel || this.e.scene || this.e.t < (this.e.sceneLibre || 0)) return null;
     const vus = this.histoireE().vus;
     return H.chapitres.find((c) => !vus.includes(c.id) && this.conditionChapitre(c.condition || {})) || null;
   }
   // effets : [[clé, valeur], …] lus dans les lignes « >>clé:valeur » du chapitre joué.
   finirChapitre(id, effets = []) {
     const h = this.histoireE(); if (h.vus.includes(id)) return false;
-    h.vus.push(id); (h.quand || (h.quand = {}))[id] = this.e.stats.missions; h.dernier = this.e.stats.missions;
+    h.vus.push(id); (h.quand || (h.quand = {}))[id] = this.e.stats.missions; h.dernier = this.e.stats.missions; this.souffler();
     for (const [k, v] of effets) this.effetHistoire(k, v);
     this.emettre('chapitreFini', id); return true;
   }

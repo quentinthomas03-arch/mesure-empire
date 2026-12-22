@@ -11,6 +11,7 @@ globalThis.__moisReel = 10; // les tests ne dépendent pas du vrai mois (sapin d
 const D = {};
 for (const f of FICHIERS) D[f] = JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
 
+D.reglages.cadenceImprevus.ecartScenesReel = 0; // les tests enchaînent les scènes ; la pause a son propre test
 let ok = 0, ko = 0;
 function test(nom, f) {
   try { f(); ok++; console.log('  ok   ' + nom); } catch (e) { ko++; console.log('  ÉCHEC ' + nom + '\n       ' + e.message); }
@@ -1104,7 +1105,7 @@ test('régions : toit-terrasse dessinable, expressions locales, lexique valide',
 
 function partie65(h = 14) { const jeu = new Jeu(D, nouvelEtat(D)); let ms = new Date(2026, 5, 9, h).getTime(); jeu._horloge = () => ms; jeu.avancerHeure = (x) => (ms += x * 3600000); jeu.choisirDepart({ region: 'grand_est', ville: 'Metz', nomEntreprise: 'z', metier: 'vlep' }); jeu.passerTutoriel(); return jeu; }
 test('temps rapide : une fois par visite, durées affichées exactes, départs du soir', () => {
-  const jeu = partie65(22), E = D.reglages.elan;
+  const jeu = partie65(22), E = D.reglages.elan; jeu.e.stats.missions = 5;
   vrai(!jeu.horairesOuverts(), 'le soir, bureaux fermés'); vrai(jeu.debutVisite(), 'démarre'); vrai(!jeu.debutVisite(), 'pas deux fois');
   egal(jeu.echelle(), E.echelle); vrai(jeu.horairesOuverts(), 'on part le soir pendant le temps rapide');
   egal(jeu.enReel(10), 15); egal(jeu.enReel(E.dureeSecondes + 10), E.dureeSecondes * E.echelle + 600);
@@ -1417,8 +1418,28 @@ test('nouvelle région : classement, défi et Gazette suivent', () => {
 });
 
 test('calques plein écran : le doigt passe à travers, vers la ville', () => {
-  const css = readFileSync(new URL('../src/ui/theme-pro.css', import.meta.url), 'utf8'), r = (css.match(/[^}]*#ui > \.voile-meteo[^}]*\}/) || [''])[0]; vrai(/pointer-events: none/.test(r) && /photo-ui/.test(r), 'voile météo ou mode photo');
+  const css = ['style', 'theme-pro'].map((f) => readFileSync(new URL('../src/ui/' + f + '.css', import.meta.url), 'utf8')).join('\n');
+  vrai(css.includes(':where(#ui > *) { pointer-events: auto; }') && !/^#ui > \* \{/m.test(css), 'la règle générale ne doit pas écraser celles des calques');
+  for (const c of ['voile-meteo', 'photo-ui', 'doigt', 'bas', 'vues', 'volants']) vrai(new RegExp('^(\\.[\\w-]+, )?\\.' + c + ' \\{[^}]*pointer-events: none', 'm').test(css), c + ' laisse passer le doigt');
 });
+
+console.log('Premiers jours (1.2)');
+test('première visite : 12 minutes rapides, une seule fois, puis le rythme normal', () => {
+  const jeu = partie65(), P = D.reglages.elan.premiere; delete jeu.e.elan; vrai(jeu.debutVisite(), 'lancée');
+  egal(jeu.echelle(), P.echelle); vrai(Math.abs(jeu.enReel(P.dureeSecondes) - 720) < 1, '12 minutes réelles'); egal(Math.round(jeu.enJeu(jeu.enReel(400))), 400);
+  jeu.e.t = jeu.e.elan.fin; const h = jeu.horloge(); jeu._horloge = () => h + 3 * 3600000; vrai(jeu.debutVisite(), 'deuxième visite'); egal(jeu.echelle(), D.reglages.elan.echelle);
+});
+test('un dilemme à la fois : une pause après chaque choix, puis la suite arrive', () => {
+  D.reglages.cadenceImprevus.ecartScenesReel = 90;
+  try {
+    const jeu = partie65(); jeu.e.stats.missions = 4; jeu.e.scenesVues = []; jeu.e.affaires = []; jeu.e.elan = { debut: jeu.horloge(), fin: jeu.e.t + 9999 }; jeu.verifierScenes(); vrai(jeu.e.scene, 'premier dilemme');
+    jeu.choisir(jeu.sceneJouee().choix.find((c) => jeu.choixPossible(c)).id); const libre = jeu.e.sceneLibre; vrai(libre - jeu.e.t >= 59, 'pause de 90 s réelles');
+    jeu.verifierScenes(); vrai(!jeu.e.scene && !jeu.chapitreAJouer(), 'rien pendant la pause'); jeu.e.t = libre; jeu.verifierScenes(); vrai(jeu.e.scene || jeu.chapitreAJouer(), 'la suite arrive');
+  } finally { D.reglages.cadenceImprevus.ecartScenesReel = 0; }
+});
+
+{ const P = await import('../outils/precharger.mjs'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  test('précharge : la liste dans index.html est à jour (sinon : node outils/precharger.mjs)', () => { vrai(html.includes(P.bloc()), 'liste périmée'); }); }
 
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

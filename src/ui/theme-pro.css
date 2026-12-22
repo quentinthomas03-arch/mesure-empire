@@ -468,5 +468,11 @@ button.carte-vie { width: 100%; border: 0; text-align: left; font: inherit; } .c
 .modale.photo-prete { width: min(92vw, 370px); display: grid; gap: 12px; } .photo-prete img { width: 100%; max-height: 58vh; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(15, 30, 60, .3)); } .pp-boutons { display: flex; gap: 9px; } .pp-boutons > * { flex: 1; margin: 0; display: grid; place-content: center; text-decoration: none; box-sizing: border-box; min-height: 52px; }
 .al-haut.stop .fermer { background: #d8323f; color: #fff; }
 .en-loupe .suivi, .en-loupe .vues { display: none !important; }
-/* « #ui > * » rend tout touchable : ces calques, eux, doivent laisser passer le doigt vers la ville. */
-#ui > .voile-meteo, #ui > .photo-ui, #ui > .coeur-vol { pointer-events: none; }
+
+/* ---------- 1.2 : répétition générale ---------- */
+.chargement-note { margin-top: 10px; color: #64748b; font-size: 12px; line-height: 1.4; } .b-relancer { margin-top: 10px; padding: 12px 20px; border-radius: 14px; background: #2563eb; color: #fff; font-weight: 800; }
+.doigt span { position: relative; } .doigt span:empty { display: none; }
+.signaler .sig-texte { width: 100%; box-sizing: border-box; margin: 4px 0 12px; padding: 12px; border: 1.5px solid #dbe3ee; border-radius: 14px; font: inherit; font-size: 16px; resize: none; } .signaler .b-lien { display: block; margin: 12px auto 0; padding: 8px 16px; color: #64748b; font-weight: 700; }
+#ui:has(> .feuille.ouverte) > .passer-tuto { display: none; }
+/* Petits écrans et Safari avec ses barres : le bouton de départ reste toujours entier et visible. */
+.depart > .b-jaune { position: sticky; bottom: 0; z-index: 3; } @media (max-height: 740px) { .modale.depart { padding-top: 14px; padding-bottom: 14px; } .depart .m-sous { display: none; } .depart .metier { padding-top: 8px; padding-bottom: 8px; } .depart .metier svg { height: 24px; } }
