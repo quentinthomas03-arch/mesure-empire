@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.0.0",
+      "points": [
+        "Attrape les 28 poussières de la ville. Certaines sont légendaires.",
+        "Une mascotte, une vraie météo et de grandes alertes à gérer.",
+        "La finale contre Sylvie… et la fin de l’histoire."
+      ]
+    },
+    {
       "version": "0.74.0",
       "points": [
         "Qui pollue ? Pose tes capteurs, lis le vent, trouve le coupable.",

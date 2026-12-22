@@ -14,7 +14,7 @@
     "rejetsBientot": "Les rejets arrivent dans une prochaine version."
   },
   "gerard": {
-    "premierAppel": "Trois clients appellent. Choisis-en un : touche une bulle « Appel ! ».",
+    "premierAppel": "Ton premier client ! Touche sa bulle « Appel ! ».",
     "devis": "Prix bas : ils signent, mais ils s'en souviendront. Prix élevé : il faut être pressé ou célèbre.",
     "devisAccepte": "Signé. Maintenant, il faut y aller. Avec les pompes, de préférence.",
     "devisRefuse": "Les Jaunes l'ont eu. À mon époque, on rappelait. Le prochain viendra.",
@@ -41,7 +41,7 @@
     "piece": "{nom} : {etoiles} étoiles. Ça a de l’allure.",
     "boost": "Coup de boost ! Tout le monde court. Même moi.",
     "boostPret": "Le coup de boost est prêt : le bouton doré à droite.",
-    "premierLundi": "Trois appels, une semaine. Les deux autres ne vont pas t’attendre.",
+    "premierLundi": "Un appel ! Un vrai. Il ne vend pas de fenêtres.",
     "jaunesPrennent": "Les Jaunes ont pris {clients}. Ils grossissent avec ce qu’on leur laisse.",
     "plusTard": "Tu te souviens ? {texte}",
     "demenagement": "Nouveaux murs. Le carton jamais ouvert a suivi, évidemment.",
@@ -310,7 +310,11 @@
       "cestQuoi": "C’est quoi, ce métier ?",
       "local": "Client typique de la région",
       "chancePct": "{p} % de chances",
-      "marge": "Reste {m} €"
+      "marge": "Reste {m} €",
+      "simple": "Il veut savoir : l’air de son atelier est-il bon à respirer ?",
+      "simpleRejets": "Il veut savoir : la fumée de sa cheminée est-elle propre ?",
+      "simplePrix": "Choisis ton prix",
+      "simpleSsp": "Il veut savoir : le sol est-il assez propre pour y construire ?"
     },
     "planning": {
       "titre": "Planifier la mission",
@@ -1743,14 +1747,23 @@
         "vie": "On veut te parler",
         "chantier": "Le grand chantier",
         "duel": "Sylvie te cherche",
-        "fete": "C’est la fête"
+        "fete": "C’est la fête",
+        "mascotte": "Un visiteur à l’agence",
+        "alerte": "Alerte en ville !",
+        "saynete": "Il s’est passé un truc",
+        "finale": "La finale nationale",
+        "poussiere": "Attrape la poussière !"
       },
       "bulles": {
         "enquete": "Enquête",
         "vie": "Te parler",
         "chantier": "Chantier",
         "duel": "Sylvie",
-        "fete": "Fête"
+        "fete": "Fête",
+        "mascotte": "Visiteur",
+        "alerte": "Alerte !",
+        "saynete": "Oups",
+        "finale": "Finale"
       },
       "plusTard": "Plus tard",
       "continuer": "Continuer",
@@ -1832,7 +1845,10 @@
           "reconcilies": "{p} et {q} ont fait la paix.",
           "chantier": "Inauguration : {b}. {t}",
           "fete": "{f}. {t}",
-          "respect": "Sylvie : « {t} »"
+          "respect": "Sylvie : « {t} »",
+          "mascotte": "{p} s’installe à l’agence. Personne n’a voté contre.",
+          "alerte": "Grande alerte : {n} lieux protégés sur {t}.",
+          "finale": "Champions de France ! {t} à {s} contre Sylvie."
         }
       },
       "chantier": {
@@ -1873,6 +1889,174 @@
       "fete": {
         "cadeau": "Cadeau : {m}, à placer dans l’agence"
       }
+    },
+    "monde": {
+      "poussiere": {
+        "attraper": "Attraper cette poussière",
+        "touche": "Touche-la pour l’attraper !",
+        "fuit": [
+          "Elle t’a vu !",
+          "Presque !",
+          "Elle a sauté !"
+        ],
+        "neuve": "Nouvelle dans ta collection",
+        "doree": "Cinq prises : elle devient dorée !",
+        "encore": "{nom} ×{n} dans ta collection",
+        "vrai": "Pour de vrai.",
+        "rarete": [
+          "Commune",
+          "Rare",
+          "Légendaire"
+        ],
+        "palier": "{n} poussières : +{p} €",
+        "palierMeuble": "{n} poussières : tu gagnes « {m} »"
+      },
+      "collection": {
+        "titre": "La collection de poussières",
+        "aide": "Elles apparaissent en ville après tes missions. Chaque métier a les siennes, la météo aussi.",
+        "prochain": "À {n} : {c}",
+        "complet": "Collection complète. Le muséum a appelé.",
+        "alerte": "Après une alerte",
+        "legende": "Légendaire",
+        "temps": "Par temps : {m}",
+        "pasEncore": "Pas encore attrapée. Continue les missions."
+      },
+      "meteo": {
+        "noms": {
+          "soleil": "Soleil",
+          "nuages": "Nuages",
+          "pluie": "Pluie",
+          "vent": "Vent",
+          "orage": "Orage",
+          "brouillard": "Brouillard",
+          "canicule": "Canicule",
+          "neige": "Neige"
+        },
+        "pictos": {
+          "soleil": "☀️",
+          "nuages": "☁️",
+          "pluie": "🌧️",
+          "vent": "🍃",
+          "orage": "⛈️",
+          "brouillard": "🌫️",
+          "canicule": "🥵",
+          "neige": "❄️"
+        },
+        "prix": "{m} : +{p} % sur les prix.",
+        "duree": "{m} : +{p} % de temps.",
+        "dit": {
+          "soleil": "Grand soleil. Suspect.",
+          "nuages": "",
+          "pluie": "Il pleut. Protège les rapports.",
+          "vent": "Du vent. Tiens bien ta perche.",
+          "orage": "Orage. On ne monte pas sur les toits. Même pas toi.",
+          "brouillard": "Brouillard. J’ai mis dix minutes à trouver la voiture. J’étais dedans.",
+          "canicule": "Canicule. Le ventilateur est à moi.",
+          "neige": "Il neige. C’est joli. C’est froid. C’est tout."
+        }
+      },
+      "mascotte": {
+        "sur": "Devant la porte",
+        "titre": "Quelqu’un veut entrer",
+        "texte": "Ils sont quatre sur le paillasson. Une seule place : le panier est petit.",
+        "nom": "Comment l’appeler ?",
+        "libre": "Ou un autre nom",
+        "adopter": "Adopter {n}",
+        "dit": "{m} ? Bon. Mais c’est toi qui nettoies. Il montera aussi dans la voiture, j’imagine.",
+        "caresser": "Caresser la mascotte",
+        "calin": "{m} approuve. Moral +{n}",
+        "bruits": {
+          "chat": "{m} ronronne. 26 décibels.",
+          "chien": "{m} remue la queue. Un dossier est tombé.",
+          "chevre": "{m} mâche quelque chose. C’était à toi ?",
+          "canard": "{m} : « Coin. »"
+        }
+      },
+      "saynete": [
+        "À l’agence",
+        "Dans le réseau"
+      ],
+      "alerte": {
+        "sur": "Grande alerte",
+        "regle": "Trois équipes, six lieux. Touche un lieu pour le protéger avant le passage du nuage.",
+        "partir": "On y va !",
+        "touche": "Touche un lieu pour y envoyer une équipe",
+        "occupees": "Tes équipes sont toutes prises !",
+        "vent": "Le vent tourne ! Regarde les chronos.",
+        "rate": "{l} : trop tard !",
+        "libre": "Libre",
+        "route": "En route",
+        "place": "En place",
+        "quitter": "Quitter l’alerte",
+        "fins": [
+          "Il est passé partout",
+          "La ville respire",
+          "Personne n’a toussé !"
+        ],
+        "bilan": "{n} lieux protégés sur {t}."
+      },
+      "finale": {
+        "sur": "Finale nationale",
+        "titre": "Toi contre Sylvie",
+        "texte": "Trois épreuves. Tout ce que tu as construit compte : ton équipe, ta ville, ton expérience.",
+        "forces": "Tes forces, sur 100",
+        "partir": "Entrer en scène",
+        "tard": "Je me prépare encore",
+        "manche": "Épreuve {n} sur 3",
+        "risque": {
+          "sure": "Sans risque, petit bonus",
+          "audace": "Une chance sur deux, gros bonus"
+        },
+        "forceOui": "Ta force : {f}. Ça va passer !",
+        "forceNon": "Ta force : {f}. Il faudrait {s}.",
+        "suite": "Épreuve suivante",
+        "revanche": "Revanche demain. Sylvie sera un peu moins en forme."
+      },
+      "fin": {
+        "sur": "Agence championne de France",
+        "texte": "L’histoire est finie. L’agence, non : continue aussi longtemps que tu veux.",
+        "continuer": "Continuer à jouer",
+        "partager": "Envoyer mon score à un collègue",
+        "lignes": {
+          "missions": [
+            "mission",
+            "missions"
+          ],
+          "villes": [
+            "ville",
+            "villes"
+          ],
+          "equipe": [
+            "personne dans l’équipe",
+            "personnes dans l’équipe"
+          ],
+          "poussieres": [
+            "poussière attrapée",
+            "poussières attrapées"
+          ],
+          "enquetes": [
+            "enquête résolue",
+            "enquêtes résolues"
+          ],
+          "duels": [
+            "duel gagné",
+            "duels gagnés"
+          ]
+        },
+        "message": "J’ai fini Mesure Empire : {missions} missions, {poussieres} poussières attrapées. Tu fais mieux ?"
+      },
+      "partage": {
+        "bouton": "Envoyer le jeu à un collègue",
+        "message": "Un petit jeu de gestion sur notre métier. Cinq minutes par visite, promis.",
+        "copie": "Lien copié : colle-le où tu veux"
+      },
+      "pas": {
+        "cadeau": "Un cadeau t’attend dans la déco de l’agence !",
+        "suite": "Bravo ! Encore un petit pas ?",
+        "fini": "Tu sais tout. Enfin, presque tout.",
+        "aide": "Continue tes missions : le gros bouton en bas t’aide."
+      },
+      "caisse": "Ta caisse sera pleine dans {h} : repasse avant, le surplus est perdu."
     }
   },
   "auditeurs": [

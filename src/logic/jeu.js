@@ -5,6 +5,7 @@ import * as R from './regles.js';
 import { Style } from './style.js';
 import { Visite } from './visite.js';
 import { Vie } from './vie.js';
+import { Monde } from './monde.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -92,7 +93,7 @@ export class Jeu {
   }
 
   on(nom, f) { if (!this.ecouteurs.has(nom)) this.ecouteurs.set(nom, []); this.ecouteurs.get(nom).push(f); }
-  emettre(nom, donnees) { this.noter(nom, donnees); this.suivreVisite(nom, donnees); this.suivreVie(nom, donnees); for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
+  emettre(nom, donnees) { this.noter(nom, donnees); this.suivreVisite(nom, donnees); this.suivreVie(nom, donnees); this.suivreMonde(nom, donnees); for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
 
   get tutoriel() { return !this.e.drapeaux.tutorielFini; }
   // Le joueur qui connaît déjà passe le tutoriel : les appels suivants arrivent normalement.
@@ -366,7 +367,7 @@ export class Jeu {
     // Premier lundi : trois clients à la fois, on n'en prend qu'un (fiche : « Le choix des clients »).
     if (this.tutoriel && !this.e.drapeaux.premierLundi) {
       this.e.drapeaux.premierLundi = true;
-      const ids = (this.D.clients.premierLundi || {})[this.e.metier] || [];
+      const seul = (this.D.clients.premierClient || {})[this.e.metier], ids = seul ? [seul] : (this.D.clients.premierLundi || {})[this.e.metier] || [];
       const liste = ids.map((id) => { const a = { id: 'A' + (++this.e.numeroAffaire), client: id, etape: 'appel', debut: this.e.t, fin: null, niveau: null, prix: 0, style: null }; this.e.affaires.push(a); return a; });
       if (liste.length) { this.emettre('premierLundi', liste); for (const a of liste) this.emettre('appel', a); return; }
     }
@@ -459,6 +460,7 @@ export class Jeu {
     let d = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : (this.R.etoiles[tech.etoiles] || {}).vitesse || 1) * (1 - this.bonus('mission', mid)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
     if (this.habilitationsActives() ? this.expert(tech, mid) : this.aDiplome(tech, mid)) d *= this.R.diplomes.duree;
     if (!this.tutoriel) d *= this.effetTalent('mission', tech, 1);
+    if (!this.tutoriel) d *= this.meteoDuree(mid);
     if (PL && !this.tutoriel) { if (tournee) d *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) d *= PL.fatigueLenteur; }
     return d;
   }
@@ -1612,10 +1614,11 @@ export class Jeu {
     Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, credit: e.credit, supports: e.supports || 0, colis: e.colis, garage: e.garage, mobilier: e.mobilier, placement: e.placement, themesVus: e.themesVus, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
     n.argent += n.reseau.length * P.argentParAgence;
     // L'album, les fêtes, Sylvie et les enquêtes suivent le joueur ; le chantier est propre à chaque ville.
+    n.poussieres = e.poussieres ? { ...e.poussieres, libres: [] } : undefined; n.mascotte = e.mascotte; n.saynetes = e.saynetes; n.alerte = e.alerte; n.finale = e.finale; n.pas = 99;
     n.souvenirs = e.souvenirs; n.fetes = e.fetes; n.invit = e.invit; if (e.duel) n.duel = { niveau: e.duel.niveau, victoires: e.duel.victoires, defaites: e.duel.defaites, k: e.duel.k, prochain: 0 }; if (e.enquete) n.enquete = { etat: 'finie', prochain: 0, vus: e.enquete.vus, resolues: e.enquete.resolues, serie: e.enquete.serie };
     // L'histoire continue d'une ville à l'autre : les chapitres vus et les choix restent, les traces en ville repartent de zéro.
     if (e.histoire) n.histoire = { ...JSON.parse(JSON.stringify(e.histoire)), quand: {}, dernier: undefined };
-    n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
+    n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true, ...(e.drapeaux.finaleGagnee ? { finaleGagnee: true } : {}) };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
     const gardees = (P.scenesGardees || []).filter((id) => (e.scenesVues || []).includes(id));
     n.scenesVues = [...gardees];
@@ -1626,7 +1629,7 @@ export class Jeu {
   }
   // ---------- Jalons par métier ----------
   niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
-  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * (1 + this.effetTalent('prix')) * this.regle('prix', 1) * pm * this.cours(c.metier) * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * (1 + this.effetTalent('prix')) * this.regle('prix', 1) * pm * this.cours(c.metier) * this.meteoPrix(c.metier) * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
   niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
   prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }
@@ -1993,6 +1996,7 @@ export class Jeu {
     if (this.e.chiffreFacture != null) this.e.chiffreFacture += Math.max(0, (this.e.stats.chiffre - (S0.chiffre || 0)) - Math.max(0, this.e.coffre - Math.round(avant)));
     const d = (k) => (this.e.stats[k] || 0) - (S0[k] || 0);
     const gain = this.e.coffre - Math.round(avant);
+    { const s = this.enReel(this.e.t - t0); if (s > 1800) this.e.rythmeCaisse = (gain + (perdu || 0)) / s; }
     return { tranches: (this.e.tranches || []).filter((x) => x.t >= t0), secondes: s, gain, perdu, missions: d('missions'), devis: d('devisGagnes'), encaisse: gain + d('charges') + d('depenses'), charges: d('charges'), frais: d('depenses'), gerants: Object.keys(this.e.gerants || {}).length };
   }
 
@@ -2062,4 +2066,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde);

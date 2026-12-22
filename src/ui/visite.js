@@ -62,7 +62,7 @@ export const EcransVisite = {
       <p class="fv-chiffres">${esc(Object.entries(U.compte).filter(([k]) => r.c[k]).map(([k, [un, des]]) => remplir(r.c[k] > 1 ? des : un, { n: formatArgent(r.c[k]) })).join(' · '))}</p>
       ${r.coeurs ? `<p class="fv-coeurs">♥ ${esc(remplir(U.gagne, { n: '+' + r.coeurs }))}</p>` : ''}
       ${r.retours.length ? `<div class="fv-retour"><small>${esc(U.retour)}</small>${r.retours.map((x) => `<div><span>${esc(remplir(U.retours[x.id], { c: x.client }))}</span><b>${esc(quand(x.s))}</b></div>`).join('')}</div>` : ''}
-      <button class="b-jaune">${esc(U.fermer)}</button></div>`;
+      ${this.texteCaisse() ? `<div class="ligne-meteo"><i>⏳</i><p>${esc(this.texteCaisse())}</p></div>` : ''}<button class="b-jaune">${esc(U.fermer)}</button></div>`;
     this.modale.classList.add('vu'); this.modale.querySelector('.b-jaune').onclick = () => { this.modale.classList.remove('vu'); this.majBulles(); };
     if (r.n === 3) setTimeout(() => this.confettis(this.modale.querySelector('.fv-etoiles')), 1100);
   },

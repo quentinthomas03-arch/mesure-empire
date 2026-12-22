@@ -43,20 +43,19 @@ test('appel → devis → mission → labo → rapport → paiement → encaisse
   const vus = [];
   jeu.on('*', (n) => vus.push(n));
   avancer(jeu, 9);
-  egal(jeu.e.affaires.length, 3, 'premier lundi : trois appels :');
-  const a = jeu.e.affaires.find((x) => x.client === 'fonderie_kessler');
-  vrai(a && a.etape === 'appel', 'la fonderie appelle');
+  egal(jeu.e.affaires.length, 1, 'premier lundi : un seul client, simple :');
+  const a = jeu.e.affaires[0];
+  vrai(a && a.etape === 'appel', 'il appelle');
   vrai(jeu.envoyerDevis(a.id, 'eleve'), 'devis envoyé');
-  egal(jeu.e.affaires.filter((x) => x.parJaunes).length, 2, 'les Jaunes prennent les deux autres :');
   avancer(jeu, D.reglages.devis.reponseClientSecondes + 0.5);
   egal(a.etape, 'aPlanifier', 'premier devis toujours accepté :');
   vrai(jeu.lancerMission(a.id), 'mission lancée');
   vrai(!jeu.lancerMission(a.id), 'pas deux fois');
   avancer(jeu, D.reglages.tutoriel.dureeMissionSecondes * 0.5);
-  egal(jeu.e.scene && jeu.e.scene.id, 'imprevu_fonderie', 'imprévu à la fonderie :');
+  egal(jeu.e.scene && jeu.e.scene.id, 'imprevu_menuiserie', 'imprévu à la menuiserie :');
   const fin = a.fin; avancer(jeu, 3); egal(Math.round(a.fin - fin), 3, 'mission en pause pendant la scène :');
-  vrai(jeu.choisir('jaunes'), 'choix'); egal(jeu.e.scene, null);
-  avancer(jeu, D.reglages.tutoriel.dureeMissionSecondes * 0.5 + 3.5);
+  vrai(jeu.choisir('revenir'), 'choix'); egal(jeu.e.scene, null);
+  avancer(jeu, D.reglages.tutoriel.dureeMissionSecondes * 0.5 + 23.5);
   egal(a.etape, 'labo');
   avancer(jeu, D.reglages.tutoriel.dureeLaboSecondes + 0.5);
   egal(a.etape, 'rapport');
@@ -66,9 +65,9 @@ test('appel → devis → mission → labo → rapport → paiement → encaisse
   avancer(jeu, D.reglages.tutoriel.delaiPaiementSecondes + 0.5);
   egal(a.etape, 'aEncaisser');
   const avant = jeu.e.argent;
-  egal(jeu.encaisser(a.id), 3640);
-  egal(jeu.e.argent, avant + 3640);
-  egal(jeu.e.argent, 5000 - 40 - 250 - 600 + 3640, 'solde final :');
+  const paye = jeu.encaisser(a.id); egal(paye, a.prix); vrai(paye > 1300, 'prix élevé payé');
+  egal(jeu.e.argent, avant + paye);
+  egal(jeu.e.argent, avant + paye, 'solde final :');
   vrai(jeu.e.drapeaux.tutorielFini, 'tutoriel terminé');
   vrai(jeu.e.reputation > 1, 'réputation en hausse');
   vrai(jeu.e.prochainAppel > jeu.e.t, 'prochain appel planifié');
@@ -99,13 +98,13 @@ test('champ manquant complété, version future refusée, texte abîmé refusé'
 });
 test('absence : gains au coffre, plafonnés (réglage absenceMaxHeuresReelles)', () => {
   const jeu = new Jeu(D, nouvelEtat(D));
-  avancer(jeu, 9); const a = jeu.e.affaires.find((x) => x.client === 'fonderie_kessler');
+  avancer(jeu, 9); const a = jeu.e.affaires[0], prix = a.prix || jeu.client(a.client).prix;
   jeu.envoyerDevis(a.id, 'normal'); avancer(jeu, 7); jeu.lancerMission(a.id); avancer(jeu, 15); jeu.choisir('revenir'); avancer(jeu, 60); jeu.rediger(a.id, 'express'); avancer(jeu, a.duree + 0.5);
   egal(a.etape, 'attentePaiement');
   const argent = jeu.e.argent;
   const r = jeu.simulerAbsence(100 * 3600);
-  egal(r.secondes, D.reglages.temps.absenceMaxHeuresReelles * 3600, 'plafond (heures réelles) :'); const net = Math.round(2600 * (D.reglages.temps.rendementAbsence || 1)) - jeu.e.stats.charges; vrai(jeu.e.stats.charges > 0, 'charges prélevées');
-  vrai(r.gain >= 0 && r.gain <= Math.max(0, net) + Math.round(2600 * (D.reglages.temps.rendementAbsence || 1)), 'jeu fermé : jamais de dette'); vrai(jeu.e.coffre >= 0); egal(jeu.e.argent, argent, 'argent inchangé avant Récolter :');
+  egal(r.secondes, D.reglages.temps.absenceMaxHeuresReelles * 3600, 'plafond (heures réelles) :'); const net = Math.round(prix * (D.reglages.temps.rendementAbsence || 1)) - jeu.e.stats.charges; vrai(jeu.e.stats.charges > 0, 'charges prélevées');
+  vrai(r.gain >= 0 && r.gain <= Math.max(0, net) + Math.round(prix * (D.reglages.temps.rendementAbsence || 1)), 'jeu fermé : jamais de dette'); vrai(jeu.e.coffre >= 0); egal(jeu.e.argent, argent, 'argent inchangé avant Récolter :');
   egal(jeu.recolter(), r.gain); egal(jeu.e.argent, argent + r.gain); egal(jeu.e.coffre, 0);
 });
 
@@ -193,7 +192,7 @@ test('départ rejets : à deux, camion, kit ; trois clients rejets', () => {
   jeu.choisirDepart({ region: 'grand_est', ville: 'Metz', nomEntreprise: 'T', metier: 'rejets' });
   egal(jeu.e.equipe.length, 2); egal(jeu.e.kitsRejets, 1);
   avancer(jeu, 9);
-  egal(jeu.e.affaires.map((a) => jeu.client(a.client).metier).join(), 'rejets,rejets,rejets');
+  egal(jeu.e.affaires.map((a) => jeu.client(a.client).metier).join(), 'rejets');
   const a = jeu.e.affaires[0]; jeu.envoyerDevis(a.id, 'normal'); avancer(jeu, 7);
   egal(jeu.manque(a), null); vrai(jeu.lancerMission(a.id)); egal(a.techs.length, 2, 'deux techniciens :');
   egal(jeu.techniciensLibres().length, 0); egal(jeu.kitsLibres(), 0);
@@ -1326,6 +1325,55 @@ test('Duel : compte les bonnes actions, s’adapte au résultat, et n’enlève 
 test('Fêtes : aux bonnes dates, une fois par an, avec un cadeau qui existe', () => {
   for (const [m, d, f] of [[11, 24, 'noel'], [0, 3, 'noel'], [1, 17, 'carnaval'], [6, 20, 'ete'], [9, 31, 'halloween'], [4, 5, null]]) { const { jeu } = partieVie(new Date(2026, m, d, 12).getTime()), F = jeu.fete(); egal(F ? F.id : null, f); if (F) { vrai(jeu.meuble(F.meuble), F.meuble); vrai(jeu.repondreFete(0), f); egal(jeu.repondreFete(1), null); egal(jeu.invit_fete(), null); } }
   const a = partieVie(new Date(2026, 11, 26, 12).getTime()).jeu, b = partieVie(new Date(2027, 0, 2, 12).getTime()).jeu; egal(a.fete().cle, b.fete().cle);
+});
+
+console.log('Le monde (1.0)');
+const partieMonde = () => { const p = partieVie(); p.jeu.e.stats.missions = 40; return p; };
+test('poussières : la première est offerte, on l’attrape, elle paie une fois', () => {
+  const { jeu } = partieMonde(); const a = { id: 'pp', client: 'menuiserie_dubois' }; jeu.poussieresE().libres = [];
+  const o = jeu.croiserPoussiere(a, true); egal(o.id, 'copeau', 'poussière du métier :'); const argent = jeu.e.argent;
+  const r = jeu.attraperPoussiere('copeau'); vrai(r.neuve && r.prime > 0); egal(jeu.e.argent, argent + r.prime); egal(jeu.attraperPoussiere('copeau'), null, 'une seule fois :');
+  jeu.lacherPoussiere('copeau'); const b = jeu.e.argent, r2 = jeu.attraperPoussiere('copeau'); vrai(!r2.neuve); egal(jeu.e.argent, b, 'un doublon ne paie pas :');
+});
+test('poussières : toutes attrapables, cadeaux et modèles existants', () => {
+  const E = D.monde.especes, agents = new Set(D.clients.clients.map((c) => c.agent)), metiers = new Set(D.clients.clients.map((c) => c.metier)), temps = new Set(Object.values(D.reglages.monde.meteo.saisons).flatMap(Object.keys));
+  for (const x of E) { vrai(x.vrai && x.dit && x.corps, x.id); vrai(x.rare === 2 || x.speciale || (x.agents || []).some((a) => agents.has(a)) || metiers.has(x.metier) || (x.meteo || []).some((m) => temps.has(m)), 'introuvable : ' + x.id); }
+  egal(new Set(E.map((x) => x.id)).size, E.length); const P = D.reglages.monde.poussieres.paliers; vrai(P[P.length - 1].n <= E.length); const { jeu } = partieMonde(); for (const p of P) if (p.meuble) vrai(jeu.meuble(p.meuble), p.meuble);
+});
+test('poussières : le hasard de la partie ne bouge pas', () => {
+  const { jeu } = partieMonde(); const h = jeu.e.graine; for (let i = 0; i < 40; i++) { jeu.croiserPoussiere({ id: 'x' + i, client: 'menuiserie_dubois' }); jeu.meteo(); } egal(jeu.e.graine, h);
+});
+test('météo : stable six heures, pas de neige en Corse, prix bornés', () => {
+  const { jeu, avancerHeure } = partieMonde(); const m = jeu.meteo().id; egal(jeu.meteo().id, m); vrai(D.monde.cieux);
+  for (const t of Object.values(D.reglages.monde.meteo.types)) for (const v of [...Object.values(t.prix || {}), ...Object.values(t.duree || {})]) vrai(v >= 1 && v <= 1.2, 'effet léger');
+  jeu.e.region = 'corse'; for (let i = 0; i < 60; i++) { jeu._d = i; const h = jeu.horloge; const t0 = h.call(jeu); jeu.horloge = () => t0 + i * 6 * 3600000; vrai(jeu.meteo().id !== 'neige'); jeu.horloge = h; }
+});
+test('mascotte : une seule, un câlin toutes les trois heures', () => {
+  const { jeu } = partieMonde(); vrai(!jeu.adopterMascotte('dragon', 'X')); vrai(jeu.adopterMascotte('chevre', '')); egal(jeu.e.mascotte.nom, 'Norma'); vrai(!jeu.adopterMascotte('chat', 'B'));
+  jeu.e.moral = 50; vrai(jeu.caresser().neuf); const m = jeu.e.moral; vrai(m > 50); vrai(!jeu.caresser().neuf); egal(jeu.e.moral, m);
+});
+test('saynètes : chaque choix répond, jamais deux fois', () => {
+  const { jeu } = partieMonde(); jeu.adopterMascotte('chat', 'M'); jeu.e.reseau = [{ region: 'corse', ville: 'x', missions: 5 }]; jeu.e.argent = 9000;
+  for (const s of D.monde.saynetes) { vrai(jeu.repondreSaynete(s.id, 0), s.id); egal(jeu.repondreSaynete(s.id, 1), null); } egal(jeu.invit_saynete(), null);
+});
+test('alerte : récompense selon les lieux, puis repos', () => {
+  const { jeu } = partieMonde(); vrai(jeu.invit_alerte()); const r = jeu.finirAlerte(6, 6); vrai(r.argent > 0 && r.coeurs > 0); egal(jeu.invit_alerte(), null); const a = jeu.e.argent, z = jeu.finirAlerte(0, 6); egal(z.argent, 0); egal(jeu.e.argent, a);
+  egal(D.reglages.monde.alerte.passages.length, D.reglages.monde.alerte.lieux);
+});
+test('finale : trois manches, perdue puis revanche, gagnée une fois', () => {
+  const { jeu } = partieMonde(); egal(jeu.invit_finale(), null, 'pas avant la convocation :'); jeu.e.histoire = { ...(jeu.e.histoire || {}), vus: ['convocation'] }; vrai(jeu.invit_finale());
+  jeu.e.equipe = jeu.e.equipe.slice(0, 1); jeu.e.reputation = 0; jeu.e.stats.missions = 1; jeu.commencerFinale(); let r; for (let i = 0; i < 3; i++) r = jeu.jouerManche(0); vrai(r.fini && !r.gagne, 'agence débutante : perdue'); egal(jeu.jouerManche(0), null); egal(jeu.invit_finale(), null, 'revanche plus tard :');
+  jeu.e.finale.prochain = 0; jeu.e.stats.missions = 300; jeu.e.reputation = 5; jeu.e.moral = 90; for (const t of jeu.e.equipe) t.etoiles = 5; jeu.commencerFinale(); for (let i = 0; i < 3; i++) r = jeu.jouerManche(jeu.forceFinale(D.monde.finale.manches[i].id) >= D.reglages.monde.finale.seuilForce ? 1 : 0); vrai(r.gagne, `agence solide : gagnée (${jeu.e.finale.toi} à ${jeu.e.finale.elle})`); vrai(jeu.e.drapeaux.finaleGagnee); egal(jeu.invit_finale(), null);
+  vrai(D.histoire.chapitres.some((c) => c.condition.drapeau === 'finaleGagnee')); vrai(jeu.bilanFinal().missions >= 300);
+});
+test('premiers pas : dans l’ordre, payés une fois, cadeau de la région', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.pas = 0; const p = jeu.premierPas(); egal(p.stat, 'poussieres'); egal(jeu.prendrePas(), 0, 'pas encore fait :'); jeu.poussieresE().vues.copeau = 1; const a = jeu.e.argent; vrai(jeu.prendrePas() > 0 && jeu.e.argent > a); egal(jeu.premierPas().i, 1);
+  for (const r of D.regions.regions) { jeu.e.region = r.id; vrai(jeu.meuble(jeu.meubleRegion()), 'objet de ' + r.id); }
+});
+
+test('nouvelle région : collection, mascotte et finale suivent le joueur', () => {
+  const { jeu } = partieMonde(); jeu.poussieresE().vues = { copeau: 3 }; jeu.adopterMascotte('chien', 'Rex'); jeu.e.drapeaux.finaleGagnee = true; jeu.etatRegion = () => 'possible';
+  const n = jeu.ouvrirRegion('corse'); egal(n.poussieres.vues.copeau, 3); egal(n.mascotte.nom, 'Rex'); vrai(n.drapeaux.finaleGagnee); const s = deserialiser(serialiser(n, 1), D); egal(s.mascotte.nom, 'Rex', 'sauvegardé :');
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

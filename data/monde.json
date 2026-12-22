@@ -1,0 +1,863 @@
+{
+ "_note": "1.0 : contenu du monde (règles : src/logic/monde.js, chiffres : reglages.monde). especes : agents = polluants des clients (clients.json), metier, meteo ; rare 0, 1, 2 ; corps et couleurs dessinés par src/scene/monde.js ; vrai = une information juste sur le métier.",
+ "especes": [
+  {
+   "id": "quartz",
+   "nom": "Quartzine",
+   "quoi": "Silice",
+   "dit": "Discrète. Très discrète. Trop discrète.",
+   "vrai": "La silice vient du sable et de la pierre coupée. Trop fine pour être vue, elle va jusqu’au fond des poumons.",
+   "corps": "cristal",
+   "c1": "#cfd8e6",
+   "c2": "#9fb0c8",
+   "agents": [
+    "silice"
+   ],
+   "rare": 0
+  },
+  {
+   "id": "copeau",
+   "nom": "Copeau",
+   "quoi": "Poussière de bois",
+   "dit": "Il sent bon la forêt. Ne le respire pas quand même.",
+   "vrai": "Les poussières de bois sont classées cancérogènes. On les aspire là où elles naissent : sur la machine.",
+   "corps": "cube",
+   "c1": "#d59a55",
+   "c2": "#a86f34",
+   "agents": [
+    "poussières de bois"
+   ],
+   "rare": 0,
+   "extra": "feuille"
+  },
+  {
+   "id": "levain",
+   "nom": "Levain",
+   "quoi": "Poussière de farine",
+   "dit": "Se lève à 4 heures. Double de volume à midi.",
+   "vrai": "La farine est l’une des premières causes d’asthme au travail. Le boulanger tousse avant toi.",
+   "corps": "nuage",
+   "c1": "#fff4dc",
+   "c2": "#ecd9b0",
+   "agents": [
+    "poussières de farine"
+   ],
+   "rare": 0,
+   "extra": "toque"
+  },
+  {
+   "id": "formol",
+   "nom": "Formol",
+   "quoi": "Formaldéhyde",
+   "dit": "Il pique les yeux dès qu’il entre. Il croit que c’est de l’émotion.",
+   "vrai": "On en trouve dans des colles, des résines et des laboratoires. Il irrite les yeux et le nez.",
+   "corps": "fantome",
+   "c1": "#bfe8d4",
+   "c2": "#86c9a8",
+   "agents": [
+    "formaldéhyde"
+   ],
+   "rare": 0
+  },
+  {
+   "id": "vapora",
+   "nom": "Vapora",
+   "quoi": "Solvants",
+   "dit": "Tu la poses là. Tu te retournes. Elle n’est plus là.",
+   "vrai": "Les solvants des encres et des peintures s’évaporent à température ambiante. D’où l’aération.",
+   "corps": "goutte",
+   "c1": "#b48af0",
+   "c2": "#8a5ad6",
+   "agents": [
+    "solvants"
+   ],
+   "rare": 0
+  },
+  {
+   "id": "styrou",
+   "nom": "Styrou",
+   "quoi": "Styrène",
+   "dit": "Sent le plastique neuf. En est très fier.",
+   "vrai": "Le styrène sert à fabriquer des coques de bateau. Son odeur se sent bien avant la limite.",
+   "corps": "rond",
+   "c1": "#7fd3e8",
+   "c2": "#3fa9c6",
+   "agents": [
+    "styrène"
+   ],
+   "rare": 0,
+   "extra": "casquette"
+  },
+  {
+   "id": "dodo",
+   "nom": "Dodo",
+   "quoi": "Gaz anesthésiques",
+   "dit": "Il bâille. Tu bâilles. Tout le monde bâille.",
+   "vrai": "Au bloc opératoire, le gaz doit endormir le patient. Pas l’équipe : on mesure ce qui fuit.",
+   "corps": "rond",
+   "c1": "#a9b7ff",
+   "c2": "#7585e0",
+   "agents": [
+    "gaz anesthésiques"
+   ],
+   "rare": 1,
+   "extra": "bonnet",
+   "dort": true
+  },
+  {
+   "id": "potnoir",
+   "nom": "Pot-Noir",
+   "quoi": "Fumées de diesel",
+   "dit": "Il tousse. C’est lui, la toux.",
+   "vrai": "Les fumées de diesel sont classées cancérogènes. Au garage, on branche un tuyau sur l’échappement.",
+   "corps": "nuage",
+   "c1": "#5d6470",
+   "c2": "#3c424d",
+   "agents": [
+    "émissions diesel"
+   ],
+   "rare": 0
+  },
+  {
+   "id": "suie",
+   "nom": "Suzie la Suie",
+   "quoi": "Suie",
+   "dit": "Laisse des traces partout. Nie tout.",
+   "vrai": "La suie vient d’une combustion incomplète. Une chaudière bien réglée en fait beaucoup moins.",
+   "corps": "pique",
+   "c1": "#4a4f5c",
+   "c2": "#2f333d",
+   "metier": "rejets",
+   "rare": 0
+  },
+  {
+   "id": "panache",
+   "nom": "Panache",
+   "quoi": "Fumée de cheminée",
+   "dit": "Adore se faire prendre en photo au lever du soleil.",
+   "vrai": "Le blanc au-dessus d’une cheminée, c’est souvent de la vapeur d’eau. Ce qui compte ne se voit pas.",
+   "corps": "nuage",
+   "c1": "#ffffff",
+   "c2": "#d6e0ec",
+   "metier": "rejets",
+   "rare": 1,
+   "extra": "chapeau"
+  },
+  {
+   "id": "radounet",
+   "nom": "Radounet",
+   "quoi": "Radon",
+   "dit": "Il habite à la cave. Il ne paie pas de loyer.",
+   "vrai": "Le radon est un gaz radioactif naturel qui monte du sol. Aérer et ventiler aide beaucoup.",
+   "corps": "fantome",
+   "c1": "#c8f07a",
+   "c2": "#93c83c",
+   "metier": "radon",
+   "rare": 0
+  },
+  {
+   "id": "boucan",
+   "nom": "Boucan",
+   "quoi": "Bruit",
+   "dit": "PARDON ? QU’EST-CE QUE TU DIS ?",
+   "vrai": "Au travail, on commence à agir à 80 décibels en moyenne sur la journée.",
+   "corps": "pique",
+   "c1": "#ff8a5c",
+   "c2": "#e0592c",
+   "metier": "bruit",
+   "rare": 0,
+   "extra": "casque"
+  },
+  {
+   "id": "larsen",
+   "nom": "Larsen",
+   "quoi": "Bruit aigu",
+   "dit": "Iiiiiiiiiiiiiii.",
+   "vrai": "3 décibels de plus, c’est deux fois plus d’énergie sonore. Ça grimpe vite.",
+   "corps": "goutte",
+   "c1": "#ff6fa8",
+   "c2": "#d63f7f",
+   "metier": "bruit",
+   "rare": 1
+  },
+  {
+   "id": "renferme",
+   "nom": "Renfermé",
+   "quoi": "Air vicié",
+   "dit": "Il était là pendant toute la réunion. Il est resté après.",
+   "vrai": "Le CO₂ monte quand une pièce est mal aérée. C’est un bon indice, et une bonne excuse pour ouvrir.",
+   "corps": "cube",
+   "c1": "#b9c58a",
+   "c2": "#8b9a57",
+   "metier": "aeration",
+   "rare": 0,
+   "dort": true
+  },
+  {
+   "id": "courandair",
+   "nom": "Courant d’Air",
+   "quoi": "Courant d’air",
+   "dit": "Il entre par la porte et ressort par ta nuque.",
+   "vrai": "Un courant d’air de travers peut empêcher une hotte de bien aspirer.",
+   "corps": "goutte",
+   "c1": "#c9f1ff",
+   "c2": "#8ad3ee",
+   "metier": "aeration",
+   "rare": 1,
+   "extra": "ailes"
+  },
+  {
+   "id": "plombinou",
+   "nom": "Plombinou",
+   "quoi": "Plomb",
+   "dit": "Petit. Mais essaie de le soulever.",
+   "vrai": "Le plomb reste très longtemps dans les sols. On le cherche avant de construire.",
+   "corps": "cristal",
+   "c1": "#8391a8",
+   "c2": "#59657a",
+   "metier": "ssp",
+   "rare": 0
+  },
+  {
+   "id": "gazole",
+   "nom": "Gazou",
+   "quoi": "Hydrocarbures",
+   "dit": "Il glisse. Il s’excuse. Il glisse.",
+   "vrai": "Une vieille cuve qui fuit, et le sol s’en souvient pendant des années.",
+   "corps": "goutte",
+   "c1": "#3f4a63",
+   "c2": "#f0b429",
+   "metier": "ssp",
+   "rare": 1
+  },
+  {
+   "id": "brumette",
+   "nom": "Brumette",
+   "quoi": "Brouillard",
+   "dit": "On ne l’a pas vue arriver. Forcément.",
+   "vrai": "Le brouillard, ce sont de minuscules gouttes d’eau. Les polluants s’y accrochent volontiers.",
+   "corps": "nuage",
+   "c1": "#e3e9f0",
+   "c2": "#bcc8d6",
+   "meteo": [
+    "brouillard"
+   ],
+   "rare": 1,
+   "dort": true
+  },
+  {
+   "id": "pollenou",
+   "nom": "Pollenou",
+   "quoi": "Pollen",
+   "dit": "Atchoum. Pardon. Atchoum.",
+   "vrai": "Un grain de pollen est environ dix fois plus gros qu’une particule fine. Le nez l’arrête. En protestant.",
+   "corps": "pique",
+   "c1": "#ffe066",
+   "c2": "#f0b400",
+   "meteo": [
+    "soleil"
+   ],
+   "saisons": [
+    "printemps",
+    "ete"
+   ],
+   "rare": 0,
+   "extra": "fleur"
+  },
+  {
+   "id": "ozonette",
+   "nom": "Ozonette",
+   "quoi": "Ozone",
+   "dit": "Elle ne sort que par grand soleil. Avec des lunettes.",
+   "vrai": "L’ozone se forme près du sol quand il fait très chaud. En altitude il protège, ici il irrite.",
+   "corps": "rond",
+   "c1": "#ffd166",
+   "c2": "#ff9f43",
+   "meteo": [
+    "canicule",
+    "soleil"
+   ],
+   "rare": 1,
+   "extra": "lunettes"
+  },
+  {
+   "id": "givrette",
+   "nom": "Givrette",
+   "quoi": "Air d’hiver",
+   "dit": "Froide au premier contact. Au deuxième aussi.",
+   "vrai": "Par grand froid sans vent, un couvercle d’air tiède bloque la pollution près du sol.",
+   "corps": "cristal",
+   "c1": "#d8f3ff",
+   "c2": "#9bd8f5",
+   "meteo": [
+    "neige"
+   ],
+   "rare": 0,
+   "extra": "bonnet"
+  },
+  {
+   "id": "foudrix",
+   "nom": "Foudrix",
+   "quoi": "Orage",
+   "dit": "Arrive en retard. On l’entend trois secondes après.",
+   "vrai": "L’odeur après l’éclair, c’est de l’ozone. Fabriqué sur place.",
+   "corps": "pique",
+   "c1": "#8f7bff",
+   "c2": "#ffe14d",
+   "meteo": [
+    "orage"
+   ],
+   "rare": 1
+  },
+  {
+   "id": "bourrasque",
+   "nom": "Bourrasque",
+   "quoi": "Vent",
+   "dit": "A emporté trois chapeaux, deux devis et une perruque.",
+   "vrai": "Le vent disperse la pollution. Il l’emmène surtout chez le voisin.",
+   "corps": "goutte",
+   "c1": "#dfeaf7",
+   "c2": "#9db9d8",
+   "meteo": [
+    "vent"
+   ],
+   "rare": 0,
+   "extra": "ailes"
+  },
+  {
+   "id": "plouf",
+   "nom": "Plouf",
+   "quoi": "Pluie",
+   "dit": "Tombe toujours bien. Surtout tombe.",
+   "vrai": "La pluie lave l’air. Puis elle coule quelque part, et on nous rappelle.",
+   "corps": "goutte",
+   "c1": "#6fb6ff",
+   "c2": "#2F7DF6",
+   "meteo": [
+    "pluie"
+   ],
+   "rare": 0
+  },
+  {
+   "id": "fumerolle",
+   "nom": "Fumerolle",
+   "quoi": "Le nuage de l’alerte",
+   "dit": "Le plus petit morceau du grand nuage. Le plus vexé aussi.",
+   "vrai": "Un nuage d’usine suit le vent. La première question, c’est donc : il souffle vers où ?",
+   "corps": "nuage",
+   "c1": "#ffb27a",
+   "c2": "#f0762e",
+   "rare": 1,
+   "speciale": true
+  },
+  {
+   "id": "microgramme",
+   "nom": "Microgramme",
+   "quoi": "Le tout petit",
+   "dit": "Il est là. Non, là. Approche. Encore.",
+   "vrai": "Un microgramme, c’est un millionième de gramme. Un grain de sel en pèse environ 60.",
+   "corps": "rond",
+   "c1": "#ffd84a",
+   "c2": "#f0a800",
+   "rare": 2,
+   "extra": "antenne"
+  },
+  {
+   "id": "seuil",
+   "nom": "Le Seuil",
+   "quoi": "La limite",
+   "dit": "Ne le dépasse pas. Il est très susceptible.",
+   "vrai": "Une valeur limite se compare le plus souvent à une moyenne sur une journée de 8 heures.",
+   "corps": "cube",
+   "c1": "#ff5d5d",
+   "c2": "#c9202c",
+   "rare": 2,
+   "extra": "couronne"
+  },
+  {
+   "id": "zero",
+   "nom": "Zéro",
+   "quoi": "L’air pur",
+   "dit": "On en parle depuis des années. Personne ne l’avait vu.",
+   "vrai": "L’air sans aucune poussière n’existe presque pas. Même une salle blanche en compte quelques-unes.",
+   "corps": "fantome",
+   "c1": "#ffffff",
+   "c2": "#bfe6ff",
+   "rare": 2,
+   "extra": "aureole"
+  }
+ ],
+ "mascottes": [
+  {
+   "id": "chat",
+   "nom": "Un chat",
+   "texte": "Dort sur les rapports urgents. Uniquement les urgents.",
+   "noms": [
+    "Micron",
+    "Silice",
+    "Débit"
+   ]
+  },
+  {
+   "id": "chien",
+   "nom": "Un chien",
+   "texte": "Accueille les clients. Tous. Longuement.",
+   "noms": [
+    "Décibel",
+    "Pompon",
+    "Filtre"
+   ]
+  },
+  {
+   "id": "chevre",
+   "nom": "Une chèvre",
+   "texte": "Personne n’a su expliquer. Elle mange les brouillons.",
+   "noms": [
+    "Norma",
+    "Biquette",
+    "Kilogram"
+   ]
+  },
+  {
+   "id": "canard",
+   "nom": "Un canard",
+   "texte": "Il en sait plus qu’il ne le dit.",
+   "noms": [
+    "Coin-Coin",
+    "Cofranc",
+    "Plume"
+   ]
+  }
+ ],
+ "saynetes": [
+  {
+   "id": "rapport_mange",
+   "mascotte": true,
+   "missions": 8,
+   "titre": "Le rapport n’est plus là",
+   "texte": "Il manque la page 4. {m} a l’air très calme. Trop calme.",
+   "choix": [
+    {
+     "texte": "Le réimprimer",
+     "reponse": "Page 4 réimprimée. {m} la regarde. Tu la mets sous clé.",
+     "argent": -50,
+     "moral": 4
+    },
+    {
+     "texte": "L’envoyer sans la page 4",
+     "reponse": "Le client n’a rien remarqué. C’est vexant, en fait.",
+     "argent": 200
+    }
+   ]
+  },
+  {
+   "id": "client_mascotte",
+   "mascotte": true,
+   "missions": 8,
+   "titre": "Un client conquis",
+   "texte": "Le client est venu pour un devis. Il joue avec {m} depuis vingt minutes.",
+   "choix": [
+    {
+     "texte": "Les laisser jouer",
+     "reponse": "Il a signé sans lire. Puis il a demandé s’il pouvait revenir demain.",
+     "argent": 450
+    },
+    {
+     "texte": "Parler du devis",
+     "reponse": "Il t’a écouté. En regardant {m}. Tout du long.",
+     "coeurs": 2
+    }
+   ]
+  },
+  {
+   "id": "nuit",
+   "mascotte": true,
+   "missions": 10,
+   "titre": "Alarme, 3 heures du matin",
+   "texte": "L’alarme de l’agence a sonné. Sur la caméra : {m}, assis sur le bouton de la photocopieuse.",
+   "choix": [
+    {
+     "texte": "Afficher les photocopies",
+     "reponse": "Quarante portraits de {m}. L’équipe les a encadrés.",
+     "moral": 10
+    },
+    {
+     "texte": "Débrancher la machine",
+     "reponse": "Le lendemain, {m} avait trouvé la machine à café.",
+     "moral": 3
+    }
+   ]
+  },
+  {
+   "id": "photo",
+   "mascotte": true,
+   "missions": 12,
+   "titre": "La photo du journal",
+   "texte": "Le journal veut une photo de l’agence. Le photographe préfère visiblement {m}.",
+   "choix": [
+    {
+     "texte": "Poser derrière la mascotte",
+     "reponse": "« {m} et son équipe ». On te voit un peu. À gauche.",
+     "coeurs": 3
+    },
+    {
+     "texte": "Vendre le poster",
+     "reponse": "Cent posters vendus. Dont un à Sylvie. Elle dit que c’est pour les fléchettes.",
+     "argent": 500
+    }
+   ]
+  },
+  {
+   "id": "sieste",
+   "mascotte": true,
+   "missions": 14,
+   "titre": "Une étude sérieuse",
+   "texte": "{m} dort toujours au même endroit. Quelqu’un a sorti un appareil de mesure.",
+   "choix": [
+    {
+     "texte": "Publier les résultats",
+     "reponse": "C’est l’endroit le plus calme de l’agence : 31 décibels. Tout le monde veut ce bureau.",
+     "moral": 8
+    },
+    {
+     "texte": "Y mettre une réunion",
+     "reponse": "Réunion très courte. {m} a grogné au point 2.",
+     "argent": 250
+    }
+   ]
+  },
+  {
+   "id": "cadeau_client",
+   "missions": 9,
+   "titre": "Un colis mystère",
+   "texte": "Un client reconnaissant a livré quarante kilos de choucroute. Il n’y a pas de mot d’excuse.",
+   "choix": [
+    {
+     "texte": "Grand déjeuner d’équipe",
+     "reponse": "L’air de la salle de pause est resté non conforme jusqu’au jeudi.",
+     "moral": 12
+    },
+    {
+     "texte": "La partager avec le quartier",
+     "reponse": "Le quartier vous aime. Le quartier a très soif.",
+     "coeurs": 3
+    }
+   ]
+  },
+  {
+   "id": "stagiaire",
+   "missions": 13,
+   "titre": "Le stagiaire de troisième",
+   "texte": "Il est arrivé à 8 heures. Il a déjà corrigé deux fautes dans la norme affichée au mur.",
+   "choix": [
+    {
+     "texte": "Lui confier l’étalonnage",
+     "reponse": "Fait. Rangé. Étiqueté. Il a 14 ans. Gérard est pâle.",
+     "argent": 400
+    },
+    {
+     "texte": "Lui montrer le terrain",
+     "reponse": "Il a adoré. Il veut faire notre métier. On a relu ça deux fois.",
+     "moral": 9
+    }
+   ]
+  },
+  {
+   "id": "reunion_bruit",
+   "missions": 16,
+   "titre": "Réunion sur le bruit",
+   "texte": "La réunion sur le bruit a lieu pendant les travaux du voisin. Avec un marteau-piqueur.",
+   "choix": [
+    {
+     "texte": "Tout mesurer",
+     "reponse": "97 décibels. C’est le compte rendu le plus précis jamais fait. Personne ne l’a entendu.",
+     "argent": 350
+    },
+    {
+     "texte": "Aller au café",
+     "reponse": "Meilleure réunion de l’année. Aucune décision prise.",
+     "moral": 9
+    }
+   ]
+  },
+  {
+   "id": "fete_reseau",
+   "agences": 1,
+   "missions": 3,
+   "titre": "La fête nationale des Bleus",
+   "texte": "Toutes les agences se retrouvent un samedi. Bernard Vasseur a prévu un discours. De deux heures.",
+   "choix": [
+    {
+     "texte": "Offrir le buffet",
+     "reponse": "Bernard a parlé onze minutes. Le buffet l’a coupé. Tu es un héros national.",
+     "argent": -800,
+     "moral": 22
+    },
+    {
+     "texte": "Organiser le tournoi de pétanque",
+     "reponse": "Finale serrée. Mesurée au laser, incertitude comprise. La Bretagne conteste.",
+     "moral": 12,
+     "coeurs": 2
+    },
+    {
+     "texte": "Vendre des tee-shirts",
+     "reponse": "« Je suis conforme ». Rupture de stock en une heure.",
+     "argent": 1200
+    }
+   ]
+  },
+  {
+   "id": "echange",
+   "agences": 1,
+   "missions": 7,
+   "titre": "Le grand échange",
+   "texte": "Une agence du réseau propose d’échanger une personne pendant une journée. Juste pour voir.",
+   "choix": [
+    {
+     "texte": "Accepter",
+     "reponse": "Il est revenu avec un accent, une recette et trois nouvelles idées.",
+     "moral": 10
+    },
+    {
+     "texte": "Échanger plutôt Gérard",
+     "reponse": "Ils l’ont rendu à midi. Avec un mot : « Merci, ça ira ».",
+     "argent": 500
+    }
+   ]
+  }
+ ],
+ "alertes": [
+  {
+   "id": "nuage",
+   "nom": "Le nuage orange",
+   "texte": "Une cuve a débordé à la fonderie. Un nuage orange avance sur la ville. Il ne sent même pas bon.",
+   "source": "fonderie",
+   "couleur": "#ff8a3d",
+   "ciel": "#ffb98a",
+   "fin": "Il venait d’un stock de colorant alimentaire. La ville a eu la langue orange pendant deux jours."
+  },
+  {
+   "id": "mousse",
+   "nom": "La grande mousse",
+   "texte": "Un camion de lessive s’est renversé. La mousse monte. Le vent la trouve très jolie.",
+   "source": "maison_est",
+   "couleur": "#8fd6ff",
+   "ciel": "#cfe6f5",
+   "fin": "Les rues n’ont jamais été aussi propres. Le maire adjoint cherche encore sa voiture."
+  },
+  {
+   "id": "pollen",
+   "nom": "La tempête jaune",
+   "texte": "Un camion de pollen pour abeilles s’est ouvert en ville. Trois tonnes. Toute la rue éternue.",
+   "source": "fleuriste",
+   "couleur": "#ffd84a",
+   "ciel": "#ffeaa0",
+   "fin": "Record battu : mille deux cents éternuements par minute. Les abeilles ont porté plainte."
+  },
+  {
+   "id": "mystere",
+   "nom": "La brume violette",
+   "texte": "Une brume violette sort de l’incinérateur. Kessler jure que ce n’est pas lui. Pour une fois.",
+   "source": "incinerateur",
+   "couleur": "#a77bff",
+   "ciel": "#cdb6f5",
+   "fin": "Quelqu’un avait jeté douze mille stylos violets. L’enquête est en cours. Elle est écrite en violet."
+  }
+ ],
+ "lieuxAlerte": [
+  {
+   "id": "mairie",
+   "nom": "La mairie"
+  },
+  {
+   "id": "commerce1",
+   "nom": "La boulangerie"
+  },
+  {
+   "id": "hopital",
+   "nom": "L’hôpital"
+  },
+  {
+   "id": "pharmacie",
+   "nom": "La pharmacie"
+  },
+  {
+   "id": "ferme1",
+   "nom": "La menuiserie"
+  },
+  {
+   "id": "immeuble1",
+   "nom": "Les immeubles"
+  },
+  {
+   "id": "maison1",
+   "nom": "Les maisons"
+  },
+  {
+   "id": "cinema",
+   "nom": "Le cinéma"
+  }
+ ],
+ "finale": {
+  "manches": [
+   {
+    "id": "equipe",
+    "nom": "L’équipe",
+    "texte": "Relais de la pompe : la poser, la régler, la rapporter. Sans tomber. Sans se disputer.",
+    "tactiques": [
+     {
+      "type": "sure",
+      "texte": "Doucement, mais sans erreur",
+      "oui": "Personne n’a couru. Personne n’est tombé. Le public a applaudi poliment."
+     },
+     {
+      "type": "force",
+      "texte": "Faire confiance aux anciens",
+      "oui": "Ils se sont compris sans parler. Dix ans de café ensemble, ça sert.",
+      "non": "Ils se connaissent encore mal. La pompe est partie dans le public."
+     },
+     {
+      "type": "audace",
+      "texte": "Tenter la passe à l’aveugle",
+      "oui": "Attrapée d’une main, dans le dos. Même l’arbitre a filmé.",
+      "non": "Elle a traversé la salle. Elle va bien. L’arbitre, un peu moins."
+     }
+    ]
+   },
+   {
+    "id": "ville",
+    "nom": "La ville",
+    "texte": "Les habitants votent. Qui a le plus changé leur vie ?",
+    "tactiques": [
+     {
+      "type": "sure",
+      "texte": "Montrer les résultats",
+      "oui": "Un graphique clair, trois couleurs. Une dame a pleuré. De joie, a priori."
+     },
+     {
+      "type": "force",
+      "texte": "Laisser parler les habitants",
+      "oui": "Ils sont venus en car. Ils ont apporté des tartes.",
+      "non": "Trois habitants sont venus. Dont un par erreur."
+     },
+     {
+      "type": "audace",
+      "texte": "Chanter",
+      "oui": "La chorale de l’agence a fait pleurer Sylvie. Elle dit que c’est la poussière.",
+      "non": "82 décibels. Aucune note juste. Record quand même."
+     }
+    ]
+   },
+   {
+    "id": "terrain",
+    "nom": "Le terrain",
+    "texte": "Une odeur inconnue dans une boîte scellée. Il faut trouver ce que c’est. Le premier a gagné.",
+    "tactiques": [
+     {
+      "type": "sure",
+      "texte": "Suivre la méthode",
+      "oui": "Prélever, analyser, vérifier. C’était un munster. Incertitude : 2 %."
+     },
+     {
+      "type": "force",
+      "texte": "Se fier à l’expérience",
+      "oui": "Gérard a dit « munster » avant l’ouverture. Il n’a pas voulu expliquer.",
+      "non": "Tu as dit « solvant ». C’était un munster. Le munster est vexé."
+     },
+     {
+      "type": "audace",
+      "texte": "Goûter",
+      "oui": "C’était un munster. Il était excellent. Le jury a demandé une part.",
+      "non": "Tu as goûté la boîte. Le munster était à côté."
+     }
+    ]
+   }
+  ],
+  "gagne": "Sylvie te serre la main. Longtemps. « Bon. D’accord. Vous êtes les meilleurs. Je ne le redirai pas. »",
+  "perdu": "« Oh, c’était serré », dit Sylvie. Elle a déjà la coupe sous le bras. « On remet ça demain ? »"
+ },
+ "premiersPas": [
+  {
+   "id": "poussiere",
+   "stat": "poussieres",
+   "n": 1,
+   "prime": 300,
+   "texte": "Attrape ta première poussière"
+  },
+  {
+   "id": "missions2",
+   "stat": "missions",
+   "n": 2,
+   "prime": 400,
+   "texte": "Termine une deuxième mission"
+  },
+  {
+   "id": "equipe",
+   "stat": "equipe",
+   "n": 2,
+   "prime": 600,
+   "texte": "Embauche quelqu’un",
+   "ecran": "equipe",
+   "cadeau": "region"
+  },
+  {
+   "id": "meuble",
+   "stat": "meubles",
+   "n": 1,
+   "prime": 300,
+   "texte": "Pose ton cadeau dans l’agence",
+   "ecran": "deco"
+  },
+  {
+   "id": "missions5",
+   "stat": "missions",
+   "n": 5,
+   "prime": 1000,
+   "texte": "Termine cinq missions"
+  }
+ ],
+ "cieux": {
+  "pluie": {
+   "k": 0.62,
+   "melange": 0.42,
+   "teinte": "#8fa3bd",
+   "v": 3
+  },
+  "orage": {
+   "k": 0.42,
+   "melange": 0.6,
+   "teinte": "#5d6a86",
+   "v": 5
+  },
+  "brouillard": {
+   "k": 0.7,
+   "melange": 0.55,
+   "teinte": "#dfe5ec",
+   "v": 0.6
+  },
+  "vent": {
+   "k": 0.95,
+   "melange": 0.12,
+   "teinte": "#cfe0f0",
+   "v": 8
+  },
+  "nuages": {
+   "k": 0.78,
+   "melange": 0.25,
+   "teinte": "#c3cedd",
+   "v": 2
+  },
+  "canicule": {
+   "k": 1.12,
+   "melange": 0.3,
+   "teinte": "#ffc27a",
+   "v": 0.4
+  },
+  "neige": {
+   "k": 0.85,
+   "melange": 0.3,
+   "teinte": "#e3edf7",
+   "v": 1
+  }
+ }
+}

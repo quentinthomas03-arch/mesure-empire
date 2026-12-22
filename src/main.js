@@ -83,7 +83,7 @@ async function demarrer() {
   enseignesLocales(); jeu.on('clientsLocaux', enseignesLocales);
   const facade = () => { const f = jeu.styleAgence && jeu.styleAgence().facade; if (f) ville.teinterAgence(f.couleur); };
   facade(); jeu.on('style', (x) => { if (x.genre === 'facades') facade(); });
-  const flotte = () => ville.habillerFlotte(jeu.lookFlotte()); flotte(); jeu.on('garage', flotte); jeu.on('flotte', flotte);
+  const flotte = () => ville.habillerFlotte(jeu.lookFlotte()); flotte(); jeu.on('garage', flotte); jeu.on('flotte', flotte); const masc = () => ville.mascotte((jeu.e.mascotte || {}).espece); masc(); for (const x of ['mascotte', 'garage', 'flotte']) jeu.on(x, masc);
   // La ville s'embellit (reglages.embellie) et garde la trace des choix de l'histoire.
   v.embellieTextes = D.textes.ui.embellie.affiches;
   ui_embellie(); jeu.on('trace', () => ville.embellie.tracer(jeu.e.traces));
@@ -166,7 +166,7 @@ async function demarrer() {
     if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse / jeu.echelle()); // temps réel : 1 s de jeu = echelle s réelles
     ctrl.animer(); ctrl.animerVisee(dt); moteur.animerVue(dt);
     ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ambiance.animer(dt);
-    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.saison(d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
+    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.voulu = ui.majMeteo(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.saison(d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
     ui.animer(dt);
     if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }
     if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; if (!document.hidden) jeu.debutVisite(); enregistrer(); }
@@ -202,7 +202,11 @@ async function demarrer() {
   // Tout début : proposer l'écran d'accueil avant le premier choix (téléphone, pas déjà installé).
   options.offreInstallation = () => offre; options.oublierOffre = () => { offre = null; };
   const installee = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (!jeu.e.drapeaux.departChoisi) { if (mobile && !installee) ui.montrerInstallation(depart); else depart(); }
+  if (!jeu.e.drapeaux.departChoisi) {
+    // iPhone : la partie de Safari ne suit pas dans l'appli installée, donc on propose avant de jouer. Ailleurs, après la première réussite.
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (mobile && !installee && ios) ui.montrerInstallation(depart); else { depart(); if (mobile && !installee) options.apresPremier = () => { const essai = () => (ui.ecranLibre() ? ui.montrerInstallation() : setTimeout(essai, 15000)); essai(); }; }
+  }
   else if (absence > 60) revenir(absence);
   else intro();
   // Après une mise à jour : les nouveautés, une seule fois (pas pour une toute nouvelle partie).

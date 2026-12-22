@@ -22,7 +22,8 @@
       "unitePose": "Pompes posées",
       "nomVehicule": "Voiture de service",
       "ref": "Contrôle des VLEP par un organisme accrédité (arrêté du 15 décembre 2009).",
-      "simple": "En clair : on pose de petites pompes sur les salariés d’un atelier pour mesurer ce qu’ils respirent (poussières, vapeurs), et vérifier que ça reste sous les seuils autorisés."
+      "simple": "En clair : on pose de petites pompes sur les salariés d’un atelier pour mesurer ce qu’ils respirent (poussières, vapeurs), et vérifier que ça reste sous les seuils autorisés.",
+      "couleur": "#2F7DF6"
     },
     {
       "id": "rejets",
@@ -45,7 +46,8 @@
       "unitePose": "Points de mesure",
       "nomVehicule": "Camion",
       "ref": "Installations classées : organisme agréé (arrêté du 11 mars 2010), accrédité Cofrac, norme NF EN 15259.",
-      "simple": "En clair : on mesure ce qui sort des cheminées des usines (gaz, poussières) pour vérifier qu’elles ne polluent pas plus que ce que la loi autorise."
+      "simple": "En clair : on mesure ce qui sort des cheminées des usines (gaz, poussières) pour vérifier qu’elles ne polluent pas plus que ce que la loi autorise.",
+      "couleur": "#F0862E"
     },
     {
       "id": "bruit",
@@ -65,7 +67,8 @@
       "unitePose": "Points de mesure",
       "nomVehicule": "Voiture de service",
       "ref": "Code du travail R4431-2 : 80, 85 et 87 dB(A). Mesurage selon NF EN ISO 9612.",
-      "simple": "En clair : on mesure le bruit que subit un salarié sur sa journée, pour savoir s’il lui faut des bouchons d’oreilles ou s’il faut réduire le bruit."
+      "simple": "En clair : on mesure le bruit que subit un salarié sur sa journée, pour savoir s’il lui faut des bouchons d’oreilles ou s’il faut réduire le bruit.",
+      "couleur": "#D6408A"
     },
     {
       "id": "radon",
@@ -85,7 +88,8 @@
       "unitePose": "Détecteurs posés",
       "nomVehicule": "Voiture de service",
       "ref": "Niveau de référence 300 Bq/m³ (Code de la santé publique R1333-28). Mesure de 2 mois en période froide.",
-      "simple": "En clair : le radon est un gaz radioactif naturel qui sort du sol. On pose des détecteurs dans les crèches, écoles ou caves pendant deux mois pour vérifier qu’il n’y en a pas trop."
+      "simple": "En clair : le radon est un gaz radioactif naturel qui sort du sol. On pose des détecteurs dans les crèches, écoles ou caves pendant deux mois pour vérifier qu’il n’y en a pas trop.",
+      "couleur": "#5FA82E"
     },
     {
       "id": "eau",
@@ -115,7 +119,8 @@
       "unitePose": "Bouches mesurées",
       "nomVehicule": "Voiture de service",
       "ref": "Code du travail R4222-6 : 25 m³/h d’air neuf par occupant en bureau. Contrôle : arrêté du 8 octobre 1987.",
-      "simple": "En clair : on vérifie que la ventilation des bureaux et ateliers apporte assez d’air frais et évacue bien l’air vicié."
+      "simple": "En clair : on vérifie que la ventilation des bureaux et ateliers apporte assez d’air frais et évacue bien l’air vicié.",
+      "couleur": "#16A6B8"
     },
     {
       "id": "ssp",
@@ -136,7 +141,8 @@
       "unitePose": "Sondages",
       "nomVehicule": "Camion de sondage",
       "ref": "Méthodologie nationale de gestion des sites et sols pollués (ministère, 2017), prestations certifiées selon la norme NF X31-620.",
-      "simple": "En clair : avant de construire sur un ancien site industriel, on fait des trous dans le sol pour savoir s’il est pollué (hydrocarbures, métaux) et ce qu’il faut faire pour qu’on puisse y vivre sans risque."
+      "simple": "En clair : avant de construire sur un ancien site industriel, on fait des trous dans le sol pour savoir s’il est pollué (hydrocarbures, métaux) et ce qu’il faut faire pour qu’on puisse y vivre sans risque.",
+      "couleur": "#8A5A34"
     },
     {
       "id": "icpe",

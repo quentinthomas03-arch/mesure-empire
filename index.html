@@ -15,6 +15,16 @@
   <link rel="icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="src/ui/style.css">
   <link rel="stylesheet" href="src/ui/theme-pro.css">
+  <script>
+    // Fichiers de deux versions mélangés (mise à jour en cours, réseau lent) : on vide le cache du code et on relance, une seule fois. La partie n'est pas touchée.
+    addEventListener('error', async (e) => {
+      if (!(e.error instanceof SyntaxError) || window.__jeu) return;
+      try { if (sessionStorage.getItem('me-relance')) return; sessionStorage.setItem('me-relance', '1'); } catch { return; }
+      try { for (const k of await caches.keys()) if (/^mesure-empire-v\d/.test(k)) await caches.delete(k); } catch { /* pas de cache */ }
+      try { const vus = performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.startsWith(location.origin) && /\/(src|data)\//.test(n)); await Promise.all(vus.map((n) => fetch(n, { cache: 'reload' }))); } catch { /* hors ligne */ }
+      location.reload();
+    });
+  </script>
   <script type="importmap">
   { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
   </script>

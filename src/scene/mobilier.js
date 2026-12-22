@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as A from './assets.js';
+import { construireElement, TYPES_TERRASSE } from './terrasse.js';
+import { construireCadeau } from './monde.js';
 
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
 const VERRE = new THREE.MeshStandardMaterial({ color: '#8fd4f2', roughness: 0.1, transparent: true, opacity: 0.45 });
@@ -76,8 +78,10 @@ function pack(nom, I) {
 }
 // Un meuble centré sur son empreinte, posé au sol. null si un modèle n'est pas encore chargé.
 export function construireMeuble(M, I) {
+  if (M.fait && M.fait.startsWith('terrasse:')) return construireElement(M.fait.slice(9));
   if (M.fait) return FAITS[M.fait]();
   if (!modelesMeubles([M]).every((u) => A.estCharge(u))) return null;
   const g = new THREE.Group(), b = pack(M.modele, I); g.add(b.o); if (M.dessus) { const d = pack(M.dessus, I), p = new THREE.Group(); p.add(d.o); p.position.y = b.h; g.add(p); } return g;
 }
-export const FABRIQUES = Object.keys(FAITS);
+for (const id of ['vitrine_poussieres', 'peluche_geante', 'coupe_france']) FAITS[id] = () => construireCadeau(id);
+export const FABRIQUES = [...Object.keys(FAITS), ...TYPES_TERRASSE.map((t) => 'terrasse:' + t)];

@@ -12,9 +12,9 @@ const COULEURS = ['#8d99ab', '#ff9f2e', '#ff3b3b'];
 export const EcransVie = {
   portraitDe(modele) { const H = this.D.histoire.personnages, k = Object.keys(H).find((x) => H[x].modele === modele); return this.I['p-m-' + modele] ? 'p-m-' + modele : k && this.I['p-' + k] ? 'p-' + k : 'client'; },
   // Une fenêtre simple : visage, texte, deux ou trois choix. Chaque choix renvoie { titre, texte, fete } à afficher, ou rien pour fermer.
-  carteVie({ sur, titre, portrait, texte, choix, plusTard = true }) {
+  carteVie({ sur, titre, portrait, image, texte, choix, plusTard = true }) {
     const U = this.U.vie, M = this.modale, fermer = () => { M.classList.remove('vu'); this._vieOuverte = false; this.majBulles(); }; this._vieOuverte = true;
-    M.innerHTML = `<div class="modale vie"><div class="vi-tete">${portrait ? this.img(portrait, 'portrait') : ''}<div><small>${esc(sur)}</small><div class="m-titre">${esc(insec(titre))}</div></div></div><p class="vi-texte">${esc(insec(texte))}</p><div class="vi-choix${choix.length === 1 ? ' seul' : ''}">${choix.map((c, i) => `<button data-i="${i}" ${c.off ? 'disabled' : ''}><b>${esc(insec(c.texte))}</b>${c.sous ? `<small>${esc(c.sous)}</small>` : ''}</button>`).join('')}</div>${plusTard ? `<button class="vi-tard">${esc(U.plusTard)}</button>` : ''}</div>`;
+    M.innerHTML = `<div class="modale vie"><div class="vi-tete">${image || (portrait ? this.img(portrait, 'portrait') : '')}<div><small>${esc(sur)}</small><div class="m-titre">${esc(insec(titre))}</div></div></div><p class="vi-texte">${esc(insec(texte))}</p><div class="vi-choix${choix.length === 1 ? ' seul' : ''}">${choix.map((c, i) => `<button data-i="${i}" ${c.off ? 'disabled' : ''}><b>${esc(insec(c.texte))}</b>${c.sous ? `<small>${esc(c.sous)}</small>` : ''}</button>`).join('')}</div>${plusTard ? `<button class="vi-tard">${esc(U.plusTard)}</button>` : ''}</div>`;
     M.classList.add('vu'); const t = M.querySelector('.vi-tard'); if (t) t.onclick = () => { this._invitTard = Date.now() + 20 * 60000; fermer(); };
     M.querySelectorAll('.vi-choix [data-i]').forEach((b) => { b.onclick = () => { const r = choix[+b.dataset.i].f(); if (!r) return fermer(); this.suiteVie(r, fermer); }; });
   },
@@ -28,7 +28,7 @@ export const EcransVie = {
   effetsVie(c) { return [c.argent ? `${c.argent > 0 ? '+' : '−'}${formatArgent(Math.abs(c.argent))} €` : '', c.moral ? `Moral +${c.moral}` : '', c.coeurs ? `+${c.coeurs} ♥` : ''].filter(Boolean).join(' · '); },
 
   ouvrirInvitation(x = this.jeu.invitation()) {
-    if (!x) return this.majBulles(); const j = this.jeu, V = this.D.vie, U = this.U.vie;
+    if (!x) return this.majBulles(); if (this.ouvrirMonde(x)) return; const j = this.jeu, V = this.D.vie, U = this.U.vie;
     if (x.type === 'enquete') { if (j.e.enquete && j.e.enquete.etat === 'ouverte') return this.lancerEnquete(); j.ouvrirEnquete(); const c = j.casEnquete(); return this.carteVie({ sur: U.enquete.sur, titre: c.titre, portrait: 'p-fabre', texte: `« ${c.plainte} »`, choix: [{ texte: U.enquete.ouvrir, f: () => { setTimeout(() => this.lancerEnquete(), 60); } }] }); }
     if (x.type === 'vie') return this.montrerVie(x);
     if (x.type === 'chantier') return this.montrerChantier(x);
@@ -57,7 +57,7 @@ export const EcransVie = {
   },
   ouvrirSouvenirs() {
     const L = [...(this.jeu.e.souvenirs || [])].reverse(), U = this.U.vie.album, corps = document.createElement('div');
-    corps.innerHTML = L.length ? `<div class="album-vie">${L.map((s) => `<div class="av ${s.type}">${s.m ? this.img(this.portraitDe(s.m), 'portrait') : `<i>${{ chantier: '★', fete: '✦', respect: '♥' }[s.type] || '•'}</i>`}<div><p>${esc(insec(this.texteSouvenir(s)))}</p><small>${esc(new Date(s.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}${s.v ? ' · ' + esc(s.v) : ''}</small></div></div>`).join('')}</div>` : `<p class="texte">${esc(U.vide)}</p>`;
+    corps.innerHTML = L.length ? `<div class="album-vie">${L.map((s) => `<div class="av ${s.type}">${s.m ? this.img(this.portraitDe(s.m), 'portrait') : `<i>${{ chantier: '★', fete: '✦', respect: '♥', mascotte: '♥', alerte: '!', finale: '★' }[s.type] || '•'}</i>`}<div><p>${esc(insec(this.texteSouvenir(s)))}</p><small>${esc(new Date(s.le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }))}${s.v ? ' · ' + esc(s.v) : ''}</small></div></div>`).join('')}</div>` : `<p class="texte">${esc(U.vide)}</p>`;
     this.ouvrirFeuille({ icone: 'livre', titre: U.titre, sousTitre: esc(remplir(U.n, { n: L.length })), corps });
   },
 

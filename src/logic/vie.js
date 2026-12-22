@@ -3,7 +3,7 @@
 const H = 3600000;
 const hache = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
 const EVT = { missionFinie: 'missions', devisEnvoye: 'devis', rapportEnvoye: 'rapports' };
-const ORDRE = ['enquete', 'vie', 'chantier', 'duel', 'fete'];
+const ORDRE = ['enquete', 'vie', 'mascotte', 'chantier', 'alerte', 'duel', 'saynete', 'fete'];
 
 // ---------- Géométrie du vent : un capteur « regarde » d'où vient l'air, dans un cône ----------
 export function lectureCapteur(p, vent, source, K) { // vent : angle vers lequel souffle l'air
@@ -19,6 +19,7 @@ export const Vie = {
     if (!this.vieActive() || this.absence) return null; const e = this.e, K = this.R.vie;
     if (e.duel && e.duel.etat === 'fini') return { type: 'duel', lieu: 'jaunes' };
     if (e.enquete && e.enquete.etat === 'ouverte') return { type: 'enquete', lieu: 'mairie' };
+    { const f = this.invit_finale(); if (f) return { type: 'finale', ...f }; }
     const h = this.horloge(), d = h - ((e.invit || {}).le || 0); if (e.invit && d >= 0 && d < K.ecartMinutes * 60000) return null;
     const i = ORDRE.indexOf((e.invit || {}).type) + 1;
     for (let k = 0; k < ORDRE.length; k++) { const t = ORDRE[(i + k) % ORDRE.length], x = this['invit_' + t](); if (x) return { type: t, ...x }; }

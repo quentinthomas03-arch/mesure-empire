@@ -452,3 +452,44 @@ lucas: « Nous, on arrive à l'heure. » Avec une photo de notre camion. En pann
 = fin
 gerard: Quatre mètres sur trois. C'est fou ce que ça prend comme place, un avis.
 -> END
+
+=== convocation ===
+Une enveloppe dorée. À l'intérieur : des confettis, un règlement de quarante pages, et une photo de Sylvie.
+martine: « Finale nationale de la mesure. » Les deux meilleures agences du pays. Dans la même salle.
+gerard: Trente ans que j'attends ça. J'avais même préparé un discours. Il est dans un carton.
+sylvie: Alors, {nom} ? Vous avez reçu la jolie enveloppe ? J'ai choisi les confettis moi-même.
+* [« Prépare ton discours de perdante. »]
+    sylvie: Oh. J'adore. On se voit en finale.
+    >>moral:10
+* [« Que la meilleure équipe gagne. »]
+    sylvie: C'est ce que je dis aussi, quand je suis sûre de gagner.
+    >>reputation:0.1
+* [« Il y aura un buffet ? »]
+    sylvie: ... Évidemment qu'il y a un buffet. On n'est pas des sauvages.
+    >>moral:15
+- gerard: Trois épreuves : l'équipe, la ville, le terrain. Tout ce que tu as construit va compter.
+gerard: Moi, je m'occupe du discours.
+-> END
+
+=== epilogue ===
+Le soir de la finale. L'agence est vide. Il reste des miettes, une coupe, et un carton.
+gerard: Tu sais ce qu'il y a dedans ? Le tout premier carton. Celui qu'on n'ouvrait jamais.
+* [L'ouvrir ensemble]
+    Une vieille pompe. Une seule. Et un mot : « Pour celui ou celle qui saura quoi en faire. »
+    gerard: C'est mon écriture. J'avais ton âge. Enfin, à peu près. J'avais plus de cheveux.
+* [Le laisser fermé]
+    gerard: ... Tu as raison. Il faut toujours garder un carton pour plus tard.
+- {devise == "qualite": gerard: « Les meilleurs rapports de la ville. » C'était ta phrase, le premier jour. C'est vrai, maintenant.}
+{devise == "ambition": gerard: « La plus grosse agence. » C'était ta phrase, le premier jour. Regarde la carte, maintenant.}
+{devise == "equipe": gerard: « L'équipe où on a envie de bosser. » C'était ta phrase. Et regarde : ils sont tous restés pour ranger.}
+{choixRiviere != "": lucas: Les gens de la rivière ont envoyé une carte. Elle est un peu mouillée.}
+{choixCoin != "": martine: Le quartier a mis une banderole. Il y a une faute. On l'adore quand même.}
+{choixAffiche != "": sylvie: Et moi, j'ai gardé ton affiche. Dans mes toilettes. C'est un compliment.}
+gerard: Bon. Demain, 7 h 30 ?
+* [« 7 h 30. »]
+    gerard: Parfait. J'apporte le café.
+* [« Demain, c'est repos. »]
+    gerard: Repos. À mon époque, on appelait ça « dimanche ». D'accord. Après-demain, 7 h 30.
+- L'air sent le café froid et la victoire. Mesuré : conforme.
+>>coeurs:5
+-> END

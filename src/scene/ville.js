@@ -10,6 +10,7 @@ import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto,
 import { dessinerLogo } from '../ui/logo.js';
 import { matiere, SAISON } from './matiere.js';
 import { Plantation, creerFlocons } from './vegetation.js';
+import { creerPluie, creerFeuilles, construireMascotte } from './monde.js';
 import { Embellie } from './embellie.js';
 import { Projets } from './projets.js';
 import { construireVehicule, peindreVehicule, estVehicule, rhabiller } from './vehicules.js';
@@ -525,6 +526,16 @@ export class Ville {
     if (equipe === 'bleus' && this.look) rhabiller(v, this.look);
     return v;
   }
+  // Ce qui tombe ou vole selon la météo du jour.
+  tomber(id) {
+    const veut = { pluie: 'pluie', orage: 'pluie', vent: 'feuilles', neige: 'flocons' }[id], F = { pluie: creerPluie, feuilles: creerFeuilles, flocons: creerFlocons };
+    if (veut && !this[veut]) { this[veut] = F[veut](); this.groupe.add(this[veut]); } for (const k of Object.keys(F)) if (this[k]) this[k].visible = k === veut;
+  }
+  // La mascotte monte sur le toit de la voiture de service.
+  mascotte(espece) {
+    const s = this.voitures.get('voiture_service'); if (!s) return; if (this._masc) this._masc.removeFromParent(); this._masc = null; if (!espece) return; s.objet.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(s.objet), k = s.objet.getWorldScale(new THREE.Vector3()).x, o = construireMascotte(espece), p = s.objet.worldToLocal(b.getCenter(new THREE.Vector3()).setY(b.max.y)); o.position.copy(p); o.scale.setScalar(1.15 / k); o.traverse((x) => { x.raycast = () => {}; }); s.objet.add(o); this._masc = o;
+  }
   // Le véhicule des Bleus prend le style choisi au garage ; le toucher ouvre le garage.
   habillerFlotte(look) {
     this.look = look; const s = this.voitures.get('voiture_service'); if (!s) return; rhabiller(s.objet, look);
@@ -661,7 +672,7 @@ export class Ville {
     const n = nom === 'hiver' ? (this.v.neige ?? 0.6) : 0; SAISON.neige.value = n;
     for (const p of this.plantations || []) p.saison(nom);
     if (n >= 0.5 && !this.flocons) { this.flocons = creerFlocons(); this.groupe.add(this.flocons); }
-    if (this.flocons) this.flocons.visible = n >= 0.5;
+    if (this.flocons) this.flocons.visible = this.meteo ? this.meteo === 'neige' : n >= 0.5;
   }
 
   drapeau(b) {
@@ -838,7 +849,7 @@ export class Ville {
       this.selection.scale.set(k, 1, k);
     }
     SAISON.temps.value = t;
-    if (this.flocons && this.flocons.visible) this.flocons.userData.animer(dt, t, this.m.cible);
+    for (const o of [this.flocons, this.pluie, this.feuilles]) if (o && o.visible) o.userData.animer(dt, t, this.m.cible);
     if (this.eau) this.eau.material.uniforms.temps.value = t;
   }
 }

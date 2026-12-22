@@ -1620,6 +1620,187 @@
       }
     ]
   },
+  "monde": {
+    "caisseHeures": 8,
+    "_note": "1.0 : le monde (src/logic/monde.js, contenu data/monde.json). poussieres : legendaire, meteo, metier, nouvelle = seuils de tirage par mission ; doree = nombre de prises pour la version dorée. meteo : change toutes les `heures` heures réelles ; prix et duree par métier. alerte : durée en secondes réelles. finale : base + force × poids + tactique, contre sylvie + hasard.",
+    "poussieres": {
+      "libresMax": 3,
+      "legendaire": 0.03,
+      "legendaireMissions": 30,
+      "meteo": 0.16,
+      "metier": 0.34,
+      "nouvelle": 0.75,
+      "doree": 5,
+      "prime": [
+        150,
+        300,
+        1500
+      ],
+      "paliers": [
+        {
+          "n": 5,
+          "argent": 500
+        },
+        {
+          "n": 10,
+          "meuble": "vitrine_poussieres"
+        },
+        {
+          "n": 16,
+          "argent": 3000
+        },
+        {
+          "n": 22,
+          "meuble": "peluche_geante"
+        },
+        {
+          "n": 28,
+          "argent": 15000
+        }
+      ]
+    },
+    "meteo": {
+      "heures": 6,
+      "apresMissions": 6,
+      "saisons": {
+        "hiver": {
+          "soleil": 30,
+          "nuages": 20,
+          "pluie": 12,
+          "brouillard": 12,
+          "vent": 10,
+          "neige": 16
+        },
+        "printemps": {
+          "soleil": 42,
+          "nuages": 16,
+          "pluie": 22,
+          "vent": 14,
+          "orage": 6
+        },
+        "ete": {
+          "soleil": 48,
+          "nuages": 10,
+          "pluie": 6,
+          "vent": 8,
+          "orage": 12,
+          "canicule": 16
+        },
+        "automne": {
+          "soleil": 28,
+          "nuages": 20,
+          "pluie": 22,
+          "brouillard": 14,
+          "vent": 14,
+          "orage": 2
+        }
+      },
+      "types": {
+        "soleil": {},
+        "nuages": {},
+        "pluie": {
+          "duree": {
+            "bruit": 1.15,
+            "ssp": 1.1
+          },
+          "prix": {
+            "aeration": 1.1,
+            "vlep": 1.03
+          }
+        },
+        "vent": {
+          "duree": {
+            "bruit": 1.15,
+            "rejets": 1.1
+          },
+          "prix": {
+            "aeration": 1.1
+          }
+        },
+        "orage": {
+          "duree": {
+            "bruit": 1.2,
+            "rejets": 1.15
+          },
+          "prix": {
+            "vlep": 1.05
+          }
+        },
+        "brouillard": {
+          "duree": {
+            "rejets": 1.1
+          },
+          "prix": {
+            "radon": 1.1,
+            "aeration": 1.05
+          }
+        },
+        "canicule": {
+          "duree": {
+            "vlep": 1.05
+          },
+          "prix": {
+            "aeration": 1.15
+          }
+        },
+        "neige": {
+          "duree": {
+            "ssp": 1.15,
+            "bruit": 1.05
+          },
+          "prix": {
+            "rejets": 1.08,
+            "radon": 1.08
+          }
+        }
+      }
+    },
+    "mascotte": {
+      "apresMissions": 6,
+      "calinHeures": 3,
+      "moral": 3
+    },
+    "saynetes": {
+      "heures": 20
+    },
+    "alerte": {
+      "apresMissions": 10,
+      "heures": 44,
+      "passages": [8, 12, 16, 20.5, 24, 27.5],
+      "fenetre": 3,
+      "vent": 14,
+      "equipes": 3,
+      "lieux": 6,
+      "trajet": 2.4,
+      "prime": {
+        "base": 600,
+        "parMission": 20,
+        "max": 3000
+      },
+      "coeurs": 4,
+      "reputation": 0.08
+    },
+    "finale": {
+      "base": 20,
+      "poids": 0.45,
+      "sure": 10,
+      "force": 26,
+      "forceRatee": 2,
+      "seuilForce": 55,
+      "audace": 30,
+      "chanceAudace": 0.5,
+      "sylvie": [
+        44,
+        48,
+        52
+      ],
+      "alea": 12,
+      "aideParEssai": 4,
+      "revancheHeures": 18,
+      "prime": 25000,
+      "coeurs": 15
+    }
+  },
   "vie": {
     "_note": "1.7 : vie de la ville et de l'équipe (src/logic/vie.js, contenu data/vie.json). Une seule invitation à la fois, espacées de ecartMinutes (minutes réelles). enquete : demiAngle (radians) et pres (distance) du capteur. duel : cible = techniciens × parTechnicien × niveau, le niveau s'adapte aux résultats.",
     "ecartMinutes": 45,
@@ -1961,6 +2142,23 @@
       }
     ],
     "liste": [
+      {"id":"region_friterie","nom":"La baraque à frites","fait":"terrasse:friterie","prix":0,"cadeau":true,"texte":"L’odeur est comprise."},
+      {"id":"region_jardiniere","nom":"La jardinière fleurie","fait":"terrasse:jardiniere","prix":0,"cadeau":true,"texte":"Arrosée par un planning très strict."},
+      {"id":"region_velos","nom":"Les vélos du bureau","fait":"terrasse:velos","prix":0,"cadeau":true,"texte":"Personne ne sait à qui est le deuxième."},
+      {"id":"region_pommier","nom":"Le pommier","fait":"terrasse:pommier","prix":0,"cadeau":true,"texte":"Trois pommes par an. Un vote par pomme."},
+      {"id":"region_tonneaux","nom":"Les tonneaux","fait":"terrasse:tonneaux","prix":0,"cadeau":true,"texte":"Vides. C’est ce qu’on nous a dit."},
+      {"id":"region_hortensia","nom":"L’hortensia","fait":"terrasse:hortensia","prix":0,"cadeau":true,"texte":"Il change de couleur selon l’humeur de Gérard."},
+      {"id":"region_colonne","nom":"La colonne d’affiches","fait":"terrasse:colonne","prix":0,"cadeau":true,"texte":"Uniquement des affiches pour des réunions passées."},
+      {"id":"region_sapins","nom":"Les petits sapins","fait":"terrasse:sapins","prix":0,"cadeau":true,"texte":"Ils poussent. Doucement. Comme les projets."},
+      {"id":"region_potager","nom":"Le potager","fait":"terrasse:potager","prix":0,"cadeau":true,"texte":"Une tomate. Tout le monde est très fier."},
+      {"id":"region_topiaires","nom":"Les buis taillés","fait":"terrasse:topiaires","prix":0,"cadeau":true,"texte":"Taillés au laser. Incertitude : 1 mm."},
+      {"id":"region_vignes","nom":"La vigne de bureau","fait":"terrasse:vignes","prix":0,"cadeau":true,"texte":"Premier millésime attendu dans neuf ans."},
+      {"id":"region_petanque","nom":"Le terrain de pétanque","fait":"terrasse:petanque","prix":0,"cadeau":true,"texte":"Les mesures y sont prises très au sérieux."},
+      {"id":"region_lavande","nom":"La lavande","fait":"terrasse:lavande","prix":0,"cadeau":true,"texte":"Le seul coin où les clients respirent fort."},
+      {"id":"region_palmier","nom":"Le palmier","fait":"terrasse:palmier","prix":0,"cadeau":true,"texte":"Il a demandé sa mutation deux fois."},
+      {"id":"vitrine_poussieres","nom":"La vitrine des poussières","fait":"vitrine_poussieres","prix":0,"cadeau":true,"texte":"Ne pas ouvrir. Vraiment."},
+      {"id":"peluche_geante","nom":"La peluche géante","fait":"peluche_geante","prix":0,"cadeau":true,"texte":"Officiellement, c’est du matériel de formation."},
+      {"id":"coupe_france","nom":"La coupe de France","fait":"coupe_france","prix":0,"cadeau":true,"texte":"Elle est lourde. On l’a pesée onze fois."},
       {"id":"sapin","nom":"Le sapin du marché","fait":"sapin","prix":0,"cadeau":true,"texte":"Il perd ses aiguilles, jamais son moral."},
       {"id":"confettis","nom":"Le canon à confettis","fait":"confettis","prix":0,"cadeau":true,"texte":"Interdit en réunion. Donc utilisé en réunion."},
       {"id":"transat","nom":"Le transat","fait":"transat","prix":0,"cadeau":true,"texte":"Pour les pauses « techniques »."},

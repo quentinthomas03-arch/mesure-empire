@@ -571,8 +571,9 @@
       "caractere": "Veut la photo, et un communiqué."
     }
   ],
+  "premierClient": { "vlep": "menuiserie_dubois", "rejets": "mairie_chaufferie" },
   "premierLundi": {
-    "_note": "Fiche : « Le premier lundi, trois clients se présentent et le joueur n’en prend qu’un ». Les Jaunes prennent les deux autres.",
+    "_note": "Depuis la 1.0, premierClient : un seul client simple pour commencer. Avant (fiche) : « Le premier lundi, trois clients se présentent et le joueur n’en prend qu’un ». Les Jaunes prennent les deux autres.",
     "vlep": [
       "menuiserie_dubois",
       "hopital_mirabelles",

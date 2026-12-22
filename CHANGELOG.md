@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 1.0.0 — Le jeu complet
+
+Règles : `src/logic/monde.js`. Contenu : `data/monde.json`. Chiffres : `reglages.monde`.
+
+- **La collection de poussières** : 28 petites créatures (communes, rares, légendaires) qui apparaissent en ville après les missions. Chacune apprend une chose vraie sur le métier.
+- **La grande alerte** : un nuage traverse la ville, trois équipes, six lieux à protéger en une demi-minute.
+- **La météo** : huit temps visibles dans la ville, avec un effet léger sur les prix ou les durées de certains métiers. Elle change toutes les six heures.
+- **La mascotte** : chat, chien, chèvre ou canard, à l'agence et sur le toit de la voiture. Dix petites scènes à choix.
+- **Une vraie fin** : finale nationale en trois épreuves contre Sylvie, épilogue selon tes choix, bilan, puis jeu libre. En cas de défaite, revanche le lendemain.
+- **Premières minutes** : un seul client pour commencer, un devis simplifié, cinq petits pas récompensés. Sur Android et ordinateur, l'installation est proposée après la première réussite.
+- **Finitions** : la caisse prévient avant de déborder, une couleur par métier, un objet régional pour l'agence, la fête du réseau, un bouton pour envoyer le jeu à un collègue.
+
 ## 0.74.0 — La ville et l'équipe prennent vie
 
 Règles : `src/logic/vie.js`. Contenu : `data/vie.json`. Chiffres : `reglages.vie`. Une seule invitation à la fois, espacée de 45 minutes, sur une bulle violette en ville et sur le bouton du bas.

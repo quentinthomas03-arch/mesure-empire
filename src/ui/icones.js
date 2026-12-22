@@ -5,6 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as A from '../scene/assets.js';
 import { construireVehicule, rhabiller } from '../scene/vehicules.js';
 import { construireMeuble, modelesMeubles } from '../scene/mobilier.js';
+import { construirePoussiere, construireMascotte } from '../scene/monde.js';
 
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0, ...o });
 const boite = (l, h, p, r, c, o) => new THREE.Mesh(new RoundedBoxGeometry(l, h, p, 4, r), typeof c === 'string' ? mat(c, o) : c);
@@ -204,10 +205,10 @@ function portrait(nom) {
   return g;
 }
 
-function atelier(taille = 160) {
+function atelier(taille = 160, expo = 1.05) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(taille, taille); r.setPixelRatio(1);
-  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = expo; r.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(r);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -240,6 +241,8 @@ export async function rendreObjets(objets) {
 // Vignettes du garage et de la déco : dessinées à l'ouverture de l'écran, jamais au démarrage.
 const cadrer = (o, k0 = 2.35) => { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), g = new THREE.Group(); o.position.sub(c); g.add(o); g.scale.setScalar(k0 / Math.max(s.x, s.y, s.z)); g.rotation.set(0.32, -0.7, 0); return g; };
 export function rendreLooks(L) { return atelier(200)(Object.fromEntries(L.map((x) => [x.id, () => { const v = new THREE.Group(); v.add(construireVehicule(x.modele, x.couleur, x)); rhabiller(v, x); return cadrer(v, 2.75); }]))); }
+export function rendrePoussieres(L) { return atelier(240, 0.52)(Object.fromEntries(L.map(({ E, doree }) => [E.id + (doree ? '*' : ''), () => { const g = cadrer(construirePoussiere(E, doree), 3); g.rotation.set(0.12, 0.32, 0); return g; }]))); }
+export function rendreMascottes(L) { return atelier(240, 0.55)(Object.fromEntries(L.map((id) => [id, () => { const g = cadrer(construireMascotte(id), 3); g.rotation.set(0.12, 0.45, 0); return g; }]))); }
 export async function rendreMeubles(liste, I) {
   await A.chargerTout(modelesMeubles(liste).filter((u) => !A.estCharge(u)));
   return atelier(180)(Object.fromEntries(liste.map((M) => [M.id, () => cadrer(construireMeuble(M, I))])));

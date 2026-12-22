@@ -130,4 +130,6 @@ export function construireTerrasse(liste, toit) {
   });
   return g;
 }
+// Le même élément en version de bureau (cadeau régional à placer dans l'agence).
+export function construireElement(type) { const g = new THREE.Group(), p = new THREE.Group(); ELEMENTS[type](p, {}); p.scale.setScalar(0.6); g.add(p); return g; }
 export const TYPES_TERRASSE = Object.keys(ELEMENTS);

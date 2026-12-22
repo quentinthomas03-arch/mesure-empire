@@ -190,6 +190,26 @@
         "apresMissions": 6,
         "ecart": 2
       }
+    },
+    {
+      "id": "convocation",
+      "numero": 16,
+      "titre": "La finale",
+      "etiquette": "Le dernier défi",
+      "condition": {
+        "agences": 1,
+        "missions": 12,
+        "ecart": 2
+      }
+    },
+    {
+      "id": "epilogue",
+      "numero": 17,
+      "titre": "Le dernier carton",
+      "etiquette": "Épilogue",
+      "condition": {
+        "drapeau": "finaleGagnee"
+      }
     }
   ],
   "textes": {

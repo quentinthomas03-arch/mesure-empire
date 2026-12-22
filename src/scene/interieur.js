@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as A from './assets.js';
+import { construireMascotte } from './monde.js';
 import { construireMeuble, modelesMeubles } from './mobilier.js';
 import { empreinte } from '../logic/style.js';
 
@@ -193,7 +194,7 @@ export class Interieur {
   peupler() {
     if (!this.groupe) return;
     if (this.groupeGens) { this.groupe.remove(this.groupeGens); }
-    this.groupeGens = new THREE.Group(); this.groupe.add(this.groupeGens); this.gens = [];
+    this.masc = null; this.groupeGens = new THREE.Group(); this.groupe.add(this.groupeGens); this.gens = [];
     const def = this.def, j = this.jeu;
     const enMission = new Map(j.enMission().map((a) => [a.tech, a]));
     if (this.id === 'agence') {
@@ -207,6 +208,7 @@ export class Interieur {
       const G = def.gerard, M = this.D.techniciens.mentor;
       this.personne(M.modele, G.x, G.z, G.rot, G.anim, 0, M.prenom, M.phrase);
     }
+    if (this.id === 'agence' && j.e.mascotte) this.bete(j.e.mascotte.espece);
     for (const o of def.ouvriers || []) this.personne(o.modele, o.x, o.z, o.rot, o.anim);
     for (const v of def.vaEtVient || []) {
       const p = this.personne(v.modele, v.de[0], v.de[1], 0, 'walk');
@@ -251,6 +253,7 @@ export class Interieur {
       }
     }
     for (const m of this.mobiles || []) if (m.saut != null) { m.saut += dt / 0.45; const k = Math.min(1, m.saut), s = 1 + Math.sin(k * Math.PI * 3) * 0.12 * (1 - k); m.o.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); if (k >= 1) m.saut = null; }
+    this.animerBete(dt, t);
     for (const m of this.lueurs) m.emissiveIntensity = 0.75 + Math.sin(t * 3.1) * 0.2 + Math.sin(t * 7.3) * 0.08;
     // Pompes posées pendant la mission : on les voit apparaître.
     if (this.affaire && (this.affaire.poses || 0) !== this.posesVues) this.peupler();
@@ -264,6 +267,21 @@ export class Interieur {
   }
 
   // Position d'une personne au-dessus de sa tête (pour la bulle de parole).
+  // La mascotte se promène, s'arrête, repart (jamais dans un meuble).
+  bete(espece) {
+    const o = construireMascotte(espece); o.scale.setScalar(0.92); const L = this.coinsLibres(0.45), a = L[0] || [1.6, 1.2]; o.position.set(a[0], this.solY, a[1]); o.rotation.y = 0.8; this.groupeGens.add(o); this.masc = { o, L, but: null, pause: 4, t: 0 };
+  }
+  coinsLibres(r) {
+    const X = this.lx / 2 - 1, Z = this.lz / 2 - 1, M = [...(this.mobiles || [])].filter((m) => !m.plat).map((m) => [m.x, m.z, Math.max(m.hx, m.hz)]), F = (this.def.meubles || []).filter((m) => !m.y).map((m) => [m.x, m.z, 0.65]), L = [];
+    for (let z = Z; z >= -Z; z -= 0.45) for (let x = X; x >= -X; x -= 0.45) if (![...M, ...F, ...this.gens.filter((g) => !g.de).map((g) => [g.objet.position.x, g.objet.position.z, 0.4])].some(([a, b, d]) => Math.hypot(a - x, b - z) < d + r)) L.push([x, z]);
+    return L.sort((a, b) => Math.hypot(a[0] - 1.4, a[1] - 1.4) - Math.hypot(b[0] - 1.4, b[1] - 1.4));
+  }
+  animerBete(dt, t) {
+    const m = this.masc; if (!m || !m.o.parent) return; const o = m.o; m.saut = Math.max(0, (m.saut || 0) - dt * 1.6); m.t += dt;
+    if (!m.but) { o.scale.set(0.92, 0.92 * (1 + Math.sin(t * 2.4) * 0.02), 0.92); o.position.y = this.solY + Math.sin(m.saut * Math.PI * 3) ** 2 * 0.35 * (m.saut > 0 ? 1 : 0); if ((m.pause -= dt) < 0) { const L = m.L.filter(([x, z]) => { const d = Math.hypot(x - o.position.x, z - o.position.z); if (d < 0.7 || d > 3) return false; for (let k = 0.2; k < 1; k += 0.2) { const px = o.position.x + (x - o.position.x) * k, pz = o.position.z + (z - o.position.z) * k; if (!m.L.some((q) => Math.hypot(q[0] - px, q[1] - pz) < 0.5)) return false; } return true; }); m.but = L.length ? L[Math.floor(Math.random() * L.length)] : null; if (!m.but) m.pause = 5; } return; }
+    const dx = m.but[0] - o.position.x, dz = m.but[1] - o.position.z, d = Math.hypot(dx, dz); if (d < 0.06) { m.but = null; m.pause = 4 + Math.random() * 8; o.position.y = this.solY; return; }
+    const v = Math.min(d, dt * 0.95); o.position.x += dx / d * v; o.position.z += dz / d * v; o.position.y = this.solY + Math.abs(Math.sin(m.t * 9)) * 0.09; let r = Math.atan2(dx, dz) - o.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); o.rotation.y += r * Math.min(1, dt * 8);
+  }
   tete(p) { const v = new THREE.Vector3(); p.objet.getWorldPosition(v); v.y += 1.9; return v; }
 }
 

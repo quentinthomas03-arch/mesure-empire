@@ -10,7 +10,7 @@ export class Ambiance {
     this.m = moteur; this.A = donnees;
     this.cles = donnees.heures.map((k) => ({ h: k.h, soleil: k.soleil, ciel: k.ciel, couleur: c(k.couleur), fond: c(k.fond), cielCouleur: c(k.cielCouleur) }));
     this.base = { soleil: moteur.soleil.intensity, ciel: moteur.hemi.intensity };
-    this.tmp = { couleur: new THREE.Color(), fond: new THREE.Color(), ciel: new THREE.Color() };
+    this.tmp = { couleur: new THREE.Color(), fond: new THREE.Color(), ciel: new THREE.Color(), temps: new THREE.Color() };
     if (qualite !== 'economie') this.nuages(taille);
   }
 
@@ -55,14 +55,16 @@ export class Ambiance {
     m.soleil.color.copy(T.couleur);
     T.ciel.copy(a.cielCouleur).lerp(b.cielCouleur, t);
     m.hemi.color.copy(T.ciel);
-    T.fond.copy(a.fond).lerp(b.fond, t).lerp(c(S.teinte), S.melange * 0.6);
+    const W = this.temps || (this.temps = { k: 1, melange: 0, teinte: c('#ffffff'), v: 1 }), V = this.voulu || { k: 1, melange: 0, teinte: '#ffffff', v: 1 }; W.k += (V.k - W.k) * 0.12; W.melange += (V.melange - W.melange) * 0.12; W.v = V.v; if (V.melange > 0) W.teinte.lerp(c(V.teinte), 0.15);
+    m.soleil.intensity *= W.k; m.hemi.color.lerp(W.teinte, W.melange * 0.7); m.soleil.color.lerp(W.teinte, W.melange * 0.6);
+    T.fond.copy(a.fond).lerp(b.fond, t).lerp(c(S.teinte), S.melange * 0.6).lerp(T.temps.copy(W.teinte).multiplyScalar(0.25 + 0.75 * (1 - this.nuit)), W.melange);
     if (m.scene.background && m.scene.background.isColor) m.scene.background.copy(T.fond);
     if (this.matNuages) this.matNuages.opacity = this.A.nuages.opacite * Math.min(1, m.soleil.intensity / this.base.soleil * 1.2);
   }
 
   animer(dt) {
     if (!this.matNuages) return;
-    const v = this.A.nuages.vitesse;
+    const v = this.A.nuages.vitesse * ((this.temps || {}).v || 1);
     this.matNuages.map.offset.x += dt * v; this.matNuages.map.offset.y += dt * v * 0.45;
   }
 }
