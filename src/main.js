@@ -68,6 +68,19 @@ async function demarrer() {
   const v = decorRegion(D.ville, D.regions.regions.find((r) => r.id === regionId));
   moteur.vueHauteur = v.camera.vueHauteur;
   moteur.cible.set(...v.camera.cible);
+  const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
+  const jeu = new Jeu(D, etat || nouvelEtat(D));
+  // Tout premier départ : le nom et le métier se choisissent tout de suite, pendant que la ville se télécharge et se construit.
+  const ecran = $('chargement'), nouveau = !jeu.e.drapeaux.departChoisi; let pret = false, choisi = false, ui = null, avant = null;
+  options.offreInstallation = () => offre; options.oublierOffre = () => { offre = null; };
+  if (nouveau) {
+    avant = Interface.avantVille({ jeu, D, version, options });
+    const depart = () => avant.montrerDepart(() => { choisi = true; if (!pret) ecran.classList.remove('fini'); Sauvegarde.enregistrer(jeu.e); if (ui) intro(); });
+    // iPhone : la partie de Safari ne suit pas dans l'appli installée, donc on propose avant de jouer. Ailleurs, après la première réussite.
+    const installee = navigator.standalone || matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (mobile && !installee && ios) avant.montrerInstallation(depart); else { depart(); if (mobile && !installee) options.apresPremier = () => { const essai = () => (ui.ecranLibre() ? ui.montrerInstallation() : setTimeout(essai, 15000)); essai(); }; }
+    ecran.classList.add('fini'); performance.mark('depart-visible'); await new Promise((r) => setTimeout(r, 60));
+  }
   // Démarrage rapide : d'abord la ville ; les meubles des bureaux arrivent ensuite, en tâche de fond.
   const modelesVille = [...new Set([...listeModeles(v), ...Object.values((etat && etat.terrains) || {}).map((t) => (D.terrains.types.find((x) => x.id === t.type) || {}).modele).filter(Boolean).map((m) => A.chemin(...m.split('/')))])];
   await A.chargerTout(modelesVille, (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
@@ -83,8 +96,6 @@ async function demarrer() {
  for (let k = 0; k < 120; k++) trafic.animer(0.25); // la ville est déjà animée à l'ouverture
 
   // ---------- Jeu et sauvegarde ----------
-  const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
-  const jeu = new Jeu(D, etat || nouvelEtat(D));
   const scenario = new Scenario({ jeu, ville, trafic, moteur, donnees: v });
   window.__scenario = scenario; ville.scenario = scenario;
   const enseignesLocales = () => { for (const c of D.clients.clients) if (c.local && c.batiment) ville.renommerEnseigne(c.batiment, c.nom.toUpperCase()); };
@@ -114,8 +125,8 @@ async function demarrer() {
     } catch { /* stockage plein : on les redessinera */ }
     return res;
   })();
- const ui = new Interface({
-    jeu, D, moteur, ville, icones, version,
+ ui = new Interface({
+    jeu, D, moteur, ville, icones, version, modale: avant && avant.modale,
     options: Object.assign(options, {
       changerQualite: (q) => { const a = q === 'auto'; if (a) { localStorage.removeItem('me-qualite'); localStorage.removeItem('me-qualite-auto'); } else localStorage.setItem('me-qualite', q); moteur.auto = a ? enAuto() : null; moteur.appliquerQualite(a ? parDefaut : q); },
       recommencer: () => { Sauvegarde.effacer(); enregistrerBloque = true; location.reload(); },
@@ -199,18 +210,8 @@ async function demarrer() {
   moteur.couvert = () => ui.feuille.classList.contains('ouverte') || ui.modale.classList.contains('vu');
   moteur.majCamera();
   progres(0.95, 'On allume la lumière…');
-  const intro = () => { if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.intro.gerard + ' ' + (jeu.e.metier === 'rejets' ? D.textes.intro.choixRejets : D.textes.intro.choixVlep), 9); jeu.e.drapeaux.introVue = true; } };
-  // Tout premier départ : le nom et le métier se choisissent pendant que la carte graphique se prépare.
-  const ecran = $('chargement'); let pret = false;
-  const depart = () => ui.montrerDepart(() => { if (!pret) ecran.classList.remove('fini'); intro(); enregistrer(); });
-  options.offreInstallation = () => offre; options.oublierOffre = () => { offre = null; };
-  const installee = navigator.standalone || matchMedia('(display-mode: standalone)').matches, nouveau = !jeu.e.drapeaux.departChoisi;
-  if (nouveau) {
-    // iPhone : la partie de Safari ne suit pas dans l'appli installée, donc on propose avant de jouer. Ailleurs, après la première réussite.
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-    if (mobile && !installee && ios) ui.montrerInstallation(depart); else { depart(); if (mobile && !installee) options.apresPremier = () => { const essai = () => (ui.ecranLibre() ? ui.montrerInstallation() : setTimeout(essai, 15000)); essai(); }; }
-    ecran.classList.add('fini'); performance.mark('depart-visible'); await new Promise((r) => setTimeout(r, 60));
-  }
+  function intro() { if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.intro.gerard + ' ' + (jeu.e.metier === 'rejets' ? D.textes.intro.choixRejets : D.textes.intro.choixVlep), 9); jeu.e.drapeaux.introVue = true; } }
+  if (nouveau && choisi) { intro(); enregistrer(); }
   // Les objets immobiles sont réunis avant (la ville bouge un peu pour distinguer ce qui roule).
   moteur.fusion.amorcer((k) => { ville.animer(0.15, k * 0.15); foule.animer(0.15); trafic.animer(0.15); });
   // On prépare les effets pour la vraie cible du rendu (le post-traitement), sinon tout est préparé deux fois.

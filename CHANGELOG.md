@@ -1,8 +1,13 @@
 # Journal des versions
 
+## 1.4.1 — Le premier écran d'abord
+
+- **Première ouverture** : le choix du nom et du métier s'affiche dès que le code est là ; la ville se télécharge et se construit derrière. En connexion lente simulée (1,6 Mbit/s, 150 ms) : 7,4 s au lieu de 16,1 s ; la ville est prête en 17 s dans les deux cas.
+- **Outil** : `outils/serveur-lent.mjs` sert le jeu comme une connexion lente.
+
 ## 1.4.0 — Ton quartier, tes clients, tes collègues
 
-- **Démarrage** : premier écran en une seconde environ (effets préparés une seule fois, three.js compact, choix du métier pendant la préparation).
+- **Démarrage** : premier écran en une seconde environ sur ordinateur, sans réseau (effets préparés une seule fois, three.js compact, choix du métier pendant la préparation).
 - **Ton quartier** : six terrains à bâtir (boulangerie, parc, école, piscine, clinique, usine). Chaque bâtiment amène ses clients ; l'air du quartier fait monter ou baisser les devis. `src/logic/terrains.js`, `data/terrains.json`.
 - **Entre chez le client** : pendant certaines missions, l'atelier en 3D et une seule personne à équiper. Bonne réponse : facture en hausse et rapport plus solide. Jamais de punition. `src/logic/ateliers.js`, `data/ateliers.json` (dix ateliers).
 - **Améliorer sur place** : onze boutons posés sur les objets de l'agence. La liste reste accessible. `src/ui/surplace.js`, `data/pieces.json` (surPlace).

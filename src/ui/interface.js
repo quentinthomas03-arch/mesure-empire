@@ -59,10 +59,21 @@ function decouperReplique(t, max = 110) {
   return out;
 }
 
+function fondModale(racine) {
+  const f = h('div', 'modale-fond'); racine.appendChild(f);
+  new MutationObserver(() => ajusterFenetre(f)).observe(f, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); addEventListener('resize', () => ajusterFenetre(f));
+  return f;
+}
+
 export class Interface {
-  constructor({ jeu, D, moteur, ville, icones, version, options }) {
+  // Avant la ville : juste de quoi choisir son entreprise. L'interface complète reprend ensuite la même fenêtre (« modale »).
+  static avantVille({ jeu, D, version, options }) {
+    const ui = Object.create(Interface.prototype), racine = document.getElementById('ui');
+    return Object.assign(ui, { jeu, D, T: D.textes, U: D.textes.ui, I: {}, version, options, racine, modale: fondModale(racine) });
+  }
+  constructor({ jeu, D, moteur, ville, icones, version, options, modale }) {
     this.jeu = jeu; this.D = D; this.T = D.textes; this.U = D.textes.ui; this.moteur = moteur; this.ville = ville; this.I = icones;
-    this.version = version; this.options = options;
+    this.version = version; this.options = options; this.modale = modale || null;
     this.ctrl = null; this.interieur = null; // branchés par main.js
     this.racine = document.getElementById('ui'); this.ancres = document.getElementById('ancres');
     this.bulles = new Map(); this.tapsVersion = 0; this.depuisMaj = 0;
@@ -114,7 +125,7 @@ export class Interface {
 
     this.voile = h('div', 'voile'); R.appendChild(this.voile);
     this.feuille = h('div', 'feuille'); R.appendChild(this.feuille);
-    this.modale = h('div', 'modale-fond'); R.appendChild(this.modale); new MutationObserver(() => ajusterFenetre(this.modale)).observe(this.modale, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); addEventListener('resize', () => ajusterFenetre(this.modale));
+    this.modale = this.modale || fondModale(R); // déjà là (et parfois ouverte) au tout premier départ
     addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && this.feuille.classList.contains('ouverte')) { if (k && this.pages) this.pages.aller(this.pages.n + k); else if (e.key === 'Escape') this.fermerFeuille(); } });
     // Loupe de la vue intérieure : la feuille se range, la caméra s'approche, on peut pincer pour zoomer.
     this.loupe = h('button', 'loupe cache', '<i>🔍</i> <span></span>'); R.appendChild(this.loupe);
