@@ -216,6 +216,7 @@
     }
   },
   "ui": {
+    "pages": { "avant": "Page précédente", "apres": "Page suivante", "debut": "En bref", "sommaire": "Voir les rubriques" },
     "rail": {
       "missions": "Missions",
       "evenement": "Événement",
@@ -2156,6 +2157,7 @@
         "texteToi": "Ton nom part seulement avec les scores que tu envoies."
       },
       "gazette": {
+        "tourner": "Tourner la page",
         "nom": "La Gazette de {v}",
         "numero": "N° {n}",
         "prix": "Prix : un café",

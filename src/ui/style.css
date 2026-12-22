@@ -584,7 +584,7 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .metier .ico { width: 54px; height: 54px; object-fit: contain; }
 .modale.depart .m-logo { width: 72px; height: 72px; object-fit: contain; }
 /* Gérard : réplique en plusieurs pages, une flèche invite à toucher (1.2) */
-.gerard.suite .g-texte span::after { content: ' ▸'; color: var(--bleu); font-weight: 900; animation: suiteG 1s ease-in-out infinite; }
+.gerard.suite .g-texte > span::after { content: ' ▸'; color: var(--bleu); font-weight: 900; animation: suiteG 1s ease-in-out infinite; }
 @keyframes suiteG { 50% { opacity: .3; } }
 /* Vue intérieure : la feuille garde assez de place pour plusieurs lignes (1.2) */
 .voile.transparent + .feuille { max-height: 62vh; }

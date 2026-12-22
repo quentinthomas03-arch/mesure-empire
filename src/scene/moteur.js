@@ -30,9 +30,11 @@ const TiltShift = {
       vec4 c = texture2D(tDiffuse, vUv);
       if (r > 0.01) {
         vec4 s = vec4(0.0); float t = 0.0;
-        for (int i = -3; i <= 3; i++) for (int j = -3; j <= 3; j++) {
-          vec2 o = vec2(float(i), float(j)) * r / resolution * 1.4;
-          float w = 1.0 - length(vec2(i,j)) / 5.0;
+        // Seize points en spirale : le même flou qu'une grille de 49, trois fois moins cher.
+        for (int i = 0; i < 16; i++) {
+          float a = float(i) * 2.39996, q = sqrt((float(i) + 0.5) / 16.0) * 3.5;
+          vec2 o = vec2(cos(a), sin(a)) * q * r / resolution * 1.4;
+          float w = 1.0 - q / 5.0;
           s += texture2D(tDiffuse, vUv + o) * w; t += w;
         }
         c = s / t;
@@ -199,7 +201,9 @@ export class Moteur {
     const boucle = () => {
       this.raf = requestAnimationFrame(boucle);
       if (document.hidden) return;
-      this.image(Math.min(this.horloge.getDelta(), 0.1));
+      const d = this.horloge.getDelta();
+      if (d > 0.3) { this._acc = this._n = this._lent = this._s = 0; } // fenêtre cachée ou bridée par le navigateur : ce n'est pas l'appareil qui peine
+      this.image(Math.min(d, 0.1));
     };
     boucle();
   }
@@ -216,6 +220,7 @@ export class Moteur {
     this.renderer.shadowMap.autoUpdate = !this.soleil.shadow.map || (this.compteurImages % this.q.ombresChaqueImage) === 0;
     // Un écran de menu cache presque toute la ville : une image sur trois suffit, le menu défile mieux.
     const couvert = this.couvert && this.couvert();
+    if (this.fusion) this.fusion.suivre();
     if (!couvert || this.compteurImages % 3 === 0) this.composer.render(dt);
     if (!couvert) this.mesurerFps(dt);
   }
@@ -224,10 +229,14 @@ export class Moteur {
   // au-dessus est proposé au prochain lancement. (30 images/s = mode économie d'énergie d'iOS : on n'y touche pas.)
   ajuster() {
     if (!this.auto) return; const L = ['haute', 'moyenne', 'economie', 'legere'], i = L.indexOf(this.qualiteNom); this._s = (this._s || 0) + 1; if (this._s < 4) return;
-    this._lent = this.fps < 26 ? (this._lent || 0) + 1 : 0; this._vif = this.fps >= 57 ? (this._vif || 0) + 1 : 0;
-    if (this._lent >= 3 && i < 3) { this._lent = 0; this._s = 0; this.appliquerQualite(L[i + 1]); this.auto(L[i + 1]); }
+    const ordi = this.auto.max === 0, ratio = this.renderer.getPixelRatio(); this._lent = this.fps < (ordi ? 48 : 26) ? (this._lent || 0) + 1 : 0; this._vif = this.fps >= 57 ? (this._vif || 0) + 1 : 0;
+    // Ordinateur : on affine d'abord la finesse de l'image, invisible à l'œil, avant de toucher aux effets.
+    if (this._lent >= 3 && ordi && ratio > 1) { this._lent = this._s = 0; this.finesse(Math.max(1, ratio - 0.25)); }
+    else if (this._lent >= 3 && i < 3 && (!ordi || this.fps < 26)) { this._lent = 0; this._s = 0; this.appliquerQualite(L[i + 1]); this.auto(L[i + 1]); }
     else if (this._vif === 40 && i > (this.auto.max || 0)) this.auto(L[i - 1]);
   }
+
+  finesse(x) { this.renderer.setPixelRatio(x); this.composer.setPixelRatio(x); this.redimensionner(); }
 
   mesurerFps(dt) {
     this._acc = (this._acc || 0) + dt; this._n = (this._n || 0) + 1;

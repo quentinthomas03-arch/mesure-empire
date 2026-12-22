@@ -1,6 +1,7 @@
 // Point d'entrée : charge les données, construit la ville 3D, lance le jeu et l'interface.
 import { chargerDonnees } from './data.js';
 import { Moteur } from './scene/moteur.js';
+import { Fusion } from './scene/fusion.js';
 import * as A from './scene/assets.js';
 import { Ville, listeModeles } from './scene/ville.js';
 import { Controles } from './scene/controles.js';
@@ -72,6 +73,7 @@ async function demarrer() {
   progres(0.88, 'On range les pompes…');
   const ville = new Ville(moteur, v);
  ville.construire();
+ moteur.fusion = new Fusion(ville.groupe);
  const foule = new Foule(moteur, ville, v, v.pietons.nombre[niveau] || 12);
   const trafic = new Trafic(moteur, ville, v);
   const ambiance = new Ambiance(moteur, v.ambiance, v.taille, niveau);

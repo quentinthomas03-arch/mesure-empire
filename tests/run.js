@@ -1420,6 +1420,9 @@ test('nouvelle région : classement, défi et Gazette suivent', () => {
 test('calques plein écran : le doigt passe à travers, vers la ville', () => {
   const css = ['style', 'theme-pro'].map((f) => readFileSync(new URL('../src/ui/' + f + '.css', import.meta.url), 'utf8')).join('\n');
   vrai(css.includes(':where(#ui > *) { pointer-events: auto; }') && !/^#ui > \* \{/m.test(css), 'la règle générale ne doit pas écraser celles des calques');
+  vrai(css.includes(':where(#ancres button'), 'tout bouton posé sur la ville se touche d’office');
+  for (const c of ['bulle', 'pous-cible']) vrai(new RegExp('^\\.' + c + '[^{]*\\{[^}]*pointer-events: auto', 'm').test(css), c + ' se touche (le calque #ancres laisse tout passer)');
+  vrai(css.includes('.modale-fond:not(.vu) *') && css.includes('.gerard.cache *') && css.includes('.feuille:not(.ouverte) *'), 'rien d’invisible ne prend un clic');
   for (const c of ['voile-meteo', 'photo-ui', 'doigt', 'bas', 'vues', 'volants']) vrai(new RegExp('^(\\.[\\w-]+, )?\\.' + c + ' \\{[^}]*pointer-events: none', 'm').test(css), c + ' laisse passer le doigt');
 });
 

@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.3.0 — Tout se touche, rien ne défile
+
+- **Corrigé** : les poussières ne prenaient aucun clic depuis la 1.0 (le calque des bulles laisse passer le doigt, et leur bouton n'était pas rétabli).
+- **Corrigé** : une fenêtre fermée gardait ses mots du lexique cliquables ; invisibles, ils avalaient des clics au centre de l'écran.
+- **Fluidité** : `src/scene/fusion.js` réunit les objets immobiles de la ville et les morceaux de chaque personnage (environ 480 appels de dessin → 175). Flou plus léger. Sur ordinateur, la finesse baisse avant les effets.
+- **Plus de défilement** : `src/ui/pages.js` découpe les écrans trop hauts en pages, entre deux cartes, avec un sommaire par rubrique. Les fenêtres trop hautes sont réduites pour tenir. Logo, Gazette et garage remis en page.
+- **Ordinateur** : panneau à droite, cartes sur deux colonnes, molette et flèches du clavier.
+- **Ouverture des écrans** : le contenu est lisible tout de suite, sans fondu.
+- **Outils** : `outils/debords.js` (écrans trop hauts), `outils/fantomes.js` (éléments invisibles qui prennent les clics), `outils/premiere-mission.js` (tutoriel joué de bout en bout).
+
 ## 1.2.0 — Répétition générale
 
 Aucune nouvelle activité : tout pour qu'une première visite se passe bien.

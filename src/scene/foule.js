@@ -1,6 +1,7 @@
 // Foule : petits personnages qui marchent sur les trottoirs (modèles animés Kenney).
 import * as THREE from 'three';
 import * as A from './assets.js';
+import { unirPersonnage } from './fusion.js';
 
 const GILETS = ['#ff9b3d', '#ffd23f', '#2f7df6'];
 
@@ -18,6 +19,7 @@ export class Foule {
       const { scene, animations } = A.copieAnimee(url);
       scene.scale.setScalar(donnees.echelles.characters * (0.92 + r() * 0.16));
       scene.traverse((o) => { if (o.isMesh) { o.castShadow = /torso|body/i.test(o.name); o.receiveShadow = false; o.frustumCulled = false; } });
+      unirPersonnage(scene, url);
       const mixer = new THREE.AnimationMixer(scene);
       const clip = animations.find((a) => a.name === 'walk');
       const action = mixer.clipAction(clip); action.play(); action.time = r() * clip.duration;

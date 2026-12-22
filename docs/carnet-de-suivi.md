@@ -121,6 +121,9 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « avant noel j'ai un jeu complet à envoyer à mes collegue pour jouer pendant les fetes » (22/12) | 1.0.0 complète, avec un bouton « Envoyer le jeu à un collègue » dans les réglages | ✅ en ligne le 22/12 avec la 1.1.0 |
 | « je veux encore des nouvelles idées d'améliorations » puis « oubli noel ca va sortir après surement pour le reste tous le struc un peu cool fau tpas hésiter » (22/12) | Sept idées réalisées : défi du jour, classement, collègues dans le jeu, coup de main, clients impossibles, Gazette, carte postale. Calendrier de Noël abandonné | ✅ 1.1.0, en ligne le 22/12 (avec la 0.74 et la 1.0) |
 | « T'avais rien d'autre à proposé avant le partage histoire detre sur du projet et la qualité et que ca ne floppe pas des le premier jour d'utilisation » puis « Lance-la » (22/12) | Répétition générale : début rejoué au doigt, main du tutoriel réparée, première visite plus rapide, un événement à la fois, chargement, « Signaler un problème », petits écrans | ✅ 1.2.0, en ligne le 22/12 |
+| « je n’arrive pas à cliquer sur la poussière pour l’attraper c’est naze », « donc je suis bloqué » (22/12) | Deux causes corrigées : bouton de la poussière inactif depuis la 1.0, et fenêtre fermée qui avalait des clics. Test et outil `fantomes.js` ajoutés | ✅ 1.3.0 (locale, pas encore en ligne) |
+| « ce n’est pas encore assez fluide à mon goût sur pc » (22/12) | Objets immobiles réunis, flou allégé, réglage automatique propre à l’ordinateur. Mesuré sur son PC : 30 → 55 images/s | ✅ 1.3.0 (locale, pas encore en ligne) |
+| « un jeu mobile ou jeu tout court tu ne devrais pas avoir besoin de scroll » (22/12) | Écrans en pages avec sommaire, fenêtres ajustées à l’écran, panneau à droite sur PC. Reste une bande de vignettes au garage et en décoration | ✅ 1.3.0 (locale, pas encore en ligne) |
 
 ## Ordre de travail (mis à jour à chaque version)
 

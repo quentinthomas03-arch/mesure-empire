@@ -1,4 +1,5 @@
 // Interface : pastilles du haut, colonne de droite, gros bouton, bulles 3D, feuilles du bas, fenêtres.
+import { Pages, ajusterFenetre } from './pages.js';
 import { picto } from './pictos.js';
 import { Effets } from './effets.js';
 import { EcransStyle } from './style.js';
@@ -13,6 +14,7 @@ import { exporterCode, importerCode } from '../logic/sauvegarde.js';
 
 // Met à jour un bloc sans recréer ce qui n'a pas changé : un bouton touché pendant que les chiffres
 // bougent reste le même élément, donc le toucher n'est jamais perdu.
+const large = () => innerWidth >= 900 && innerWidth > innerHeight; // ordinateur : la feuille se range à droite
 const remplacerDoux = (el, html) => {
   const t = document.createElement('template'); t.innerHTML = html;
   const accorder = (a, b) => {
@@ -108,7 +110,8 @@ export class Interface {
 
     this.voile = h('div', 'voile'); R.appendChild(this.voile);
     this.feuille = h('div', 'feuille'); R.appendChild(this.feuille);
-    this.modale = h('div', 'modale-fond'); R.appendChild(this.modale);
+    this.modale = h('div', 'modale-fond'); R.appendChild(this.modale); new MutationObserver(() => ajusterFenetre(this.modale)).observe(this.modale, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); addEventListener('resize', () => ajusterFenetre(this.modale));
+    addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key]; if (!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && this.feuille.classList.contains('ouverte')) { if (k && this.pages) this.pages.aller(this.pages.n + k); else if (e.key === 'Escape') this.fermerFeuille(); } });
     // Loupe de la vue intérieure : la feuille se range, la caméra s'approche, on peut pincer pour zoomer.
     this.loupe = h('button', 'loupe cache', '<i>🔍</i> <span></span>'); R.appendChild(this.loupe);
     this.loupe.onclick = (ev) => { ev.stopPropagation(); this.basculerLoupe(); };
@@ -651,6 +654,7 @@ export class Interface {
     if (actif) {
       if (this.feuille.classList.contains('ouverte')) {
         cible = [...this.feuille.querySelectorAll('.f-pied .b-jaune, .b-jaune')].find((b) => !b.disabled && b.offsetParent);
+        if (cible && this.pages && this.pages.ailleurs(cible)) cible = this.pages.ap; // le bouton est sur la page suivante
         const etape = j.prochaineAction().etape;
         texte = etape === 'appel' ? U.devis : ''; // ailleurs, le bouton dit déjà quoi faire : l'étiquette cacherait les choix
       } else {
@@ -660,7 +664,7 @@ export class Interface {
     }
     if (!cible) { this.doigt.classList.add('cache'); return; }
     const r = cible.getBoundingClientRect();
-    if (!r.width) { this.doigt.classList.add('cache'); return; }
+    if (!r.width || (this.feuille.classList.contains('ouverte') && !this.feuille.contains(cible))) { this.doigt.classList.add('cache'); return; } // cible cachée par une feuille : rien à montrer
     this.doigt.classList.remove('cache');
     const bas = r.top > innerHeight * 0.6; // près du bas : le doigt vient d'au-dessus
     this.doigt.classList.toggle('dessus', bas);
@@ -884,7 +888,7 @@ export class Interface {
     maj();
     this.ouvrirFeuille({ icone: 'etoile', titre: U.titre, corps, maj });
     // Une récompense à récupérer : on la montre directement (sinon elle est cachée sous les défis et la semaine).
-    setTimeout(() => { const c = corps.querySelector('[data-but], .objectif.fini, .b-semaine, [data-defi], [data-obj]'); if (c) (c.closest('.rangee') || c).scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 400);
+    setTimeout(() => { const c = corps.querySelector('[data-but], .objectif.fini, .b-semaine, [data-defi], [data-obj]'); if (c) this.pages.vers(c.closest('.rangee') || c); }, 400);
   }
 
   // Bulle de parole d'une personne dans un intérieur.
@@ -933,9 +937,10 @@ export class Interface {
   // ---------- Feuille du bas ----------
   ouvrirFeuille({ icone, embleme, titre, sousTitre, corps, pied, maj, garderInterieur }) {
     if (!garderInterieur && this.interieur && this.interieur.id) this.fermerInterieur();
+    if (this.enLoupe) { this.ctrl.zoomMax = this.enLoupe.zoomMax; this.enLoupe = null; this.racine.classList.remove('en-loupe'); } // une feuille rouverte met fin à la vue rapprochée
     this.feuille.innerHTML = `<div class="poignee"></div>
       <div class="f-tete">${embleme || (icone ? this.img(icone, 'f-ico') : '')}<div class="f-titres"><div class="f-titre">${esc(titre)}</div>${sousTitre ? `<div class="f-sous">${sousTitre}</div>` : ''}</div><button class="f-fermer" aria-label="${this.U.fermer}">✕</button></div>
-      <div class="f-corps"></div><div class="f-pied"></div>`;
+      <div class="pg-vue"><div class="f-corps"></div></div><div class="pg-n cache"></div><div class="f-pied"></div>`;
     const c = this.feuille.querySelector('.f-corps');
     if (typeof corps === 'string') c.innerHTML = corps; else if (corps) c.appendChild(corps);
     const p = this.feuille.querySelector('.f-pied');
@@ -947,6 +952,7 @@ export class Interface {
     this.voile.classList.toggle('vu', !garderInterieur);
     this.voile.classList.toggle('transparent', !!garderInterieur);
     this.feuilleMaj = maj || null;
+    if (this.pages) this.pages.detruire(); this.pages = new Pages(this.feuille.querySelector('.pg-vue'), c, this.feuille.querySelector('.pg-n'), this.U.pages);
     const poignee = this.feuille.querySelector('.poignee');
     let y0 = null;
     const tete = this.feuille.querySelector('.f-tete');
@@ -989,7 +995,7 @@ export class Interface {
     const t = this.enLoupe ? this.U.loupe.retour : this.U.loupe.regarder, sp = this.loupe.querySelector('span');
     if (sp.textContent !== t) { sp.textContent = t; this.loupe.querySelector('i').textContent = this.enLoupe ? '↩' : '🔍'; }
     // Hors loupe : petite loupe ronde dans l'en-tête de la feuille, à gauche de la croix.
-    if (ouvert && !this.enLoupe) { const r = this.feuille.getBoundingClientRect(); this.loupe.style.top = Math.round(r.top + 26) + 'px'; } else this.loupe.style.top = '';
+    if (ouvert && !this.enLoupe) { const r = this.feuille.getBoundingClientRect(), x = this.feuille.querySelector('.f-fermer'), c = x && x.getBoundingClientRect(); this.loupe.style.top = Math.round(c && c.height ? c.top + (c.height - this.loupe.offsetHeight) / 2 : r.top + 26) + 'px'; } else this.loupe.style.top = '';
   }
 
   fermerInterieur() {
@@ -1014,7 +1020,7 @@ export class Interface {
       const zoom = Math.min(this.ctrl.zoomMax, 33 / taille);
       // Le bâtiment se place entre la barre du haut et la feuille du bas.
       const haut = 96, bas = innerHeight * 0.52;
-      this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.x, 1, b.z), (innerWidth - 70) / 2, (haut + bas) / 2, zoom), zoom);
+      this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.x, 1, b.z), large() ? (innerWidth - Math.min(760, innerWidth * 0.6)) / 2 : (innerWidth - 70) / 2, large() ? innerHeight / 2 : (haut + bas) / 2, zoom), zoom);
     }
     return true;
   }
@@ -1369,19 +1375,8 @@ export class Interface {
     const nb = (n) => formatArgent(n);
     const vueTaches = () => {
       const caisse = Math.floor(e.caisseAgence);
-      let html = `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div>${j.tempsReel() ? '' : `<button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button>`}</div>`;
-      const em = j.etatMoral();
-      html += `<div class="jauge-moral m-${em}"><div><b>${U.moral}</b><small>${U.moralEtats[em]}</small></div><div class="barre"><i style="width:${Math.round(e.moral)}%"></i><s style="left:${j.reposMoral()}%"></s></div></div>`;
-if (!j.tutoriel && j.attentions('equipe').length) {
-        const UA = this.U.attentions;
-        html += `<h4>${UA.equipe}</h4><p class="petit">${esc(UA.equipeAide)}</p>`;
-        for (const x of j.attentions('equipe')) {
-          const att = j.attentionDispo(x.id), eff = [x.moral ? remplir(UA.moral, { n: x.moral }) : '', x.humeur ? remplir(UA.humeur, { n: x.humeur }) : '', x.reputation ? remplir(UA.reputation, { n: String(x.reputation).replace('.', ',') }) : ''].filter(Boolean).join(' · ');
-          html += `<div class="rangee">${this.img(x.cible === 'equipe' ? (x.moral > 20 ? 'trophee' : 'cadeau') : (x.reputation ? 'cadeau' : 'client'), 'mini')}<div class="large"><b>${esc(x.nom)}</b><small>${esc(x.texte)}</small><small class="effet-vert">${eff}</small></div>${att > 0 ? `<em class="chrono court">${this.img('chrono', 'in')}${this.duree(att)}</em>` : `<button class="b-acheter" data-attention="${x.id}" ${e.argent < x.prix ? 'disabled' : ''}>${nb(x.prix)} €</button>`}</div>`;
-        }
-      }
-      const et = j.etalonne(), reste = Math.ceil(((e.etalonneJusqua || 0) - e.t) / 60);
-      html += `<div class="etat-etal ${et ? 'etal-ok' : 'etal-non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: this.duree(reste * 60) })}` : `! ${U.nonEtalonne}`}</div>`;
+      let html = '';
+      html += '<div class="tuiles">';
       for (const T of this.D.taches.taches) {
         const s = j.etatTache(T.id);
         if (s.etat === 'impossible') continue;
@@ -1390,7 +1385,21 @@ if (!j.tutoriel && j.attentions('equipe').length) {
         else if (s.etat === 'enCours') { droite = `<em class="chrono">${Math.ceil(s.reste)} s</em>`; barre = `<div class="barre"><i style="width:${Math.round((1 - s.reste / s.duree) * 100)}%"></i></div>`; }
         else if (s.etat === 'finie') droite = `<button class="b-acheter vert-fond" data-recup="${T.id}">${U.recuperer}</button>`;
         else droite = `<em class="chrono gris">${U.pret} ${Math.ceil(s.reste)} s</em>`;
-        html += `<div class="rangee">${this.img(T.icone, 'mini')}<div class="large"><b>${esc(T.nom)}</b><small>${esc(T.texte)}</small>${barre}</div>${droite}</div>`;
+        html += `<div class="rangee tuile-t">${this.img(T.icone, 'mini')}<div class="large"><b>${esc(T.nom)}</b><small>${esc(T.texte)}</small>${barre}</div>${droite}</div>`;
+      }
+      html += '</div>';
+      html += `<div class="rangee">${this.img('piece', 'mini')}<div><b>${U.prestations}</b><small>+${nb(j.revenuPassifParMinute())} €${this.U.parMinute}</small></div>${j.tempsReel() ? '' : `<button class="b-acheter vert-fond" data-recolter ${caisse < 1 ? 'disabled' : ''}>+${nb(caisse)} €</button>`}</div>`;
+      const em = j.etatMoral();
+      html += `<div class="jauge-moral m-${em}"><div><b>${U.moral}</b><small>${U.moralEtats[em]}</small></div><div class="barre"><i style="width:${Math.round(e.moral)}%"></i><s style="left:${j.reposMoral()}%"></s></div></div>`;
+      const et = j.etalonne(), reste = Math.ceil(((e.etalonneJusqua || 0) - e.t) / 60);
+      html += `<div class="etat-etal ${et ? 'etal-ok' : 'etal-non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: this.duree(reste * 60) })}` : `! ${U.nonEtalonne}`}</div>`;
+      if (!j.tutoriel && j.attentions('equipe').length) {
+        const UA = this.U.attentions;
+        html += `<h4>${UA.equipe}</h4><p class="petit">${esc(UA.equipeAide)}</p>`;
+        for (const x of j.attentions('equipe')) {
+          const att = j.attentionDispo(x.id), eff = [x.moral ? remplir(UA.moral, { n: x.moral }) : '', x.humeur ? remplir(UA.humeur, { n: x.humeur }) : '', x.reputation ? remplir(UA.reputation, { n: String(x.reputation).replace('.', ',') }) : ''].filter(Boolean).join(' · ');
+          html += `<div class="rangee">${this.img(x.cible === 'equipe' ? (x.moral > 20 ? 'trophee' : 'cadeau') : (x.reputation ? 'cadeau' : 'client'), 'mini')}<div class="large"><b>${esc(x.nom)}</b><small>${esc(x.texte)}</small><small class="effet-vert">${eff}</small></div>${att > 0 ? `<em class="chrono court">${this.img('chrono', 'in')}${this.duree(att)}</em>` : `<button class="b-acheter" data-attention="${x.id}" ${e.argent < x.prix ? 'disabled' : ''}>${nb(x.prix)} €</button>`}</div>`;
+        }
       }
       return html;
     };
@@ -1399,11 +1408,11 @@ if (!j.tutoriel && j.attentions('equipe').length) {
       let html = '';
       const GL = (R.gerants || {}).liste || [];
       if (GL.length && !j.tutoriel) {
-        html += `<h4>${U.gerantsTitre}</h4><p class="petit">${esc(U.gerantsAide)}</p>`;
+        html += `<h4>${U.gerantsTitre}</h4><p class="petit">${esc(U.gerantsAide)} ${esc(U.gerantPas)}</p>`;
         for (const G of GL) {
           const pris = j.aGerant(G.id), ok = e.stats.missions >= j.missionsMinGerant(G), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
           const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
-          html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${(this.I['p-g-' + G.id] ? this.img('p-g-' + G.id, 'mini portrait') : this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : G.id === 'chefEquipe' ? 'perso' : 'telephone', 'mini'))}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal + ' · ' + esc(U.gerantPas) : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
+          html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${(this.I['p-g-' + G.id] ? this.img('p-g-' + G.id, 'mini portrait') : this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : G.id === 'chefEquipe' ? 'perso' : 'telephone', 'mini'))}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
             ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : this.img('cadenas', 'in')}</button>`}</div>`;
         }
         if (Object.keys(e.gerants || {}).length) html += `<p class="petit">${remplir(U.gerantRendement, { r: Math.round(j.rendementAbsence() * 100) })}</p>`;
@@ -1554,8 +1563,8 @@ if (!j.tutoriel && j.attentions('clients').length) {
       this.conseil('agence_' + tab);
       const contenu = tab === 'taches' ? vueTaches() : tab === 'equipe' ? vueEquipe() : tab === 'demarcher' ? vueDemarcher() : tab === 'style' ? this.vueStyle(nb) : vueMateriel();
       void 0;
-      const ong = tab === 'equipe' ? [] : Object.entries(U.onglets).filter(([k]) => k !== 'equipe' && (k === tab || j.menuOuvert(k, 'agence')));
-      const html = `${ong.length < 2 ? '' : '<div class="segment onglets">'}${ong.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}${ong.length < 2 ? '' : '</div>'}<div class="liste">${contenu}</div>`;
+      const ong = tab === 'equipe' ? [] : Object.entries(U.onglets).filter(([k]) => k !== 'equipe' && (k === tab || j.menuOuvert(k, 'agence'))); if (ong.length < 2) ong.length = 0;
+      const html = `${tab === 'style' || (tab === 'taches' && j.tutoriel) ? '' : '<i class="f-haute"></i>'}${ong.length < 2 ? '' : '<div class="segment onglets">'}${ong.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}${ong.length < 2 ? '' : '</div>'}<div class="liste">${contenu}</div>`;
       if (html === derniere && !force) return;
       derniere = html; remplacerDoux(corps, html);
       corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; confirme = null; maj(); });
@@ -1755,7 +1764,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
   preparerLexique() {
     const L = this.U.lexique; if (!L || this._lexObs) return;
     const auto = L.termes.map((t, i) => [i, t]).filter(([, t]) => t.auto !== false);
-    const motifs = auto.map(([i, t]) => `(?<l${i}>${t.motif || t.mot.replace(/[.*+?^${}()|[\]\\]/g, '\\  ouvrirReglages() {')})`);
+    const motifs = auto.map(([i, t]) => `(?<l${i}>${t.motif || t.mot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`);
     this._lexRe = new RegExp(`(?<![\\p{L}\\d])(?:${motifs.join('|')})(?![\\p{L}\\d])`, 'gu');
     const zones = '.gerard, .modale, .f-corps';
     const passer = () => { this._lexPrevu = false; for (const z of this.racine.querySelectorAll(zones)) this.lexiquer(z); };
@@ -1815,14 +1824,14 @@ if (!j.tutoriel && j.attentions('clients').length) {
       ${[['texteGrand', 'me-texte-grand'], ['daltonien', 'me-daltonien']].map(([k, cle]) => `<div class="rangee lisib"><div class="large"><b>${esc(U[k])}</b></div><div class="segment s-lisib" data-cle="${cle}">${['1', '0'].map((v) => `<button data-v="${v}" class="${(localStorage.getItem(cle) === '1' ? '1' : '0') === v ? 'choisi' : ''}">${v === '1' ? U.oui : U.non}</button>`).join('')}</div></div>`).join('')}
       <h4>${U.sauvegardeTitre}</h4><p class="petit">${esc(U.sauvegardeAide)}</p>
       <button class="b-ligne b-export">💾 ${U.exporter}</button>
-      <button class="b-ligne b-import">📥 ${U.importer}</button><div class="zone-import"></div>
+      <div class="deux"><button class="b-ligne b-import">📥 ${U.importer}</button>
       <button class="b-ligne b-logo">${this.logoSociete('in')} ${this.U.logo.modifier}</button>
       <button class="b-ligne b-partager">${esc(this.U.monde.partage.bouton)}</button>
       <button class="b-ligne b-installer">${this.U.installer.reglages}</button>
       <button class="b-ligne b-lexique">${U.lexique}</button>
       <button class="b-ligne b-conseils">💡 ${U.revoirConseils}</button>
       <button class="b-ligne b-bug">🐞 ${this.U.signaler.bouton}</button>
-      <button class="b-ligne b-reco">↺ ${U.recommencer}</button>
+      <button class="b-ligne b-reco">↺ ${U.recommencer}</button></div><div class="zone-import"></div>
       <p class="version">${U.version} ${esc(this.version)}</p>`;
     corps.querySelectorAll('.s-diff button').forEach((b) => b.onclick = () => { e.difficulte = b.dataset.v; this.ouvrirReglages(); });
     corps.querySelectorAll('.s-lisib button').forEach((b) => b.onclick = () => {
@@ -1979,7 +1988,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       catch (x) { if (x && x.name === 'AbortError') return; const z = m.querySelector('.sig-texte'); z.value = msg; z.select(); this.montrerToast(U.aMain); }
     };
   }
-  surModale(html, cls) { const f = h('div', 'modale-fond vu sur-modale'); f.innerHTML = `<div class="modale ${cls}">${html}</div>`; this.racine.appendChild(f); return { f, m: f.firstElementChild, fermer: () => f.remove() }; }
+  surModale(html, cls) { const f = h('div', 'modale-fond vu sur-modale'); f.innerHTML = `<div class="modale ${cls}">${html}</div>`; this.racine.appendChild(f); const o = new MutationObserver(() => f.isConnected ? ajusterFenetre(f) : o.disconnect()); o.observe(f, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); requestAnimationFrame(() => ajusterFenetre(f)); return { f, m: f.firstElementChild, fermer: () => f.remove() }; }
   // depart = { nom, logo } : réglage avant la partie ; sinon, modification en cours de partie.
   editerLogo(fini, depart) {
     const U = this.U.logo, L = this.D.reglages.logo, j = this.jeu;

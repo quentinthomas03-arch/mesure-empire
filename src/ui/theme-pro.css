@@ -273,13 +273,13 @@ h4::before { display: none !important; }
 .logo-societe.in { display: inline-block; width: 24px; height: 24px; vertical-align: -6px; margin-right: 4px; }
 .logo-societe.f-ico { width: 44px; height: 44px; }
 .sur-modale { z-index: 60; pointer-events: auto; }
-.sur-modale .modale { max-height: min(92dvh, 780px); display: flex; flex-direction: column; padding: calc(16px) 16px; }
+.sur-modale .modale { display: flex; flex-direction: column; padding: calc(16px) 16px; }
 .depart-logo { width: 100%; display: grid; grid-template-columns: 60px 1fr; column-gap: 12px; align-items: center; text-align: left; padding: 10px 12px; margin-top: 8px; border-radius: 16px; background: #f1f5fc; color: var(--nuit); }
 .depart-logo span { grid-row: span 2; } .depart-logo .logo-societe { width: 60px; height: 60px; }
 .depart-logo b { font-size: 17px; line-height: 1.2; align-self: end; overflow-wrap: anywhere; } .depart-logo small { color: #1f64d8; font-weight: 700; font-size: 13px; align-self: start; }
 .logo-apercu { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px; margin: 4px 0 2px; border-radius: 16px; background: #eaf0fa; flex: none; }
 .logo-apercu .logo-societe { width: 84px; height: 84px; flex: none; } .logo-apercu b { font-size: 21px; line-height: 1.15; text-align: left; overflow-wrap: anywhere; min-width: 0; }
-.logo-corps { overflow: hidden auto; scrollbar-width: none; min-height: 0; text-align: left; }
+.logo-corps { flex: none; text-align: left; }
 .logo-corps .champ { margin-top: 6px; }
 .l-rang { display: flex; gap: 8px; overflow-x: auto; padding: 5px 3px 6px; margin: 0 -3px; scrollbar-width: none; } .l-rang::-webkit-scrollbar { display: none; }
 .l-dessin { flex: none; width: 54px; height: 54px; border-radius: 13px; background: #f1f4f9; display: grid; place-items: center; } .l-dessin .logo-societe { width: 40px; height: 40px; }
@@ -430,7 +430,7 @@ h4::before { display: none !important; }
 
 /* 1.0 : le monde (src/ui/monde.js) */
 .voile-meteo { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s; } .voile-meteo[data-m=brouillard] { opacity: 1; background: radial-gradient(120% 60% at 20% 30%, rgba(238, 242, 247, .82), transparent 70%), radial-gradient(120% 60% at 85% 70%, rgba(238, 242, 247, .78), transparent 70%), rgba(233, 238, 244, .28); } .voile-meteo[data-m=canicule] { opacity: 1; background: linear-gradient(rgba(255, 170, 70, .26), rgba(255, 205, 120, .06)); } .voile-meteo[data-m=orage] { opacity: 1; animation: eclair 9s infinite; } @keyframes eclair { 0%, 93%, 95.2%, 100% { background: rgba(34, 44, 74, .34); } 94%, 96% { background: rgba(235, 242, 255, .6); } }
-.pous-cible, .masc-cible { position: absolute; left: 0; top: 0; width: 76px; height: 76px; border: 0; background: none; padding: 0; } .pous-cible::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(106, 63, 209, .75); animation: appel-pous 1.5s ease-out infinite; } @keyframes appel-pous { from { transform: scale(.65); opacity: 1; } to { transform: scale(1.25); opacity: 0; } } .masc-cible { z-index: 4; }
+.pous-cible, .masc-cible { pointer-events: auto; cursor: pointer; position: absolute; left: 0; top: 0; width: 76px; height: 76px; border: 0; background: none; padding: 0; } .pous-cible::before { content: ''; position: absolute; inset: 6px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(106, 63, 209, .75); animation: appel-pous 1.5s ease-out infinite; } @keyframes appel-pous { from { transform: scale(.65); opacity: 1; } to { transform: scale(1.25); opacity: 0; } } .masc-cible { z-index: 4; }
 .coeur-vol { position: absolute; z-index: 30; font-style: normal; color: #ff4d6d; font-size: 24px; pointer-events: none; opacity: 0; animation: coeur-vol 1.2s ease-out; } @keyframes coeur-vol { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), -78px) scale(1.15); } }
 .modale.poussiere { width: min(88vw, 340px); display: grid; gap: 9px; justify-items: center; text-align: center; } .po-img { width: 190px; height: 170px; display: grid; place-items: center; background: radial-gradient(circle, color-mix(in srgb, var(--c) 42%, #fff), #fff 70%); } .po-img img { width: 170px; height: 170px; object-fit: contain; animation: po-saut 1.6s ease-in-out infinite; } @keyframes po-saut { 50% { transform: translateY(-7px) scale(1.02, .985); } } .po-rare { border-radius: 9px; padding: 4px 11px; background: #edf2fb; color: #2b3a55; font-weight: 700; font-size: 13px; } .r1 .po-rare { background: #ece4ff; color: #5a2fc4; } .r2 .po-rare { background: #ffe7a3; color: #6d4a00; } .po-quoi { font-size: 14.5px; font-weight: 650; color: #3f4b60; } .modale.poussiere .m-titre { margin: 0; font-size: 26px; } .po-dit { margin: 0; font-size: 17px; line-height: 1.35; color: #12213d; } .po-vrai { margin: 0; font-size: 14.5px; line-height: 1.42; color: #34415a; background: #f1f5fc; border-radius: 13px; padding: 10px 12px; text-align: left; } .modale.poussiere em { font-style: normal; font-weight: 700; color: #14703c; font-size: 15px; }
 button.carte-vie { width: 100%; border: 0; text-align: left; font: inherit; } .cv-n { float: right; font-weight: 700; color: #1f64d8; }
@@ -476,3 +476,42 @@ button.carte-vie { width: 100%; border: 0; text-align: left; font: inherit; } .c
 #ui:has(> .feuille.ouverte) > .passer-tuto { display: none; }
 /* Petits écrans et Safari avec ses barres : le bouton de départ reste toujours entier et visible. */
 .depart > .b-jaune { position: sticky; bottom: 0; z-index: 3; } @media (max-height: 740px) { .modale.depart { padding-top: 14px; padding-bottom: 14px; } .depart .m-sous { display: none; } .depart .metier { padding-top: 8px; padding-bottom: 8px; } .depart .metier svg { height: 24px; } }
+/* Au-dessus des bulles : la poussière reste attrapable même derrière un appel. */
+.pous-cible { z-index: 3; }
+
+/* ---------- Pages : plus de défilement ---------- */
+.feuille { max-height: calc(100dvh - var(--haut) - 62px); } .voile.transparent + .feuille { max-height: 62dvh; } .voile.transparent + .feuille:has(.f-haute) { max-height: calc(100dvh - var(--haut) - 62px); } .f-haute { display: none; }
+.pg-vue { flex: 0 1 auto; min-height: 0; overflow: hidden; } .pg-vue.pages { touch-action: none; } .pg-vue .ga-grille { touch-action: pan-x; } .f-corps { overflow: visible; flex: none; transform-origin: 0 0; }
+.pg-n { display: flex; align-items: center; gap: 8px; padding: 8px 16px 2px; flex: none; } .pg-n.cache { display: none; }
+.pg-n .pg-av, .pg-n .pg-ap { width: 64px; height: 44px; border-radius: 14px; background: #1f64d8; color: #fff; font-size: 26px; line-height: 1; font-weight: 700; padding: 0 0 4px; flex: none; } .pg-n button:disabled { background: #dfe5ef; color: #9aa5b8; }
+.pg-titre { flex: 1; min-width: 0; height: 44px; border-radius: 14px; background: none; display: grid; align-content: center; justify-items: center; color: #16233d; pointer-events: none; } .pg-titre b { font-size: 14px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .pg-titre small { font-size: 13px; color: #56627a; font-weight: 600; }
+.pg-titre.somm { background: #e9eef8; pointer-events: auto; } .pg-titre.somm b::after { content: ' ▴'; color: #1f64d8; }
+.pg-vue { position: relative; } .pages > .pg-onglets .segment:first-of-type:not(.rangee .segment) { position: relative; z-index: 3; transform: translateY(var(--pg-y)); box-shadow: 0 0 0 9px #f3f5f9; background: #e5e9f1; }
+.pg-sommaire { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; background: var(--fond-feuille); display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(52px, 92px); align-content: start; gap: 9px; padding: 6px 16px; } .pg-sommaire button { border-radius: 15px; background: #fff; box-shadow: 0 1px 3px rgba(20, 40, 80, .16); color: #16233d; font-size: 15.5px; line-height: 1.2; font-weight: 650; padding: 4px 8px; } .pg-sommaire button.choisi { background: #1f64d8 !important; color: #fff !important; }
+/* Tuiles : deux par ligne, moins de pages à tourner. */
+.tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; } .rangee.tuile-t { margin: 0; display: grid; grid-template-columns: 34px 1fr; align-content: start; gap: 3px 8px; padding: 8px; } #ui .rangee.tuile-t > .mini:first-child, #ui .rangee.tuile-t > img { width: 34px !important; height: 34px !important; margin: 0; padding: 0; } .tuile-t .large { display: contents; } .tuile-t .large b { align-self: center; font-size: 14.5px; line-height: 1.15; } .tuile-t .large small, .tuile-t .barre, .tuile-t > button, .tuile-t > .chrono { grid-column: 1 / -1; } .tuile-t > button { min-height: 36px; padding-top: 0; padding-bottom: 0; width: 100%; align-self: end; } .tuile-t { position: relative; } .tuile-t > button::after { content: ''; position: absolute; inset: 0; border-radius: 16px; } .tuile-t > .chrono { justify-self: center; }
+.deux { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .deux .b-ligne { margin: 0; min-height: 52px; font-size: 14px; line-height: 1.2; padding: 6px 8px; }
+.feuille .f-ico { width: 44px !important; height: 44px !important; } .feuille .f-tete { padding-bottom: 8px; }
+@media (max-height: 700px) { .voile.transparent + .feuille { max-height: calc(100dvh - var(--haut) - 62px); } }
+/* Choix étalés sur plusieurs lignes, plus de rangées à faire glisser. */
+.l-rang { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; overflow: visible; margin: 0; padding: 4px 0; } .l-dessin { width: auto; height: auto; aspect-ratio: 1; padding: 0; } .l-dessin .logo-societe { width: 80%; height: 80%; } .l-rang[data-cle="fond"] { grid-template-columns: repeat(6, 1fr); } .l-rang[data-cle="encre"] { grid-template-columns: repeat(8, 1fr); } .l-couleur { width: min(34px, 100%); height: auto; aspect-ratio: 1; padding: 0; justify-self: center; } .logo-apercu { padding: 8px; } .logo-apercu .logo-societe { width: 58px; height: 58px; }
+.puces.defile { flex-wrap: wrap; overflow: visible; margin: 4px 0 0; padding: 0; gap: 5px; } .puces.defile button { padding: 7px 10px; font-size: 13px; } .nuancier { flex-wrap: wrap; overflow: visible; }
+.ga-scene { height: clamp(120px, 23dvh, 210px); }
+/* La Gazette se tourne comme un journal. */
+.modale.gazette { max-height: none; overflow: visible; } .gazette section + section { display: none; } .gazette.p2 section { display: none; } .gazette.p2 section + section { display: block; } .gazette .gz-fin, .gazette .vi-tard { display: none; } .gazette.p2 .gz-fin { display: block; } .gazette.p2 .vi-tard { display: block; } .gazette.p2 .gz-tourner { display: none; } .gazette section + section > h4:first-child { border-top: 0; }
+/* Ordinateur : barre du haut resserrée, feuille rangée à droite, la ville reste visible. */
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
+  .haut { right: auto; width: 560px; } .feuille { left: auto; right: 14px; bottom: 80px; width: min(760px, 60vw); max-height: calc(100dvh - 146px) !important; border-radius: 22px; padding-bottom: 14px; transform: translateX(110%); } .feuille.ouverte { transform: none; } .poignee { display: none; } .f-tete { padding-top: 14px; } .loupe { right: 78px; } .garage { grid-template-columns: 1fr 1fr; } .modale.gazette { width: 820px; } .gz-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; } .gazette section, .gazette section + section { display: block !important; } .gazette .gz-tourner { display: none; } .gazette .gz-fin, .gazette .vi-tard { display: block; } .ga-scene { grid-row: 1 / span 3; height: auto; min-height: 230px; }
+  .f-corps:has(> .rangee), .f-corps div:has(> .rangee):not(.tuiles, .rangee) { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; align-items: stretch; } .f-corps:has(> .rangee) > *, .f-corps div:has(> .rangee):not(.tuiles, .rangee) > * { grid-column: 1 / -1; margin-top: 0; margin-bottom: 0; }
+  .f-corps:has(> .rangee) > .rangee:not(.colonne), .f-corps div:has(> .rangee):not(.tuiles, .rangee) > .rangee:not(.colonne) { grid-column: auto; } .f-corps div:has(> .rangee):not(.tuiles, .rangee) > .rangee:has(+ :not(.rangee, h4, p, .charges)) { grid-column: 1 / -1; } .f-corps h4 { margin-top: 6px !important; }
+  .tuiles { grid-template-columns: repeat(4, 1fr); } .deux, .pg-sommaire { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* Tout bouton posé sur la ville se touche d'office, même ajouté plus tard. */
+:where(#ancres button, #ancres [role=button]) { pointer-events: auto; }
+@media (max-height: 700px) and (max-width: 899px) { .ga-scene { height: 88px; } .ga-titre span { display: none; } }
+/* Ce qui est fermé ou invisible ne prend jamais un clic (les mots du lexique restaient touchables dans une fenêtre fermée). */
+.modale-fond:not(.vu) *, .gerard.cache *, .feuille:not(.ouverte) *, .cache .lex { pointer-events: none !important; }
+/* Une feuille s'ouvre avec son contenu déjà lisible : les cartes glissent, elles n'apparaissent plus en fondu. */
+@keyframes rangee-glisse { from { transform: translateY(8px); } to { transform: none; } }
+.feuille.arrivee .rangee.rangee { animation: rangee-glisse .18s ease-out; animation-delay: 0s; }
