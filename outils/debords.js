@@ -5,7 +5,7 @@ export async function mesurer(detail = false) {
   document.querySelector('.depart .b-jaune')?.click(); await w(900); J.passerTutoriel(); J.verifierScenes = () => {}; J.chapitreAJouer = () => null; Object.assign(J.e, { argent: 9e6 }); J.e.stats.missions = Math.max(60, J.e.stats.missions || 0); if (J.e.reputation !== undefined) J.e.reputation = 4.5;
   const V = {
     objectifs: () => U.ouvrirObjectifs(), charges: () => U.ouvrirCharges(), parts: () => U.ouvrirParts(), jaunes: () => U.ouvrirJaunes(), offensive: () => U.ouvrirOffensive(), missions: () => U.ouvrirMissions('liste'), planning: () => U.ouvrirPlanningEquipe(),
-    ...Object.fromEntries(['taches', 'equipe', 'ameliorer', 'demarcher', 'style'].map((k) => ['agence ' + k, () => U.ouvrirAgence(k)])),
+    ...Object.fromEntries(['taches', 'equipe', 'ameliorer', 'demarcher', 'style'].map((k) => ['agence ' + k, () => U.ouvrirAgence(k, true)])), voisins: () => U.ouvrirVoisins(),
     demandes: () => U.ouvrirDemandes(), stats: () => U.ouvrirStats(), marche: () => U.ouvrirMarche(), regions: () => U.ouvrirRegions(), lexique: () => U.ouvrirLexique(), reglages: () => U.ouvrirReglages(), collection: () => U.ouvrirCollection(), classement: () => U.ouvrirClassement(), garage: () => U.ouvrirGarage(), souvenirs: () => U.ouvrirSouvenirs(), ao: () => U.ouvrirAO(), quartier: () => U.ouvrirQuartier('ouest'),
     nouveautes: () => U.montrerNouveautes(U.version), pointJour: () => U.montrerPointJour(), bilan: () => U.montrerBilan(), absence: () => U.montrerAbsence(30000, 4000, {}), concours: () => U.montrerConcours(), defi: () => U.montrerDefi(), coup: () => U.montrerCoup(), depart: () => U.montrerDepart(() => {}), finale: () => U.montrerBilanFinal()
   };

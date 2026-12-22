@@ -164,7 +164,7 @@ export class Scenario {
   // Pendant la visite de l'atelier, le repère planté devant la porte ne cache pas la pièce.
   montrerRepere(id, oui) {
     const E = this.equipes.get(id) || {}, D = this.devant.get(id);
-    for (const o of [E.appareil, E.anneau, E.colonne, E.tech && E.tech.objet, D && D.o]) if (o) o.visible = oui;
+    for (const o of [E.appareil, E.anneau, E.colonne, E.losange, E.tech && E.tech.objet, D && D.o]) if (o) o.visible = oui;
   }
   enleverDevant(id) { const x = this.devant.get(id); if (!x) return; this.m.scene.remove(x.o); for (const g of x.geos) g.dispose(); this.devant.delete(id); }
 

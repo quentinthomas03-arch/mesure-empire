@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.4.0 — Ton quartier, tes clients, tes collègues
+
+- **Démarrage** : premier écran en une seconde environ (effets préparés une seule fois, three.js compact, choix du métier pendant la préparation).
+- **Ton quartier** : six terrains à bâtir (boulangerie, parc, école, piscine, clinique, usine). Chaque bâtiment amène ses clients ; l'air du quartier fait monter ou baisser les devis. `src/logic/terrains.js`, `data/terrains.json`.
+- **Entre chez le client** : pendant certaines missions, l'atelier en 3D et une seule personne à équiper. Bonne réponse : facture en hausse et rapport plus solide. Jamais de punition. `src/logic/ateliers.js`, `data/ateliers.json` (dix ateliers).
+- **Améliorer sur place** : onze boutons posés sur les objets de l'agence. La liste reste accessible. `src/ui/surplace.js`, `data/pieces.json` (surPlace).
+- **Agences des collègues** : l'agence voyage dans un lien (après le #, aucun serveur). On s'y promène et on laisse une surprise sur la table. `src/logic/voisins.js`, `data/visites.json`.
+- **Outils** : `outils/essai.js` (parties prêtes pour les captures), `outils/premiere-ouverture.js` (temps de chargement).
+
 ## 1.3.0 — Tout se touche, rien ne défile
 
 - **Corrigé** : les poussières ne prenaient aucun clic depuis la 1.0 (le calque des bulles laisse passer le doigt, et leur bouton n'était pas rétabli).

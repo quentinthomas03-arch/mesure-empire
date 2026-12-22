@@ -124,6 +124,7 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « je n’arrive pas à cliquer sur la poussière pour l’attraper c’est naze », « donc je suis bloqué » (22/12) | Deux causes corrigées : bouton de la poussière inactif depuis la 1.0, et fenêtre fermée qui avalait des clics. Test et outil `fantomes.js` ajoutés | ✅ 1.3.0, en ligne le 22/12 |
 | « ce n’est pas encore assez fluide à mon goût sur pc » (22/12) | Objets immobiles réunis, flou allégé, réglage automatique propre à l’ordinateur. Mesuré sur son PC : 30 → 55 images/s | ✅ 1.3.0, en ligne le 22/12 |
 | « un jeu mobile ou jeu tout court tu ne devrais pas avoir besoin de scroll » (22/12) | Écrans en pages avec sommaire, fenêtres ajustées à l’écran, panneau à droite sur PC. Reste une bande de vignettes au garage et en décoration | ✅ 1.3.0, en ligne le 22/12 |
+| « ramène de nouvelles idées pour la prochaine version » puis « Lance les cinq » (22/12) | Démarrage rapide, « Ton quartier », « Entre chez le client », améliorer en touchant l’objet, visiter l’agence d’un collègue. Non retenus pour l’instant : charte d’agence, laboratoire maison, convoi national | ✅ 1.4.0, en local, pas encore en ligne (à essayer sur iPhone) |
 
 ## Ordre de travail (mis à jour à chaque version)
 

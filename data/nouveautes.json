@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.4.0",
+      "points": [
+        "Construis ton quartier : six terrains, et chaque bâtiment amène ses clients.",
+        "Entre chez le client et choisis qui équiper. Touche un objet de l’agence pour l’améliorer.",
+        "Visite l’agence d’un collègue et laisse-lui une surprise sur la table."
+      ]
+    },
+    {
       "version": "1.3.0",
       "points": [
         "Les poussières s’attrapent enfin. Deux touches et c’est dans la collection.",
