@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as A from '../scene/assets.js';
-import { construireVehicule } from '../scene/vehicules.js';
+import { construireVehicule, rhabiller } from '../scene/vehicules.js';
+import { construireMeuble, modelesMeubles } from '../scene/mobilier.js';
 
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0, ...o });
 const boite = (l, h, p, r, c, o) => new THREE.Mesh(new RoundedBoxGeometry(l, h, p, 4, r), typeof c === 'string' ? mat(c, o) : c);
@@ -234,6 +235,14 @@ function atelier(taille = 160) {
 export async function rendreObjets(objets) {
   await A.chargerTout([...new Set(objets.map((o) => A.chemin('furniture', o.modele)))].filter((u) => !A.estCharge(u)));
   return atelier(220)(Object.fromEntries(objets.map((o) => [o.id, () => { const g = modele('furniture', o.modele); g.rotation.set(0.3, -0.6, 0); g.scale.multiplyScalar(1.3); return g; }])));
+}
+
+// Vignettes du garage et de la déco : dessinées à l'ouverture de l'écran, jamais au démarrage.
+const cadrer = (o, k0 = 2.35) => { const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new THREE.Vector3()), s = b.getSize(new THREE.Vector3()), g = new THREE.Group(); o.position.sub(c); g.add(o); g.scale.setScalar(k0 / Math.max(s.x, s.y, s.z)); g.rotation.set(0.32, -0.7, 0); return g; };
+export function rendreLooks(L) { return atelier(200)(Object.fromEntries(L.map((x) => [x.id, () => { const v = new THREE.Group(); v.add(construireVehicule(x.modele, x.couleur, x)); rhabiller(v, x); return cadrer(v, 2.75); }]))); }
+export async function rendreMeubles(liste, I) {
+  await A.chargerTout(modelesMeubles(liste).filter((u) => !A.estCharge(u)));
+  return atelier(180)(Object.fromEntries(liste.map((M) => [M.id, () => cadrer(construireMeuble(M, I))])));
 }
 
 export function genererIcones(personnages = {}) {

@@ -83,6 +83,7 @@ async function demarrer() {
   enseignesLocales(); jeu.on('clientsLocaux', enseignesLocales);
   const facade = () => { const f = jeu.styleAgence && jeu.styleAgence().facade; if (f) ville.teinterAgence(f.couleur); };
   facade(); jeu.on('style', (x) => { if (x.genre === 'facades') facade(); });
+  const flotte = () => ville.habillerFlotte(jeu.lookFlotte()); flotte(); jeu.on('garage', flotte); jeu.on('flotte', flotte);
   const identite = () => ville.identite(D.reglages.logo, jeu.logo(), jeu.nomSociete());
   identite(); jeu.on('identite', identite);
   // Portraits : personnages de l'histoire + gérants (1.3 : des visages plutôt que des pictos).

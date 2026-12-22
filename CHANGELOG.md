@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.72.0 — 1.5 : garage et déco à placer
+
+- Garage : 12 véhicules, 10 couleurs, 6 bandes, 8 toits (reglages.garage). Essai libre sur un plateau tournant, achat groupé, purement visuel. Le véhicule choisi roule en ville et part en mission ; le toucher ouvre le garage.
+- Déco : 27 meubles à placer au doigt dans l'agence, à tourner ou à ranger ; les meubles d'origine se déplacent aussi, sauf les postes de travail (reglages.mobilier, src/scene/mobilier.js).
+- Cinq thèmes de déco ; un thème complet relève le moral au repos, plafonné à 20 avec l'ancienne déco.
+- Les objets trouvés dans les colis arrivent en réserve, prêts à être posés.
+- Agence : nouvel onglet Style (garage, déco, logo, façade, sols, murs, confort des véhicules).
+
 ## 0.71.0 — 1.5 : des gestes qui font plaisir
 
 - Paiement : les pièces sortent du bâtiment du client, qui rebondit, et filent dans le compteur (src/ui/effets.js).

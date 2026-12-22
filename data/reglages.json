@@ -1494,6 +1494,480 @@
       "premier": 10
     }
   },
+  "garage": {
+    "_note": "Garage : purement visuel. modeles, couleurs, bandes, toits : prix en euros, 0 = offert. gamme : véhicule livré avec un niveau de confort (reglages.flotte), pas à vendre seul. id des modèles, bandes et toits : dessins de src/scene/vehicules.js.",
+    "modeles": [
+      {
+        "id": "van",
+        "nom": "L’utilitaire",
+        "texte": "Rouletout R2. La porte coulisse mal, mais elle coulisse.",
+        "prix": 0,
+        "gamme": "base"
+      },
+      {
+        "id": "triporteur",
+        "nom": "Le triporteur",
+        "texte": "Trois roues, zéro clim, beaucoup de charme.",
+        "prix": 2500
+      },
+      {
+        "id": "citadine",
+        "nom": "La petite électrique",
+        "texte": "Se gare partout, même là où il ne faut pas.",
+        "prix": 3500
+      },
+      {
+        "id": "hatchback-sports",
+        "nom": "La compacte",
+        "texte": "Le coffre ferme si on pousse à deux.",
+        "prix": 4500
+      },
+      {
+        "id": "sedan",
+        "nom": "La berline",
+        "texte": "Pour les rendez-vous où l’on met une chemise.",
+        "prix": 6000
+      },
+      {
+        "id": "minibus",
+        "nom": "Le minibus",
+        "texte": "Toute l’équipe part. Le débat sur la radio aussi.",
+        "prix": 8000
+      },
+      {
+        "id": "pickup",
+        "nom": "Le pick-up",
+        "texte": "Le matériel derrière, la boue partout.",
+        "prix": 9500
+      },
+      {
+        "id": "baroud",
+        "nom": "Le tout-terrain",
+        "texte": "Conçu pour la jungle. Utilisé pour le parking de la fonderie.",
+        "prix": 12000
+      },
+      {
+        "id": "retro",
+        "nom": "Le combi rétro",
+        "texte": "Il a connu trois normes et autant de pare-chocs.",
+        "prix": 15000
+      },
+      {
+        "id": "campingcar",
+        "nom": "Le labo mobile",
+        "texte": "Paillasse, douche et vue sur la zone industrielle.",
+        "prix": 24000
+      },
+      {
+        "id": "delivery",
+        "nom": "Le fourgon",
+        "texte": "Brevia Kargo, livré avec le confort « Fourgon récent ».",
+        "prix": 0,
+        "gamme": "confort"
+      },
+      {
+        "id": "truck",
+        "nom": "Le camion-labo",
+        "texte": "Ostral Mesura, livré avec le confort « Camion-labo aménagé ».",
+        "prix": 0,
+        "gamme": "labo"
+      }
+    ],
+    "couleurs": [
+      {
+        "id": "bleu",
+        "nom": "Bleu des Bleus",
+        "couleur": "#2F7DF6",
+        "prix": 0
+      },
+      {
+        "id": "ciel",
+        "nom": "Bleu ciel",
+        "couleur": "#7db9f5",
+        "prix": 800
+      },
+      {
+        "id": "marine",
+        "nom": "Bleu marine",
+        "couleur": "#1f3f8f",
+        "prix": 800
+      },
+      {
+        "id": "turquoise",
+        "nom": "Turquoise",
+        "couleur": "#1aa6b7",
+        "prix": 1200
+      },
+      {
+        "id": "nacre",
+        "nom": "Blanc nacré",
+        "couleur": "#f1f3f2",
+        "prix": 1200
+      },
+      {
+        "id": "lune",
+        "nom": "Gris lune",
+        "couleur": "#9aa6b5",
+        "prix": 1200
+      },
+      {
+        "id": "nuit",
+        "nom": "Noir nuit",
+        "couleur": "#2b3440",
+        "prix": 1500
+      },
+      {
+        "id": "lavande",
+        "nom": "Lavande",
+        "couleur": "#8a7be0",
+        "prix": 1800
+      },
+      {
+        "id": "rose",
+        "nom": "Rose bonbon",
+        "couleur": "#f7a8cb",
+        "prix": 1800
+      },
+      {
+        "id": "peche",
+        "nom": "Pêche",
+        "couleur": "#fbd0ad",
+        "prix": 1800
+      }
+    ],
+    "bandes": [
+      {
+        "id": "aucune",
+        "nom": "Sans bande",
+        "prix": 0
+      },
+      {
+        "id": "ligne",
+        "nom": "Une ligne",
+        "prix": 500
+      },
+      {
+        "id": "double",
+        "nom": "Double ligne",
+        "prix": 800
+      },
+      {
+        "id": "fleches",
+        "nom": "Flèches",
+        "prix": 1200
+      },
+      {
+        "id": "damier",
+        "nom": "Damier",
+        "prix": 1500
+      },
+      {
+        "id": "signal",
+        "nom": "Signal de mesure",
+        "prix": 2000
+      }
+    ],
+    "toits": [
+      {
+        "id": "rien",
+        "nom": "Toit nu",
+        "prix": 0,
+        "texte": ""
+      },
+      {
+        "id": "echelle",
+        "nom": "L’échelle",
+        "prix": 600,
+        "texte": "Toujours dessus. Jamais à la bonne taille."
+      },
+      {
+        "id": "galerie",
+        "nom": "Les valises",
+        "prix": 1000,
+        "texte": "Matériel dedans. Casse-croûte au milieu."
+      },
+      {
+        "id": "meteo",
+        "nom": "La station météo",
+        "prix": 1800,
+        "texte": "Annonce la pluie dès qu’il pleut."
+      },
+      {
+        "id": "kayak",
+        "nom": "Le kayak",
+        "prix": 2200,
+        "texte": "Pour les prélèvements en rivière. Officiellement."
+      },
+      {
+        "id": "sapin",
+        "nom": "Le sapin",
+        "prix": 1500,
+        "texte": "Reste jusqu’en mars, chaque année."
+      },
+      {
+        "id": "tasse",
+        "nom": "La tasse géante",
+        "prix": 3000,
+        "texte": "Gérard la voulait pleine."
+      },
+      {
+        "id": "canard",
+        "nom": "Le canard géant",
+        "prix": 5000,
+        "texte": "Personne ne sait qui a signé le bon de commande."
+      }
+    ]
+  },
+  "mobilier": {
+    "_note": "Déco à placer soi-même dans l'agence. modele : meuble du pack ; dessus : objet posé dessus ; fait : meuble dessiné dans src/scene/mobilier.js ; plat : tapis, on peut marcher et poser dessus. Un thème complet (un exemplaire de chaque, posé) relève le moral au repos ; reposMax plafonne l'ensemble avec l'ancienne déco. max : nombre d'objets possédés.",
+    "max": 60,
+    "reposMax": 20,
+    "themes": [
+      {
+        "id": "jungle",
+        "nom": "Jungle",
+        "repos": 4
+      },
+      {
+        "id": "cafe",
+        "nom": "Coin café",
+        "repos": 4
+      },
+      {
+        "id": "detente",
+        "nom": "Détente",
+        "repos": 5
+      },
+      {
+        "id": "lecture",
+        "nom": "Lecture",
+        "repos": 3
+      },
+      {
+        "id": "fierte",
+        "nom": "Fierté",
+        "repos": 4
+      }
+    ],
+    "liste": [
+      {
+        "id": "aloes",
+        "nom": "Aloès",
+        "modele": "pottedPlant",
+        "prix": 300,
+        "theme": "jungle",
+        "texte": "Survit aux vacances. Prouvé."
+      },
+      {
+        "id": "arbuste",
+        "nom": "Arbuste",
+        "modele": "plantSmall1",
+        "prix": 350,
+        "theme": "jungle",
+        "texte": "Il pousse vers la fenêtre, comme tout le monde."
+      },
+      {
+        "id": "cactus",
+        "nom": "Grand cactus",
+        "fait": "cactus",
+        "prix": 900,
+        "theme": "jungle",
+        "texte": "Ne demande rien. Ne pas s’appuyer."
+      },
+      {
+        "id": "aquarium",
+        "nom": "Aquarium",
+        "fait": "aquarium",
+        "prix": 3200,
+        "theme": "jungle",
+        "texte": "Quatre poissons. Meilleurs relecteurs que certains."
+      },
+      {
+        "id": "cafe",
+        "nom": "Coin cafetière",
+        "modele": "sideTable",
+        "dessus": "kitchenCoffeeMachine",
+        "prix": 700,
+        "theme": "cafe",
+        "texte": "Le vrai centre de décision de l’agence."
+      },
+      {
+        "id": "tabouret",
+        "nom": "Tabouret",
+        "modele": "stoolBar",
+        "prix": 250,
+        "theme": "cafe",
+        "texte": "On y reste cinq minutes. Enfin, dix."
+      },
+      {
+        "id": "gueridon",
+        "nom": "Guéridon",
+        "modele": "tableCoffee",
+        "prix": 500,
+        "theme": "cafe",
+        "texte": "Pour poser la tasse à côté du dossier, pas dessus."
+      },
+      {
+        "id": "distributeur",
+        "nom": "Distributeur",
+        "fait": "distributeur",
+        "prix": 2800,
+        "theme": "cafe",
+        "texte": "Rend la monnaie un jour sur deux."
+      },
+      {
+        "id": "canape",
+        "nom": "Canapé",
+        "modele": "loungeSofa",
+        "prix": 1600,
+        "theme": "detente",
+        "texte": "Réunion debout ? Non merci."
+      },
+      {
+        "id": "fauteuil",
+        "nom": "Fauteuil",
+        "modele": "loungeChair",
+        "prix": 1000,
+        "theme": "detente",
+        "texte": "Réservé à Gérard dès 14 h."
+      },
+      {
+        "id": "chat",
+        "nom": "Le chat du bureau",
+        "fait": "chat",
+        "prix": 1500,
+        "theme": "detente",
+        "texte": "Il dort sur les rapports. Jamais sur les brouillons."
+      },
+      {
+        "id": "babyfoot",
+        "nom": "Baby-foot",
+        "fait": "babyfoot",
+        "prix": 4200,
+        "theme": "detente",
+        "texte": "Les roulettes sont interdites. C’est dans le règlement."
+      },
+      {
+        "id": "arcade",
+        "nom": "Borne d’arcade",
+        "fait": "arcade",
+        "prix": 4800,
+        "theme": "detente",
+        "texte": "Record détenu par « GRD ». Personne n’ose demander."
+      },
+      {
+        "id": "biblio",
+        "nom": "Bibliothèque",
+        "modele": "bookcaseOpen",
+        "prix": 900,
+        "theme": "lecture",
+        "texte": "Des normes, des normes et un roman policier."
+      },
+      {
+        "id": "lampe",
+        "nom": "Lampe",
+        "modele": "lampRoundFloor",
+        "prix": 350,
+        "theme": "lecture",
+        "texte": "Éclaire surtout les fautes d’orthographe."
+      },
+      {
+        "id": "livres",
+        "nom": "Table à livres",
+        "modele": "sideTable",
+        "dessus": "books",
+        "prix": 450,
+        "theme": "lecture",
+        "texte": "Le marque-page n’a pas bougé depuis juin."
+      },
+      {
+        "id": "tapisrond",
+        "nom": "Tapis rond",
+        "modele": "rugRound",
+        "plat": true,
+        "prix": 450,
+        "theme": "lecture",
+        "texte": "Bleu, évidemment."
+      },
+      {
+        "id": "trophees",
+        "nom": "Vitrine à trophées",
+        "fait": "trophees",
+        "prix": 3500,
+        "theme": "fierte",
+        "texte": "La plus grande coupe vient d’un tournoi de pétanque."
+      },
+      {
+        "id": "buste",
+        "nom": "Buste de Gérard",
+        "fait": "buste",
+        "prix": 6000,
+        "theme": "fierte",
+        "texte": "Il trouve que le nez n’est pas ressemblant."
+      },
+      {
+        "id": "tele",
+        "nom": "Grand écran",
+        "modele": "televisionModern",
+        "prix": 1400,
+        "theme": "fierte",
+        "texte": "Affiche les objectifs. Et le tennis."
+      },
+      {
+        "id": "tapis",
+        "nom": "Grand tapis",
+        "modele": "rugRectangle",
+        "plat": true,
+        "prix": 700,
+        "theme": "fierte",
+        "texte": "Moins de bruit, plus de miettes."
+      },
+      {
+        "id": "radio",
+        "nom": "Radio",
+        "modele": "sideTable",
+        "dessus": "radio",
+        "prix": 400,
+        "texte": "Une seule station. On s’y fait."
+      },
+      {
+        "id": "ordi",
+        "nom": "Poste d’appoint",
+        "modele": "sideTable",
+        "dessus": "laptop",
+        "prix": 900,
+        "texte": "Pour finir un rapport. En théorie."
+      },
+      {
+        "id": "enceinte",
+        "nom": "Enceinte",
+        "modele": "speakerSmall",
+        "prix": 500,
+        "texte": "Le voisin du dessus la connaît bien."
+      },
+      {
+        "id": "patron",
+        "nom": "Fauteuil de bureau",
+        "modele": "chairDesk",
+        "prix": 450,
+        "texte": "Il tourne. C’est tout l’intérêt."
+      },
+      {
+        "id": "portemanteau",
+        "nom": "Porte-manteau",
+        "modele": "coatRackStanding",
+        "prix": 250,
+        "texte": "Trois manteaux, quatre crochets, un mystère."
+      },
+      {
+        "id": "corbeille",
+        "nom": "Corbeille",
+        "modele": "trashcan",
+        "prix": 120,
+        "texte": "Trois points si ça rentre."
+      }
+    ]
+  },
   "colis": {
     "_note": "Colis : une petite surprise à ouvrir devant l'agence, toutes les 'heures' heures réelles, après N missions. Chaque colis contient un objet de la collection (jamais vu en premier) et un petit gain. Rien ne se perd : un colis attend toujours. modele : meuble de assets/models/furniture.",
     "actif": true,
@@ -1519,73 +1993,73 @@
     ],
     "objets": [
       {
-        "id": "cafetiere",
+        "id": "cafetiere", "meuble": "cafe",
         "nom": "La cafetière de secours",
         "modele": "kitchenCoffeeMachine",
         "texte": "Gérard l’a baptisée Plan B."
       },
       {
-        "id": "radio",
+        "id": "radio", "meuble": "radio",
         "nom": "La radio du chantier",
         "modele": "radio",
         "texte": "Elle ne capte qu’une station. Personne ne sait laquelle."
       },
       {
-        "id": "cactus",
+        "id": "cactus", "meuble": "arbuste",
         "nom": "La plante increvable",
         "modele": "plantSmall1",
         "texte": "Livrée sans notice. On l’arrose le vendredi, dans le doute."
       },
       {
-        "id": "aloes",
+        "id": "aloes", "meuble": "aloes",
         "nom": "L’aloès du siège",
         "modele": "pottedPlant",
         "texte": "Il a connu trois directeurs. Il n’en parle jamais."
       },
       {
-        "id": "lampe",
+        "id": "lampe", "meuble": "lampe",
         "nom": "La lampe de lecture",
         "modele": "lampRoundFloor",
         "texte": "Pour relire les annexes jusqu’au bout."
       },
       {
-        "id": "livres",
+        "id": "livres", "meuble": "livres",
         "nom": "Les normes, tomes 1 à 3",
         "modele": "books",
         "texte": "Le tome 4 est sorti pendant la livraison."
       },
       {
-        "id": "enceinte",
+        "id": "enceinte", "meuble": "enceinte",
         "nom": "L’enceinte de réunion",
         "modele": "speakerSmall",
         "texte": "Fournie avec un seul câble, celui d’un autre modèle."
       },
       {
-        "id": "fauteuil",
+        "id": "fauteuil", "meuble": "patron",
         "nom": "Le fauteuil du patron",
         "modele": "chairDesk",
         "texte": "Il descend tout seul de deux centimètres par heure."
       },
       {
-        "id": "ecran",
+        "id": "ecran", "meuble": "tele",
         "nom": "L’écran de réunion",
         "modele": "televisionModern",
         "texte": "Trois télécommandes fournies. Aucune n’est la bonne."
       },
       {
-        "id": "corbeille",
+        "id": "corbeille", "meuble": "corbeille",
         "nom": "La corbeille à brouillons",
         "modele": "trashcan",
         "texte": "Déjà pleine à la livraison."
       },
       {
-        "id": "ordi",
+        "id": "ordi", "meuble": "ordi",
         "nom": "L’ordinateur portable",
         "modele": "laptop",
         "texte": "Il a redémarré pour une mise à jour. C’était mardi."
       },
       {
-        "id": "banc",
+        "id": "banc", "meuble": "fauteuil",
         "nom": "Le fauteuil du mentor",
         "modele": "loungeChair",
         "texte": "Gérard dit que c’est pour l’équipe. Il est dedans."

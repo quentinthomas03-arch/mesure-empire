@@ -4,6 +4,8 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as A from './assets.js';
+import { construireMeuble, modelesMeubles } from './mobilier.js';
+import { empreinte } from '../logic/style.js';
 
 const RAD = Math.PI / 180;
 
@@ -18,6 +20,8 @@ export function listeModelesInterieurs(I, techniciens) {
 }
 
 const mat = (couleur, extra = {}) => new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.85, metalness: 0, ...extra });
+
+const MOBILES = new Set(['pottedPlant', 'coatRackStanding', 'trashcan', 'loungeSofa', 'tableCoffee', 'televisionModern', 'speakerSmall', 'lampRoundFloor', 'loungeChair', 'rugRound', 'rugRectangle']);
 
 export class Interieur {
   constructor({ moteur, ville, donnees, echelles, jeu, D }) {
@@ -45,10 +49,11 @@ export class Interieur {
     for (const c of b.objet.children) if (c.visible && !c.userData.id) { c.visible = false; this.cache.push(c); }
     // Bâtiments voisins qui cacheraient la vue.
     for (const v of def.masquer || []) { const o = this.ville.batiments.get(v); if (o && o.objet.visible) { o.objet.visible = false; this.cache.push(o.objet); } }
+    { const t = this.ville.objetTerrasse; if (id === 'agence' && t && t.visible) { t.visible = false; this.cache.push(t); } }
     const g = new THREE.Group(); g.position.set(d.x, 0.22, d.z);
     this.groupe = g; this.geos = [];
     const boite = (sx, sy, sz, m, r = 0.08) => { const geo = r > 0 ? new RoundedBoxGeometry(sx, sy, sz, 2, Math.min(r, sx / 2, sy / 2, sz / 2)) : new THREE.BoxGeometry(sx, sy, sz); this.geos.push(geo); const o = new THREE.Mesh(geo, m); o.castShadow = true; o.receiveShadow = true; return o; };
-    const H = def.hauteurMur || 3.5, ep = 0.32, solY = 0.35;
+    const H = def.hauteurMur || 3.5, ep = 0.32, solY = this.solY = 0.35;
     // Sol.
     const sol = boite(lx - 0.2, solY, lz - 0.2, mat(def.sol), 0.14); sol.position.y = solY / 2; g.add(sol);
     // Murs du fond (côtés -z et -x) et murets de devant.
@@ -70,12 +75,18 @@ export class Interieur {
       const o = boite(k.lx, k.ly, k.lz, m, k.arrondi ?? 0.06); o.position.set(k.x, solY + (k.y || 0) + k.ly / 2, k.z); g.add(o);
       if (k.emissif) this.lueurs.push(m);
     }
-    for (const mb of def.meubles || []) {
+    // Meubles qu'on peut déplacer (déco) et obstacles qui ne bougent pas : postes de travail, personnes.
+    this.mobiles = []; this.fixes = []; this.salle = { x: lx / 2 - 0.42, z: lz / 2 - 0.42 }; const deplace = this.jeu.e.placement || {};
+    if (id === 'agence') for (const p of [...(def.places || []), def.gerard].filter(Boolean)) this.fixes.push({ x: p.x, z: p.z, hx: 0.3, hz: 0.3 });
+    for (const [i, mb] of (def.meubles || []).entries()) {
       if (mb.si && mb.si.piece && (this.jeu.e.pieces?.[mb.si.piece] || 1) < mb.si.min) continue; // décor gagné avec les étoiles
       if (mb.si && mb.si.deco && !(this.jeu.e.deco || {})[mb.si.deco]) continue; // déco achetée
       const url = A.chemin('furniture', mb.m); if (!A.estCharge(url)) continue;
-      g.add(this.objet(url, (this.I.echelleMeubles || 2.1) * (mb.s || 1), mb.x, solY + (mb.y || 0), mb.z, mb.rot || 0));
+      const o = this.objet(url, (this.I.echelleMeubles || 2.1) * (mb.s || 1), mb.x, solY + (mb.y || 0), mb.z, 0), plat = mb.m.startsWith('rug'), cle = 'b' + i, D = id === 'agence' && !mb.y && MOBILES.has(mb.m) && deplace[cle];
+      const m = { o, cle, plat, ...this.demis(o), x: D ? D[0] : mb.x, z: D ? D[1] : mb.z, r: D ? D[2] : mb.rot || 0, y: mb.y || 0 }; m.bon = [m.x, m.z, m.r]; g.add(o); this.placer(m);
+      if (id !== 'agence' || mb.y) continue; if (MOBILES.has(mb.m)) this.mobiles.push(m); else if (!plat) this.fixes.push(empreinte(m.x, m.z, m.hx, m.hz, m.r));
     }
+    if (id === 'agence' && this.jeu.mobilier) for (const o of this.jeu.mobilier()) if (o.p) this.ajouter(this.jeu.meuble(o.id), o);
     for (const af of def.affiches || []) {
       if (af.si && !this.jeu.e.drapeaux[af.si]) continue;
       const o = this.affiche(af); if (!o) continue;
@@ -88,6 +99,19 @@ export class Interieur {
     this.peupler();
     return true;
   }
+
+  // ---------- Déco à placer (src/ui/style.js) ----------
+  demis(o) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); return { hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2 }; }
+  placer(m) { m.o.position.set(m.x, (this.solY || 0.35) + (m.y || 0) + (m.plat ? 0.006 * (1 + this.mobiles.indexOf(m)) : 0), m.z); m.o.rotation.y = m.r * RAD; }
+  obstaclesSauf(m) { return [...this.fixes, ...this.mobiles.filter((x) => x !== m && !x.plat).map((x) => empreinte(x.x, x.z, x.hx, x.hz, x.r))]; }
+  // Ajoute un meuble du catalogue. Modèle pas encore chargé : on le charge, puis on le pose.
+  async ajouter(M, objet) {
+    if (!M) return null; const g = this.groupe; let o = construireMeuble(M, this.I);
+    if (!o) { try { await A.chargerTout(modelesMeubles([M]).filter((u) => !A.estCharge(u))); } catch { return null; } if (this.groupe !== g) return null; o = construireMeuble(M, this.I); }
+    const m = { o, objet, plat: !!M.plat, ...this.demis(o), x: objet ? objet.x : 0, z: objet ? objet.z : 0, r: objet ? objet.r : 0, y: 0 }; m.bon = [m.x, m.z, m.r]; if (M.fait) o.traverse((k) => { if (k.isMesh) this.geos.push(k.geometry); });
+    this.mobiles.push(m); g.add(o); this.placer(m); return m;
+  }
+  retirer(m) { this.mobiles = this.mobiles.filter((x) => x !== m); m.o.removeFromParent(); }
 
   // Un cadre au mur, dessiné sur une toile : carte de la région, calendrier, mot régional, tableau.
   affiche(af) {
@@ -226,6 +250,7 @@ export class Interieur {
         p.objet.rotation.y = Math.atan2((p.a.x - p.de.x) * p.sens, (p.a.z - p.de.z) * p.sens);
       }
     }
+    for (const m of this.mobiles || []) if (m.saut != null) { m.saut += dt / 0.45; const k = Math.min(1, m.saut), s = 1 + Math.sin(k * Math.PI * 3) * 0.12 * (1 - k); m.o.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); if (k >= 1) m.saut = null; }
     for (const m of this.lueurs) m.emissiveIntensity = 0.75 + Math.sin(t * 3.1) * 0.2 + Math.sin(t * 7.3) * 0.08;
     // Pompes posées pendant la mission : on les voit apparaître.
     if (this.affaire && (this.affaire.poses || 0) !== this.posesVues) this.peupler();

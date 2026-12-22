@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { FICHIERS } from '../src/data.js';
 import { Jeu, nouvelEtat, VERSION_SAUVEGARDE } from '../src/logic/jeu.js';
 import * as R from '../src/logic/regles.js';
+import { empreinte, placeLibre, chercherPlace, meilleurePlace } from '../src/logic/style.js';
 import { serialiser, deserialiser, MIGRATIONS, exporterCode, importerCode } from '../src/logic/sauvegarde.js';
 globalThis.__moisReel = 10; // les tests ne dépendent pas du vrai mois (sapin de Noël)
 
@@ -1226,6 +1227,28 @@ test('colis : chaque gain est appliqué, chaque objet a son modèle', () => {
   for (const g of K.gains) { const jeu = partie68(); jeu.e.stats.missions = 50; jeu.e.moral = 40; jeu.R = { ...jeu.R, colis: { ...K, gains: [g] } }; const a = jeu.e.argent, s = jeu.e.supports || 0, m = jeu.e.moral; vrai(jeu.ouvrirColis()); egal(g.type === 'argent' ? jeu.e.argent - a : g.type === 'supports' ? jeu.e.supports - s : jeu.e.moral - m, g.n); vrai(D.textes.ui.colis.gains[g.type]); }
   for (const o of K.objets) vrai(readFileSync(new URL('../assets/models/furniture/' + o.modele + '.glb', import.meta.url)).length > 100, o.modele);
   for (const m of D.reglages.jury.mentions) vrai(D.textes.ui.jury.tampons[m.id], m.id);
+});
+
+test('garage : essai gratuit, achat groupé, confort livré avec son véhicule', () => {
+  const jeu = partie68(), K = D.reglages.garage; jeu.e.argent = 20000; egal(jeu.lookFlotte().modele, 'van'); egal(jeu.prixGarage({}), 0);
+  const essai = { modele: 'retro', couleur: 'rose', bande: 'damier' }, p = 15000 + 1800 + 1500; egal(jeu.prixGarage(essai), p); egal(jeu.e.argent, 20000);
+  vrai(jeu.validerGarage(essai)); egal(jeu.e.argent, 20000 - p); egal(jeu.lookFlotte().modele, 'retro'); egal(jeu.prixGarage({ modele: 'van' }), 0); vrai(jeu.validerGarage({ modele: 'van' })); egal(jeu.prixGarage({ modele: 'retro' }), 0);
+  jeu.e.argent = 0; vrai(!jeu.validerGarage({ modele: 'campingcar' })); vrai(!jeu.validerGarage({ modele: 'truck' })); jeu.e.argent = 1e6; vrai(!jeu.validerGarage({ modele: 'truck' }), 'pas à vendre'); jeu.monterFlotte('confort'); jeu.monterFlotte('labo'); vrai(jeu.validerGarage({ modele: 'truck' }));
+  const src = readFileSync(new URL('../src/scene/vehicules.js', import.meta.url), 'utf8'); for (const x of [...K.modeles, ...K.bandes.slice(1), ...K.toits.slice(1)]) vrai(src.includes(x.id), x.id);
+});
+test('déco : achat, rangement, thèmes et moral plafonné', () => {
+  const jeu = partie68(), M = D.reglages.mobilier; jeu.e.argent = 1e6; const r0 = jeu.reposMoral(), t = M.themes[0], L = M.liste.filter((x) => x.theme === t.id); let o;
+  for (const x of L) o = jeu.acheterMeuble(x.id, 1, 1, 0); egal(jeu.reposMoral(), Math.min(100, r0 + t.repos)); jeu.rangerMeuble(o); egal(jeu.reposMoral(), r0); jeu.poserMeuble(o, 2, 2, 90); egal(jeu.reposMoral(), Math.min(100, r0 + t.repos)); egal(o.r, 90);
+  for (const x of M.liste) jeu.acheterMeuble(x.id, 0, 0, 0); for (const x of jeu.decoListe()) jeu.acheterDeco(x.id); egal(jeu.reposDeco(), M.reposMax); jeu.e.argent = 0; egal(jeu.acheterMeuble('aloes', 0, 0, 0), null);
+  for (const x of M.liste) for (const m of [x.modele, x.dessus].filter(Boolean)) vrai(readFileSync(new URL('../assets/models/furniture/' + m + '.glb', import.meta.url)).length > 100, m);
+  for (const x of D.reglages.colis.objets) vrai(jeu.meuble(x.meuble), x.id);
+});
+test('déco : les objets des colis arrivent en réserve, une seule fois', () => {
+  const jeu = partie68(); jeu.e.stats.missions = 50; jeu.e.colis = { prochain: 0, vus: ['radio'] }; const r = jeu.ouvrirColis(); vrai(r.nouveau); egal(jeu.mobilier().map((o) => o.id).join(), 'radio,' + r.objet.meuble); vrai(jeu.mobilier().every((o) => !o.p));
+});
+test('déco : place libre, murs et meubles respectés', () => {
+  const S = { x: 3, z: 3 }, O = [{ x: 0, z: 0, hx: 1, hz: 1 }]; vrai(!placeLibre(empreinte(0.5, 0, 0.5, 0.5), O, S)); vrai(placeLibre(empreinte(2, 0, 0.5, 0.5), O, S)); vrai(!placeLibre(empreinte(2.8, 0, 0.5, 0.5), O, S)); const e = empreinte(0, 0, 1, 0.5, 90); vrai(Math.abs(e.hx - 0.5) < 1e-9 && Math.abs(e.hz - 1) < 1e-9);
+  const p = chercherPlace(0.5, 0.5, 0, O, S); vrai(p && placeLibre(empreinte(p.x, p.z, 0.5, 0.5), O, S)); egal(chercherPlace(3.5, 1, 0, [], S), null); const m = meilleurePlace(0.5, 0.3, O, S); vrai(m && placeLibre(empreinte(m.x, m.z, 0.5, 0.3, m.r), O, S)); egal(meilleurePlace(3.5, 3.5, [], S), null);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

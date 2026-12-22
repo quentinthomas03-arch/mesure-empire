@@ -10,7 +10,7 @@ import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto,
 import { dessinerLogo } from '../ui/logo.js';
 import { matiere, SAISON } from './matiere.js';
 import { Plantation, creerFlocons } from './vegetation.js';
-import { construireVehicule, peindreVehicule, estVehicule } from './vehicules.js';
+import { construireVehicule, peindreVehicule, estVehicule, rhabiller } from './vehicules.js';
 let TEINTES = {}; // couleurs de la région (herbe, feuillages), voir reperes.js
 
 const RAD = Math.PI / 180;
@@ -518,7 +518,13 @@ export class Ville {
   voitureEquipe(modele, equipe) {
     const v = this.poser({ x: 0, z: 0, rot: 0, equipe }, modele, this.v.echelles.cars);
     v.position.y = 0.24;
+    if (equipe === 'bleus' && this.look) rhabiller(v, this.look);
     return v;
+  }
+  // Le véhicule des Bleus prend le style choisi au garage ; le toucher ouvre le garage.
+  habillerFlotte(look) {
+    this.look = look; const s = this.voitures.get('voiture_service'); if (!s) return; rhabiller(s.objet, look);
+    s.objet.traverse((o) => { if (o.isMesh && !o.userData.id) { o.userData.id = 'garage'; this.cliquables.push(o); } });
   }
 
   vehiculesGares() {

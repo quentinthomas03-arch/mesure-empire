@@ -111,6 +111,9 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « ajouter de l'humour, technique ou non ; des mots locaux par région ou ville ; de l'esthétique dans et autour des agences selon la région » (21/12) | Répliques régionales, blagues de métier, abords de l'agence par région | ✅ 0.64 : 3 expressions locales par région (sens expliqué), 14 blagues de métier, toit-terrasse régional de l'agence. **Plus tard :** objets régionaux à l'intérieur (il y a déjà le pense-bête « souvenir » de la région) |
 | Lexique du métier et langage courant (21/12) | Mots soulignés touchables + page Lexique | ✅ 0.64 : 25 termes |
 | « si t'as d'autres visuels de projets dingues à copier, n'hésite pas » | Chercher des visuels sous licence MIT/CC0 (Kenney, Quaternius) | ⬜ |
+| « peut plus de choix dans les véhicules, dans la déco… » (22/12) | Garage et déco à placer soi-même | ✅ 0.72, enregistrée en local, pas encore en ligne |
+| « si c'est pour renvoyer une version dans 15 min, aucun intérêt » (22/12) | Grouper les mises en ligne | ✅ règle appliquée dès la 0.72 |
+| « pour toi cette version est bonne ou on peut encore bosser dessus ? jouabilité ? ergo ? graphique ? histoire ? » (22/12) | Avis franc et priorités | 🟡 avis donné, choix à faire |
 
 ## Ordre de travail (mis à jour à chaque version)
 

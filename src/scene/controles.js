@@ -38,6 +38,7 @@ export class Controles {
     this.m.renderer.domElement.setPointerCapture(e.pointerId);
     this.pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
     this.inertie.set(0, 0);
+    if (this.prise && this.pointeurs.size === 1 && this.prise.bas(e)) { this.saisi = e.pointerId; return; } // déco : on tient un meuble
     if (this.pointeurs.size === 2) this.distance = this.ecart();
   }
 
@@ -47,6 +48,8 @@ export class Controles {
     const p = this.pointeurs.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
+    if (this.saisi === e.pointerId) { if (this.prise) this.prise.bouge(e); return; }
+    if (this.saisi != null) return;
     if (this.pointeurs.size === 1) { this.deplacer(dx, dy); this.inertie.set(dx, dy); }
     else if (this.pointeurs.size === 2) {
       const d = this.ecart(); if (this.distance) this.zoomer(d / this.distance); this.distance = d;
@@ -57,8 +60,9 @@ export class Controles {
   haut(e) {
     const p = this.pointeurs.get(e.pointerId); if (!p) return;
     this.pointeurs.delete(e.pointerId);
+    if (this.saisi === e.pointerId) { this.saisi = null; if (this.prise) this.prise.haut(e); return; }
     const bouge = Math.hypot(e.clientX - p.x0, e.clientY - p.y0);
-    if (bouge < 9 && performance.now() - p.t0 < 450 && this.pointeurs.size === 0) { this.inertie.set(0, 0); this.toucher(e.clientX, e.clientY); }
+    if (bouge < 9 && performance.now() - p.t0 < 450 && this.pointeurs.size === 0) { this.inertie.set(0, 0); if (this.prise) this.prise.vide(); else this.toucher(e.clientX, e.clientY); }
     if (this.pointeurs.size < 2) this.distance = null;
   }
 

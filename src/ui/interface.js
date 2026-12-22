@@ -1,6 +1,7 @@
 // Interface : pastilles du haut, colonne de droite, gros bouton, bulles 3D, feuilles du bas, fenêtres.
 import { picto } from './pictos.js';
 import { Effets } from './effets.js';
+import { EcransStyle } from './style.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -189,7 +190,7 @@ export class Interface {
     j.on('cadreFini', (c) => { if (!j.absence) this.direGerard(remplir(G.cadreFini, { client: j.client(c.client).nom }), 6); });
     j.on('talentAChoisir', (t) => { if (j.absence || this._reponseOuverte || j.e.scene || this.modale.classList.contains('vu')) return; setTimeout(() => this.montrerTalent(t), 1200); });
     j.on('talent', ({ tech, talent }) => this.direGerard(remplir(tech.joueur ? G.talentToi : G.talent, { prenom: tech.prenom, talent: talent.nom.toLowerCase() }), 5));
-    j.on('palierPiece', (x) => this.direGerard(remplir(G.palierPiece, { piece: x.piece.nom, n: x.etoiles, t: x.texte }), 6)); j.on('piece', () => this.feter('agence')); j.on('chantierFini', (d) => { if (d.batiment) this.feter(d.batiment, !!d.local); }); j.on('demenagement', () => this.feter('agence'));
+    j.on('mobilier', (x) => this._surMobilier && this._surMobilier(x)); j.on('palierPiece', (x) => this.direGerard(remplir(G.palierPiece, { piece: x.piece.nom, n: x.etoiles, t: x.texte }), 6)); j.on('piece', () => this.feter('agence')); j.on('chantierFini', (d) => { if (d.batiment) this.feter(d.batiment, !!d.local); }); j.on('demenagement', () => this.feter('agence'));
     j.on('renfortArrive', (t) => this.direGerard(remplir(G.renfortArrive, { prenom: t.prenom, ville: t.renfort }), 6));
     j.on('interimPart', (t) => this.direGerard(remplir(G.interimPart, { prenom: t.prenom }), 4));
     j.on('decouvert', () => this.direGerard(G.decouvert, 8));
@@ -960,7 +961,7 @@ export class Interface {
   fermerInterieur() {
     if (this.enLoupe) { this.ctrl.zoomMax = this.enLoupe.zoomMax; this.enLoupe = null; }
     if (!this.interieur || !this.interieur.id) return;
-    this.interieur.fermer();
+    this.fermerDeco(); this.interieur.fermer();
     this.parole.classList.remove('vu'); this.paroleDe = null;
     if (this.ctrl && this.vueAvant) this.ctrl.viser(this.vueAvant.cible, this.vueAvant.zoom);
     this.vueAvant = null;
@@ -1005,6 +1006,7 @@ export class Interface {
   toucherBatiment(id, onglet) {
     if (!id) return;
     this.ville.selectionner(id); this.ville.rebondir(id, 0.6);
+    if (id === 'garage') return this.jeu.tutoriel ? this.ouvrirAgence() : this.ouvrirGarage();
     if (id === 'agence') return this.ouvrirAgence(onglet);
     if (id.startsWith('q_')) return this.ouvrirQuartier(id.slice(2));
     { const cl = this.D.clients.clients.find((c) => c.batiment === id); if (cl && !this.jeu.clientInstalle(cl)) return this.ouvrirFeuille({ icone: 'batiment', titre: cl.nom, sousTitre: esc(this.U.quartier.chantier.replace('{m}', this.duree(Math.max(1, ((this.jeu.chantiersE()[id] || {}).fin - this.jeu.e.t))))), corps: `<p class="texte">${esc(cl.caractere)}</p>` }); }
@@ -1342,35 +1344,6 @@ if (!j.tutoriel && j.attentions('equipe').length) {
           html += `<div class="rangee">${this.img(x.cible === 'equipe' ? (x.moral > 20 ? 'trophee' : 'cadeau') : (x.reputation ? 'cadeau' : 'client'), 'mini')}<div class="large"><b>${esc(x.nom)}</b><small>${esc(x.texte)}</small><small class="effet-vert">${eff}</small></div>${att > 0 ? `<em class="chrono court">${this.img('chrono', 'in')}${this.duree(att)}</em>` : `<button class="b-acheter" data-attention="${x.id}" ${e.argent < x.prix ? 'disabled' : ''}>${nb(x.prix)} €</button>`}</div>`;
         }
       }
-      if (!j.tutoriel && j.decoListe().length) {
-        const UD = this.U.deco, DL = j.decoListe(), Dp = e.deco || {}, achat = DL.find((x) => !Dp[x.id]);
-        html += `<details class="deco" ${this._decoOuvert ? 'open' : ''}><summary><b>${UD.titre}</b><small>${DL.filter((x) => Dp[x.id]).length} / ${DL.length} · ${remplir(UD.repos, { n: j.reposMoral() })}</small></summary><p class="petit">${esc(remplir(UD.aide, { h: R.moral.haut }))}</p>`;
-        for (const x of DL) {
-          const pris = Dp[x.id], conf = confirme === 'deco-' + x.id;
-          html += `<div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(x.nom)}</b><small>${esc(x.texte)} · ${remplir(UD.effet, { n: x.repos })}</small></div>
-            ${pris ? `<em class="chrono">${UD.achete}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-deco="${x.id}">${U.confirmer} · ${nb(x.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-deco="${x.id}" ${e.argent < x.prix ? 'disabled' : ''}>${nb(x.prix)} €</button>`}</div>`;
-        }
-        html += '</details>';
-        const FL = (R.flotte || {}).gammes;
-        if (FL && FL.length) {
-          const UF = this.U.flotte, g = j.gammeFlotte(), suiv = FL[FL.indexOf(g) + 1];
-          html += `<div class="gamme-flotte"><b>${UF.titre}</b><small>${UF.aide}</small><div class="rangee">${this.img('voiture', 'mini')}<div class="large"><small>${UF.actuel}</small><b>${esc(g.marque)} · ${esc(g.nom)}</b><small>${esc(g.texte)}</small></div></div>`;
-          if (suiv) html += `<div class="rangee">${this.img('voiture', 'mini')}<div class="large"><small>${UF.passer}</small><b>${esc(suiv.marque)} · ${esc(suiv.nom)}</b><small>${esc(suiv.texte)}</small><small class="effet">${remplir(UF.effet, { m: suiv.moral - (g.moral || 0), p: Math.round((1 - suiv.panne / (g.panne || 1)) * 100), c: Math.round((suiv.mensuel / (g.mensuel || 1) - 1) * 100) })}</small></div><button class="b-acheter" data-flotte="${suiv.id}" ${e.argent < suiv.prix ? 'disabled' : ''}>${nb(suiv.prix)} €</button></div>`;
-          html += '</div>';
-        }
-        const ST = R.style;
-        if (ST) {
-          const cur = j.styleAgence();
-          html += `<div class="style-ag"><b>${UD.style}</b><small>${UD.styleAide}</small><button class="b-ligne" data-logo>${this.logoSociete('in')} ${this.U.logo.modifier}</button>`;
-          for (const [genre, lib, c] of [['facades', UD.facade, cur.facade], ['sols', UD.sol, cur.sol], ['murs', UD.murs, cur.murs]].filter((x) => ST[x[0]])) {
-            html += `<div class="nuancier"><span>${lib}</span>`;
-            for (const x of ST[genre]) { const a = j.styleAcquis(genre, x.id), on = c && c.id === x.id; html += `<button class="nuance ${on ? 'on' : ''}" data-style="${genre}:${x.id}" ${!a && e.argent < x.prix ? 'disabled' : ''} title="${esc(x.nom)}"><i style="background:${x.couleur}${x.plinthe ? ';box-shadow:inset 0 -5px 0 ' + x.plinthe : ''}"></i><small>${esc(x.nom)}</small><em>${a ? (on ? '✓' : '') : nb(x.prix) + ' €'}</em></button>`; }
-            html += '</div>';
-          }
-          html += '</div>';
-        }
-
-      }
       const et = j.etalonne(), reste = Math.ceil(((e.etalonneJusqua || 0) - e.t) / 60);
       html += `<div class="etat-etal ${et ? 'etal-ok' : 'etal-non'}">${et ? `✓ ${U.etalonne} · ${remplir(U.etalonneReste, { m: this.duree(reste * 60) })}` : `! ${U.nonEtalonne}`}</div>`;
       for (const T of this.D.taches.taches) {
@@ -1541,9 +1514,9 @@ if (!j.tutoriel && j.attentions('clients').length) {
     let derniere = '';
     const maj = (force) => {
       this.conseil('agence_' + tab);
-      const contenu = tab === 'taches' ? vueTaches() : tab === 'equipe' ? vueEquipe() : tab === 'demarcher' ? vueDemarcher() : vueMateriel();
+      const contenu = tab === 'taches' ? vueTaches() : tab === 'equipe' ? vueEquipe() : tab === 'demarcher' ? vueDemarcher() : tab === 'style' ? this.vueStyle(nb) : vueMateriel();
       void 0;
-      const html = `<div class="segment onglets">${Object.entries(U.onglets).map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div><div class="liste">${contenu}</div>`;
+      const html = `<div class="segment onglets">${Object.entries(U.onglets).filter(([k]) => k !== 'style' || !j.tutoriel).map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div><div class="liste">${contenu}</div>`;
       if (html === derniere && !force) return;
       derniere = html; remplacerDoux(corps, html);
       corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; confirme = null; maj(); });
@@ -1563,9 +1536,10 @@ if (!j.tutoriel && j.attentions('clients').length) {
       on('[data-attention]', (b) => { j.offrirAttention(b.dataset.attention); });
       on('[data-flotte]', (b) => { j.monterFlotte(b.dataset.flotte); });
       on('[data-logo]', () => this.changerIdentite());
+      on('[data-garage]', () => setTimeout(() => this.ouvrirGarage()));
+      on('[data-meubler]', () => setTimeout(() => this.ouvrirDeco()));
       on('[data-style]', (b) => { const [g, id] = b.dataset.style.split(':'); j.choisirStyle(g, id); });
       on('[data-oui-deco]', (b) => { j.acheterDeco(b.dataset.ouiDeco); confirme = null; });
-      { const dd = corps.querySelector('details.deco'); if (dd) dd.ontoggle = () => { this._decoOuvert = dd.open; }; }
       on('[data-acc]', (b) => { confirme = 'acc-' + b.dataset.acc; });
       on('[data-oui-acc]', (b) => { const ok = j.acheterAccreditation(b.dataset.ouiAcc); confirme = null; if (ok) { this.confettis(b); } });
       on('[data-oui-amel]', (b) => { if (j.acheterAmelioration(b.dataset.ouiAmel)) this.montrerToast(`${j.amelioration(b.dataset.ouiAmel).nom} ✓`); confirme = null; });
@@ -2175,4 +2149,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets);
+Object.assign(Interface.prototype, Effets, EcransStyle);

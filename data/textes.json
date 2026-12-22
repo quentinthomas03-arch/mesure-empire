@@ -357,7 +357,8 @@
         "taches": "À faire",
         "equipe": "Équipe",
         "ameliorer": "Améliorer",
-        "demarcher": "Démarcher"
+        "demarcher": "Démarcher",
+        "style": "Style"
       },
       "candidats": "Candidats",
       "salaire": "Salaire",
@@ -978,10 +979,10 @@
       "bravo": "Récompense récupérée !"
     },
     "flotte": {
-      "titre": "Tes véhicules",
+      "titre": "Confort des véhicules",
       "aide": "Un bon véhicule, c’est une condition de travail : moins de fatigue, moins de pannes. Mais l’entretien coûte plus cher.",
       "effet": "moral +{m} · pannes −{p} % · entretien +{c} %",
-      "actuel": "Ta flotte",
+      "actuel": "Aujourd’hui",
       "passer": "Passer à"
     },
     "attentions": {
@@ -1472,9 +1473,52 @@
         "supports": "+{n} filtres de prélèvement en stock",
         "moral": "+{n} de moral pour l’équipe"
       },
-      "collection": "Objet {n} sur {t} de la collection",
+      "collection": "Objet {n} sur {t} · à placer dans Agence › Style",
       "double": "Déjà vu, mais ça fait toujours plaisir.",
       "album": "Trouvés dans les colis"
+    },
+    "garage": {
+      "titre": "Le garage",
+      "sous": "Tout s’essaie avant d’acheter",
+      "tourner": "Glisse pour faire tourner",
+      "genres": {
+        "modeles": "Véhicule",
+        "couleurs": "Couleur",
+        "bandes": "Bandes",
+        "toits": "Toit"
+      },
+      "acquis": "À toi",
+      "avecConfort": "Avec le confort",
+      "actuel": "C’est ton véhicule",
+      "rouler": "Rouler avec",
+      "acheter": "Acheter · {p} €",
+      "manque": "Il manque {p} €",
+      "bloque": "Livré avec le confort supérieur",
+      "bravo": "Clés en main ! Il roule déjà en ville.",
+      "change": "C’est fait, il roule déjà en ville.",
+      "resume": "{n} véhicules sur {t}",
+      "resumeUn": "1 véhicule sur {t}"
+    },
+    "mobilier": {
+      "titre": "Décorer l’agence",
+      "bouton": "Décorer",
+      "resume": "{n} thèmes sur {t}",
+      "moral": "Moral au repos : {n}",
+      "fini": "Terminé",
+      "tout": "Tout",
+      "tourner": "Tourner",
+      "ranger": "Ranger",
+      "annuler": "Annuler",
+      "poser": "C’est bien là",
+      "acheter": "Acheter · {p} €",
+      "manque": "Il manque {p} €",
+      "reserve": "{n} en réserve",
+      "origine": "Meuble de l’agence",
+      "glisser": "Glisse-le où tu veux.",
+      "occupe": "La place est déjà prise.",
+      "plein": "Plus de place : range ou déplace un meuble.",
+      "trop": "Trop d’objets : il faut en ranger avant.",
+      "themeFait": "Thème « {t} » complet ! Moral au repos +{n}"
     }
   },
   "auditeurs": [
@@ -1499,6 +1543,7 @@
     "quartier": "Un nouveau quartier : de nouveaux clients, mais il faut payer pour l’ouvrir.",
     "ao": "Un appel d’offres : plusieurs bureaux répondent. Le prix compte, ta réputation aussi.",
     "charges": "Ton relevé du jour. Le poste le plus lourd est en haut : c’est par lui qu’on commence.",
-    "parts": "La part de la ville de chaque bureau. Quand les Jaunes passent sous la barre, tu peux les racheter."
+    "parts": "La part de la ville de chaque bureau. Quand les Jaunes passent sous la barre, tu peux les racheter.",
+    "agence_style": "Ici, tout est pour le plaisir des yeux : ton véhicule, tes meubles, tes couleurs. J’ai déjà choisi mon fauteuil."
   }
 }

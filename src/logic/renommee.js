@@ -157,9 +157,10 @@ export const Colis = {
   // Objet jamais vu en premier ; ensuite, au hasard. Renvoie { objet, gain, nouveau, complet }.
   ouvrirColis() {
     if (!this.colisPret()) return null;
+    if (this.mobilier) this.mobilier();
     const K = this.R.colis, C = this.e.colis || (this.e.colis = { prochain: 0, vus: [] }), tirer = (L) => L[Math.min(L.length - 1, Math.floor(this.hasard() * L.length))];
     const restants = K.objets.filter((o) => !C.vus.includes(o.id)), objet = tirer(restants.length ? restants : K.objets), nouveau = restants.length > 0;
-    if (nouveau) C.vus.push(objet.id); C.prochain = this.horloge() + K.heures * 3600000;
+    if (nouveau) { C.vus.push(objet.id); if (objet.meuble) this.recevoirMeuble(objet.meuble); } C.prochain = this.horloge() + K.heures * 3600000;
     const S = (this.R.marche || {}).supports, G = K.gains.filter((g) => g.type !== 'supports' || (this.marcheActif() && (this.e.supports || 0) + g.n <= S.max)), gain = tirer(G);
     if (gain.type === 'argent') { this.e.argent += gain.n; this.emettre('argent', { delta: gain.n, motif: 'Colis' }); }
     else if (gain.type === 'supports') this.e.supports = (this.e.supports || 0) + gain.n;

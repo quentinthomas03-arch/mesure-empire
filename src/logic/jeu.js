@@ -2,6 +2,7 @@
 // équipe, véhicules, petites tâches et gains de l'agence.
 // Pur JavaScript, sans navigateur : il tourne aussi dans les tests (node).
 import * as R from './regles.js';
+import { Style } from './style.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -1605,7 +1606,7 @@ export class Jeu {
     const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
-    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, credit: e.credit, supports: e.supports || 0, colis: e.colis, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
+    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, credit: e.credit, supports: e.supports || 0, colis: e.colis, garage: e.garage, mobilier: e.mobilier, placement: e.placement, themesVus: e.themesVus, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
     n.argent += n.reseau.length * P.argentParAgence;
     n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
@@ -1767,7 +1768,7 @@ export class Jeu {
   amelioration(id) { return ((this.R.ameliorations || {}).liste || []).find((x) => x.id === id); }
   // ---------- Déco de l'agence (reglages.deco) ----------
   decoListe() { return (this.R.deco || {}).liste || []; }
-  reposMoral() { const D = this.e.deco || {}; return Math.min(100, this.R.moral.repos + this.effetTalent('moral') + this.decoListe().filter((x) => D[x.id]).reduce((s, x) => s + x.repos, 0) + (this.gammeFlotte().moral || 0)); }
+  reposMoral() { return Math.min(100, this.R.moral.repos + this.effetTalent('moral') + this.reposDeco() + (this.gammeFlotte().moral || 0)); }
   acheterDeco(id) {
     const x = this.decoListe().find((d) => d.id === id), D = this.e.deco || (this.e.deco = {});
     if (!x || D[id] || this.e.argent < x.prix) return false;
@@ -2049,4 +2050,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style);

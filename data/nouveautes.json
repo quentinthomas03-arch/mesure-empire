@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.72.0",
+      "points": [
+        "Le garage : 12 véhicules à essayer, colorer et coiffer d’un canard géant.",
+        "Décore ton agence : place 27 meubles au doigt, complète cinq thèmes.",
+        "Tout est réuni dans Agence › Style."
+      ]
+    },
+    {
       "version": "0.71.0",
       "points": [
         "Tu vois d’où vient l’argent : les pièces sortent de chez le client qui paie.",
