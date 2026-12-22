@@ -1620,6 +1620,7 @@
     }
   },
   "quartiers": [
+    { "id": "neuf", "nom": "Ton quartier", "panneau": "TON QUARTIER", "texte": "Une rue toute neuve et six terrains vides à l'est. C'est toi qui choisis ce qu'on y construit : une école, une usine, un parc…", "prix": 3000, "conditions": { "missions": 6 }, "plaque": { "x0": 48, "x1": 84, "z0": -13, "z1": 27 }, "panneauPos": [66, 8], "routes": [[7, 1], [8, 1], [9, 1], [10, 1], [11, 1]], "foret": [] },
     {
       "id": "nord",
       "nom": "Zone d'activités du Nord",

@@ -7,6 +7,7 @@ import { EcransVisite } from './visite.js';
 import { EcransVie } from './vie.js';
 import { EcransMonde } from './monde.js';
 import { EcransBureau } from './bureau.js';
+import { EcransTerrains } from './terrains.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -216,8 +217,9 @@ export class Interface {
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
     j.on('objectif', () => {});
+    this.brancherTerrains();
     j.on('quartierDispo', (q) => { this.direGerard(remplir(G.quartierDispo, { nom: q.nom }), 8); this.majBulles(); });
-    j.on('quartierOuvert', (q) => { this.ville.ouvrirQuartier(q.id, true); this.direGerard(remplir(G.quartierOuvert, { nom: q.nom }), 7); this.confettis(); const c = this.ville.emprise && q.plaque; if (c) this.ctrl.viser(new THREE.Vector3((q.plaque.x0 + q.plaque.x1) / 2, 0, (q.plaque.z0 + q.plaque.z1) / 2 + 8), 0.7); this.majBulles(); });
+    j.on('quartierOuvert', (q) => { this.ville.ouvrirQuartier(q.id, true); if (q.id !== this.D.terrains.quartier) this.direGerard(remplir(G.quartierOuvert, { nom: q.nom }), 7); this.confettis(); const c = this.ville.emprise && q.plaque; if (c) this.ctrl.viser(new THREE.Vector3((q.plaque.x0 + q.plaque.x1) / 2, 0, (q.plaque.z0 + q.plaque.z1) / 2 + 8), 0.7); this.majBulles(); });
     j.on('chantierFini', (d) => { this.direGerard(d.client ? remplir(G.chantierFini, { client: d.client.nom }) : G.chantierLocal, 7); this.majBulles(); });
     j.on('aoNouveau', (ao) => { const lot = j.lotAO(ao.lot); this.direGerard(remplir(G.aoNouveau, { client: j.client(lot.client).nom }), 8); this.majBulles(); });
     j.on('aoRate', () => { this.direGerard(G.aoRate, 6); this.majBulles(); });
@@ -936,6 +938,7 @@ export class Interface {
 
   // ---------- Feuille du bas ----------
   ouvrirFeuille({ icone, embleme, titre, sousTitre, corps, pied, maj, garderInterieur }) {
+    this.quitterFeuille();
     if (!garderInterieur && this.interieur && this.interieur.id) this.fermerInterieur();
     if (this.enLoupe) { this.ctrl.zoomMax = this.enLoupe.zoomMax; this.enLoupe = null; this.racine.classList.remove('en-loupe'); } // une feuille rouverte met fin à la vue rapprochée
     this.feuille.innerHTML = `<div class="poignee"></div>
@@ -964,7 +967,9 @@ export class Interface {
   }
 
   marquerOnglet(k) { this.rail.querySelectorAll('.carre').forEach((x) => x.classList.toggle('actif', x.dataset.k === k && this.feuille.classList.contains('ouverte'))); }
+  quitterFeuille() { const f = this.feuilleFermee; this.feuilleFermee = null; if (f) f(); }
   fermerFeuille() {
+    this.quitterFeuille();
     this.marquerOnglet(null);
     this.feuille.classList.remove('ouverte'); this.voile.classList.remove('vu', 'transparent'); this.feuilleMaj = null;
     this.ville.selectionner(null);
@@ -1050,6 +1055,7 @@ export class Interface {
     if (id === 'garage') return this.jeu.tutoriel ? this.ouvrirAgence() : this.ouvrirGarage();
     if (id === 'agence') return this.ouvrirAgence(onglet);
     if (id.startsWith('q_')) return this.ouvrirQuartier(id.slice(2));
+    if (this.jeu.terrainDef(id)) { const x = this.jeu.affairesActives().find((y) => this.jeu.client(y.client).batiment === id && ['appel', 'aPlanifier', 'aEncaisser'].includes(y.etape)); return x ? this.agirSur(x) : this.ouvrirTerrain(id); }
     { const cl = this.D.clients.clients.find((c) => c.batiment === id); if (cl && !this.jeu.clientInstalle(cl)) return this.ouvrirFeuille({ icone: 'batiment', titre: cl.nom, sousTitre: esc(this.U.quartier.chantier.replace('{m}', this.duree(Math.max(1, ((this.jeu.chantiersE()[id] || {}).fin - this.jeu.e.t))))), corps: `<p class="texte">${esc(cl.caractere)}</p>` }); }
     if (id === 'jaunes') return this.ouvrirJaunes();
     const lieu = this.T.lieux[id];
@@ -1243,7 +1249,7 @@ export class Interface {
       const etatC = (c) => { if (!ouvert) return U.verrou; const ch = j.chantiersE()[c.batiment]; if (ch && j.e.t < ch.fin) return U.chantier.replace('{m}', this.duree(Math.max(1, ch.fin - j.e.t))); return U.pret; };
       remplacerDoux(corps, `<p class="texte">${esc(q.texte)}</p>
         ${ouvert ? '' : `<h4>${U.conditions}</h4>${ligne(C.missions, U.missions.replace('{n}', K.missions || 0))}${ligne(C.reputation, U.reputation.replace('{n}', String(K.reputation || 0).replace('.', ',')))}${ligne(C.argent, U.argent.replace('{prix}', formatArgent(q.prix)))}`}
-        <h4>${U.clients}</h4>${clients.filter((c) => (j.e.metiers || [j.e.metier]).includes(c.metier) || true).map((c) => `<div class="rangee">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(c.besoin)}</small><small>${esc(etatC(c))}</small></div></div>`).join('')}`);
+        ${clients.length ? `<h4>${U.clients}</h4>` : ''}${clients.filter((c) => (j.e.metiers || [j.e.metier]).includes(c.metier) || true).map((c) => `<div class="rangee">${this.img('client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${esc(c.besoin)}</small><small>${esc(etatC(c))}</small></div></div>`).join('')}`);
       pied.disabled = ouvert || !(C.missions && C.reputation && C.argent);
       pied.style.display = ouvert ? 'none' : '';
     };
@@ -2212,4 +2218,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains);

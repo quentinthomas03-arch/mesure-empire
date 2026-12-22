@@ -1,0 +1,563 @@
+{
+ "_note": "1.4 : « Construis ton quartier ». quartier : la plaque de ville.json où se trouvent les terrains. Chaque type de bâtiment coûte un prix, change l'air du quartier (air) et la réputation, et amène un client par métier (clients). L'air total du quartier fait monter ou baisser le prix des devis de tous ses clients (air.primes). habillage : éléments de src/scene/habillage.js ; dessin : objet dessiné dans src/scene/terrains.js. Noms inventés.",
+ "quartier": "neuf",
+ "chantierSecondes": 90,
+ "rachat": 0.4,
+ "air": {
+  "bon": 2,
+  "mauvais": -2,
+  "primes": {
+   "bon": 0.15,
+   "moyen": 0,
+   "mauvais": -0.15
+  }
+ },
+ "terrains": [
+  {
+   "id": "t1",
+   "x": 55.5,
+   "z": -5,
+   "rot": 0,
+   "l": 9.4,
+   "p": 11
+  },
+  {
+   "id": "t2",
+   "x": 67,
+   "z": -5,
+   "rot": 0,
+   "l": 9.4,
+   "p": 11
+  },
+  {
+   "id": "t3",
+   "x": 78,
+   "z": -5,
+   "rot": 0,
+   "l": 9.4,
+   "p": 11
+  },
+  {
+   "id": "t4",
+   "x": 55.5,
+   "z": 19,
+   "rot": 180,
+   "l": 9.4,
+   "p": 11
+  },
+  {
+   "id": "t5",
+   "x": 67,
+   "z": 19,
+   "rot": 180,
+   "l": 9.4,
+   "p": 11
+  },
+  {
+   "id": "t6",
+   "x": 78,
+   "z": 19,
+   "rot": 180,
+   "l": 9.4,
+   "p": 11
+  }
+ ],
+ "types": [
+  {
+   "id": "fournil",
+   "nom": "Boulangerie",
+   "prix": 6000,
+   "air": 0,
+   "reputation": 0,
+   "modele": "commercial/building-e",
+   "echelle": 7,
+   "enseigne": "BOULANGERIE",
+   "texte": "Du pain chaud, de la farine partout, et un boulanger qui tousse.",
+   "mesures": "Farine dans l'air, ventilation",
+   "habillage": {
+    "toit": [
+     "clim",
+     "cheminees"
+    ],
+    "facade": [
+     "auvent"
+    ],
+    "sol": [
+     "banc"
+    ]
+   },
+   "noms": [
+    "Au Bon Levain",
+    "Le Fournil des Lilas",
+    "La Miche dorée",
+    "Le Pétrin du coin",
+    "Chez Honorine",
+    "Le Grain de sel"
+   ],
+   "clients": [
+    {
+     "contact": "La boulangère",
+     "type": "petite_entreprise",
+     "metier": "vlep",
+     "agent": "poussières de farine",
+     "prix": 1300,
+     "priorite": "prix",
+     "prelevements": 3,
+     "jours": 1,
+     "caractere": "Paie vite, offre un croissant",
+     "demande": "Mon apprenti éternue dès qu'on ouvre un sac. C'est normal ?",
+     "besoin": "Poussières de farine au pétrin",
+     "delaiVoulu": "Dans le mois"
+    },
+    {
+     "contact": "La boulangère",
+     "type": "petite_entreprise",
+     "metier": "aeration",
+     "agent": "renouvellement d’air",
+     "prix": 1000,
+     "priorite": "prix",
+     "prelevements": 2,
+     "jours": 1,
+     "caractere": "Paie vite, offre un croissant",
+     "demande": "Au fournil, on étouffe dès cinq heures du matin.",
+     "besoin": "Ventilation du fournil",
+     "delaiVoulu": "Pas pressé"
+    }
+   ]
+  },
+  {
+   "id": "parc",
+   "nom": "Parc",
+   "prix": 8000,
+   "air": 2,
+   "reputation": 0.1,
+   "dessin": "parc",
+   "texte": "Des arbres, une mare, des enfants qui crient. L'air du quartier s'améliore.",
+   "mesures": "Sols avant plantation",
+   "noms": [
+    "Parc des Libellules",
+    "Square du Hérisson",
+    "Jardin des Tilleuls",
+    "Parc aux Grenouilles",
+    "Square Bellerive",
+    "Jardin du Merle"
+   ],
+   "clients": [
+    {
+     "contact": "La jardinière en chef",
+     "type": "collectivite",
+     "metier": "ssp",
+     "agent": "métaux lourds",
+     "prix": 4200,
+     "priorite": "qualite",
+     "prelevements": 5,
+     "jours": 1,
+     "caractere": "Parle à ses arbres",
+     "demande": "Avant de planter un potager partagé, on voudrait savoir ce qu'il y a dans la terre.",
+     "besoin": "Diagnostic des sols du futur potager",
+     "delaiVoulu": "Pas pressé"
+    }
+   ]
+  },
+  {
+   "id": "ecole",
+   "nom": "École",
+   "prix": 10000,
+   "air": 0,
+   "reputation": 0.05,
+   "modele": "commercial/building-i",
+   "echelle": 7,
+   "enseigne": "ÉCOLE",
+   "texte": "Vingt-huit élèves par classe et des fenêtres fermées tout l'hiver.",
+   "mesures": "Radon, air des classes, chaufferie",
+   "habillage": {
+    "toit": [
+     "solaire"
+    ],
+    "facade": [
+     "horloge",
+     "drapeauFr"
+    ],
+    "sol": [
+     "velos",
+     "banc"
+    ]
+   },
+   "noms": [
+    "École des Coquelicots",
+    "École Jean-Bonnard",
+    "École du Petit Pont",
+    "École des Hirondelles",
+    "École Marie-Fontaine",
+    "École du Vieux Chêne"
+   ],
+   "clients": [
+    {
+     "contact": "La directrice",
+     "type": "collectivite",
+     "metier": "radon",
+     "agent": "radon",
+     "prix": 1300,
+     "priorite": "qualite",
+     "prelevements": 4,
+     "jours": 1,
+     "caractere": "Organisée, un peu stressée",
+     "demande": "Le rez-de-chaussée est ancien. La mairie parle de radon, c'est grave ?",
+     "besoin": "Dépistage du radon au rez-de-chaussée",
+     "delaiVoulu": "Avant les vacances"
+    },
+    {
+     "contact": "La directrice",
+     "type": "collectivite",
+     "metier": "aeration",
+     "agent": "renouvellement d’air",
+     "prix": 1500,
+     "priorite": "qualite",
+     "prelevements": 3,
+     "jours": 1,
+     "caractere": "Organisée, un peu stressée",
+     "demande": "À quinze heures, toute la classe dort. Et la maîtresse aussi.",
+     "besoin": "Air des salles de classe",
+     "delaiVoulu": "Avant les vacances"
+    },
+    {
+     "contact": "Le professeur de sciences",
+     "type": "collectivite",
+     "metier": "vlep",
+     "agent": "formaldéhyde",
+     "prix": 1400,
+     "priorite": "qualite",
+     "prelevements": 3,
+     "jours": 1,
+     "caractere": "Curieux de tout",
+     "demande": "Nos bocaux du labo sentent fort. Vous pouvez venir pendant la récré ?",
+     "besoin": "Formaldéhyde dans la réserve de sciences",
+     "delaiVoulu": "Avant les vacances"
+    },
+    {
+     "contact": "Le concierge",
+     "type": "collectivite",
+     "metier": "rejets",
+     "agent": null,
+     "prix": 2100,
+     "priorite": "prix",
+     "prelevements": 2,
+     "jours": 1,
+     "caractere": "A toutes les clés",
+     "demande": "La chaudière fume noir quand il fait froid.",
+     "besoin": "Contrôle de la chaufferie de l'école",
+     "delaiVoulu": "Avant l'hiver"
+    }
+   ]
+  },
+  {
+   "id": "piscine",
+   "nom": "Piscine",
+   "prix": 14000,
+   "air": 0,
+   "reputation": 0.05,
+   "modele": "commercial/building-a",
+   "echelle": 6.4,
+   "enseigne": "PISCINE",
+   "dessin": "bassin",
+   "texte": "Ça sent la piscine ? C'est justement ça qu'il faut mesurer.",
+   "mesures": "Chlore dans l'air, bruit, ventilation",
+   "habillage": {
+    "toit": [
+     "clim"
+    ],
+    "facade": [
+     "bandes"
+    ]
+   },
+   "noms": [
+    "Piscine des Dauphins",
+    "Bassin du Lavoir",
+    "Piscine Bellevue",
+    "Piscine de la Grande Ourse",
+    "Aqua-Tilleuls",
+    "Piscine du Moulin"
+   ],
+   "clients": [
+    {
+     "contact": "La cheffe de bassin",
+     "type": "collectivite",
+     "metier": "vlep",
+     "agent": "trichloramine",
+     "prix": 1900,
+     "priorite": "qualite",
+     "prelevements": 3,
+     "jours": 1,
+     "caractere": "Ne court jamais au bord du bassin",
+     "demande": "Mes maîtres-nageurs ont les yeux rouges en fin de journée.",
+     "besoin": "Trichloramine au bord du bassin",
+     "delaiVoulu": "Dans le mois"
+    },
+    {
+     "contact": "La cheffe de bassin",
+     "type": "collectivite",
+     "metier": "bruit",
+     "agent": "bruit au poste de travail",
+     "prix": 1700,
+     "priorite": "prix",
+     "prelevements": 3,
+     "jours": 1,
+     "caractere": "Ne court jamais au bord du bassin",
+     "demande": "Le mercredi, on ne s'entend plus siffler.",
+     "besoin": "Bruit au bord du bassin",
+     "delaiVoulu": "Pas pressé"
+    },
+    {
+     "contact": "Le technicien",
+     "type": "collectivite",
+     "metier": "aeration",
+     "agent": "renouvellement d’air et surpression",
+     "prix": 1800,
+     "priorite": "qualite",
+     "prelevements": 2,
+     "jours": 1,
+     "caractere": "Aime les gaines bien droites",
+     "demande": "La buée coule du plafond. Sur les gens.",
+     "besoin": "Ventilation du hall des bassins",
+     "delaiVoulu": "Dans le mois"
+    },
+    {
+     "contact": "Le technicien",
+     "type": "collectivite",
+     "metier": "rejets",
+     "agent": null,
+     "prix": 2300,
+     "priorite": "prix",
+     "prelevements": 2,
+     "jours": 1,
+     "caractere": "Aime les gaines bien droites",
+     "demande": "La chaufferie des bassins n'a pas été contrôlée depuis longtemps.",
+     "besoin": "Contrôle de la chaufferie",
+     "delaiVoulu": "Avant l'hiver"
+    }
+   ]
+  },
+  {
+   "id": "clinique",
+   "nom": "Clinique",
+   "prix": 18000,
+   "air": 0,
+   "reputation": 0.1,
+   "modele": "commercial/building-h",
+   "echelle": 7,
+   "enseigne": "CLINIQUE",
+   "texte": "Exigeante, mais fidèle. Et le café de la salle de pause est bon.",
+   "mesures": "Gaz du bloc, radon, ventilation",
+   "habillage": {
+    "toit": [
+     "helico",
+     "clim"
+    ],
+    "facade": [
+     "croix"
+    ],
+    "sol": [
+     "banc",
+     "massif"
+    ]
+   },
+   "noms": [
+    "Clinique du Belvédère",
+    "Clinique des Trois Sources",
+    "Clinique Sainte-Aurore",
+    "Clinique du Parc fleuri",
+    "Clinique des Glycines",
+    "Clinique du Val clair"
+   ],
+   "clients": [
+    {
+     "contact": "La cadre du bloc",
+     "type": "hopital",
+     "metier": "vlep",
+     "agent": "gaz anesthésiques",
+     "prix": 2300,
+     "priorite": "qualite",
+     "prelevements": 3,
+     "jours": 1,
+     "caractere": "Exigeante, fidèle",
+     "demande": "Au bloc, c'est l'anesthésiste qui bâille en premier.",
+     "besoin": "Gaz anesthésiques au bloc",
+     "delaiVoulu": "Dans le mois"
+    },
+    {
+     "contact": "La cadre du bloc",
+     "type": "hopital",
+     "metier": "aeration",
+     "agent": "renouvellement d’air et surpression",
+     "prix": 2400,
+     "priorite": "qualite",
+     "prelevements": 3,
+     "jours": 1,
+     "caractere": "Exigeante, fidèle",
+     "demande": "L'air du bloc doit sortir, jamais entrer. Vous vérifiez ?",
+     "besoin": "Surpression des salles d'opération",
+     "delaiVoulu": "Dans le mois"
+    },
+    {
+     "contact": "Le directeur",
+     "type": "hopital",
+     "metier": "radon",
+     "agent": "radon",
+     "prix": 1700,
+     "priorite": "prix",
+     "prelevements": 5,
+     "jours": 1,
+     "caractere": "Paie tard, mais renouvelle",
+     "demande": "Les archives sont au sous-sol. L'archiviste aussi.",
+     "besoin": "Radon au sous-sol",
+     "delaiVoulu": "Pas pressé"
+    },
+    {
+     "contact": "Le directeur",
+     "type": "hopital",
+     "metier": "rejets",
+     "agent": null,
+     "prix": 2700,
+     "priorite": "qualite",
+     "prelevements": 2,
+     "jours": 1,
+     "caractere": "Paie tard, mais renouvelle",
+     "demande": "Notre chaufferie passe au contrôle annuel.",
+     "besoin": "Rejets de la chaufferie",
+     "delaiVoulu": "Avant l'hiver"
+    }
+   ]
+  },
+  {
+   "id": "usine",
+   "nom": "Usine",
+   "prix": 24000,
+   "air": -2,
+   "reputation": -0.05,
+   "modele": "industrial/building-b",
+   "echelle": 7.4,
+   "enseigne": "USINE",
+   "fumee": [
+    0,
+    12.5,
+    -2
+   ],
+   "dessin": "cheminee",
+   "texte": "Les plus gros chèques du quartier, et la plus grosse cheminée.",
+   "mesures": "Solvants, rejets, bruit",
+   "habillage": {
+    "toit": [
+     "gaine"
+    ],
+    "sol": [
+     "palettes",
+     "barils"
+    ]
+   },
+   "noms": [
+    "Usine Vermandin",
+    "Ateliers Kolbach",
+    "Fabrique Oriel",
+    "Usine des Deux Ponts",
+    "Manufacture Sauvadet",
+    "Ateliers Briançon"
+   ],
+   "clients": [
+    {
+     "contact": "Le chef de production",
+     "type": "industrie",
+     "metier": "vlep",
+     "agent": "solvants",
+     "prix": 3400,
+     "priorite": "delai",
+     "prelevements": 4,
+     "jours": 1,
+     "caractere": "Pressé, paie bien",
+     "demande": "La ligne 2 donne mal à la tête. On ne l'arrête pas pour autant.",
+     "besoin": "Solvants sur la ligne 2",
+     "delaiVoulu": "Au plus vite"
+    },
+    {
+     "contact": "La responsable environnement",
+     "type": "industrie",
+     "metier": "rejets",
+     "agent": null,
+     "prix": 4200,
+     "priorite": "qualite",
+     "prelevements": 3,
+     "jours": 1,
+     "caractere": "Rigoureuse, connaît la loi",
+     "demande": "Les voisins photographient notre cheminée. Il nous faut des chiffres.",
+     "besoin": "Rejets de la grande cheminée",
+     "delaiVoulu": "Dans le mois"
+    },
+    {
+     "contact": "Le chef de production",
+     "type": "industrie",
+     "metier": "bruit",
+     "agent": "bruit au poste de travail",
+     "prix": 2800,
+     "priorite": "delai",
+     "prelevements": 4,
+     "jours": 1,
+     "caractere": "Pressé, paie bien",
+     "demande": "La presse ? PARDON ? LA PRESSE ?",
+     "besoin": "Bruit autour de la presse",
+     "delaiVoulu": "Au plus vite"
+    },
+    {
+     "contact": "La responsable environnement",
+     "type": "industrie",
+     "metier": "ssp",
+     "agent": "hydrocarbures",
+     "prix": 7800,
+     "priorite": "qualite",
+     "prelevements": 6,
+     "jours": 1,
+     "caractere": "Rigoureuse, connaît la loi",
+     "demande": "On agrandit. L'ancien parking a vu passer beaucoup de bidons.",
+     "besoin": "Diagnostic des sols avant extension",
+     "delaiVoulu": "Dans le mois"
+    }
+   ]
+  }
+ ],
+ "ui": {
+  "titreLibre": "Terrain à bâtir",
+  "sousLibre": "À toi de choisir ce qui s'installe ici",
+  "titreAir": "Air du quartier",
+  "airs": {
+   "bon": "Bon",
+   "moyen": "Moyen",
+   "mauvais": "Mauvais"
+  },
+  "prime": {
+   "bon": "Tous les devis d'ici : +{p} %",
+   "moyen": "Avec un parc, les devis montent",
+   "mauvais": "Devis −{p} % : plante un parc"
+  },
+  "effetAir": {
+   "plus": "Air +{n}",
+   "moins": "Air −{n}",
+   "zero": "Air neutre"
+  },
+  "mesure": "À mesurer :",
+  "construire": "Construire · {prix} €",
+  "pasAssez": "Il te faut {prix} €",
+  "chantier": "Chantier en cours · {m}",
+  "missions": "Missions faites ici",
+  "encaisse": "Encaissé ici",
+  "airIci": "Effet sur l'air",
+  "raser": "Raser et récupérer {prix} €",
+  "sur": "Vraiment raser ?",
+  "occupe": "Une mission est en cours ici : on ne rase pas maintenant.",
+  "attend": "Prochain appel bientôt.",
+  "pret": "{nom} ouvre ses portes !",
+  "pretTexte": "Son premier appel arrive.",
+  "pretParc": "L'air du quartier s'améliore.",
+  "ouvert": "Six terrains rien qu'à toi ! Touche un panneau « + » pour choisir ce qu'on y construit.",
+  "pollue": "Beaucoup d'usines par ici… Les habitants toussent. Un parc ferait du bien.",
+  "propre": "On respire bien dans ton quartier ! Les clients paient mieux.",
+  "panneau": "À BÂTIR"
+ }
+}

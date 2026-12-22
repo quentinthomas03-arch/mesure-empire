@@ -243,6 +243,11 @@ const cadrer = (o, k0 = 2.35) => { const b = new THREE.Box3().setFromObject(o), 
 export function rendreLooks(L) { return atelier(200)(Object.fromEntries(L.map((x) => [x.id, () => { const v = new THREE.Group(); v.add(construireVehicule(x.modele, x.couleur, x)); rhabiller(v, x); return cadrer(v, 2.75); }]))); }
 export function rendrePoussieres(L) { return atelier(240, 0.52)(Object.fromEntries(L.map(({ E, doree }) => [E.id + (doree ? '*' : ''), () => { const g = cadrer(construirePoussiere(E, doree), 3); g.rotation.set(0.12, 0.32, 0); return g; }]))); }
 export function rendreMascottes(L) { return atelier(240, 0.55)(Object.fromEntries(L.map((id) => [id, () => { const g = cadrer(construireMascotte(id), 3); g.rotation.set(0.12, 0.45, 0); return g; }]))); }
+export async function rendreMaquettes(types, ville) {
+  const { maquette } = await import('../scene/terrains.js');
+  await A.chargerTout(types.filter((t) => t.modele).map((t) => A.chemin(...t.modele.split('/'))).filter((u) => !A.estCharge(u)));
+  return atelier(200, 1.75)(Object.fromEntries(types.map((t) => [t.id, () => { const g = cadrer(maquette(t, ville), 2.9); g.rotation.set(0.5, -0.65, 0); return g; }])));
+}
 export async function rendreMeubles(liste, I) {
   await A.chargerTout(modelesMeubles(liste).filter((u) => !A.estCharge(u)));
   return atelier(180)(Object.fromEntries(liste.map((M) => [M.id, () => cadrer(construireMeuble(M, I))])));

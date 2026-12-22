@@ -1432,6 +1432,17 @@ test('première visite : 12 minutes rapides, une seule fois, puis le rythme norm
   egal(jeu.echelle(), P.echelle); vrai(Math.abs(jeu.enReel(P.dureeSecondes) - 720) < 1, '12 minutes réelles'); egal(Math.round(jeu.enJeu(jeu.enReel(400))), 400);
   jeu.e.t = jeu.e.elan.fin; const h = jeu.horloge(); jeu._horloge = () => h + 3 * 3600000; vrai(jeu.debutVisite(), 'deuxième visite'); egal(jeu.echelle(), D.reglages.elan.echelle);
 });
+test('Ton quartier : six terrains, un bâtiment amène ses clients, l’air change les prix, rien ne casse après un rasage', () => {
+  const jeu = finTuto(); sansScenes(jeu); const T = D.terrains; vrai(!jeu.construireTerrain('t1', 'usine'), 'quartier fermé'); jeu.e.stats.missions = 6; jeu.e.argent = 200000; vrai(jeu.ouvrirQuartier(T.quartier), 'ouverture');
+  const a0 = jeu.e.argent; vrai(jeu.construireTerrain('t1', 'usine')); egal(jeu.e.argent, a0 - jeu.typeTerrain('usine').prix); vrai(!jeu.construireTerrain('t1', 'parc'), 'déjà pris');
+  const c = jeu.client('tr-t1-usine-vlep'); vrai(c && c.nom === jeu.terrain('t1').nom, 'client'); vrai(!jeu.clientInstalle(c), 'chantier'); egal(jeu.etatBatiment(jeu.batimentDef('t1'))[0], 'chantier'); const p0 = jeu.prixDevis(c, 'normal');
+  jeu.e.chantiers.t1.fin = jeu.e.t; jeu.majQuartiers(); vrai(jeu.clientInstalle(c), 'installé'); egal(jeu.airQuartier().etat, 'mauvais'); vrai(jeu.prixDevis(c, 'normal') < p0, 'air mauvais = devis en baisse');
+  for (const a of jeu.affairesActives()) a.etape = 'fini'; egal(jeu.prochainClient().id, c.id, 'le nouveau appelle en premier');
+  for (const t of ['t2', 't3']) { vrai(jeu.construireTerrain(t, 'parc')); jeu.e.chantiers[t].fin = jeu.e.t; } jeu.majQuartiers(); egal(jeu.airQuartier().etat, 'bon'); vrai(jeu.prixDevis(c, 'normal') > p0, 'air bon = devis en hausse');
+  jeu.e.affaires.push({ id: 999, client: c.id, etape: 'mission' }); vrai(!jeu.raserTerrain('t1'), 'mission en cours'); jeu.e.affaires.at(-1).etape = 'fini'; vrai(jeu.raserTerrain('t1')); vrai(jeu.client(c.id).nom, 'une vieille affaire retrouve son client'); vrai(!D.clients.clients.some((x) => x.batiment === 't1'));
+  const j2 = new Jeu(D, deserialiser(serialiser(jeu.e), D)); egal(Object.keys(j2.terrainsE()).length, 2); vrai(D.clients.clients.some((x) => x.batiment === 't2'), 'clients rétablis au chargement');
+  for (const t of T.types) { vrai(new Set(t.noms).size === t.noms.length, 'noms'); for (const x of t.clients) vrai(D.metiers.metiers.some((m) => m.id === x.metier), 'métier ' + x.metier); } new Jeu(D);
+});
 test('un dilemme à la fois : une pause après chaque choix, puis la suite arrive', () => {
   D.reglages.cadenceImprevus.ecartScenesReel = 90;
   try {

@@ -4,6 +4,7 @@ import { Moteur } from './scene/moteur.js';
 import { Fusion } from './scene/fusion.js';
 import * as A from './scene/assets.js';
 import { Ville, listeModeles } from './scene/ville.js';
+import { Terrains } from './scene/terrains.js';
 import { Controles } from './scene/controles.js';
 import { Foule } from './scene/foule.js';
 import { Trafic } from './scene/trafic.js';
@@ -68,11 +69,12 @@ async function demarrer() {
   moteur.vueHauteur = v.camera.vueHauteur;
   moteur.cible.set(...v.camera.cible);
   // Démarrage rapide : d'abord la ville ; les meubles des bureaux arrivent ensuite, en tâche de fond.
-  const modelesVille = listeModeles(v);
+  const modelesVille = [...new Set([...listeModeles(v), ...Object.values((etat && etat.terrains) || {}).map((t) => (D.terrains.types.find((x) => x.id === t.type) || {}).modele).filter(Boolean).map((m) => A.chemin(...m.split('/')))])];
   await A.chargerTout(modelesVille, (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
   progres(0.88, 'On range les pompes…');
   const ville = new Ville(moteur, v);
  ville.construire();
+  ville.terrains = new Terrains(ville, D.terrains);
  moteur.fusion = new Fusion(ville.groupe);
  const foule = new Foule(moteur, ville, v, v.pietons.nombre[niveau] || 12);
   const trafic = new Trafic(moteur, ville, v);
@@ -146,6 +148,7 @@ async function demarrer() {
       if (b.local && etat === 'visible') { if (ville.chantiers.has(b.id)) ville.regler(b.id, 'visible'); continue; } // visibilité gérée par le local
       ville.regler(b.id, etat, k);
     }
+    if (jeu.terrainOuvert()) { ville.terrains.ouvrir(); ville.terrains.regler(jeu.terrainsE()); for (const id of Object.keys(jeu.terrainsE())) ville.terrains.avancer(id, ...jeu.etatBatiment(jeu.batimentDef(id))); }
   };
   majChantiers();
   let depuisChantiers = 0;
@@ -171,7 +174,7 @@ async function demarrer() {
     const vitesse = options.rapide ? D.reglages.temps.vitesseModeRapide : 1;
     if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse / jeu.echelle()); // temps réel : 1 s de jeu = echelle s réelles
     ctrl.animer(); ctrl.animerVisee(dt); moteur.animerVue(dt);
-    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ambiance.animer(dt);
+    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ville.terrains.animer(t); ambiance.animer(dt);
     if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.voulu = ui.majMeteo(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.saison(d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
     ui.animer(dt);
     if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }

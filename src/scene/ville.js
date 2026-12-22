@@ -431,7 +431,7 @@ export class Ville {
   }
 
   batiment(b) {
-    const pivot = this.poser(b, b.modele, b.echelle);
+    const pivot = b.objet ? this.poserObjet(b) : this.poser(b, b.modele, b.echelle);
     const taille = pivot.userData.taille;
     pivot.add(ombreContact(taille.x * 1.3 + 2, taille.z * 1.3 + 2, 0.6, false, -0.19));
     if (b.equipe) {
@@ -466,6 +466,9 @@ export class Ville {
     const dz = (Math.abs(Math.sin((b.rot || 0) * RAD)) * taille.x + Math.abs(Math.cos((b.rot || 0) * RAD)) * taille.z) / 2;
     this.occupe.push({ x0: b.x - dx - 1, x1: b.x + dx + 1, z0: b.z - dz - 1, z1: b.z + dz + 1 });
   }
+
+  // Un bâtiment dessiné par le jeu (parc) plutôt que tiré d'un modèle.
+  poserObjet(b) { const g = new THREE.Group(); g.add(b.objet()); g.userData.taille = new THREE.Box3().setFromObject(g).getSize(new THREE.Vector3()); g.position.set(b.x, 0, b.z); g.rotation.y = (b.rot || 0) * RAD; return g; }
 
   // ---------- Parcelles à venir : contour bleu en pointillés ----------
   parcelles() {

@@ -515,3 +515,12 @@ button.carte-vie { width: 100%; border: 0; text-align: left; font: inherit; } .c
 /* Une feuille s'ouvre avec son contenu déjà lisible : les cartes glissent, elles n'apparaissent plus en fondu. */
 @keyframes rangee-glisse { from { transform: translateY(8px); } to { transform: none; } }
 .feuille.arrivee .rangee.rangee { animation: rangee-glisse .18s ease-out; animation-delay: 0s; }
+
+/* 1.4 : terrain à bâtir */
+.terrain { display: grid; gap: 9px; } .tr-air { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; align-items: baseline; padding: 8px 12px; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(20, 40, 80, .1); font-size: 13px; color: #4a566b; }
+.tr-air b { font-size: 14px; color: #12213d; } .tr-air span { text-align: right; line-height: 1.2; } .tr-air i { grid-column: 1 / -1; position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #d9574a, #e9b949 50%, #3fa65c); } .tr-air u { position: absolute; top: -3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff; border: 3px solid #12213d; transition: left .4s; }
+.tr-air.bon span { color: #15803d; font-weight: 650; } .tr-air.mauvais span { color: #b3261e; font-weight: 650; }
+.tr-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .tr-carte { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 4px; padding: 5px 3px 5px 4px; border: 2px solid transparent; border-radius: 12px; background: #fff; color: #12213d; box-shadow: 0 1px 3px rgba(20, 40, 80, .14); font: inherit; min-width: 0; text-align: left; min-height: 48px; }
+.tr-carte.on { border-color: #2f7df6; background: #eef5ff; } .tr-carte img, .tr-carte > i { width: 30px; height: 34px; object-fit: cover; } .tr-carte > i { border-radius: 8px; background: #eef2f8; } .tr-carte b { display: block; font-size: 12px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; } .tr-carte small { font-size: 12px; color: #4a566b; } .tr-carte.cher small { color: #b3261e; }
+.terrain em { font-style: normal; font-size: 12px; font-weight: 650; color: #5b6780; } .terrain em.plus { color: #15803d; } .terrain em.moins { color: #b3261e; } .tr-mot { margin: 0; font-size: 14px; line-height: 1.35; color: #34425c; }
+.b-discret { width: 100%; min-height: 44px; border: 1px solid #d5deea; border-radius: 12px; background: #fff; color: #4a566b; font: inherit; font-size: 14px; font-weight: 600; } .b-discret.danger { border-color: #b3261e; color: #b3261e; } .b-discret:disabled { opacity: .65; }

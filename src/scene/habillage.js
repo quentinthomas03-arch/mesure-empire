@@ -180,7 +180,7 @@ function placeSol(b, l, p, occupe, borne) {
 }
 
 // Habille tous les bâtiments de la ville. À appeler avant le décor : les arbres évitent ce qui est posé.
-export function habiller(ville) {
+export function habiller(ville, seulement = null, limites = null) {
   const H = ville.v.habillage || {}, bord = ville.v.taille / 2 - 1.5, W = 1.0;
   const obstacles = ville.occupe.filter((o) => !['dalle', 'beton', 'pave'].includes(o.lot));
   for (const c of ville.v.pietons.chemins) for (let i = 1; i < c.length; i++) { const [a, z] = [c[i - 1], c[i]]; obstacles.push({ x0: Math.min(a[0], z[0]) - W, x1: Math.max(a[0], z[0]) + W, z0: Math.min(a[1], z[1]) - W, z1: Math.max(a[1], z[1]) + W }); }
@@ -189,9 +189,9 @@ export function habiller(ville) {
   const pris = (x, z, w, d) => { const o = { x0: x - w / 2 - 0.4, x1: x + w / 2 + 0.4, z0: z - d / 2 - 0.4, z1: z + d / 2 + 0.4 }; obstacles.push(o); ville.occupe.push(o); };
   let g = 7; const alea = () => { g = (g * 16807) % 2147483647; return g / 2147483647; };
   ville.groupe.updateMatrixWorld(true);
-  for (const [id, b] of ville.batiments) {
-    if (!b.def.modele) continue; const h = H[id] || {}, commun = /^(commercial|industrial)/.test(b.def.modele);
-    if (!commun && !H[id]) continue;
+  for (const [id, b] of seulement || ville.batiments) {
+    if (!b.def.modele) continue; const h = b.def.habillage || H[id] || {}, commun = /^(commercial|industrial)/.test(b.def.modele);
+    if (!commun && !H[id] && !b.def.habillage) continue;
     b.objet.updateMatrixWorld(true);
     const l = cibles(b), bb = new THREE.Box3(); for (const o of l) bb.expandByObject(o);
     const V = new Volume();
@@ -201,11 +201,12 @@ export function habiller(ville) {
       if (T) { T.pris.push({ x: b.def.x, z: b.def.z, r: h.toit.includes('helico') ? 0 : 0.7 }); for (const t of h.toit) { const D = TOIT[t], c = D && caseToit(T, D.r, alea()); if (c) { V.place(c.x, T.y, c.z, 0); D.f(V); } } b.toit = T; }
     }
     for (const f of h.facade || []) facade(V, f, b, l, bb);
-    const q = b.def.quartier && (ville.v.quartiers || []).find((x) => x.id === b.def.quartier), borne = q ? { x0: q.plaque.x0 + 1.5, x1: q.plaque.x1 - 1.5, z0: q.plaque.z0 + 1.5, z1: q.plaque.z1 - 1.5 } : { x0: -bord, x1: bord, z0: -bord, z1: bord };
+    const q = b.def.quartier && (ville.v.quartiers || []).find((x) => x.id === b.def.quartier), borne = limites || (q ? { x0: q.plaque.x0 + 1.5, x1: q.plaque.x1 - 1.5, z0: q.plaque.z0 + 1.5, z1: q.plaque.z1 - 1.5 } : { x0: -bord, x1: bord, z0: -bord, z1: bord });
     for (const s of h.sol || []) { const D = SOL[s], c = D && placeSol(b, D.l, D.p, obstacles, borne); if (c) { V.place(c.x, 0.2, c.z, c.ry); D.f(V); pris(c.x, c.z, c.w, c.d); } }
     const o = V.fin(); if (!o.children.length) continue;
     o.applyMatrix4(b.objet.matrixWorld.clone().invert()); b.objet.add(o); b.habillage = o;
   }
+  if (seulement) return;
   // Mobilier de rue : posé seulement là où il y a la place.
   const V = new Volume();
   for (const [type, x, z, rot] of ville.v.mobilier || []) { const D = SOL[type]; if (!D) continue; const t = Math.abs(rot || 0) % 180 === 90, w = t ? D.p : D.l, d = t ? D.l : D.p; if (obstacles.some((o) => x + w / 2 > o.x0 && x - w / 2 < o.x1 && z + d / 2 > o.z0 && z - d / 2 < o.z1)) continue; V.place(x, 0.12, z, ((rot || 0) * Math.PI) / 180); D.f(V); pris(x, z, w, d); }
