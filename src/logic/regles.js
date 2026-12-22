@@ -88,7 +88,7 @@ export function dureeTexte(s) {
   s = Math.max(0, Math.round(s));
   if (s < 60) return s + ' s';
   if (s < 3600) return Math.ceil(s / 60) + ' min';
-  if (s < 48 * 3600) { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); return m ? `${h} h ${String(m).padStart(2, '0')}` : h + ' h'; }
+  if (s < 48 * 3600) { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); if (h >= 10) return (m >= 30 ? h + 1 : h) + ' h'; return m ? `${h} h ${String(m).padStart(2, '0')}` : h + ' h'; }
   return Math.round(s / 86400) + ' j';
 }
 

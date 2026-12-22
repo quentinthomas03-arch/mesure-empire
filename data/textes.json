@@ -139,7 +139,8 @@
       "Le meilleur EPI du monde, c’est celui qui est porté. Pas celui qui dort dans la boîte à gants.",
       "J’ai retrouvé un filtre de 2009 derrière le photocopieur. Il est encore dans les délais d’analyse ? Non.",
       "Les Jaunes ont livré un rapport de deux pages. Une pour le titre, une pour la facture."
-    ]
+    ],
+    "elan": "Tu es là, alors tout le monde accélère ! Pendant 6 minutes, une mission dure 4 minutes au lieu de 2 h 30. Profites-en pour décider."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -268,7 +269,8 @@
       "ao": "Appel d’offres",
       "cadres": "Contrat-cadre à signer",
       "accelerer": "Avancer le temps ⏩",
-      "manques": {}
+      "manques": {},
+      "suite": "Suite dans {h}"
     },
     "bulles": {
       "appel": "Appel !",
@@ -283,7 +285,7 @@
         "technicien": "Il manque un technicien",
         "techniciens2": "Il faut 2 techniciens",
         "kit": "Il manque le matériel",
-        "horaires": "Départ demain matin",
+        "horaires": "Départ {h}",
         "habilitation": "Personne d’habilité"
       }
     },
@@ -301,7 +303,9 @@
       ],
       "prix": "Prix",
       "cestQuoi": "C’est quoi, ce métier ?",
-      "local": "Client typique de la région"
+      "local": "Client typique de la région",
+      "chancePct": "{p} % de chances",
+      "marge": "Reste {m} €"
     },
     "planning": {
       "titre": "Planifier la mission",
@@ -320,7 +324,11 @@
       "manqueKit": "Il faut un kit rejets libre.",
       "kit": "kit rejets",
       "deuxTechs": "Les rejets se font à deux.",
-      "kits": "kits rejets"
+      "kits": "kits rejets",
+      "erreur": "{p} % d’erreur",
+      "fatigue": "fatigue {p} %",
+      "pasHabilite": "Pas encore formé",
+      "reste": "Il te restera"
     },
     "rapport": {
       "titre": "Écrire le rapport",
@@ -467,8 +475,8 @@
     "bientot": "Bientôt",
     "stats": {
       "titre": "Statistiques",
-      "chiffre": "Chiffre d’affaires",
-      "depenses": "Dépenses",
+      "chiffre": "Chiffre des missions",
+      "depenses": "Dépenses et achats",
       "missions": "Missions",
       "devis": "Devis signés",
       "reputation": "Réputation"
@@ -843,25 +851,25 @@
     "pointJour": {
       "titre": "Le point de Gérard",
       "sous": "Ce qui t’attend aujourd’hui",
-      "objectif": "Un objectif est atteint : « {nom} ». Va chercher ta prime.",
-      "defis": "Défis du jour : {n} sur 3 encore à faire.",
-      "defiPret": "Un défi du jour est réussi : récupère la prime.",
-      "gerant": "{prenom} ({role}) peut rejoindre l’agence : elle travaillera même jeu fermé.",
-      "gerantM": "{prenom} ({role}) peut rejoindre l’agence : il travaillera même jeu fermé.",
-      "formation": "Tu peux former {prenom} ({prix} €) : l’agence tournera mieux en ton absence.",
+      "objectif": "Un objectif est atteint : « {nom} ». Va chercher ta prime.",
+      "defis": "Défis du jour : {n} sur 3 encore à faire.",
+      "defiPret": "Un défi du jour est réussi : récupère la prime.",
+      "gerant": "{prenom} ({role}) peut rejoindre l’agence : elle travaillera même jeu fermé.",
+      "gerantM": "{prenom} ({role}) peut rejoindre l’agence : il travaillera même jeu fermé.",
+      "formation": "Tu peux former {prenom} ({prix} €) : l’agence tournera mieux en ton absence.",
       "region": "Tu peux ouvrir une agence en {nom} et repartir plus fort.",
-      "quartier": "Le quartier « {nom} » peut ouvrir : nouveaux clients.",
-      "piece": "Améliore « {nom} » pour {prix} € : {effet}.",
+      "quartier": "Le quartier « {nom} » peut ouvrir : nouveaux clients.",
+      "piece": "Améliore « {nom} » pour {prix} € : {effet}.",
       "jalon": "Plus que {n} mission(s) en {metier} pour le prochain jalon.",
-      "appels": "Réponds aux appels : c’est là que tout commence.",
-      "revenir": "Prochaine chose à décider : {heure}.",
+      "appels": "Réponds aux appels : c’est là que tout commence.",
+      "revenir": "Prochaine chose à décider : {heure}.",
       "demain": "demain {h}",
       "aujourdhui": "{h}",
       "ok": "C’est parti",
-      "semaine": "Cette semaine, « {nom} » : {objectif} ({v} / {n}).",
-      "semainePrete": "L’objectif de la semaine est atteint : récupère {prime} €.",
-      "coffre": "Ton coffre a débordé ({p} € perdus) : agrandis-le pour {prix} €.",
-      "coffreBientot": "Ton coffre ({c} €) se remplit vite : l’agrandir coûte {prix} €."
+      "semaine": "Cette semaine, « {nom} » : {objectif} ({v} / {n}).",
+      "semainePrete": "L’objectif de la semaine est atteint : récupère {prime} €.",
+      "coffre": "Ton coffre a débordé ({p} € perdus) : agrandis-le pour {prix} €.",
+      "coffreBientot": "Ton coffre ({c} €) se remplit vite : l’agrandir coûte {prix} €."
     },
     "etoilesVille": {
       "titre": "Étoiles {de}{ville}",
@@ -1112,6 +1120,87 @@
           "def": "Le document remis au client à la fin : résultats, comparaison aux limites, conseils."
         }
       ]
+    },
+    "temps": {
+      "demain": "demain {h}",
+      "vers": "vers {h}"
+    },
+    "elan": {
+      "actif": "Rapide",
+      "calme": "Rapide à",
+      "fini": "Retour au rythme normal. Prochaine accélération : {h}.",
+      "titre": "Le temps rapide",
+      "aide": "Quand tu ouvres le jeu, le temps accélère pendant 6 minutes : une mission de 2 h 30 se boucle en 4 minutes, même le soir. Il revient toutes les 2 h 30. Le reste du temps, l’agence tourne à son rythme."
+    },
+    "cap": {
+      "titre": "Ton cap du jour",
+      "aide": "Une ligne de conduite pour toute l’agence, valable jusqu’à ce que tu en changes. Un choix par jour.",
+      "demain": "Tu pourras en changer demain."
+    },
+    "pilotage": {
+      "frein": "Ce qui te freine",
+      "bien": "Tout roule",
+      "occ": {
+        "equipe": "Équipe",
+        "voitures": "Voitures",
+        "pompes": "Pompes"
+      },
+      "diag": {
+        "technicien": {
+          "titre": "Il manque du monde",
+          "texte": "{n} mission(s) en attente et personne pour les faire. Une embauche débloque la suite.",
+          "bouton": "Recruter"
+        },
+        "local": {
+          "titre": "Plus une chaise de libre",
+          "texte": "{n} mission(s) en attente, mais tes bureaux sont pleins. Agrandis-les pour recruter.",
+          "bouton": "Agrandir l’agence"
+        },
+        "vehicule": {
+          "titre": "Il manque une voiture",
+          "texte": "{n} mission(s) en attente : toutes les voitures sont sorties.",
+          "bouton": "Acheter une voiture"
+        },
+        "pompes": {
+          "titre": "Il manque des pompes",
+          "texte": "{n} mission(s) en attente : toutes les pompes sont sur le terrain.",
+          "bouton": "Acheter des pompes"
+        },
+        "kit": {
+          "titre": "Il manque du matériel",
+          "texte": "{n} mission(s) en attente d’un kit de mesure.",
+          "bouton": "Acheter du matériel"
+        },
+        "habilitation": {
+          "titre": "Personne n’est formé pour ça",
+          "texte": "{n} mission(s) en attente de quelqu’un formé à ce métier.",
+          "bouton": "Former l’équipe"
+        },
+        "rapports": {
+          "titre": "Des rapports à écrire",
+          "texte": "{n} rapport(s) à lancer : pas de rapport, pas de paiement.",
+          "bouton": "Voir les rapports"
+        },
+        "demandes": {
+          "titre": "Des clients attendent ta réponse",
+          "texte": "{n} demande(s) sans devis. Passé le délai, elles partent chez les Jaunes.",
+          "bouton": "Répondre aux clients"
+        },
+        "moral": {
+          "titre": "L’équipe tire la langue",
+          "texte": "Moral bas : les missions durent plus longtemps. Regarde ce qui peut leur faire du bien.",
+          "bouton": "Voir l’équipe"
+        },
+        "clients": {
+          "titre": "Pas assez de clients",
+          "texte": "{n} technicien(s) sans mission. Va chercher du travail.",
+          "bouton": "Trouver des clients"
+        },
+        "fluide": {
+          "titre": "L’agence tourne bien",
+          "texte": "Personne n’attend. C’est le moment d’investir ou de viser plus gros."
+        }
+      }
     }
   },
   "auditeurs": [

@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.65.0 — 1.4 : le rythme et les vrais choix
+
+- Temps rapide (reglages.elan) : à chaque visite (au plus toutes les 2 h 30), 6 minutes où une mission de 2 h 30 dure environ 4 minutes, y compris le soir. Mesuré : 5 à 18 décisions par visite réparties jusqu'au bout, contre 1 à 5 dans les 10 premières secondes.
+- Temps affichés : compte à rebours sous une heure, heure de fin au-delà ; temps restant sur la carte ; durées fausses corrigées.
+- Pilotage (Stats) : ce qui freine l'agence, l'occupation des moyens, un bouton pour agir. Le gros bouton le propose quand rien n'est urgent.
+- Cap du jour (reglages.caps) : aller vite, gagner plus ou prendre des clients.
+- Devis : chance réelle et marge affichées ; le prix élevé redevient un risque (plafond 75 %). Planification : durée, risque d'erreur, fatigue et prime par technicien.
+- Équilibrage : conquête plus lente par client, agences suivantes plus chères, imprévus espacés (une région en 5 à 7 jours, sans dette).
+- Listes, point de Gérard, messages et dialogues d'histoire remis au propre.
+
 ## 0.64.0 — 1.3 : lexique, humour régional, toits-terrasses
 
 - Lexique du métier (textes.ui.lexique) : les mots techniques (VLEP, COFRAC, étalonnage, pompe, dB(A)…) sont soulignés en pointillé dans les bulles de Gérard, les fenêtres et les panneaux ; un tap affiche la définition en langage courant. Page « Lexique du métier » dans les réglages.

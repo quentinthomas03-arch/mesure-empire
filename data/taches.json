@@ -56,7 +56,7 @@
       "effet": {
         "etalonnage": true
       },
-      "texte": "Pompes étalonnées 25 min : l’audit COFRAC passera."
+      "texte": "Pompes étalonnées pour 25 h : l’audit COFRAC passera."
     },
     {
       "id": "reunion",
@@ -79,7 +79,7 @@
       "effet": {
         "risque": -0.05
       },
-      "texte": "Moins d’erreurs dans les rapports pendant 10 min."
+      "texte": "Moins d’erreurs dans les rapports pendant 10 h."
     },
     {
       "id": "reseau",

@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.65.0",
+      "points": [
+        "À chaque visite, 6 minutes de temps rapide : tes missions se bouclent sous tes yeux, même le soir.",
+        "Stats te dit ce qui freine l’agence, avec le bouton pour agir. Choisis aussi ton cap du jour.",
+        "Devis et missions : la vraie chance, la marge et la durée avant de décider."
+      ]
+    },
+    {
       "version": "0.64.0",
       "points": [
         "Touche un mot souligné : sa définition s’affiche. Lexique complet dans les réglages.",

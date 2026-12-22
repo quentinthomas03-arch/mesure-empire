@@ -99,7 +99,24 @@ export class Jeu {
   date() { const h = this.R.temps.echelle && this.horloge(); return h ? R.dateReelle(h) : R.dateDeJeu(this.R, this.e.t); }
   // Temps réel (1.0) : le moteur compte en « secondes de jeu » ; une seconde de jeu dure 'echelle' secondes réelles.
   // Le tutoriel reste rapide (échelle 1) pour voir toute la boucle en quelques minutes.
-  echelle() { const k = this.R.temps.echelle; return k && !this.tutoriel ? k : 1; }
+  echelle() { const k = this.R.temps.echelle; return k && !this.tutoriel ? (this.elanActif() ? this.R.elan.echelle : k) : 1; }
+  // Coup d'accélérateur (reglages.elan) : à ton arrivée, le temps file pendant quelques minutes, puis reprend son rythme.
+  elanActif() { const E = this.R.elan; return !!(E && E.actif && this.e.elan && this.e.t < this.e.elan.fin); }
+  debutVisite() {
+    const E = this.R.elan, h = this.horloge(); if (!E || !E.actif || !this.tempsReel() || !this.e.drapeaux.departChoisi || h == null || this.elanActif()) return false;
+    const x = this.e.elan; if (x && h >= x.debut && h - x.debut < E.rechargeHeures * 3600000) return false;
+    this.e.elan = { debut: h, fin: this.e.t + E.dureeSecondes }; this.emettre('elan', this.e.elan); return true;
+  }
+  elanProchain() { const E = this.R.elan, x = this.e.elan; return E && E.actif && x ? x.debut + E.rechargeHeures * 3600000 : null; } // heure (ms) du prochain
+  // Secondes de jeu → secondes réelles à partir de maintenant (accélérateur compris), et l'inverse.
+  enReel(s) {
+    if (!this.tempsReel() || !this.elanActif()) return s * this.echelle();
+    const r = this.e.elan.fin - this.e.t; return s <= r ? s * this.R.elan.echelle : r * this.R.elan.echelle + (s - r) * this.R.temps.echelle;
+  }
+  enJeu(s) {
+    if (!this.tempsReel() || !this.elanActif()) return s / this.echelle();
+    const r = this.e.elan.fin - this.e.t, x = r * this.R.elan.echelle; return s <= x ? s / this.R.elan.echelle : r + (s - x) / this.R.temps.echelle;
+  }
   tempsReel() { return !!this.R.temps.echelle && !this.tutoriel; }
 
   depenser(montant, motif) {
@@ -194,7 +211,7 @@ export class Jeu {
     if (e.moral < repos) e.moral = Math.min(repos, e.moral + this.R.moral.remonteParMinute * dt / 60);
     // Prestations de l'agence : un peu d'argent chaque seconde.
     const P = this.R.prestations;
-    const parSec = this.revenuPassifParMinute() / 60;
+    const parSec = this.revenuPassifParMinute() / 60 * (this.elanActif() ? this.R.elan.echelle / this.R.temps.echelle : 1); // l'accélérateur fait avancer le travail, pas les rentes
     if (this.absence) e.coffre += parSec * dt * this.rendementAbsence();
     else if (this.tempsReel()) { // temps réel : les prestations tombent seules dans la caisse
       e.caisseAgence += parSec * dt;
@@ -354,11 +371,18 @@ export class Jeu {
     a.etape = 'perdu'; a.laisse = true; this.clientPerdu(a); this.emettre('appelLaisse', a); return true;
   }
 
+  // Chance réelle de signer, bonus compris (affichée telle quelle sur le devis).
+  chanceSigner(c, niveau) { return Math.max(0.05, Math.min((this.R.devis.niveaux.find((n) => n.id === niveau) || {}).chanceMax || 0.97, R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte) + (this.tutoriel ? 0 : this.regle('chance', 0) + this.effetTalent('chance') + ((this.palierClient(c.id) || {}).chance || 0)))); }
+  // Ce que la mission laisse une fois la route, le carburant et le labo payés.
+  margeMission(c, prix) {
+    const n = (this.D.metiers.metiers.find((m) => m.id === c.metier) || {}).techniciensParMission || 1, k = R.coutsMission(this.R, c, n), K = !this.tutoriel && this.R.couts.carburant;
+    return Math.round(prix - k.deplacement - R.coutsMission(this.R, c, 1).labo * (1 - (this.palierPiece('labo').laboRemise || 0)) - (K ? (K.base + (K.parSecteur[c.secteur] || 0)) * (c.jours || 1) : 0));
+  }
   envoyerDevis(id, niveau) {
     const a = this.affaire(id); if (!a || a.etape !== 'appel') return false;
     const c = this.client(a.client);
     a.niveau = niveau; a.prix = this.prixDevis(c, niveau);
-    a.chance = Math.max(0.05, Math.min(0.97, R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte) + (this.tutoriel ? 0 : this.regle('chance', 0) + this.effetTalent('chance') + ((this.palierClient(c.id) || {}).chance || 0))));
+    a.chance = this.chanceSigner(c, niveau);
     a.etape = 'reponse'; a.duree = this.R.devis.reponseClientSecondes; a.fin = this.e.t + a.duree;
     this.e.stats.devis++;
     this.emettre('devisEnvoye', a);
@@ -402,6 +426,21 @@ export class Jeu {
   }
   peutLancer(id) { const a = this.affaire(id); return !!a && a.etape === 'aPlanifier' && !this.manque(a); }
 
+  // Durée de la mission avec ce technicien (hors combos).
+  dureePrevue(a, tech, tournee = false) {
+    const c = this.client(a.client), mid = this.metierDe(a).id, PL = this.R.planning;
+    let d = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : (this.R.etoiles[tech.etoiles] || {}).vitesse || 1) * (1 - this.bonus('mission', mid)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
+    if (this.habilitationsActives() ? this.expert(tech, mid) : this.aDiplome(tech, mid)) d *= this.R.diplomes.duree;
+    if (!this.tutoriel) d *= this.effetTalent('mission', tech, 1);
+    if (PL && !this.tutoriel) { if (tournee) d *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) d *= PL.fatigueLenteur; }
+    return d;
+  }
+  // Aperçu avant l'envoi : ce que change le choix de ce technicien (durée, prime, risque d'erreur, fatigue).
+  apercuMission(a, tech) {
+    const ks = this.combosPour(a, [tech]), prime = ks.reduce((s, k) => s + (k.prime || 0), 0);
+    return { duree: this.dureePrevue(a, tech) * ks.reduce((p, k) => p * (k.duree || 1), 1), prime: Math.round(a.prix * prime / 10) * 10, combos: ks,
+      risque: (this.R.etoiles[tech.etoiles] || {}).risqueErreur || 0, fatigue: Math.round(tech.fatigue || 0), fatigueHaute: (tech.fatigue || 0) >= ((this.R.planning || {}).fatigueHaute || 101), habilite: this.habilite(tech, this.metierDe(a).id) };
+  }
   lancerMission(id, techId) {
     if (!this.peutLancer(id)) return false;
     const a = this.affaire(id); const c = this.client(a.client);
@@ -417,11 +456,9 @@ export class Jeu {
     this.depenser(Math.round(couts.deplacement * (a.tournee ? PL.tourneeDeplacement : 1)), 'Déplacement et repas');
     if (!this.tutoriel && this.R.couts.carburant) { const K = this.R.couts.carburant; this.depenser(Math.round((K.base + (K.parSecteur[c.secteur] || 0)) * (c.jours || 1) * (a.tournee ? PL.tourneeDeplacement : 1)), 'Carburant'); }
     a.etape = 'mission'; a.tech = tech.id; a.techs = techs.map((t) => t.id); a.debutMission = this.e.t;
-    const vitesse = (this.R.etoiles[tech.etoiles] || {}).vitesse || 1;
-    a.duree = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : vitesse) * (1 - this.bonus('mission', this.metierDe(a).id)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
-    if (this.habilitationsActives() ? this.expert(tech, mid) : this.aDiplome(tech, mid)) { a.duree *= this.R.diplomes.duree; a.diplome = true; }
-    if (!this.tutoriel) a.duree *= this.effetTalent('mission', tech, 1);
-    if (PL && !this.tutoriel) { if (a.tournee) a.duree *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) { a.duree *= PL.fatigueLenteur; a.fatigue = true; } }
+    a.duree = this.dureePrevue(a, tech, a.tournee);
+    if (this.habilitationsActives() ? this.expert(tech, mid) : this.aDiplome(tech, mid)) a.diplome = true;
+    if (PL && !this.tutoriel && (tech.fatigue || 0) >= PL.fatigueHaute) a.fatigue = true;
     for (const id of a.techs) { const t = this.e.equipe.find((x) => x.id === id); if (t) this.retirerDeFile(a.id); }
     if (!this.tutoriel) this.appliquerCombos(a, techs);
     a.fin = this.e.t + a.duree;
@@ -1292,6 +1329,7 @@ export class Jeu {
   // Heures de bureau (1.0) : les techniciens ne partent en mission qu'en journée (reglages.temps).
   horaires() { const T = this.R.temps, m = this.mecanique().horaires; return m || [T.heureOuverture, T.heureFermeture]; }
   horairesOuverts() {
+    if (this.elanActif()) return true; // tu es là : l'équipe part, même le soir
     const [o, fe] = this.horaires(), h = this.tempsReel() && o != null && this.horloge();
     if (!h) return true;
     const d = new Date(h), x = d.getHours() + d.getMinutes() / 60;
@@ -1300,10 +1338,11 @@ export class Jeu {
   // Instant de jeu tE, repoussé à l’ouverture des bureaux s’il tombe la nuit.
   aOuverture(tE) {
     const [ho, hf] = this.horaires(), h0 = this.tempsReel() && ho != null && this.horloge(); if (!h0) return tE;
-    const k = this.echelle(), w = new Date(h0 + (tE - this.e.t) * k * 1000), x = w.getHours() + w.getMinutes() / 60;
+    if (this.elanActif() && tE < this.e.elan.fin) return tE;
+    const w = new Date(h0 + this.enReel(tE - this.e.t) * 1000), x = w.getHours() + w.getMinutes() / 60;
     if (x >= ho && x < hf) return tE;
     const o = new Date(w); o.setHours(Math.floor(ho), Math.round((ho % 1) * 60), 0, 0); if (o <= w) o.setDate(o.getDate() + 1);
-    return this.e.t + (o.getTime() - h0) / 1000 / k;
+    return this.e.t + this.enJeu((o.getTime() - h0) / 1000);
   }
   // Prochaine ouverture (ms), pour l'afficher.
   prochaineOuverture() {
@@ -1405,6 +1444,34 @@ export class Jeu {
   }
   etoilesReseau() { return Object.values(this.e.etoilesGagnees || {}).reduce((s, l) => s + l.length, 0); }
   // ---------- Le point du jour : les 3 choses les plus utiles à faire en revenant ----------
+  // Cap du jour (reglages.caps) : une ligne de conduite pour toute l'agence, un changement par jour.
+  jourReel() { const d = new Date(this.horloge() || Date.now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+  cap() { const x = this.e.cap; return x && !this.tutoriel ? ((this.R.caps || {}).liste || []).find((k) => k.id === x.id) || null : null; }
+  capModifiable() { return !this.tutoriel && !(this.e.cap && this.e.cap.jour === this.jourReel()); }
+  choisirCap(id) {
+    if (!this.capModifiable() || !((this.R.caps || {}).liste || []).some((k) => k.id === id)) return false;
+    this.e.cap = { id, jour: this.jourReel() }; this.emettre('cap', this.cap()); return true;
+  }
+  // Diagnostic : la seule chose qui freine l'agence en ce moment, et l'écran où la régler.
+  occupation() {
+    const e = this.e, eq = e.equipe.length, enM = new Set(this.enMission().flatMap((a) => this.techsDe(a)));
+    const L = [{ id: 'equipe', pris: e.equipe.filter((t) => enM.has(t.id) || t.formationFin > e.t).length, total: eq }, { id: 'voitures', pris: this.enMission().length, total: Math.max(e.vehicules, this.enMission().length) }];
+    if (e.pompes) L.push({ id: 'pompes', pris: Math.min(e.pompes, this.utilise('pompes')), total: e.pompes });
+    return L;
+  }
+  diagnostic() {
+    if (this.tutoriel) return null;
+    const A = this.affairesActives(), W = A.filter((a) => a.etape === 'aPlanifier');
+    const n = {}; for (const a of W) { const m = this.manque(a); if (m && m !== 'horaires') n[m] = (n[m] || 0) + 1; }
+    const pire = Object.keys(n).sort((x, y) => n[y] - n[x])[0], v = { n: W.length };
+    if (pire === 'technicien' || pire === 'techniciens2') return this.placesLibres() > 0 ? { id: 'technicien', ecran: 'agence:equipe', v } : { id: 'local', ecran: 'agence:ameliorer', v };
+    if (pire) return { id: pire, ecran: pire === 'habilitation' ? 'agence:equipe' : 'agence:ameliorer', v };
+    const rap = A.filter((a) => a.etape === 'rapport').length; if (rap) return { id: 'rapports', ecran: 'missions', v: { n: rap } };
+    const dem = this.demandes().length; if (dem) return { id: 'demandes', ecran: 'demandes', v: { n: dem } };
+    if (this.e.moral < this.R.moral.bas) return { id: 'moral', ecran: 'agence:equipe', v };
+    if (!W.length && this.techniciensLibres().length && this.horairesOuverts()) return { id: 'clients', ecran: 'agence:demarcher', v: { n: this.techniciensLibres().length } };
+    return { id: 'fluide', ecran: null, v };
+  }
   prioritesDuJour() {
     if (this.tutoriel) return [];
     const e = this.e, L = [];
@@ -1472,7 +1539,7 @@ export class Jeu {
   regle(cle, defaut) {
     const g = this.reglesRegion(), ev = this.semaine();
     let v = defaut;
-    for (const part of [g && g.atout, g && g.contrainte, ev && ev.effet]) if (part && part[cle] != null) v = typeof defaut === 'number' && cle === 'chance' ? v + part[cle] : (typeof part[cle] === 'object' ? { ...(v || {}), ...part[cle] } : v * part[cle]);
+    for (const part of [g && g.atout, g && g.contrainte, ev && ev.effet, (this.cap() || {}).effet]) if (part && part[cle] != null) v = typeof defaut === 'number' && cle === 'chance' ? v + part[cle] : (typeof part[cle] === 'object' ? { ...(v || {}), ...part[cle] } : v * part[cle]);
     return v;
   }
   // ---------- Prestige : réseau d'agences ----------

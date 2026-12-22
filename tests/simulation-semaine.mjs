@@ -16,7 +16,7 @@ const journal = []; const cpt = { devis: 0, expire: 0, tranche: 0, scenes: 0, ge
 const ecoute = (j) => { j.on('appelExpire', () => cpt.expire++); j.on('trancheSansToi', () => cpt.tranche++); }; ecoute(jeu);
 function visite(minutes) {
   for (let s = 0; s < minutes * 60; s += 5) {
-    jeu.tick(5 / 60); reel += 5000; const e = jeu.e;
+    jeu.debutVisite(); jeu.tick(5 / jeu.echelle()); reel += 5000; const e = jeu.e;
     if (e.scene) { const c = (jeu.delaiImprevu() != null && jeu.choixParDefaut()) || jeu.sceneJouee().choix.find((x) => jeu.choixPossible(x)); jeu.choisir(c.id); cpt.scenes++; cpt.gestes++; }
     for (const a of jeu.demandes ? jeu.demandes() : []) { if (a.etape === 'appel' && jeu.envoyerDevis(a.id, 'normal')) { cpt.devis++; cpt.gestes++; } }
     for (const a of jeu.affairesActives()) {

@@ -34,6 +34,8 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | (21/12) « vérifie bien que le système économique du jeu soit bien » | ✅ 0.60, simulation de 14 jours (4 visites de 5 min par jour) : jamais de dette, +10 à +25 k€ par jour en régime établi, une région bouclée en 5 à 7 jours (France entière en 2 mois environ). Point à surveiller : le coffre plein la nuit perd jusqu'à 3 k€, ce qui pousse à l'agrandir (voulu) |
 | « on est vite bloqué sur le recrutement » | ✅ 0.44+ (vivier, canaux) |
 | Améliorer les bureaux « avec un vrai impact », « pareil pour le gars, pour les clients » | ✅ 0.44–0.48 (pièces à paliers, talents, fidélité) |
+| (22/12) « ce n'est pas encore devenu le jeu de gestion que j'attendais, en jouabilité, temps d'attente, temps affiché, graphique » | 🟡 rythme, temps et choix ✅ 0.65 (temps rapide, pilotage, cap du jour, devis à vrai risque) ; graphisme extérieur en cours (0.66) |
+| (22/12) « au tout début, avant le choix […] un pop up pour montrer comment mettre le jeu en appli sur l'écran d'accueil sur android et apple » | 🟡 en cours (0.66) |
 
 ## Réalisme du métier (« réaliste tout en restant ludique »)
 | Demande | Statut |
@@ -76,6 +78,7 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « la façon dont sont foutus les menus » | ✅ 0.49 (barre d'onglets) |
 | Notifications de mission seulement à la fin | ✅ |
 | Nouveaux bâtiments qui se construisent, carte qui s'agrandit, clients qui apparaissent | ✅ quartiers |
+| (22/12) « l'amélioration extérieur des batiment du quartier des véhicule etc il y a encore du taff » | 🟡 en cours (0.66) |
 
 ## Histoire et idées
 | Demande | Statut |

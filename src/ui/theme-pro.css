@@ -217,3 +217,53 @@ h4::before { display: none !important; }
 .lex-bulle b { display: block; color: #fff; font-size: 14.5px; font-weight: 650; margin-bottom: 3px; }
 @keyframes lexApparait { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .lexique .rangee small { font-size: 13px; line-height: 1.4; white-space: normal; }
+
+/* 0.65 : coup d'accélérateur, pilotage, cap du jour, choix du technicien */
+.elan { position: absolute; top: calc(var(--haut) + 66px); right: 8px; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: var(--verre); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff; font: 600 11.5px/1 inherit; font-family: inherit; box-shadow: 0 4px 18px rgba(10,20,40,.16); white-space: nowrap; }
+.elan i { font-style: normal; font-size: 12px; } .elan b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.elan span { opacity: .8; } .elan.cache, .en-recit > .elan { opacity: 0; pointer-events: none; }
+.elan.actif { background: #2563eb; border-color: rgba(255,255,255,.3); } .elan.actif span { opacity: 1; }
+.bulle.minutee span { font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pilotage { border-radius: 16px; background: #fff7ed; border: 1px solid #fed7aa; padding: 14px; margin-bottom: 14px; display: grid; gap: 4px; }
+.pilotage.bien { background: #f0fdf4; border-color: #bbf7d0; }
+.pilotage > small { font-weight: 650; color: #c2410c; font-size: 12px; } .pilotage.bien > small { color: #15803d; }
+.pilotage > b { font-size: 17px; font-weight: 700; } .pilotage > p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.4; color: #475569; font-weight: 450; }
+.pilotage .occ { display: grid; gap: 8px; margin: 4px 0 8px; } .pilotage .occ > div { display: grid; grid-template-columns: 66px 1fr 48px; align-items: center; gap: 8px; font-size: 12.5px; }
+.pilotage .occ .barre { height: 6px; margin: 0; } .pilotage .occ .barre i.plein { background: #ea580c; } .pilotage .occ b { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pilotage .b-petit { justify-self: stretch; min-height: 42px; }
+.caps { display: grid; gap: 8px; margin: 4px 0 16px; text-align: left; } .caps h4 { margin: 4px 0 0; } .caps .petit { margin: 0; }
+.cap-choix { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; text-align: left; font-family: inherit; color: inherit; }
+.cap-choix span { flex: 1; min-width: 0; } .cap-choix span b { font-size: 14.5px; font-weight: 650; display: block; } .cap-choix small { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 12px; }
+.caps .ico.mini { width: 36px; height: 36px; flex: none; }
+.cap-choix em, .tech-carte em { font-style: normal; } em.plus { color: #15803d; } em.moins { color: #b91c1c; }
+.cap-choix > i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #cbd5e1; flex: none; }
+.cap-choix.choisi { border-color: #2563eb; background: #eff6ff; } .cap-choix.choisi > i { border: 6px solid #2563eb; } .cap-choix:disabled:not(.choisi) { opacity: .5; }
+.tech-cartes { display: grid; gap: 8px; } .tech-carte { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 11px 14px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; text-align: left; font-family: inherit; color: inherit; }
+.tech-carte b { font-size: 15px; font-weight: 650; } .tech-carte .tc-d { font-weight: 700; font-variant-numeric: tabular-nums; } .tech-carte small { grid-column: 1 / -1; font-size: 12.5px; color: #64748b; }
+.tech-carte.choisi { border-color: #2563eb; background: #eff6ff; box-shadow: inset 0 0 0 1px #2563eb; } .tech-carte:disabled { opacity: .5; }
+.carte-choix em.marge { color: #15803d; font-style: normal; font-weight: 650; }
+.modale.point-jour { max-height: 88vh; overflow-y: auto; }
+
+.bulle.attente.minutee { width: auto; min-width: 0; height: 28px; padding: 0 10px 0 5px; border-radius: 14px; display: flex; align-items: center; gap: 4px; opacity: 1; color: #1e293b; }
+.bulle.attente.minutee .ico { width: 20px; height: 20px; margin: 0; } .bulle.attente.minutee .anneau { display: none; }
+.bulle.grise { font-size: 11.5px; }
+.toast { width: max-content; max-width: calc(100vw - 32px); white-space: normal; text-align: center; line-height: 1.35; box-sizing: border-box; }
+/* Teinte selon le sens du pictogramme, plus selon le numéro de ligne */
+#ui .rangee > .picto.mini:first-child, #ui .pj > .picto.mini { background: #eef2f7; }
+#ui .rangee > .pk-telephone.mini:first-child, #ui .rangee > .pk-voiture.mini:first-child, #ui .pj > .pk-telephone.mini { background: #e6f0ff; }
+#ui .rangee > .pk-piece.mini:first-child, #ui .rangee > .pk-etoile.mini:first-child, #ui .pj > .pk-piece.mini, #ui .pj > .pk-etoile.mini { background: #fff3d1; }
+#ui .rangee > .pk-labo.mini:first-child, #ui .rangee > .pk-batiment.mini:first-child { background: #e3f6ea; }
+#ui .rangee > .pk-rapport.mini:first-child, #ui .rangee > .pk-missions.mini:first-child { background: #efeafe; }
+.point-jour .pj { padding: 9px 12px; font-weight: 500; font-size: 13.5px; line-height: 1.35; } .point-jour .pj .mini { width: 36px; height: 36px; flex: none; padding: 7px; box-sizing: border-box; border-radius: 10px; }
+.point-jour .citation { border: 0; box-shadow: none; padding: 0; background: none; }
+.point-jour .cap-choix { padding: 8px 10px; } .point-jour .caps .petit { font-size: 12px; }
+.carte-choix span { white-space: normal; text-wrap: balance; }
+.pj-revenir { display: flex; align-items: center; justify-content: center; gap: 6px; } .pj-revenir .ico { width: 16px; height: 16px; }
+/* Dialogues de l'histoire : même sobriété que le reste */
+.r-boite { background: #fff; border-radius: 20px; border-top: 0; box-shadow: 0 10px 34px rgba(10,20,40,.28); }
+.r-nom b { font-size: 16px; font-weight: 700; } .r-nom small { font-weight: 500; font-size: 12px; } .r-texte { font-weight: 500; font-size: 16.5px; }
+.r-portrait { border-radius: 22px; }
+.r-choix button { border-left: 0; box-shadow: 0 4px 16px rgba(10,20,40,.2); font-weight: 600; font-size: 15.5px; border-radius: 14px; }
+.r-carton b { font-weight: 750; text-shadow: none; letter-spacing: -.02em; } .r-carton small { font-weight: 650; }
+.r-puce { background: #fff3d1; box-shadow: none; font-weight: 650; } .r-puce.neg { box-shadow: none; }
+.r-passer { font-weight: 600; }

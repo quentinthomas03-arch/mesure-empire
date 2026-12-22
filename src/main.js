@@ -149,7 +149,7 @@ async function demarrer() {
     if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
     ui.animer(dt);
     if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }
-    if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; enregistrer(); }
+    if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; if (!document.hidden) jeu.debutVisite(); enregistrer(); }
   });
 
   // Retour dans l'appli après une absence : gains de la période, plafonnés.

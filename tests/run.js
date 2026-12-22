@@ -27,7 +27,7 @@ test('prix du devis selon le niveau', () => {
 });
 test('chance du devis bornée et favorisée par la priorité délai', () => {
   const eleve = R.chanceDevis(D.reglages, kessler, 'eleve', 1, 'normal');
-  egal(Math.round(eleve * 100), 70, 'élevé + client pressé :');
+  egal(Math.round(eleve * 100), 55, 'élevé + client pressé :');
   vrai(R.chanceDevis(D.reglages, kessler, 'bas', 5, 'debutant') <= D.reglages.devis.chanceMax, 'plafond');
 });
 test('coûts de mission : repas + labo par prélèvement', () => {
@@ -1100,6 +1100,34 @@ test('régions : toit-terrasse dessinable, expressions locales, lexique valide',
   }
   vrai(D.textes.gerard.humour.length >= 10);
   for (const t of D.textes.ui.lexique.termes) { vrai(t.mot && t.def, 'terme'); if (t.motif) new RegExp(t.motif, 'u'); }
+});
+
+function partie65(h = 14) { const jeu = new Jeu(D, nouvelEtat(D)); let ms = new Date(2026, 5, 9, h).getTime(); jeu._horloge = () => ms; jeu.avancerHeure = (x) => (ms += x * 3600000); jeu.choisirDepart({ region: 'grand_est', ville: 'Metz', nomEntreprise: 'z', metier: 'vlep' }); jeu.passerTutoriel(); return jeu; }
+test('temps rapide : une fois par visite, durées affichées exactes, départs du soir', () => {
+  const jeu = partie65(22), E = D.reglages.elan;
+  vrai(!jeu.horairesOuverts(), 'le soir, bureaux fermés'); vrai(jeu.debutVisite(), 'démarre'); vrai(!jeu.debutVisite(), 'pas deux fois');
+  egal(jeu.echelle(), E.echelle); vrai(jeu.horairesOuverts(), 'on part le soir pendant le temps rapide');
+  egal(jeu.enReel(10), 15); egal(jeu.enReel(E.dureeSecondes + 10), E.dureeSecondes * E.echelle + 600);
+  for (const s of [5, 100, 600]) vrai(Math.abs(jeu.enJeu(jeu.enReel(s)) - s) < 1e-6, 'aller-retour ' + s);
+  jeu.e.t = jeu.e.elan.fin; egal(jeu.echelle(), 60); vrai(!jeu.debutVisite(), 'pas encore rechargé');
+  jeu.avancerHeure(E.rechargeHeures); vrai(jeu.debutVisite(), 'rechargé');
+});
+test('cap du jour : un effet réel, un seul changement par jour', () => {
+  const jeu = partie65(), c = D.clients.clients.find((x) => x.metier === 'vlep'), p = jeu.prixDevis(c, 'normal');
+  vrai(jeu.choisirCap('marge')); vrai(jeu.prixDevis(c, 'normal') > p, 'prix en hausse'); vrai(!jeu.choisirCap('cadence'), 'verrouillé'); jeu.avancerHeure(24); vrai(jeu.choisirCap('cadence'));
+});
+test('devis : le prix élevé est toujours un risque ; aperçu de mission = durée réelle', () => {
+  const jeu = partie65(); jeu.e.reputation = 5;
+  for (const c of D.clients.clients) vrai(jeu.chanceSigner(c, 'eleve') <= jeu.chanceSigner(c, 'normal') - 0.1, 'choix évident chez ' + c.id);
+  const c = D.clients.clients.find((x) => x.metier === 'vlep'), a = { id: 'X1', client: c.id, etape: 'aPlanifier', prix: 1000 }; jeu.e.affaires.push(a);
+  const t = jeu.e.equipe[0], d = jeu.apercuMission(a, t).duree; vrai(jeu.lancerMission('X1', t.id)); vrai(Math.abs(a.duree - d) < 1e-6, 'durée annoncée tenue');
+});
+test('diagnostic : chaque cas a son texte et son bouton', () => {
+  const jeu = partie65(), T = D.textes.ui.pilotage.diag; jeu.e.affaires = [];
+  egal(jeu.diagnostic().id, 'clients');
+  const c = D.clients.clients.filter((x) => x.metier === 'vlep'); for (let i = 0; i < 3; i++) jeu.e.affaires.push({ id: 'D' + i, client: c[i].id, etape: 'aPlanifier', prix: 1000 });
+  jeu.lancerMission('D0'); const d = jeu.diagnostic(); vrai(['technicien', 'local', 'vehicule', 'pompes'].includes(d.id), d.id); vrai(T[d.id].bouton && d.ecran);
+  for (const k of Object.keys(T)) vrai(T[k].titre && T[k].texte && (k === 'fluide' || T[k].bouton), k);
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);
