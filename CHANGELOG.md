@@ -1,5 +1,25 @@
 # Journal des versions
 
+## 0.73.0 — Plus simple, plus vivant
+
+**Ergonomie**
+- La barre du bas passe à 5 boutons, qui arrivent au fil des premières missions (réglages : `menus`). Les statistiques deviennent l'onglet « Bilan » des objectifs.
+- Objectifs : l'essentiel en haut, le reste dans des rubriques à déplier. L'équipe a son propre écran.
+- Départ : nom, métier, c'est parti. La ville et la difficulté sont repliées.
+- Une trentaine de textes raccourcis.
+
+**Rythme** (`visite`, `coup`)
+- Un but par visite, avec une prime.
+- Le moment décisif : une fois par visite, continuer pour gagner plus, ou s'arrêter à temps. Un cadran montre le risque exact.
+- Fin de visite : trois étoiles, et ce qui t'attend au retour.
+
+**La ville s'embellit** (`embellie`)
+- La ville commence sale. Dix étapes la transforment : berges propres, rivière claire, cygnes, arbres, fleurs, air pur, kiosque, guirlandes, parc, montgolfière.
+
+**Histoire**
+- Six chapitres : la baignade, le terrain vague et l'affiche, chacun avec sa suite. Les choix restent visibles dans la ville et reviennent plus tard.
+- L'histoire continue d'une région à l'autre.
+
 ## 0.72.0 — 1.5 : garage et déco à placer
 
 - Garage : 12 véhicules, 10 couleurs, 6 bandes, 8 toits (reglages.garage). Essai libre sur un plateau tournant, achat groupé, purement visuel. Le véhicule choisi roule en ville et part en mission ; le toucher ouvre le garage.

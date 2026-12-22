@@ -84,6 +84,11 @@ async function demarrer() {
   const facade = () => { const f = jeu.styleAgence && jeu.styleAgence().facade; if (f) ville.teinterAgence(f.couleur); };
   facade(); jeu.on('style', (x) => { if (x.genre === 'facades') facade(); });
   const flotte = () => ville.habillerFlotte(jeu.lookFlotte()); flotte(); jeu.on('garage', flotte); jeu.on('flotte', flotte);
+  // La ville s'embellit (reglages.embellie) et garde la trace des choix de l'histoire.
+  v.embellieTextes = D.textes.ui.embellie.affiches;
+  ui_embellie(); jeu.on('trace', () => ville.embellie.tracer(jeu.e.traces));
+  function ui_embellie(n = jeu.etapesEmbellie()) { ville.embellie.regler(D.reglages.embellie.etapes.map((x) => x.id), n); ville.embellie.tracer(jeu.e.traces); fumee.intensite = ville.embellie.air; }
+  window.__embellir = ui_embellie;
   const identite = () => ville.identite(D.reglages.logo, jeu.logo(), jeu.nomSociete());
   identite(); jeu.on('identite', identite);
   // Portraits : personnages de l'histoire + gérants (1.3 : des visages plutôt que des pictos).
@@ -114,6 +119,7 @@ async function demarrer() {
   ui.interieur = interieur;
   // Campagne (1.2) : chapitres de data/histoire.ink.
   ui.recit = new Recit({ jeu, D, icones, racine: document.getElementById('ui'), source: () => fetch('data/histoire.ink', { cache: 'no-cache' }).then((r) => r.text()) });
+  ui.embellir = ui_embellie;
   let enregistrerBloque = false;
   const enregistrer = () => { if (!enregistrerBloque) Sauvegarde.enregistrer(jeu.e); };
 

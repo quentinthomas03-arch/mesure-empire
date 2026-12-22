@@ -5,14 +5,14 @@ import * as A from './assets.js';
 
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55 });
 const VERRE = new THREE.MeshStandardMaterial({ color: '#8fd4f2', roughness: 0.1, transparent: true, opacity: 0.45 });
-class Pate {
+export class Pate {
   constructor() { this.l = []; }
   met(g, c) { const r = g.index ? g.toNonIndexed() : g; r.deleteAttribute('uv'); const k = new THREE.Color(c), n = r.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); r.setAttribute('color', new THREE.BufferAttribute(a, 3)); this.l.push(r); return this; }
   boite(w, h, p, c, x = 0, y = 0, z = 0, ry = 0) { const g = new THREE.BoxGeometry(w, h, p); if (ry) g.rotateY(ry); g.translate(x, y + h / 2, z); return this.met(g, c); }
   cyl(r1, r2, h, c, x = 0, y = 0, z = 0, axe) { const g = new THREE.CylinderGeometry(r1, r2, h, 18); if (axe === 'x') g.rotateZ(Math.PI / 2); if (axe === 'z') g.rotateX(Math.PI / 2); g.translate(x, axe ? y : y + h / 2, z); return this.met(g, c); }
-  boule(r, c, x, y, z, e = [1, 1, 1]) { const g = new THREE.SphereGeometry(r, 16, 12); g.scale(...e); g.translate(x, y, z); return this.met(g, c); }
+  boule(r, c, x, y, z, e = [1, 1, 1], n = 16) { const g = new THREE.SphereGeometry(r, n, Math.round(n * 0.75)); g.scale(...e); g.translate(x, y, z); return this.met(g, c); }
   tore(r, t, c, x, y, z, rx = 0, ry = 0, arc = Math.PI * 2) { const g = new THREE.TorusGeometry(r, t, 8, 24, arc); g.rotateX(rx); g.rotateY(ry); g.translate(x, y, z); return this.met(g, c); }
-  fin() { const g = new THREE.Group(), m = new THREE.Mesh(mergeGeometries(this.l), MAT); m.castShadow = m.receiveShadow = true; g.add(m); return g; }
+  fin() { const g = new THREE.Group(); if (!this.l.length) return g; const m = new THREE.Mesh(mergeGeometries(this.l), MAT); m.castShadow = m.receiveShadow = true; g.add(m); return g; }
 }
 const FAITS = {
   aquarium() {

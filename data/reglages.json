@@ -1494,6 +1494,132 @@
       "premier": 10
     }
   },
+  "menus": {
+    "_note": "Menus ouverts petit à petit : nombre de missions terminées avant d'afficher un bouton de la barre du bas ou un onglet de l'agence (0 = toujours là).",
+    "barre": {
+      "missions": 0,
+      "batiment": 0,
+      "objectifs": 1,
+      "perso": 2,
+      "carte": 5
+    },
+    "agence": {
+      "taches": 0,
+      "ameliorer": 1,
+      "style": 2,
+      "demarcher": 3
+    }
+  },
+  "visite": {
+    "_note": "Un but par visite (pendant le temps rapide). stat : missions, devis, rapports, chiffre. n : à atteindre ; techniciensParPlus : +1 par tranche de techniciens ; missionsMin : réservé aux agences lancées. Prime en euros.",
+    "prime": {
+      "base": 300,
+      "parMission": 20,
+      "max": 1500
+    },
+    "buts": [
+      {
+        "id": "missions",
+        "stat": "missions",
+        "n": 2,
+        "techniciensParPlus": 3,
+        "icone": "voiture"
+      },
+      {
+        "id": "devis",
+        "stat": "devis",
+        "n": 2,
+        "techniciensParPlus": 4,
+        "icone": "telephone"
+      },
+      {
+        "id": "rapports",
+        "stat": "rapports",
+        "n": 2,
+        "techniciensParPlus": 3,
+        "icone": "rapport",
+        "missionsMin": 2
+      },
+      {
+        "id": "chiffre",
+        "stat": "chiffre",
+        "n": 2000,
+        "parTechnicien": 900,
+        "icone": "piece",
+        "missionsMin": 4
+      }
+    ]
+  },
+  "coup": {
+    "_note": "Moment décisif : une fois par visite, pendant une mission. À chaque palier, continuer rapporte plus (gain = part du prix) mais peut échouer (risque). Échec : on perd le bonus et une petite part du prix (perte). L'expérience (parEtoile) et l'étalonnage réduisent le risque. apartirDe : part de la mission écoulée ; resteMin : secondes de jeu restantes.",
+    "paliers": [
+      {
+        "gain": 0.1,
+        "risque": 0.2
+      },
+      {
+        "gain": 0.25,
+        "risque": 0.38
+      },
+      {
+        "gain": 0.5,
+        "risque": 0.55
+      }
+    ],
+    "perte": 0.06,
+    "parEtoile": 0.03,
+    "siEtalonne": 0.05,
+    "risqueMin": 0.04,
+    "apartirDe": 0.3,
+    "resteMin": 12
+  },
+  "embellie": {
+    "_note": "La ville s'embellit : chaque mission et chaque étoile de visite donnent des cœurs. À chaque seuil, une étape visible (src/scene/embellie.js, dans cet ordre).",
+    "parMission": 1,
+    "parEtoile": 1,
+    "etapes": [
+      {
+        "id": "dechets",
+        "coeurs": 2
+      },
+      {
+        "id": "eau1",
+        "coeurs": 5
+      },
+      {
+        "id": "arbres",
+        "coeurs": 9
+      },
+      {
+        "id": "fleurs",
+        "coeurs": 15
+      },
+      {
+        "id": "air",
+        "coeurs": 22
+      },
+      {
+        "id": "eau2",
+        "coeurs": 32
+      },
+      {
+        "id": "kiosque",
+        "coeurs": 45
+      },
+      {
+        "id": "guirlandes",
+        "coeurs": 60
+      },
+      {
+        "id": "parc",
+        "coeurs": 80
+      },
+      {
+        "id": "ballon",
+        "coeurs": 110
+      }
+    ]
+  },
   "garage": {
     "_note": "Garage : purement visuel. modeles, couleurs, bandes, toits : prix en euros, 0 = offert. gamme : véhicule livré avec un niveau de confort (reglages.flotte), pas à vendre seul. id des modèles, bandes et toits : dessins de src/scene/vehicules.js.",
     "modeles": [

@@ -3,6 +3,7 @@
 // Pur JavaScript, sans navigateur : il tourne aussi dans les tests (node).
 import * as R from './regles.js';
 import { Style } from './style.js';
+import { Visite } from './visite.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -90,7 +91,7 @@ export class Jeu {
   }
 
   on(nom, f) { if (!this.ecouteurs.has(nom)) this.ecouteurs.set(nom, []); this.ecouteurs.get(nom).push(f); }
-  emettre(nom, donnees) { this.noter(nom, donnees); for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
+  emettre(nom, donnees) { this.noter(nom, donnees); this.suivreVisite(nom, donnees); for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
 
   get tutoriel() { return !this.e.drapeaux.tutorielFini; }
   // Le joueur qui connaît déjà passe le tutoriel : les appels suivants arrivent normalement.
@@ -185,6 +186,7 @@ export class Jeu {
     e.t += dt;
     // Une scène à choix est ouverte : la mission concernée attend la réponse.
     if (e.scene) { const a = this.affaire(e.scene.affaire); if (a && a.fin != null) a.fin += dt; }
+    this.majCoup(dt);
     for (const p of e.plusTard.filter((x) => e.t >= x.t)) { e.plusTard.splice(e.plusTard.indexOf(p), 1); if (this.appliquer(p.effets, null) !== null) this.emettre('plusTard', p); }
     this.majParts(dt);
     if (!this.absence || this.tempsReel()) this.majOffensive(dt);
@@ -1608,6 +1610,8 @@ export class Jeu {
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
     Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, credit: e.credit, supports: e.supports || 0, colis: e.colis, garage: e.garage, mobilier: e.mobilier, placement: e.placement, themesVus: e.themesVus, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
     n.argent += n.reseau.length * P.argentParAgence;
+    // L'histoire continue d'une ville à l'autre : les chapitres vus et les choix restent, les traces en ville repartent de zéro.
+    if (e.histoire) n.histoire = { ...JSON.parse(JSON.stringify(e.histoire)), quand: {}, dernier: undefined };
     n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
     const gardees = (P.scenesGardees || []).filter((id) => (e.scenesVues || []).includes(id));
@@ -1675,6 +1679,9 @@ export class Jeu {
     if (c.jaunesMax != null && (p.jaunes || 0) > c.jaunesMax) return false;
     if (c.agences != null && (e.reseau || []).length < c.agences) return false;
     if (c.drapeau && !(e.drapeaux || {})[c.drapeau]) return false;
+    // Suite d'un choix : un certain nombre de missions après le premier chapitre, dans la même ville.
+    if (c.suiteDe && (!(e.traces || {})[c.trace] || e.stats.missions - (((this.histoireE().quand || {})[c.suiteDe]) ?? 1e9) < c.apresMissions)) return false;
+    if (c.ecart && e.stats.missions - (this.histoireE().dernier ?? -99) < c.ecart) return false;
     return true;
   }
   chapitreAJouer() {
@@ -1685,7 +1692,7 @@ export class Jeu {
   // effets : [[clé, valeur], …] lus dans les lignes « >>clé:valeur » du chapitre joué.
   finirChapitre(id, effets = []) {
     const h = this.histoireE(); if (h.vus.includes(id)) return false;
-    h.vus.push(id);
+    h.vus.push(id); (h.quand || (h.quand = {}))[id] = this.e.stats.missions; h.dernier = this.e.stats.missions;
     for (const [k, v] of effets) this.effetHistoire(k, v);
     this.emettre('chapitreFini', id); return true;
   }
@@ -1697,6 +1704,8 @@ export class Jeu {
     else if (k === 'jaunes' && n > 0) this.deplacerParts('bleus', { jaunes: 1 }, n);
     else if (k === 'appel' && n > 0) for (let i = 0; i < n; i++) this.nouvelAppel();
     else if (k === 'retenir') this.histoireE().retenu[v] = true;
+    else if (k === 'coeurs' && n > 0) this.gagnerCoeurs(n);
+    else if (k === 'trace') { const [lieu, etat] = String(v).split('='); (e.traces || (e.traces = {}))[lieu] = etat; this.emettre('trace', { lieu, etat }); }
   }
   // ---------- Accréditations (nouveaux métiers) ----------
   accreditation(metier) { return ((this.R.accreditations || {}).liste || []).find((x) => x.metier === metier); }
@@ -2050,4 +2059,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite);

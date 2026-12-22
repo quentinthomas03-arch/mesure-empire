@@ -113,7 +113,8 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « si t'as d'autres visuels de projets dingues à copier, n'hésite pas » | Chercher des visuels sous licence MIT/CC0 (Kenney, Quaternius) | ⬜ |
 | « peut plus de choix dans les véhicules, dans la déco… » (22/12) | Garage et déco à placer soi-même | ✅ 0.72, enregistrée en local, pas encore en ligne |
 | « si c'est pour renvoyer une version dans 15 min, aucun intérêt » (22/12) | Grouper les mises en ligne | ✅ règle appliquée dès la 0.72 |
-| « pour toi cette version est bonne ou on peut encore bosser dessus ? jouabilité ? ergo ? graphique ? histoire ? » (22/12) | Avis franc et priorités | 🟡 avis donné, choix à faire |
+| « pour toi cette version est bonne ou on peut encore bosser dessus ? jouabilité ? ergo ? graphique ? histoire ? » (22/12) | Avis franc et priorités | ✅ avis donné |
+| « fais l'ensemble de tes propositions oui » (22/12) | Ergonomie (5 boutons progressifs, objectifs repliés, textes courts), rythme (but, moment décisif, fin de visite), ville qui s'embellit en 10 étapes, 6 chapitres à conséquences visibles | ✅ 0.73 (à essayer sur iPhone) |
 
 ## Ordre de travail (mis à jour à chaque version)
 

@@ -40,7 +40,7 @@ export class Recit {
     st.ResetState(); this.entrer(st); st.ChoosePathString(ch.id);
     const T = this.H.textes;
     const fond = document.createElement('div'); fond.className = 'recit';
-    fond.innerHTML = `<div class="r-carton"><small>${esc(T.chapitre.replace('{n}', ch.numero))}</small><b>${esc(ch.titre)}</b><i></i></div>
+    fond.innerHTML = `<div class="r-carton"><small>${esc(ch.etiquette || T.chapitre.replace('{n}', ch.numero))}</small><b>${esc(ch.titre)}</b><i></i></div>
       <div class="r-scene"><button class="r-passer">${esc(T.passer)} ⏩</button><div class="r-boite"><div class="r-portrait"></div><div class="r-nom"><b></b><small></small></div><p class="r-texte"></p><span class="r-suite">▸</span></div><div class="r-choix"></div></div>`;
     this.racine.appendChild(fond); this.racine.classList.add('en-recit');
     requestAnimationFrame(() => fond.classList.add('vu'));
@@ -52,13 +52,14 @@ export class Recit {
     const effets = [];
     for (;;) {
       while (st.canContinue) {
-        const l = st.Continue().trim(); if (!l) continue;
+        const l = st.Continue().trim().replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); if (!l) continue;
         if (l.startsWith('>>')) { const [k, ...v] = l.slice(2).split(':'); effets.push([k.trim(), v.join(':').trim()]); continue; }
         await this.ligne(l);
       }
       if (!st.currentChoices.length) break;
       this.passerTout = false;
       const i = await this.choisir(st.currentChoices.map((c) => c.text));
+      { const h = this.jeu.histoireE(); (h.choix || (h.choix = {}))[ch.id] = st.currentChoices[i].text; }
       st.ChooseChoiceIndex(i);
     }
     this.sortir(st);

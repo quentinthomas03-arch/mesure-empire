@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.73.0",
+      "points": [
+        "Plus simple : 5 boutons, qui arrivent quand ils servent.",
+        "Un but à chaque visite, et un moment décisif : tu tentes ou tu t’arrêtes ?",
+        "Ta ville s’embellit à chaque mission, et se souvient de tes choix."
+      ]
+    },
+    {
       "version": "0.72.0",
       "points": [
         "Le garage : 12 véhicules à essayer, colorer et coiffer d’un canard géant.",

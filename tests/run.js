@@ -1251,5 +1251,44 @@ test('déco : place libre, murs et meubles respectés', () => {
   const p = chercherPlace(0.5, 0.5, 0, O, S); vrai(p && placeLibre(empreinte(p.x, p.z, 0.5, 0.5), O, S)); egal(chercherPlace(3.5, 1, 0, [], S), null); const m = meilleurePlace(0.5, 0.3, O, S); vrai(m && placeLibre(empreinte(m.x, m.z, 0.5, 0.3, m.r), O, S)); egal(meilleurePlace(3.5, 3.5, [], S), null);
 });
 
+
+// ---------- 1.6 : visite, moment décisif, ville qui s'embellit, menus progressifs, choix à conséquences ----------
+const visite73 = () => { const jeu = partie65(10); jeu.nouvelleVisite(); jeu.e.elan = { debut: jeu.horloge(), fin: jeu.horloge() + 6 * 60000 }; return jeu; };
+test('visite : un but, une prime versée une seule fois, jamais deux fois le même de suite', () => {
+  const jeu = visite73(), b = jeu.butVisite(), e = D.reglages.visite.buts.find((x) => x.id === b.id);
+  egal(jeu.prendreButVisite(), 0); jeu.e.visite.c[e.stat] = b.n; const a = jeu.e.argent;
+  vrai(jeu.butVisite().fait); egal(jeu.prendreButVisite(), b.prime); egal(jeu.e.argent, a + b.prime); egal(jeu.prendreButVisite(), 0);
+  jeu.nouvelleVisite(); vrai(jeu.butVisite().id !== b.id);
+});
+test('visite : le bilan donne les étoiles, la prime oubliée et les cœurs', () => {
+  const jeu = visite73(), b = jeu.butVisite(), e = D.reglages.visite.buts.find((x) => x.id === b.id), c = jeu.coeurs();
+  jeu.e.visite.c[e.stat] = b.n; const a = jeu.e.argent, r = jeu.cloreVisite();
+  egal(r.n, 2); egal(r.prime, b.prime); egal(jeu.e.argent, a + b.prime); egal(jeu.coeurs(), c + 2); egal(jeu.cloreVisite(), null);
+  jeu.nouvelleVisite(); const vide = jeu.cloreVisite(); vrai(!vide.actif); egal(vide.n, 0); egal(jeu.coeurs(), c + 2);
+});
+const coup73 = (tirage) => { const jeu = visite73(), a = { id: 'X', client: D.clients.clients[0].id, etape: 'mission', prix: 1000, tech: 'toi', techs: ['toi'], duree: 1000, debutMission: jeu.e.t - 500, fin: jeu.e.t + 500 }; jeu.e.affaires = [a]; jeu.majCoup(0); jeu.hasard = () => tirage; return { jeu, a }; };
+test('moment décisif : on empoche si on s’arrête, on perd un peu si ça casse', () => {
+  let { jeu, a } = coup73(0.99); vrai(jeu.coup()); jeu.ouvrirCoup(); const f = a.fin; jeu.majCoup(5); egal(a.fin, f + 5);
+  vrai(jeu.tenterCoup().ok); egal(jeu.arreterCoup(), 100); egal(a.prix, 1100); egal(jeu.coup(), null); egal(jeu.arreterCoup(), 0);
+  ({ jeu, a } = coup73(0)); vrai(!jeu.tenterCoup().ok); egal(a.prix, 940); egal(jeu.tenterCoup(), null);
+  ({ jeu, a } = coup73(0.99)); for (let i = 0; i < 3; i++) jeu.tenterCoup(); egal(a.prix, 1500); egal(jeu.e.visite.coup.etat, 'reussi');
+});
+test('moment décisif : prudent = rien ne change, une seule fois par visite', () => {
+  const { jeu, a } = coup73(0.5); jeu.ouvrirCoup(); egal(jeu.arreterCoup(), 0); egal(a.prix, 1000); jeu.majCoup(1); egal(jeu.coup(), null);
+});
+test('ville : les seuils montent, chaque étape a son nom, une partie ancienne garde ses missions', () => {
+  const E = D.reglages.embellie.etapes; for (let i = 1; i < E.length; i++) vrai(E[i].coeurs > E[i - 1].coeurs); for (const x of E) vrai(D.textes.ui.embellie.etapes[x.id].length === 2, x.id);
+  const jeu = partie65(); delete jeu.e.coeurs; jeu.e.stats.missions = 20; egal(jeu.coeurs(), 20); const vus = []; jeu.on('embellie', (d) => vus.push(d.etape.id)); jeu.gagnerCoeurs(12); egal(vus.join(), 'air,eau2'); jeu.e.coeurs = 999; egal(jeu.prochaineEmbellie(), null);
+});
+test('menus : ils arrivent au fil des missions, tous là avec un réseau', () => {
+  const jeu = partie65(); vrai(jeu.menuOuvert('missions')); vrai(!jeu.menuOuvert('objectifs')); jeu.e.stats.missions = 1; vrai(jeu.menuOuvert('objectifs')); vrai(!jeu.menuOuvert('carte')); vrai(!jeu.menuOuvert('style', 'agence')); jeu.e.reseau = [{}]; vrai(jeu.menuOuvert('carte'));
+});
+test('histoire : la suite d’un choix attend sa trace et ses missions', () => {
+  const jeu = partie65(); jeu.e.stats.missions = 6; const h = jeu.histoireE(); h.vus = D.histoire.chapitres.filter((c) => !['riviere', 'riviere2'].includes(c.id)).map((c) => c.id); h.dernier = -9;
+  egal(jeu.chapitreAJouer().id, 'riviere'); let trace; jeu.on('trace', (d) => (trace = d)); jeu.effetHistoire('trace', 'riviere=plage'); jeu.finirChapitre('riviere', []); egal(trace.etat, 'plage'); egal(jeu.e.traces.riviere, 'plage');
+  jeu.e.stats.missions = 11; egal(jeu.chapitreAJouer(), null); jeu.e.stats.missions = 12; egal(jeu.chapitreAJouer().id, 'riviere2');
+  jeu.e.traces = {}; egal(jeu.chapitreAJouer(), null);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

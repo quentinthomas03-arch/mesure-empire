@@ -2,6 +2,7 @@
 // Conventions du jeu :
 //   « gerard: texte »  : réplique d'un personnage (identifiants dans data/histoire.json, rubrique personnages).
 //   ligne sans préfixe : narration.
+//   « >>trace:lieu=etat » : marque visible dans la ville ; « >>coeurs:n » : la ville s'embellit.
 //   « >>effet:valeur » : effet appliqué au jeu, jamais affiché (argent, reputation, moral, jaunes, appel, retenir).
 // Les variables ci-dessous sont remplies par le jeu avant chaque chapitre.
 
@@ -11,6 +12,9 @@ VAR etalonne = false
 VAR refus = false
 VAR devise = ""
 VAR franc = false
+VAR choixRiviere = ""
+VAR choixCoin = ""
+VAR choixAffiche = ""
 
 === prologue ===
 gerard: Premier rapport payé. Tu sais ce que ça veut dire ?
@@ -239,4 +243,212 @@ sylvie: Surtout les annexes. J'aurais une question. Comment vous faites pour que
     >>appel:2
 - sylvie: L'an prochain, le prix est pour nous.
 gerard: L'an prochain, prends une étagère. Ça évite la photocopieuse.
+-> END
+
+=== riviere ===
+fabre: Nicole Fabre, maire de {ville}. Je suis pressée, les élections aussi.
+fabre: Je veux ouvrir une baignade dans la rivière cet été. J'ai déjà commandé les parasols.
+gerard: Elle a commandé les parasols avant les analyses. Admirable.
+lucas: Les résultats sont là. L'eau est moyenne. Pas dangereuse, mais trop chargée pour s'y baigner.
+fabre: « Moyenne », ça peut s'écrire « bonne », non ? C'est presque le même mot.
+* [Écrire ce qu'on a mesuré]
+    ~ choixRiviere = "vrai"
+    fabre: Bien. Je vais donc planter un panneau « baignade interdite ». Très vendeur.
+    gerard: Elle est fâchée. Mais elle a gardé le rapport. On garde toujours ce qui est vrai.
+    >>trace:riviere=interdit
+    >>reputation:0.1
+* [Lui proposer un plan de nettoyage]
+    ~ choixRiviere = "plan"
+    lucas: On cherche d'où ça vient, on fait nettoyer, on remesure. Et là, vous plantez vos parasols.
+    fabre: Combien ? ... Bon. La moitié pour vous, la moitié pour moi. Et vous serez sur la photo.
+    >>argent:-1500
+    >>trace:riviere=interdit
+    >>coeurs:2
+* [Arrondir vers le haut]
+    ~ choixRiviere = "arrondi"
+    fabre: Parfait ! J'ouvre samedi. Vous aurez une serviette à votre nom.
+    gerard: (à voix basse) Une rivière ne lit pas les rapports. Elle, elle fait ce qu'elle veut.
+    >>argent:2500
+    >>trace:riviere=plage
+- fabre: On se reverra au bord de l'eau.
+-> END
+
+=== riviere2 ===
+{choixRiviere == "arrondi": -> verte | -> propre}
+= verte
+fabre: Trois baigneurs sont ressortis verts. Verts ! Un canard a refusé d'y retourner.
+fabre: J'ai dû fermer la plage. Les journaux ont demandé qui avait fait les analyses.
+gerard: Ils ont épelé notre nom correctement, au moins ?
+>>trace:riviere=interdit
+* [Assumer et tout refaire gratuitement]
+    fabre: ... D'accord. C'est rare, quelqu'un qui revient. Je vous rappellerai quand l'eau sera propre.
+    >>argent:-1200
+    >>reputation:-0.05
+    >>coeurs:2
+* [Dire que c'était « bon » ce jour-là]
+    fabre: Ce jour-là. Bien sûr. Et le canard, il ment ?
+    >>reputation:-0.2
+- -> fin
+= propre
+fabre: Venez voir. Non, sans vos bottes, cette fois.
+Des parasols, des serviettes, et un maître-nageur qui a l'air de s'ennuyer. Tout va bien.
+fabre: L'eau est propre, le panneau est au grenier, et je suis réélue. {choixRiviere == "plan":Votre photo est à l'accueil de la mairie.|Votre rapport m'a évité de gros ennuis. Je ne le répéterai pas.}
+>>trace:riviere=plage
+* [Tester l'eau soi-même]
+    gerard: Température : fraîche. Incertitude : aucune.
+    >>moral:15
+    >>coeurs:2
+* [Proposer un contrôle chaque été]
+    fabre: Vous ne perdez jamais le nord, vous. Envoyez le devis.
+    >>argent:3000
+    >>coeurs:1
+- -> fin
+= fin
+gerard: Tu vois, un rapport, ça finit toujours par se jeter à l'eau.
+-> END
+
+=== banc ===
+martine: Le petit terrain vague, en bas de la rue... La mairie nous le confie. Un euro par an.
+gerard: Un euro. C'est cher, vu l'état.
+lucas: On pourrait en faire quelque chose. Pour le quartier. Et pour nos pauses.
+martine: Attention, ce qu'on choisit, tout le monde le verra. Et nous, on l'aura sous le nez tous les jours.
+* [Un terrain de pétanque]
+    ~ choixCoin = "petanque"
+    gerard: Enfin une mesure où l'on a le droit de se disputer.
+    >>trace:coin=petanque
+    >>moral:10
+* [Un jardin partagé]
+    ~ choixCoin = "jardin"
+    martine: Je m'occupe des tomates. Lucas s'occupe de ne pas marcher dessus.
+    >>trace:coin=jardin
+    >>coeurs:2
+* [Une statue de Gérard]
+    ~ choixCoin = "statue"
+    gerard: Non. C'est ridicule. ... Plutôt en bronze, si on me demande.
+    >>trace:coin=statue
+    >>reputation:0.1
+- >>argent:-800
+lucas: On commence quand ?
+gerard: Hier. Comme pour tous nos clients.
+-> END
+
+=== banc2 ===
+{
+- choixCoin == "petanque": -> petanque
+- choixCoin == "jardin": -> jardin
+- choixCoin == "statue": -> statue
+- else: -> fin
+}
+= petanque
+lucas: Les Jaunes nous ont défiés au terrain. Trois contre trois. Sylvie a amené ses propres boules.
+gerard: Jaunes, évidemment. On dirait des citrons.
+* [Mesurer chaque point au laser]
+    lucas: Trois centimètres deux, avec l'incertitude. On gagne. Sylvie demande une contre-expertise.
+    >>reputation:0.1
+    >>jaunes:1
+* [Les laisser gagner d'un point]
+    sylvie: Vous l'avez fait exprès ? (Elle repart avec le sourire. Et sans deux de ses clients, restés pour l'apéritif.)
+    >>appel:2
+    >>moral:5
+- >>trace:coin=petanque2
+-> fin
+= jardin
+martine: Venez voir. C'est... gros.
+lucas: Une citrouille de quatre-vingt-douze kilos. Pesée sur notre balance de laboratoire. Qui ne marche plus.
+* [La donner à la cantine de l'école]
+    martine: Deux cents bols de soupe. Les enfants nous détestent. Les parents nous adorent.
+    >>coeurs:3
+    >>reputation:0.05
+* [La vendre aux enchères]
+    gerard: Mille huit cents euros. J'ai fait des rapports entiers pour moins que ça.
+    >>argent:1800
+- >>trace:coin=jardin2
+-> fin
+= statue
+lucas: Gérard ? Il y a des pigeons sur votre statue. Beaucoup. Ils ont l'air installés.
+gerard: Ils reconnaissent un homme de terrain.
+* [Installer un épouvantail]
+    Le lendemain, les pigeons étaient sur l'épouvantail. Et sur Gérard.
+    >>moral:15
+* [Laisser faire la nature]
+    martine: Les gens viennent les photographier. On a mis un panneau avec notre numéro.
+    >>appel:2
+- >>trace:coin=statue2
+-> fin
+= fin
+gerard: Un terrain vague, une fois qu'on s'en occupe, ce n'est plus vague du tout.
+-> END
+
+=== affiche ===
+martine: La régie publicitaire nous prête un panneau. Quatre mètres sur trois, juste derrière chez les Jaunes.
+gerard: Derrière chez Sylvie ? J'en veux deux.
+martine: Un seul. Il faut un slogan. Et il restera.
+* [« Des mesures justes. »]
+    ~ choixAffiche = "serieux"
+    gerard: Sobre. Exact. Personne ne va le lire, mais ceux qui le liront reviendront.
+    >>trace:affiche=serieux
+    >>reputation:0.1
+* [« On mesure tout. Sauf nos blagues. »]
+    ~ choixAffiche = "drole"
+    lucas: Les gens s'arrêtent pour prendre des photos. Il y a eu un bouchon. Un petit.
+    >>trace:affiche=drole
+    >>appel:1
+* [« Nous, on se déplace. »]
+    ~ choixAffiche = "pique"
+    gerard: Oh. Elle va le lire. Tous les matins. Depuis son bureau.
+    >>trace:affiche=pique
+    >>jaunes:2
+- >>argent:-600
+martine: C'est collé. De travers, mais c'est collé.
+gerard: De combien ?
+lucas: Deux degrés. Plus ou moins un.
+-> END
+
+=== affiche2 ===
+{
+- choixAffiche == "serieux": -> serieux
+- choixAffiche == "drole": -> drole
+- choixAffiche == "pique": -> pique
+- else: -> fin
+}
+= serieux
+lemoine: Bonjour. Je passe devant votre affiche tous les jours. « Des mesures justes. » C'est vérifiable, vous savez.
+* [Vérifiez, on vous attend]
+    lemoine: ... Tout est en ordre. C'est presque décevant. J'en parlerai autour de moi.
+    >>appel:2
+    >>reputation:0.1
+* [Vous voulez l'affiche ?]
+    lemoine: Je n'ai pas le droit d'accepter de cadeaux. (Un silence.) Elle fait quelle taille, exactement ?
+    >>moral:10
+    >>reputation:0.05
+- >>trace:affiche=serieux2
+-> fin
+= drole
+martine: On a gagné un prix ! « Affiche de l'année », catégorie laboratoires.
+lucas: On était combien dans la catégorie ?
+martine: Un. Mais on a gagné.
+* [L'afficher sur l'affiche]
+    gerard: Une affiche qui dit qu'elle est une bonne affiche. On a fait des études, pourtant.
+    >>appel:2
+* [Offrir la récompense à l'équipe]
+    >>moral:15
+    lucas: Un trophée et des croissants. Surtout les croissants.
+- >>trace:affiche=drole2
+-> fin
+= pique
+lucas: Les Jaunes ont répondu. Ils ont loué le panneau d'à côté.
+gerard: Et ça dit quoi ?
+lucas: « Nous, on arrive à l'heure. » Avec une photo de notre camion. En panne.
+* [Répondre encore]
+    gerard: Toute la ville suit. La régie publicitaire nous a envoyé des fleurs.
+    >>argent:-600
+    >>jaunes:3
+* [Lui apporter un café]
+    sylvie: Un café ? (Un temps.) Il est meilleur que votre slogan.
+    >>reputation:0.1
+    >>moral:10
+- >>trace:affiche=pique2
+-> fin
+= fin
+gerard: Quatre mètres sur trois. C'est fou ce que ça prend comme place, un avis.
 -> END

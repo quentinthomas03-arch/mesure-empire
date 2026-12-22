@@ -1,5 +1,5 @@
 {
-  "_note": "Campagne (1.2). Le texte des chapitres est dans data/histoire.ink (langage ink d'inkle, licence MIT, joué par inkjs). Chaque chapitre se déclenche une seule fois, quand toutes ses conditions sont remplies et qu'aucune autre fenêtre n'est ouverte. Conditions possibles : missions (missions terminées), reputation, partsBleus (part de marché minimale), jaunesMax (part maximale des Jaunes), agences (nombre d'agences ouvertes après la première), drapeau (drapeau d'état ; national_fini = premier contrat national bouclé à temps). personnages : modele = personnage 3D utilisé pour le portrait.",
+  "_note": "Campagne (1.2). Le texte des chapitres est dans data/histoire.ink (langage ink d'inkle, licence MIT, joué par inkjs). Chaque chapitre se déclenche une seule fois, quand toutes ses conditions sont remplies et qu'aucune autre fenêtre n'est ouverte. Conditions possibles : missions (missions terminées), reputation, partsBleus (part de marché minimale), jaunesMax (part maximale des Jaunes), agences (nombre d'agences ouvertes après la première), drapeau (drapeau d'état ; national_fini = premier contrat national bouclé à temps). personnages : modele = personnage 3D utilisé pour le portrait. 1.6 : etiquette (remplace « Chapitre n »), suiteDe + trace + apresMissions (la suite d'un choix, dans la même ville), ecart (missions depuis le chapitre précédent). Dans le texte : >>trace:lieu=etat laisse une marque visible dans la ville (src/scene/embellie.js), >>coeurs:n embellit la ville.",
   "personnages": {
     "gerard": {
       "nom": "Gérard",
@@ -42,6 +42,12 @@
       "role": "Directeur national",
       "modele": "character-male-b",
       "couleur": "#334155"
+    },
+    "fabre": {
+      "nom": "Nicole Fabre",
+      "role": "Maire",
+      "modele": "character-female-a",
+      "couleur": "#B0413E"
     }
   },
   "chapitres": [
@@ -118,6 +124,72 @@
       "condition": {
         "drapeau": "premierTrophee"
       }
+    },
+    {
+      "id": "riviere",
+      "numero": 10,
+      "titre": "La baignade",
+      "etiquette": "La rivière",
+      "condition": {
+        "missions": 6,
+        "ecart": 2
+      }
+    },
+    {
+      "id": "banc",
+      "numero": 11,
+      "titre": "Le terrain vague",
+      "etiquette": "Le quartier",
+      "condition": {
+        "missions": 9,
+        "ecart": 2
+      }
+    },
+    {
+      "id": "affiche",
+      "numero": 12,
+      "titre": "Quatre mètres par trois",
+      "etiquette": "L'affiche",
+      "condition": {
+        "missions": 14,
+        "ecart": 2
+      }
+    },
+    {
+      "id": "riviere2",
+      "numero": 13,
+      "titre": "On se baigne ?",
+      "etiquette": "La rivière, suite",
+      "condition": {
+        "suiteDe": "riviere",
+        "trace": "riviere",
+        "apresMissions": 6,
+        "ecart": 2
+      }
+    },
+    {
+      "id": "banc2",
+      "numero": 14,
+      "titre": "Pendant ce temps, au coin",
+      "etiquette": "Le quartier, suite",
+      "condition": {
+        "suiteDe": "banc",
+        "trace": "coin",
+        "apresMissions": 7,
+        "ecart": 2
+      }
+    },
+    {
+      "id": "affiche2",
+      "numero": 15,
+      "titre": "La réponse",
+      "etiquette": "L'affiche, suite",
+      "condition": {
+        "suiteDe": "affiche",
+        "trace": "affiche",
+        "apresMissions": 6,
+        "ecart": 2
+      }
     }
   ],
   "textes": {
@@ -129,12 +201,16 @@
       "reputation": "{s}{v} ★",
       "moral": "Moral {s}{v}",
       "jaunes": "Jaunes −{v} %",
-      "appel": "{v} client(s) appelle(nt)"
+      "appel": "{v} client(s) appelle(nt)",
+      "coeurs": "+{v} ♥ pour la ville"
     }
   },
   "memoire": [
     "devise",
     "refus",
-    "franc"
+    "franc",
+    "choixRiviere",
+    "choixCoin",
+    "choixAffiche"
   ]
 }

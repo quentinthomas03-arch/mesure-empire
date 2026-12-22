@@ -10,6 +10,7 @@ import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto,
 import { dessinerLogo } from '../ui/logo.js';
 import { matiere, SAISON } from './matiere.js';
 import { Plantation, creerFlocons } from './vegetation.js';
+import { Embellie } from './embellie.js';
 import { construireVehicule, peindreVehicule, estVehicule, rhabiller } from './vehicules.js';
 let TEINTES = {}; // couleurs de la région (herbe, feuillages), voir reperes.js
 
@@ -60,6 +61,7 @@ export class Ville {
     this.reperes();
     this.terrasse();
     habiller(this);
+    this.embellie = new Embellie(this); // réserve ses emplacements avant les arbres
     this.decor();
     this.lampadaires();
     this.drapeaux = [];
@@ -818,7 +820,7 @@ export class Ville {
       if (o.userData.tourne) o.userData.tourne.rotation.y += dt * 3;
       if (o.userData.phare) o.userData.phare.material.emissiveIntensity = Math.sin(t * 6 + o.position.z) > 0.2 ? 2.2 : 0.15;
     }
-    this.animerRebonds(dt);
+    this.animerRebonds(dt); if (this.embellie) this.embellie.animer(dt, t);
     for (const f of this.animReperes || []) f(dt);
     this.animerChantiers(dt, t);
     for (const d of this.drapeaux) {

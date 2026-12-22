@@ -230,7 +230,7 @@
     "demandes": {
       "titre": "Demandes de clients",
       "sous": "Tu ne pourras pas tout prendre : choisis.",
-      "equipe": "Techniciens libres : {l} sur {n} · déjà en cours : {p} affaire(s) à planifier ou en attente de réponse.",
+      "equipe": "Techniciens libres : {l} sur {n} · {p} affaire(s) en cours.",
       "expire": "Expire dans {d}",
       "laisser": "Laisser",
       "laisse": "{c} ira voir ailleurs.",
@@ -347,7 +347,7 @@
       "pompeTexte": "Une pompe de plus dans le placard.",
       "acheter": "Acheter",
       "planningAuto": "Planning automatique",
-      "planningAutoTexte": "Chaque mission signée va seule dans le planning du technicien le plus libre, même quand tu n’es pas là.",
+      "planningAutoTexte": "Chaque mission signée part seule chez le technicien le plus libre.",
       "technicien": "Technicien",
       "dispo": "Disponible",
       "enMission": "En mission",
@@ -380,7 +380,7 @@
       "pret": "Prêt dans",
       "recuperer": "Récupérer",
       "lancer": "Lancer",
-      "equipeTexte": "Chaque technicien libre peut partir en mission. Il faut aussi une voiture et deux pompes par mission.",
+      "equipeTexte": "Une mission = un technicien libre, une voiture, deux pompes.",
       "confirmerEmbauche": "Oui, embaucher",
       "pieces": "Pièces de l’agence",
       "materielTitre": "Matériel",
@@ -442,13 +442,13 @@
       "coffreSuivant": "Agrandir : {c} €",
       "coffreMax": "Le plus grand coffre de France.",
       "renfortTitre": "Renfort du réseau",
-      "renfortTexte": "Une ancienne agence te prête un technicien ★★★ pendant 24 heures. Gratuit, puis 3 jours d’attente.",
+      "renfortTexte": "Un technicien ★★★ prêté 24 h par une autre agence. Gratuit, tous les 3 jours.",
       "renfortLa": "Renfort de {v} · reste {m}",
       "renfortAttente": "Prochain renfort dans {m}",
       "renfortBouton": "Faire venir",
       "reseauRevenu": "Revenus du réseau",
       "canauxTitre": "Trouver des candidats",
-      "annonce": "Annonce en ligne (gratuite) : de nouveaux candidats arrivent toutes les 8 heures. Prochains dans {m}.",
+      "annonce": "Annonce gratuite. Nouveaux candidats dans {m}.",
       "canaux": {
         "cabinet": {
           "nom": "Cabinet de recrutement",
@@ -473,14 +473,15 @@
       "exJaunes": "Ex-Jaunes",
       "palierFait": "✓ {t}",
       "palierProchain": "★{n} : {t}",
-      "piecesSous": "À ★3 et ★5, chaque pièce débloque quelque chose. Certaines rapportent même la nuit."
+      "piecesSous": "À ★3 et ★5, chaque pièce débloque quelque chose. Certaines rapportent même la nuit.",
+      "equipeTitre": "L’équipe"
     },
     "jaunes": {
       "titre": "Agence des Jaunes"
     },
     "bientot": "Bientôt",
     "stats": {
-      "titre": "Statistiques",
+      "titre": "Bilan",
       "chiffre": "Chiffre des missions",
       "depenses": "Dépenses et achats",
       "missions": "Missions",
@@ -513,14 +514,14 @@
       "verrou": "À conquérir",
       "reseau": "Ton réseau",
       "reseauVide": "Une seule agence pour l’instant.",
-      "bonus": "Chaque agence du réseau : devis +{p} %, {a} € au départ, et elle continue de tourner seule : au moins {r} € par heure. Pour toujours.",
+      "bonus": "Chaque agence : devis +{p} %, {a} € au départ et au moins {r} € par heure, pour toujours.",
       "bonusActuel": "Bonus du réseau : devis +{p} % · {r} € par heure",
       "ouvrir": "Ouvrir une agence ici",
       "prix": "{prix} €",
       "avantRachat": "D’abord, rachète les Jaunes dans ta ville.",
       "pasAssez": "Il te faut {prix} € en caisse.",
       "ouverte": "Agence ouverte",
-      "confirme": "Ouvrir l’agence de {region} à {ville} ? Tu recommences dans cette ville (argent, équipe, parts), mais tu gardes ton nom, tes jalons, tes accréditations et le bonus du réseau, pour toujours.",
+      "confirme": "Ouvrir {region}, à {ville} ? Argent, équipe et parts repartent de zéro. Nom, métiers et bonus du réseau restent.",
       "confirmer": "Ouvrir",
       "annuler": "Pas encore",
       "difficulte": "difficulté {d}",
@@ -609,7 +610,9 @@
       "rejets": "Rejets",
       "rejetsTexte": "Ce qui sort des cheminées. À deux, avec un camion.",
       "ssp": "Sols pollués",
-      "sspTexte": "Le sol des anciennes usines. Peu de clients, gros chèques."
+      "sspTexte": "Le sol des anciennes usines. Peu de clients, gros chèques.",
+      "lieu": "Ta ville",
+      "plus": "Changer de ville ou de difficulté"
     },
     "mission": {
       "poser": "Poser une pompe",
@@ -623,7 +626,13 @@
       "recuperer": "Récupérer",
       "prime": "Prime",
       "bravo": "Objectif atteint !",
-      "tousFaits": "Tous les objectifs de ce chapitre sont faits. Bravo !"
+      "tousFaits": "Tous les objectifs de ce chapitre sont faits. Bravo !",
+      "jour": "Aujourd’hui",
+      "semaine": "Cette semaine",
+      "ville": "Les étoiles de la ville",
+      "metiers": "Tes métiers",
+      "siege": "Le directeur national",
+      "histoire": "Tes choix"
     },
     "boost": {
       "nom": "Coup de boost",
@@ -649,7 +658,7 @@
         "rouges": "Rouges",
         "independants": "Indépendants"
       },
-      "aide": "Chaque client signé te donne des parts, surtout prises aux Jaunes. Un client perdu part chez eux. Ta réputation grignote aussi leur terrain.",
+      "aide": "Un client signé te donne des parts. Un client perdu en donne aux Jaunes.",
       "seuil": "Sous {seuil} %, les Jaunes peuvent être rachetés.",
       "absorbes": "absorbés",
       "court": "Ville",
@@ -671,7 +680,7 @@
       "encaisser": "Encaisse",
       "valider": "Touche ici",
       "toucher": "Touche ici",
-      "accelere": "Pendant l’apprentissage, j’avance la montre pour toi. Après, le temps sera le vrai : tes équipes travaillent pendant que tu vis ta vie."
+      "accelere": "J’avance la montre pour toi. Après, tes équipes travailleront pendant que tu vis ta vie."
     },
     "affiches": {
       "_note": "Textes des cadres au mur de l'agence.",
@@ -714,7 +723,7 @@
       "contratReste": "{m}",
       "contratRetard": "En retard",
       "memoireTexte": "{texte}",
-      "aide": "Le prix compte pour moitié, la technique pour moitié : réputation, étalonnage, audit COFRAC, étoiles de l’équipe.",
+      "aide": "Moitié prix, moitié technique : réputation, étalonnage, audit, étoiles de l’équipe.",
       "camps": {
         "bleus": "Toi",
         "jaunes": "Les Jaunes",
@@ -816,7 +825,7 @@
       "sousTitre": "Les missions partent seules dès que le technicien rentre (départs de 7 h 30 à 18 h)",
       "liste": "Liste",
       "planning": "Planning",
-      "aide": "Touche une mission à planifier, puis le technicien qui la fera. Touche une mission en attente pour la retirer.",
+      "aide": "Touche une mission, puis le technicien qui la fera.",
       "aideChoisie": "Maintenant, touche la ligne du technicien.",
       "maintenant": "maintenant",
       "libre": "Libre",
@@ -900,7 +909,7 @@
     },
     "etoilesVille": {
       "titre": "Étoiles {de}{ville}",
-      "aide": "Chaque étoile est gagnée pour toujours et rend tous tes devis 2 % plus chers, dans toutes tes agences.",
+      "aide": "Chaque étoile : devis +2 %, partout et pour toujours.",
       "total": "Réseau : {n} ★ · devis +{p} %"
     },
     "semaine": {
@@ -932,7 +941,7 @@
       "achete": "Installé",
       "repos": "Moral au repos : {n}",
       "style": "Ton agence, ton style",
-      "styleAide": "Juste pour le plaisir des yeux : l’intérieur se voit dans la vue de l’agence, la façade depuis la ville.",
+      "styleAide": "Juste pour le plaisir des yeux.",
       "sol": "Sol",
       "murs": "Murs",
       "facade": "Façade"
@@ -940,7 +949,7 @@
     "diplomes": {
       "ajouter": "+ Habilitation",
       "choisir": "Quelle habilitation pour {prenom} ?",
-      "effet": "Il faut un habilité pour diriger une mission du métier. En binôme, on apprend : habilité après 3 missions.",
+      "effet": "Il faut un habilité pour diriger la mission. En binôme, on l’est après 3 missions.",
       "places": "{n} / {max} habilitations",
       "plein": "Plus de place : une étoile de plus en ouvre une autre.",
       "choisirToi": "Quelle habilitation veux-tu passer ?",
@@ -966,7 +975,7 @@
     },
     "cadres": {
       "offresTitre": "Contrats-cadres proposés",
-      "offre": "{p} € par jour pendant 7 jours, jeu ouvert ou fermé. Une mission de contrôle tous les 3 jours, à livrer à temps.",
+      "offre": "{p} € par jour pendant 7 jours. Un contrôle à livrer tous les 3 jours.",
       "accepter": "Signer",
       "refuser": "Non merci",
       "plein": "Tu as déjà {n} contrats-cadres : monte le Bureau du chef pour en gérer plus.",
@@ -980,7 +989,7 @@
     },
     "flotte": {
       "titre": "Confort des véhicules",
-      "aide": "Un bon véhicule, c’est une condition de travail : moins de fatigue, moins de pannes. Mais l’entretien coûte plus cher.",
+      "aide": "Moins de fatigue et de pannes, mais un entretien plus cher.",
       "effet": "moral +{m} · pannes −{p} % · entretien +{c} %",
       "actuel": "Aujourd’hui",
       "passer": "Passer à"
@@ -1013,7 +1022,7 @@
       "aidee": "Aidée cette semaine",
       "entraideTexte": "Envoyer {p} € et un week-end de technicien : souvent, l’agence te renvoie l’ascenseur.",
       "nationalTitre": "Contrat national",
-      "nationalOffre": "{groupe}, {secteur}, a {n} sites dans ta ville. Le siège a signé avec nous : à toi de faire les missions.",
+      "nationalOffre": "{groupe} ({secteur}) a {n} sites dans ta ville. À toi de jouer.",
       "nationalDetail": "{n} missions · {t} € (remise de volume) · à finir en {d}",
       "nationalPrime": "Tout à temps : prime de {p} € et de la réputation.",
       "accepter": "Accepter",
@@ -1157,11 +1166,11 @@
       "calme": "Rapide à",
       "fini": "Retour au rythme normal. Prochaine accélération : {h}.",
       "titre": "Le temps rapide",
-      "aide": "Quand tu ouvres le jeu, le temps accélère pendant 6 minutes : une mission de 2 h 30 se boucle en 4 minutes, même le soir. Il revient toutes les 2 h 30. Le reste du temps, l’agence tourne à son rythme."
+      "aide": "À ton arrivée, le temps accélère 6 minutes. Il revient toutes les 2 h 30."
     },
     "cap": {
       "titre": "Ton cap du jour",
-      "aide": "Une ligne de conduite pour toute l’agence, valable jusqu’à ce que tu en changes. Un choix par jour.",
+      "aide": "Une priorité pour toute l’agence. Un choix par jour.",
       "demain": "Tu pourras en changer demain."
     },
     "pilotage": {
@@ -1425,7 +1434,7 @@
     },
     "credit": {
       "titre": "Crédibilité",
-      "aide": "Tenir bon sur un résultat la fait monter. L’arranger la fait chuter, et un contrôle peut suivre.",
+      "aide": "Dire vrai la fait monter. Arranger un résultat la fait chuter.",
       "etats": {
         "haut": "On te croit sur parole",
         "moyen": "On te fait confiance",
@@ -1519,7 +1528,214 @@
       "plein": "Plus de place : range ou déplace un meuble.",
       "trop": "Trop d’objets : il faut en ranger avant.",
       "themeFait": "Thème « {t} » complet ! Moral au repos +{n}"
-    }
+    },
+    "embellie": {
+      "titre": "Ta ville s’embellit",
+      "resume": "{n} étapes sur {t}",
+      "reste": "Encore {n} ♥ : {nom}",
+      "complet": "La ville n’a jamais été aussi belle.",
+      "aide": "Une mission terminée = 1 ♥. Chaque étoile de visite aussi.",
+      "grace": "Grâce à toi",
+      "etapes": {
+        "dechets": [
+          "Les berges sont propres",
+          "Pneus, bidons et cartons sont partis."
+        ],
+        "eau1": [
+          "La rivière revit",
+          "L’eau n’est plus marron. Les poissons reviennent."
+        ],
+        "arbres": [
+          "Des arbres partout",
+          "Jeunes, un peu maigres, mais motivés."
+        ],
+        "fleurs": [
+          "L’avenue en fleurs",
+          "Des bacs fleuris. Interdiction d’y vider son café."
+        ],
+        "air": [
+          "L’air est plus clair",
+          "Les cheminées fument moins. On voit enfin les Jaunes."
+        ],
+        "eau2": [
+          "La rivière est claire",
+          "Quatre cygnes ont emménagé. Sans préavis."
+        ],
+        "kiosque": [
+          "Le kiosque à musique",
+          "La fanfare répète le mardi. Courage."
+        ],
+        "guirlandes": [
+          "Les guirlandes",
+          "L’avenue fait la fête. Même le lundi."
+        ],
+        "parc": [
+          "Le parc du kiosque",
+          "Bancs, tilleuls et lavande. Sieste autorisée."
+        ],
+        "ballon": [
+          "La montgolfière",
+          "La mairie l’a baptisée du nom de ton agence."
+        ]
+      },
+      "affiches": {
+        "serieux": [
+          "Des mesures",
+          "justes."
+        ],
+        "drole": [
+          "On mesure tout.",
+          "Sauf nos blagues."
+        ],
+        "pique": [
+          "Nous,",
+          "on se déplace."
+        ],
+        "jaunes": [
+          "Nous, on arrive",
+          "à l’heure."
+        ]
+      }
+    },
+    "visite": {
+      "titre": "Le but du moment",
+      "court": "But de la visite",
+      "buts": {
+        "missions": "Terminer {n} missions",
+        "devis": "Envoyer {n} devis",
+        "rapports": "Rendre {n} rapports",
+        "chiffre": "Encaisser {n} €"
+      },
+      "prime": "Prime {p} €",
+      "prendre": "Récupérer",
+      "fait": "Réussi",
+      "fin": "Fin de visite",
+      "sous": [
+        "La journée continue sans toi.",
+        "Bon passage.",
+        "Très bon passage.",
+        "Passage parfait !"
+      ],
+      "etoiles": {
+        "but": "But atteint",
+        "coup": "Moment décisif réussi",
+        "propre": "Aucun accroc"
+      },
+      "gagne": "{n} pour la ville",
+      "retour": "À ton retour",
+      "retours": {
+        "mission": "Mission finie chez {c}",
+        "labo": "Résultats de {c}",
+        "reponse": "Réponse de {c}",
+        "colis": "Un colis t’attend",
+        "elan": "Le temps rapide revient"
+      },
+      "maintenant": "maintenant",
+      "continuer": "Encore un peu",
+      "fermer": "À tout à l’heure",
+      "compte": {
+        "devis": [
+          "1 devis",
+          "{n} devis"
+        ],
+        "missions": [
+          "1 mission",
+          "{n} missions"
+        ],
+        "rapports": [
+          "1 rapport",
+          "{n} rapports"
+        ],
+        "chiffre": [
+          "{n} €",
+          "{n} € encaissés"
+        ]
+      }
+    },
+    "coup": {
+      "bulle": "Décisif",
+      "titre": "Moment décisif",
+      "continuer": "Continuer",
+      "risque": "risque {r} %",
+      "arreter": "Arrêter là · +{g} €",
+      "partir": "Rester prudent",
+      "gagner": "Prochain palier : +{g} €",
+      "ok": "Ça tient !",
+      "max": "Coup parfait : +{g} €",
+      "rate": "Raté…",
+      "perte": "−{p} € sur la facture",
+      "gagne": "+{g} € sur la facture",
+      "fermer": "Continuer la mission",
+      "zone": {
+        "sur": "ça passe",
+        "non": "ça casse"
+      },
+      "themes": {
+        "defaut": {
+          "texte": "Tout se passe bien. Presque trop.",
+          "paliers": [
+            "On prend une mesure de plus ?",
+            "Encore une, là où personne ne va ?",
+            "Une dernière, pour la beauté du geste ?"
+          ],
+          "rate": "Il fallait s’arrêter. On remballe, on s’excuse."
+        },
+        "vlep": {
+          "texte": "La pompe tient bon, mais sa batterie clignote.",
+          "paliers": [
+            "On laisse tourner dix minutes de plus ?",
+            "On équipe aussi le cariste, tant qu’à faire ?",
+            "On tient jusqu’à la fin du poste ?"
+          ],
+          "rate": "La pompe s’est arrêtée. Un tout petit « bip », très triste."
+        },
+        "rejets": {
+          "texte": "En haut de la cheminée. Le ciel devient noir.",
+          "paliers": [
+            "On fait un essai de plus avant la pluie ?",
+            "Un autre, entre deux éclairs ?",
+            "Le dernier, en chantant ?"
+          ],
+          "rate": "L’orage a gagné. La feuille de mesure est partie vers la rivière."
+        },
+        "bruit": {
+          "texte": "Silence parfait. Le chien du voisin dort.",
+          "paliers": [
+            "On prolonge l’enregistrement ?",
+            "On attend aussi l’heure de pointe ?",
+            "On capte la nuit complète ?"
+          ],
+          "rate": "Le chien s’est réveillé. Il a 94 décibels."
+        },
+        "eau": {
+          "texte": "L’eau est claire, la berge un peu moins stable.",
+          "paliers": [
+            "On avance d’un pas pour un meilleur flacon ?",
+            "Jusqu’au milieu du courant ?",
+            "On plonge le bras, tant pis ?"
+          ],
+          "rate": "Plouf. Le flacon va bien. Le technicien moins."
+        },
+        "ssp": {
+          "texte": "La sonde descend. Le sol devient bizarre.",
+          "paliers": [
+            "On creuse un mètre de plus ?",
+            "Encore un, là où ça résonne ?",
+            "Jusqu’à la roche ?"
+          ],
+          "rate": "La sonde est coincée. Le propriétaire demande si c’est grave."
+        }
+      }
+    },
+    "onglets2": {
+      "objectifs": "Objectifs",
+      "bilan": "Bilan"
+    },
+    "journal": {
+      "vide": "Tes choix d’histoire s’écriront ici.",
+      "suite": "Ça n’est pas fini…"
+    },
+    "menuNouveau": "Nouveau : {nom}"
   },
   "auditeurs": [
     "Mme Ferrand",
@@ -1528,22 +1744,22 @@
   ],
   "conseils": {
     "_note": "Conseils de Gérard : affichés une seule fois, la première fois qu’on ouvre chaque écran (jamais pendant le tutoriel). Réglages → « Revoir les conseils » les remet à zéro.",
-    "agence_taches": "Ici, les petits boulots de l’agence. Un toucher, quelques euros. Utile quand personne n’est en mission.",
-    "agence_equipe": "Ton équipe, et en haut les gérants : la secrétaire, le chef de projet et la responsable qualité font tourner l’agence quand tu n’es pas là. Sans eux, tout s’arrête dès que tu fermes le jeu.",
-    "agence_ameliorer": "Améliorer : ton local, les pièces de l’agence (chaque étoile aide pour de bon), et plus bas les accréditations pour ouvrir de nouveaux métiers.",
-    "agence_demarcher": "Démarcher : un déjeuner fait appeler un client tout de suite, le mailing vise un secteur, le salon fait sonner le téléphone. Et en plein été, un intérimaire sauve la mise.",
-    "objectifs": "En haut, les trois défis du jour. Puis l’événement de la semaine et les étoiles de ta ville, gagnées pour toujours. Ensuite les objectifs, à ton rythme, et tout en bas les jalons de tes métiers.",
-    "missions": "Toutes tes affaires. La vue Planning montre qui fait quoi : touche un technicien pour lui donner une mission en file.",
+    "agence_taches": "Les petits boulots : un toucher, quelques euros.",
+    "agence_equipe": "Ton équipe. En haut, les gérants : ils font tourner l’agence quand tu n’es pas là.",
+    "agence_ameliorer": "Ton local et ses pièces. Plus bas, de nouveaux métiers à ouvrir.",
+    "agence_demarcher": "Pas assez de clients ? Ici, on fait sonner le téléphone.",
+    "objectifs": "En haut, ce qui compte aujourd’hui. Le reste se déplie si tu en as envie.",
+    "missions": "Toutes tes affaires. Le planning montre qui fait quoi.",
     "planningEquipe": "Deux missions du même secteur à la suite, c’est une tournée : moins de route, moins de fatigue.",
-    "stats": "Tes chiffres. En dessous, le carnet des combos : certains techniciens font des merveilles chez certains clients. À toi de les trouver.",
-    "regions": "Ton empire. Une fois les Jaunes rachetés, ouvre une agence dans une autre région : tu recommences la ville, mais avec un bonus pour toujours.",
-    "devis": "Le devis : moins cher, tu signes plus souvent ; plus cher, tu gagnes plus. Regarde l’humeur du client avant de choisir.",
-    "rapport": "Le rapport : choisis qui l’écrit et qui le relit. Une relecture coûte du temps mais évite les contestations.",
+    "stats": "Tes chiffres, et ce qui freine l’agence en ce moment.",
+    "regions": "Ton empire. Une fois les Jaunes rachetés, ouvre une agence ailleurs.",
+    "devis": "Moins cher : tu signes plus. Plus cher : tu gagnes plus.",
+    "rapport": "Choisis qui écrit et qui relit. Relire évite les contestations.",
     "planning": "Choisis qui part. Plus il a d’étoiles, plus la mission va vite.",
     "quartier": "Un nouveau quartier : de nouveaux clients, mais il faut payer pour l’ouvrir.",
     "ao": "Un appel d’offres : plusieurs bureaux répondent. Le prix compte, ta réputation aussi.",
     "charges": "Ton relevé du jour. Le poste le plus lourd est en haut : c’est par lui qu’on commence.",
-    "parts": "La part de la ville de chaque bureau. Quand les Jaunes passent sous la barre, tu peux les racheter.",
-    "agence_style": "Ici, tout est pour le plaisir des yeux : ton véhicule, tes meubles, tes couleurs. J’ai déjà choisi mon fauteuil."
+    "parts": "La part de chaque bureau. Quand les Jaunes sont bas, rachète-les.",
+    "agence_style": "Tout pour le plaisir des yeux. J’ai déjà choisi mon fauteuil."
   }
 }
