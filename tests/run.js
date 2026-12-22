@@ -1452,6 +1452,10 @@ test('Entre chez le client : une bonne réponse au moins, un bonus, jamais de pu
     A.gens[0] = P.find((p) => p.note === n).id; const r = jeu.equiperAtelier(A.gens[0]); egal(r.note, n); egal(a.prix, 3000 + r.gain); vrai(r.gain >= 0 && (n === 0) === (r.gain === 0), 'bonus'); vrai(!jeu.atelier() && !jeu.equiperAtelier(A.gens[0]), 'une seule fois'); vrai(jeu.risqueAtelier(a) <= 1, 'risque');
   }
 });
+test('Améliorer sur place : chaque pièce a son bouton dans l’agence, sans se marcher dessus', () => {
+  const L = D.pieces.surPlace.postes, ids = L.map((x) => x.id); egal(new Set(ids).size, ids.length); for (const p of D.pieces.pieces) vrai(L.some((x) => x.type === 'piece' && x.id === p.id), p.id); for (const t of ['local', 'materiel', 'accreditation', 'special']) vrai(L.some((x) => x.type === t && x.nom && x.picto), t);
+  for (const a of L) for (const b of L) if (a !== b) vrai(Math.hypot(((a.x - a.z) - (b.x - b.z)) * 0.7, (a.x + a.z - b.x - b.z) * 0.35 - (a.y - b.y) * 0.85) > 1.1, a.id + ' / ' + b.id);
+});
 test('un dilemme à la fois : une pause après chaque choix, puis la suite arrive', () => {
   D.reglages.cadenceImprevus.ecartScenesReel = 90;
   try {

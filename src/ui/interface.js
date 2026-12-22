@@ -9,6 +9,7 @@ import { EcransMonde } from './monde.js';
 import { EcransBureau } from './bureau.js';
 import { EcransTerrains } from './terrains.js';
 import { EcransAteliers } from './ateliers.js';
+import { EcransSurPlace } from './surplace.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -442,6 +443,7 @@ export class Interface {
       return this.toucherBatiment('agence', 'taches');
     }
     if (p.etape === 'scene') return this.montrerScene();
+    if (p.etape === 'bloque') this._posteVoulu = 'materiel';
     if (p.etape === 'bloque') return this.toucherBatiment('agence', ['technicien', 'techniciens2', 'habilitation'].includes(this.jeu.manque(p.affaire)) ? 'equipe' : 'ameliorer');
     if (p.affaire && ACTIONS.includes(p.etape)) return this.agirSur(p.affaire);
     const aide = { reponse: 'attenteReponse', mission: 'enMission', labo: 'labo', redaction: 'redaction', attentePaiement: 'attentePaiement', rien: 'rien' }[p.etape] || 'rien';
@@ -1378,7 +1380,8 @@ export class Interface {
   }
 
   // ---------- Agence : À faire, Équipe, Matériel ----------
-  ouvrirAgence(onglet = 'taches') {
+  ouvrirAgence(onglet = 'taches', liste = false) {
+    if (onglet === 'ameliorer' && !liste) { const p = this._posteVoulu; this._posteVoulu = null; if (this.ameliorerSurPlace(p)) return; }
     const j = this.jeu, e = j.e, U = this.U.agence, L = this.T.lieux.agence, R = this.D.reglages;
     const interieur = this.ouvrirInterieur('agence');
     this.ville.selectionner('agence');
@@ -1580,7 +1583,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       const html = `${tab === 'style' || (tab === 'taches' && j.tutoriel) ? '' : '<i class="f-haute"></i>'}${ong.length < 2 ? '' : '<div class="segment onglets">'}${ong.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}${ong.length < 2 ? '' : '</div>'}<div class="liste">${contenu}</div>`;
       if (html === derniere && !force) return;
       derniere = html; remplacerDoux(corps, html);
-      corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { tab = b.dataset.tab; confirme = null; maj(); });
+      corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'ameliorer' && tab !== 'ameliorer' && this.ameliorerSurPlace()) return; tab = b.dataset.tab; confirme = null; maj(); });
       const on = (sel, f) => corps.querySelectorAll(sel).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); f(b); maj(true); });
       on('[data-recolter]', (b) => this.recolterAgence(b));
       on('[data-lancer]', (b) => j.lancerTache(b.dataset.lancer));
@@ -2225,4 +2228,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace);

@@ -152,5 +152,113 @@
       },
       "picto": "📦"
     }
-  ]
+  ],
+  "surPlace": {
+    "_note": "1.4 : améliorer en touchant l'objet. x, y, z : place du bouton dans l'intérieur de l'agence. type : piece, local, materiel, accreditation, special.",
+    "postes": [
+      {
+        "id": "local",
+        "type": "local",
+        "picto": "🏠",
+        "nom": "Agrandir",
+        "x": -4,
+        "y": 3.7,
+        "z": 2.2
+      },
+      {
+        "id": "materiel",
+        "type": "materiel",
+        "picto": "🧰",
+        "nom": "Armoire à matériel",
+        "x": -3.7,
+        "y": 2.5,
+        "z": -2.5
+      },
+      {
+        "id": "accreditation",
+        "type": "accreditation",
+        "picto": "📜",
+        "nom": "Nouveaux métiers",
+        "x": 2.9,
+        "y": 3.7,
+        "z": -4.6
+      },
+      {
+        "id": "special",
+        "type": "special",
+        "picto": "✨",
+        "nom": "Équipements spéciaux",
+        "x": 3.1,
+        "y": 1.3,
+        "z": 4.5
+      },
+      {
+        "id": "bureaux",
+        "type": "piece",
+        "x": -1.9,
+        "y": 2,
+        "z": -4.1
+      },
+      {
+        "id": "chef",
+        "type": "piece",
+        "x": 1.3,
+        "y": 2,
+        "z": -4.1
+      },
+      {
+        "id": "stock",
+        "type": "piece",
+        "x": -3.75,
+        "y": 2.2,
+        "z": -0.2
+      },
+      {
+        "id": "atelier",
+        "type": "piece",
+        "x": -3,
+        "y": 1.4,
+        "z": 3.4
+      },
+      {
+        "id": "reunion",
+        "type": "piece",
+        "x": 0.6,
+        "y": 1.7,
+        "z": 1.8
+      },
+      {
+        "id": "pause",
+        "type": "piece",
+        "x": 3.3,
+        "y": 2,
+        "z": -1.4
+      },
+      {
+        "id": "labo",
+        "type": "piece",
+        "x": 3.3,
+        "y": 1.7,
+        "z": 1
+      }
+    ],
+    "ui": {
+      "titre": "Améliorer l'agence",
+      "aide": "Touche un objet pour l'améliorer",
+      "liste": "Voir en liste",
+      "fermer": "Fermer",
+      "acheter": "Améliorer · {p} €",
+      "demenager": "Déménager · {p} €",
+      "prendre": "Acheter · {p} €",
+      "ouvrir": "Ouvrir ce métier · {p} €",
+      "manque": "Il te manque {p} €",
+      "max": "Au maximum",
+      "pris": "Déjà à toi",
+      "tuAs": "Tu en as {n}, dont {l} libres.",
+      "dernier": "Le plus grand local. Il ne manque que l'ascenseur.",
+      "places": "{n} places dans l'équipe",
+      "palier": "À {n} étoiles : {t}",
+      "verrou": "Il faut {r} de réputation et {m} missions."
+    }
+  }
 }
