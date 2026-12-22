@@ -114,6 +114,14 @@ export class Plantation {
       this.lots.push(lot);
     }
   }
+  // Efface les plantes qui gênent la vue (test(x, z) vrai) ; degager(null) les remet toutes.
+  degager(test) {
+    const m = new THREE.Matrix4();
+    for (const l of this.lots) for (const k of ['tronc', 'feuilles', 'branches']) if (l[k]) {
+      const im = l[k], g = l['_' + k] || (l['_' + k] = im.instanceMatrix.array.slice()); im.instanceMatrix.array.set(g);
+      if (test) l.liste.forEach((it, i) => { if (test(it.x, it.z)) im.setMatrixAt(i, m.makeScale(0, 0, 0)); }); im.instanceMatrix.needsUpdate = true;
+    }
+  }
   saison(nom) {
     const c = new THREE.Color(), b = new THREE.Color(), hsl = {};
     const AUTOMNE = ['#d9822b', '#e0a636', '#b9562c', '#c98f3a', '#a8b04a'];

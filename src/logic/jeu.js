@@ -8,6 +8,7 @@ import { Vie } from './vie.js';
 import { Monde } from './monde.js';
 import { Bureau } from './bureau.js';
 import { Terrains } from './terrains.js';
+import { Ateliers } from './ateliers.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -193,7 +194,7 @@ export class Jeu {
     e.t += dt;
     // Une scène à choix est ouverte : la mission concernée attend la réponse.
     if (e.scene) { const a = this.affaire(e.scene.affaire); if (a && a.fin != null) a.fin += dt; }
-    this.majCoup(dt); this.majDuel();
+    this.majAtelier(dt); this.majCoup(dt); this.majDuel();
     for (const p of e.plusTard.filter((x) => e.t >= x.t)) { e.plusTard.splice(e.plusTard.indexOf(p), 1); if (this.appliquer(p.effets, null) !== null) this.emettre('plusTard', p); }
     this.majParts(dt);
     if (!this.absence || this.tempsReel()) this.majOffensive(dt);
@@ -576,7 +577,7 @@ export class Jeu {
     const K = this.R.rapport.contestation;
     const risque = (a.diplome ? this.R.diplomes.risque : 1) * (this.tutoriel ? 0 : Math.max(0, (this.e.moral < this.R.moral.bas ? this.R.moral.risqueBas : 0) + (this.e.t < (this.e.vigilanceJusqua || 0) ? -0.05 : 0)) + s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0) + (a.fatigue ? (this.R.planning || {}).fatigueRisque || 0 : 0));
     let gain;
-    const risqueFinal = relu ? risque * (RL.risqueFacteur || 1) : risque;
+    const risqueFinal = this.risqueAtelier(a) * (relu ? risque * (RL.risqueFacteur || 1) : risque);
     if (relu && tech.etoiles < 5) { tech.xp = (tech.xp || 0) + (RL.xpRedacteur || 0); if (tech.xp >= this.missionsPourEtoile(tech)) { tech.xp = 0; this.gagnerEtoile(tech, 'tutorat'); } }
     if (this.hasard() < risqueFinal) {
       a.conteste = true; gain = K.reputation; a.paiementFacteur = (a.paiementFacteur || 1) * K.paiementFacteur;
@@ -2075,4 +2076,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers);

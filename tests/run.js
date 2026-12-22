@@ -1443,6 +1443,15 @@ test('Ton quartier : six terrains, un bâtiment amène ses clients, l’air chan
   const j2 = new Jeu(D, deserialiser(serialiser(jeu.e), D)); egal(Object.keys(j2.terrainsE()).length, 2); vrai(D.clients.clients.some((x) => x.batiment === 't2'), 'clients rétablis au chargement');
   for (const t of T.types) { vrai(new Set(t.noms).size === t.noms.length, 'noms'); for (const x of t.clients) vrai(D.metiers.metiers.some((m) => m.id === x.metier), 'métier ' + x.metier); } new Jeu(D);
 });
+test('Entre chez le client : une bonne réponse au moins, un bonus, jamais de punition, le temps attend', () => {
+  const T = D.ateliers; for (const [k, t] of Object.entries(T.themes)) { vrai(t.personnes.length >= 4 && t.personnes.some((p) => p.note === 2) && t.personnes.some((p) => p.note === 0), k); egal(new Set(t.personnes.map((p) => p.id)).size, t.personnes.length); }
+  for (const n of [0, 1, 2]) {
+    const jeu = finTuto(); sansScenes(jeu); const c = D.clients.clients.find((x) => jeu.themeAtelier(x) === 'bois' && x.batiment); vrai(c, 'client'); egal(jeu.themeAtelier({ metier: 'rejets', agent: 'poussières' }), null);
+    const a = { id: 990, client: c.id, etape: 'mission', prix: 3000, debutMission: jeu.e.t, fin: jeu.e.t + 60 }; jeu.e.affaires.push(a); jeu.majAtelier(1); vrai(!jeu.atelier(), 'pas tout de suite'); jeu.e.t += 3; jeu.majAtelier(1); const A = jeu.atelier(); vrai(A && A.gens.length === 3 && new Set(A.gens).size === 3, 'trois personnes');
+    const P = T.themes.bois.personnes; vrai(A.gens.some((id) => P.find((p) => p.id === id).note === 2), 'une bonne réponse'); const f = a.fin; jeu.ouvrirAtelier(); jeu.majAtelier(5); egal(a.fin, f + 5, 'le temps attend');
+    A.gens[0] = P.find((p) => p.note === n).id; const r = jeu.equiperAtelier(A.gens[0]); egal(r.note, n); egal(a.prix, 3000 + r.gain); vrai(r.gain >= 0 && (n === 0) === (r.gain === 0), 'bonus'); vrai(!jeu.atelier() && !jeu.equiperAtelier(A.gens[0]), 'une seule fois'); vrai(jeu.risqueAtelier(a) <= 1, 'risque');
+  }
+});
 test('un dilemme à la fois : une pause après chaque choix, puis la suite arrive', () => {
   D.reglages.cadenceImprevus.ecartScenesReel = 90;
   try {

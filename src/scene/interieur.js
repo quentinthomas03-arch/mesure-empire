@@ -32,18 +32,18 @@ export class Interieur {
     this.prochaineParole = 3;
   }
 
-  existe(id) { return !!this.I.interieurs[id]; }
+  existe(id) { return !!(this.I.interieurs[id] || (this.perso && this.perso.id === id)); }
 
   ouvrir(id) {
     if (this.id === id) { this.peupler(); return true; }
     this.fermer();
-    let def = this.I.interieurs[id]; const b = this.ville.batiments.get(id);
+    let def = (this.perso && this.perso.id === id && this.perso.def) || this.I.interieurs[id]; const b = this.ville.batiments.get(id);
     if (def && id === 'agence' && this.jeu.styleAgence) { const S = this.jeu.styleAgence(); def = { ...def, sol: S.sol ? S.sol.couleur : def.sol, murs: S.murs ? S.murs.couleur : def.murs, plinthe: S.murs && S.murs.plinthe ? S.murs.plinthe : def.plinthe }; }
     if (!def || !b) return false;
     this.id = id; this.def = def; this.bat = b;
     const d = b.def, t = b.taille, rot = (d.rot || 0) * RAD;
-    const lx = Math.abs(Math.cos(rot)) * t.x + Math.abs(Math.sin(rot)) * t.z;
-    const lz = Math.abs(Math.sin(rot)) * t.x + Math.abs(Math.cos(rot)) * t.z;
+    const lx = def.lx || Math.abs(Math.cos(rot)) * t.x + Math.abs(Math.sin(rot)) * t.z;
+    const lz = def.lz || Math.abs(Math.sin(rot)) * t.x + Math.abs(Math.cos(rot)) * t.z;
     this.lx = lx; this.lz = lz;
     // Le volume du bâtiment disparaît (on garde la zone de toucher).
     this.cache = [];
@@ -95,6 +95,7 @@ export class Interieur {
       else { o.position.set(-lx / 2 + 0.1 + ep + 0.04, solY + af.y, af.z); o.rotation.y = Math.PI / 2; }
       g.add(o);
     }
+    for (const x of def.objets || []) { x.g.position.set(x.x, solY, x.z); g.add(x.g); x.g.traverse((o) => { if (o.isMesh) this.geos.push(o.geometry); }); }
     this.m.scene.add(g);
     this.solY = solY;
     this.peupler();

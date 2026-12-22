@@ -86,7 +86,7 @@ async function demarrer() {
   const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
   const jeu = new Jeu(D, etat || nouvelEtat(D));
   const scenario = new Scenario({ jeu, ville, trafic, moteur, donnees: v });
-  window.__scenario = scenario;
+  window.__scenario = scenario; ville.scenario = scenario;
   const enseignesLocales = () => { for (const c of D.clients.clients) if (c.local && c.batiment) ville.renommerEnseigne(c.batiment, c.nom.toUpperCase()); };
   enseignesLocales(); jeu.on('clientsLocaux', enseignesLocales);
   const facade = () => { const f = jeu.styleAgence && jeu.styleAgence().facade; if (f) ville.teinterAgence(f.couleur); };

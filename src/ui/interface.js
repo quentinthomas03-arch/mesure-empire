@@ -8,6 +8,7 @@ import { EcransVie } from './vie.js';
 import { EcransMonde } from './monde.js';
 import { EcransBureau } from './bureau.js';
 import { EcransTerrains } from './terrains.js';
+import { EcransAteliers } from './ateliers.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -217,7 +218,7 @@ export class Interface {
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
     j.on('objectif', () => {});
-    this.brancherTerrains();
+    this.brancherTerrains(); j.on('atelierPret', () => this.majBulles());
     j.on('quartierDispo', (q) => { this.direGerard(remplir(G.quartierDispo, { nom: q.nom }), 8); this.majBulles(); });
     j.on('quartierOuvert', (q) => { this.ville.ouvrirQuartier(q.id, true); if (q.id !== this.D.terrains.quartier) this.direGerard(remplir(G.quartierOuvert, { nom: q.nom }), 7); this.confettis(); const c = this.ville.emprise && q.plaque; if (c) this.ctrl.viser(new THREE.Vector3((q.plaque.x0 + q.plaque.x1) / 2, 0, (q.plaque.z0 + q.plaque.z1) / 2 + 8), 0.7); this.majBulles(); });
     j.on('chantierFini', (d) => { this.direGerard(d.client ? remplir(G.chantierFini, { client: d.client.nom }) : G.chantierLocal, 7); this.majBulles(); });
@@ -397,10 +398,11 @@ export class Interface {
     else if (diag) { const d = this.jeu.prochaineDecision(); if (d != null) libelle = remplir(this.jeu.enReel(d) < 3600 ? this.U.action.suite : this.U.action.prochaine, { h: this.quandCourt(d) }); }
     // Moment décisif en attente : le bouton y mène, même si le client est hors de l'écran.
     this._coup = !ACTIONS.includes(p.etape) && !!this.jeu.coup(); if (this._coup) { libelle = this.U.coup.titre; this._diag = null; }
-    this._invit = !this._coup && !ACTIONS.includes(p.etape) && !(this._invitTard > Date.now()) ? (this.jeu.invitation() || this.poussiereLibre()) : null; if (this._invit) { libelle = this.U.vie.boutons[this._invit.type]; this._diag = null; }
+    this._atelier = !this._coup && !ACTIONS.includes(p.etape) && !(this._atelierTard > Date.now()) && !!this.jeu.atelier(); if (this._atelier) { libelle = this.D.ateliers.ui.bouton; this._diag = null; }
+    this._invit = !this._coup && !this._atelier && !ACTIONS.includes(p.etape) && !(this._invitTard > Date.now()) ? (this.jeu.invitation() || this.poussiereLibre()) : null; if (this._invit) { libelle = this.U.vie.boutons[this._invit.type]; this._diag = null; }
     const attente = this.jeu.attenteTutoriel();
     if (attente) libelle = this.U.action.accelerer;
-    const actif = ACTIONS.includes(p.etape) || !!attente || this._coup || !!this._invit;
+    const actif = ACTIONS.includes(p.etape) || !!attente || this._coup || this._atelier || !!this._invit;
     const icone = this._invit ? { enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible', defi: 'trophee', gazette: 'livre', impossible: 'evenement' }[this._invit.type] : this._coup ? 'cible' : attente ? 'evenement' : this._diag ? ({ technicien: 'perso', local: 'batiment', vehicule: 'voiture', pompes: 'labo', kit: 'labo', habilitation: 'diplome', clients: 'telephone', moral: 'perso' }[this._diag.id] || 'cible') : { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
     const cle = libelle + actif + icone;
     if (cle !== this._bouton) {
@@ -425,6 +427,7 @@ export class Interface {
 
   actionPrincipale() {
     if (this._coup && this.jeu.coup()) return this.montrerCoup();
+    if (this._atelier && this.jeu.atelier()) return this.entrerAtelier();
     if (this._invit) return this.ouvrirInvitation(this._invit);
     if (this._diag) return this.ouvrirEcran(this._diag.ecran);
     const p = this.jeu.prochaineAction();
@@ -544,6 +547,7 @@ export class Interface {
     const ajoute = (lieu, item) => { if (!parLieu.has(lieu)) parLieu.set(lieu, []); parLieu.get(lieu).push(item); };
     for (const a of this.jeu.affairesActives()) {
       if (a.etape === 'attentePaiement') continue; // le client paiera : rien à faire, pas de bulle
+      const at = this.jeu.atelier(); if (at && at.affaire === a.id) ajoute(this.lieuAffaire(a), { cle: 'atelier', type: 'atelier' });
       const cp = this.jeu.coup(); if (cp && cp.affaire === a.id) ajoute(this.lieuAffaire(a), { cle: 'coup', type: 'coup' });
       else ajoute(this.lieuAffaire(a), { cle: a.id, type: 'affaire', affaire: a });
     }
@@ -583,6 +587,7 @@ export class Interface {
   // Ordre des actions sur un même lieu (moins = plus urgent ; 50 et plus = attente, rien à toucher).
   priorite(it) {
     if (it.type === 'coup') return 0.8;
+    if (it.type === 'atelier') return 0.9;
     if (it.type === 'invit') return 5.5;
     if (it.type === 'quartier') return 9;
     if (it.type === 'rachat') return 1.5;
@@ -602,6 +607,7 @@ export class Interface {
 
   toucherBulle(b) {
     if (b.type === 'coup') return this.montrerCoup();
+    if (b.type === 'atelier') return this.entrerAtelier();
     if (b.type === 'invit') return this.ouvrirInvitation(b.iv);
     if (b.type === 'quartier') return this.ouvrirQuartier(b.q.id);
     if (b.type === 'rachat') return this.ouvrirJaunes();
@@ -621,6 +627,7 @@ export class Interface {
     let enCours = false;
     if (b.type === 'rachat') { html = `${this.img('batiment')}<span>${U.rachat.bulle}</span>`; cls += ' or secoue'; }
     else if (b.type === 'invit') { html = `${this.img({ enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible', defi: 'trophee', gazette: 'livre', impossible: 'evenement' }[b.iv.type])}<span>${esc(U.vie.bulles[b.iv.type])}</span>`; cls += ' invit secoue'; }
+    else if (b.type === 'atelier') { html = `${this.img('client')}<span>${esc(this.D.ateliers.ui.bulle)}</span>`; cls += ' decisif secoue'; }
     else if (b.type === 'coup') { html = `${this.img('cible')}<span>${esc(U.coup.bulle)}</span>`; cls += ' decisif secoue'; }
     else if (b.type === 'quartier') { html = `${this.img('carte')}<span>${U.quartier.bulle}</span>`; cls += ' action'; }
     else if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? this.img('trophee', 'in') : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
@@ -2218,4 +2225,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers);

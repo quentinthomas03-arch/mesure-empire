@@ -80,6 +80,7 @@
   <link rel="modulepreload" href="src/logic/monde.js">
   <link rel="modulepreload" href="src/logic/bureau.js">
   <link rel="modulepreload" href="src/logic/terrains.js">
+  <link rel="modulepreload" href="src/logic/ateliers.js">
   <link rel="modulepreload" href="src/logic/renommee.js">
   <link rel="modulepreload" href="src/ui/pages.js">
   <link rel="modulepreload" href="src/ui/pictos.js">
@@ -90,6 +91,7 @@
   <link rel="modulepreload" href="src/ui/monde.js">
   <link rel="modulepreload" href="src/ui/bureau.js">
   <link rel="modulepreload" href="src/ui/terrains.js">
+  <link rel="modulepreload" href="src/ui/ateliers.js">
   <link rel="modulepreload" href="vendor/three/three.core.min.js">
   <link rel="modulepreload" href="vendor/three/addons/shaders/CopyShader.js">
   <link rel="modulepreload" href="vendor/three/addons/postprocessing/MaskPass.js">
@@ -101,7 +103,7 @@
   <link rel="modulepreload" href="vendor/three/addons/shaders/LuminosityHighPassShader.js">
   <link rel="modulepreload" href="src/scene/rayons.js">
   <script>
-    window.__donnees = {}; for (const f of ["reglages","textes","clients","techniciens","traits","regions","metiers","concurrents","chapitres","histoire","vie","monde","bureau","scenes","evenements","anecdotes","ville","terrains","taches","interieurs","objectifs","pieces","nouveautes","appelsOffres","defis","talents"]) { const p = fetch('data/' + f + '.json', { cache: 'no-cache' }); p.catch(() => {}); __donnees[f] = p; }
+    window.__donnees = {}; for (const f of ["reglages","textes","clients","techniciens","traits","regions","metiers","concurrents","chapitres","histoire","vie","monde","bureau","scenes","evenements","anecdotes","ville","terrains","ateliers","taches","interieurs","objectifs","pieces","nouveautes","appelsOffres","defis","talents"]) { const p = fetch('data/' + f + '.json', { cache: 'no-cache' }); p.catch(() => {}); __donnees[f] = p; }
     __donnees.VERSION = fetch('VERSION', { cache: 'no-cache' }); __donnees.VERSION.catch(() => {});
   </script>
   <!-- fin précharge -->

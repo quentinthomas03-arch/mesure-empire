@@ -1,0 +1,555 @@
+{
+ "_note": "1.4 : « Entre chez le client ». Pendant une mission, on entre dans l'atelier et on choisit la personne à équiper. Trois personnes sont tirées parmi celles du thème (toujours au moins une bonne réponse). note : 2 = la bonne, 1 = utile mais pas la meilleure, 0 = à côté. nuage : 0 à 3, ce qu'on voit dans l'air. objet : dessiné dans src/scene/ateliers.js. Se tromper n'enlève rien.",
+ "regles": {
+  "chance": 0.5,
+  "debutMin": 2,
+  "resteMin": 15,
+  "bonus": [
+   0,
+   0.03,
+   0.08
+  ],
+  "risque": [
+   1,
+   0.8,
+   0.5
+  ]
+ },
+ "agents": {
+  "bois": "bois",
+  "farine": "farine",
+  "silice": "silice",
+  "solvants": "solvants",
+  "styrène": "solvants",
+  "diesel": "garage",
+  "formaldéhyde": "soin",
+  "anesthésiques": "soin",
+  "trichloramine": "piscine"
+ },
+ "metiers": {
+  "bruit": "bruit",
+  "radon": "radon",
+  "aeration": "aeration"
+ },
+ "themes": {
+  "bois": {
+   "nom": "L'atelier bois",
+   "question": "Une seule pompe à accrocher. Sur qui ?",
+   "sol": "#c9a27a",
+   "murs": "#efe4d2",
+   "plinthe": "#9a6b3f",
+   "nuage": "#d9b27c",
+   "personnes": [
+    {
+     "id": "ponceur",
+     "role": "Celui qui ponce",
+     "objet": "etabli",
+     "anim": "interact-right",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Le ponçage fait la poussière la plus fine, celle qui va tout au fond des poumons. Bien vu !",
+     "modele": "character-male-b"
+    },
+    {
+     "id": "balai",
+     "role": "Celle qui balaie",
+     "objet": "balai",
+     "anim": "interact-left",
+     "nuage": 2,
+     "note": 1,
+     "reponse": "Pas bête : le balai remet tout en l'air. Mais elle ne balaie que dix minutes par jour.",
+     "modele": "character-female-b"
+    },
+    {
+     "id": "bureau",
+     "role": "Celui du bureau",
+     "objet": "bureau",
+     "anim": "sit",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Il respire surtout l'odeur de son café. Le patron est rassuré, nous moins.",
+     "modele": "character-male-e"
+    },
+    {
+     "id": "scie",
+     "role": "Celle de la scie",
+     "objet": "scie",
+     "anim": "holding-both",
+     "nuage": 1,
+     "note": 1,
+     "reponse": "La sciure est grosse et l'aspiration marche. On l'équipera la prochaine fois.",
+     "modele": "character-female-c"
+    }
+   ]
+  },
+  "farine": {
+   "nom": "Le fournil",
+   "question": "Une seule pompe à accrocher. Sur qui ?",
+   "sol": "#e9ddc8",
+   "murs": "#fbf4e6",
+   "plinthe": "#d9a066",
+   "nuage": "#fff6e2",
+   "personnes": [
+    {
+     "id": "petrin",
+     "role": "Celui du pétrin",
+     "objet": "petrin",
+     "anim": "interact-right",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Verser un sac de farine fait un vrai nuage. C'est lui qui en respire le plus.",
+     "modele": "character-male-a"
+    },
+    {
+     "id": "four",
+     "role": "Celle du four",
+     "objet": "four",
+     "anim": "holding-both",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Là-bas, il fait chaud, mais l'air est propre. Elle demande si la pompe passe au four.",
+     "modele": "character-female-d"
+    },
+    {
+     "id": "vente",
+     "role": "Celui du comptoir",
+     "objet": "comptoir",
+     "anim": "idle",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Rien dans l'air, sauf l'odeur des croissants. On a dû vérifier plusieurs fois.",
+     "modele": "character-male-c"
+    },
+    {
+     "id": "faconne",
+     "role": "Celle qui façonne",
+     "objet": "table",
+     "anim": "interact-left",
+     "nuage": 2,
+     "note": 1,
+     "reponse": "Elle fleurit son plan de travail à la main : il y en a, mais moins qu'au pétrin.",
+     "modele": "character-female-a"
+    }
+   ]
+  },
+  "silice": {
+   "nom": "La fonderie",
+   "question": "Une seule pompe à accrocher. Sur qui ?",
+   "sol": "#8d8f94",
+   "murs": "#c9ccd1",
+   "plinthe": "#e07b2a",
+   "nuage": "#cfc4b2",
+   "personnes": [
+    {
+     "id": "decoche",
+     "role": "Celui qui casse les moules",
+     "objet": "moules",
+     "anim": "interact-right",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Les moules sont en sable. Quand on les casse, la silice s'envole. C'est le poste à suivre.",
+     "modele": "character-worker"
+    },
+    {
+     "id": "pont",
+     "role": "Celle du pont roulant",
+     "objet": "fut",
+     "anim": "holding-both",
+     "nuage": 1,
+     "note": 1,
+     "reponse": "Elle est au-dessus de l'atelier, elle en reçoit un peu. Mais moins que ceux d'en bas.",
+     "modele": "character-female-c"
+    },
+    {
+     "id": "bureau",
+     "role": "Celui du bureau vitré",
+     "objet": "bureau",
+     "anim": "sit",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Porte fermée, air filtré. La pompe a passé une excellente journée.",
+     "modele": "character-male-e"
+    },
+    {
+     "id": "balai",
+     "role": "Celui qui balaie à sec",
+     "objet": "balai",
+     "anim": "interact-left",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Balayer du sable à sec, c'est le pire ! Il fallait l'équiper. Et lui offrir un aspirateur.",
+     "modele": "character-male-b"
+    }
+   ]
+  },
+  "solvants": {
+   "nom": "L'atelier",
+   "question": "Une seule pompe à accrocher. Sur qui ?",
+   "sol": "#aeb6c1",
+   "murs": "#eef1f5",
+   "plinthe": "#2F7DF6",
+   "nuage": "#b9a5e8",
+   "personnes": [
+    {
+     "id": "pistolet",
+     "role": "Celui qui applique",
+     "objet": "cabine",
+     "anim": "interact-right",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Au pistolet, le solvant part dans l'air avec la peinture. C'est lui, sans hésiter.",
+     "modele": "character-worker"
+    },
+    {
+     "id": "melange",
+     "role": "Celle qui mélange",
+     "objet": "pots",
+     "anim": "interact-left",
+     "nuage": 2,
+     "note": 1,
+     "reponse": "Pots ouverts, ça sent fort. Mais elle ne mélange que le matin.",
+     "modele": "character-female-a"
+    },
+    {
+     "id": "cariste",
+     "role": "Celui qui range",
+     "objet": "palette",
+     "anim": "pick-up",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Il passe toute la journée dehors avec les palettes. La pompe a vu du pays.",
+     "modele": "character-male-d"
+    },
+    {
+     "id": "bureau",
+     "role": "Celle du planning",
+     "objet": "bureau",
+     "anim": "sit",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Son bureau est à l'étage, fenêtre ouverte. Résultat : zéro. Le client voulait savoir pour l'atelier.",
+     "modele": "character-female-d"
+    }
+   ]
+  },
+  "garage": {
+   "nom": "Le garage",
+   "question": "Une seule pompe à accrocher. Sur qui ?",
+   "sol": "#9aa1ab",
+   "murs": "#e8ebef",
+   "plinthe": "#e0463c",
+   "nuage": "#8f9298",
+   "personnes": [
+    {
+     "id": "moteur",
+     "role": "Celui du moteur allumé",
+     "objet": "voiture",
+     "anim": "interact-right",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Moteur qui tourne, porte fermée : c'est là que ça se passe. Et on ouvre la porte, aussi.",
+     "modele": "character-worker"
+    },
+    {
+     "id": "pneus",
+     "role": "Celle des pneus",
+     "objet": "pneus",
+     "anim": "pick-up",
+     "nuage": 1,
+     "note": 1,
+     "reponse": "Elle travaille à côté, elle en profite un peu. Le mécano, lui, a le nez dedans.",
+     "modele": "character-female-b"
+    },
+    {
+     "id": "accueil",
+     "role": "Celui de l'accueil",
+     "objet": "comptoir",
+     "anim": "idle",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "À part un vieux sapin parfumé, rien à signaler.",
+     "modele": "character-male-c"
+    },
+    {
+     "id": "client",
+     "role": "Une cliente qui attend",
+     "objet": "banc",
+     "anim": "sit",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Elle vient deux fois par an. On mesure les gens qui travaillent, pas ceux qui râlent.",
+     "modele": "character-female-d"
+    }
+   ]
+  },
+  "soin": {
+   "nom": "La salle de soins",
+   "question": "Une seule pompe à accrocher. Sur qui ?",
+   "sol": "#dfe9ee",
+   "murs": "#f7fbfc",
+   "plinthe": "#3fae8f",
+   "nuage": "#a9dccb",
+   "personnes": [
+    {
+     "id": "table",
+     "role": "Celle au plus près du produit",
+     "objet": "lit",
+     "anim": "interact-right",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Elle est penchée dessus toute la matinée. C'est exactement là qu'il faut mesurer.",
+     "modele": "character-female-a"
+    },
+    {
+     "id": "paillasse",
+     "role": "Celui des flacons",
+     "objet": "flacons",
+     "anim": "interact-left",
+     "nuage": 2,
+     "note": 1,
+     "reponse": "Il ouvre des flacons, mais sous une hotte qui aspire. Bonne idée pour la deuxième pompe.",
+     "modele": "character-male-a"
+    },
+    {
+     "id": "accueil",
+     "role": "Celui de l'accueil",
+     "objet": "comptoir",
+     "anim": "idle",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Il a surtout respiré des questions sur les horaires de visite.",
+     "modele": "character-male-c"
+    },
+    {
+     "id": "couloir",
+     "role": "Celle du chariot",
+     "objet": "chariot",
+     "anim": "holding-both",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Elle traverse la pièce en six secondes. La pompe n'a pas eu le temps de dire bonjour.",
+     "modele": "character-female-c"
+    }
+   ]
+  },
+  "piscine": {
+   "nom": "Le hall des bassins",
+   "question": "Une seule pompe à accrocher. Sur qui ?",
+   "sol": "#cfe6ee",
+   "murs": "#f2fafd",
+   "plinthe": "#38b6e6",
+   "nuage": "#c9efe2",
+   "personnes": [
+    {
+     "id": "bord",
+     "role": "Celui du bord du bassin",
+     "objet": "bassin",
+     "anim": "idle",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Le gaz reste au ras de l'eau, là où les enfants éclaboussent. Et lui, il y passe la journée.",
+     "modele": "character-male-b"
+    },
+    {
+     "id": "caisse",
+     "role": "Celle de la caisse",
+     "objet": "comptoir",
+     "anim": "idle",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Derrière sa vitre, elle ne sent rien. Elle vend aussi des bonnets.",
+     "modele": "character-female-d"
+    },
+    {
+     "id": "local",
+     "role": "Celui du local technique",
+     "objet": "pots",
+     "anim": "interact-left",
+     "nuage": 1,
+     "note": 1,
+     "reponse": "Il manipule les produits, mais cinq minutes par jour, et avec un masque.",
+     "modele": "character-worker"
+    },
+    {
+     "id": "menage",
+     "role": "Celle des vestiaires",
+     "objet": "balai",
+     "anim": "interact-right",
+     "nuage": 1,
+     "note": 1,
+     "reponse": "Un peu d'air du bassin arrive jusque-là. Un peu seulement.",
+     "modele": "character-female-b"
+    }
+   ]
+  },
+  "bruit": {
+   "nom": "L'atelier bruyant",
+   "question": "Un seul badge qui mesure le bruit. Pour qui ?",
+   "sol": "#a7adb7",
+   "murs": "#e6e9ee",
+   "plinthe": "#f2b417",
+   "nuage": "#ffd76a",
+   "personnes": [
+    {
+     "id": "presse",
+     "role": "Celui de la machine",
+     "objet": "presse",
+     "anim": "interact-right",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Toute la journée à un mètre de la machine. C'est lui. PARDON ? C'EST LUI !",
+     "modele": "character-worker"
+    },
+    {
+     "id": "controle",
+     "role": "Celle du contrôle",
+     "objet": "table",
+     "anim": "interact-left",
+     "nuage": 1,
+     "note": 1,
+     "reponse": "À dix mètres, ça résonne encore. Utile, mais ce n'est pas elle qui en prend le plus.",
+     "modele": "character-female-a"
+    },
+    {
+     "id": "pause",
+     "role": "Celui qui fait sa pause",
+     "objet": "banc",
+     "anim": "sit",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "La salle de pause est très calme. Il ronflait, c'est tout ce qu'on a mesuré.",
+     "modele": "character-male-d"
+    },
+    {
+     "id": "bureau",
+     "role": "Celle du bureau",
+     "objet": "bureau",
+     "anim": "sit",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Double vitrage. On a enregistré le bruit du stylo.",
+     "modele": "character-female-d"
+    }
+   ]
+  },
+  "radon": {
+   "nom": "Le sous-sol",
+   "question": "Une petite boîte à poser. Près de qui ?",
+   "sol": "#a8a29a",
+   "murs": "#d9d3c8",
+   "plinthe": "#7b6cc4",
+   "nuage": "#b7a9ef",
+   "personnes": [
+    {
+     "id": "archives",
+     "role": "Celui des archives",
+     "objet": "etagere",
+     "anim": "interact-right",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Il travaille au sous-sol, porte fermée. Le radon vient du sol et s'accumule là. Parfait.",
+     "modele": "character-male-e"
+    },
+    {
+     "id": "etage",
+     "role": "Celle du premier étage",
+     "objet": "bureau",
+     "anim": "sit",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Plus on monte, moins il y en a. On garde l'étage pour la photo.",
+     "modele": "character-female-a"
+    },
+    {
+     "id": "fenetre",
+     "role": "Celui de la fenêtre ouverte",
+     "objet": "fenetre",
+     "anim": "idle",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "L'air de dehors efface tout. La boîte mesurera surtout les moineaux.",
+     "modele": "character-male-c"
+    },
+    {
+     "id": "reserve",
+     "role": "Celle qui passe à la réserve",
+     "objet": "palette",
+     "anim": "pick-up",
+     "nuage": 2,
+     "note": 1,
+     "reponse": "Il y en a, oui. Mais elle n'y reste que cinq minutes : on préfère là où les gens restent.",
+     "modele": "character-female-c"
+    }
+   ]
+  },
+  "aeration": {
+   "nom": "Les locaux",
+   "question": "Une seule mesure d'air neuf. Chez qui ?",
+   "sol": "#d8d2c4",
+   "murs": "#f4f1e8",
+   "plinthe": "#36a3b8",
+   "nuage": "#c7ccd4",
+   "personnes": [
+    {
+     "id": "reunion",
+     "role": "Celui de la salle pleine",
+     "objet": "table",
+     "anim": "idle",
+     "nuage": 3,
+     "note": 2,
+     "reponse": "Dix personnes, une porte fermée, et tout le monde bâille. C'est là que l'air manque.",
+     "modele": "character-male-a"
+    },
+    {
+     "id": "hall",
+     "role": "Celle du grand hall",
+     "objet": "comptoir",
+     "anim": "idle",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "La porte s'ouvre toutes les trente secondes. De l'air, il y en a. Surtout en janvier.",
+     "modele": "character-female-d"
+    },
+    {
+     "id": "fenetre",
+     "role": "Celui de la fenêtre ouverte",
+     "objet": "fenetre",
+     "anim": "idle",
+     "nuage": 0,
+     "note": 0,
+     "reponse": "Sa ventilation à lui, c'est la fenêtre. On vérifie plutôt celle qui a un moteur.",
+     "modele": "character-male-c"
+    },
+    {
+     "id": "seule",
+     "role": "Celle du petit bureau",
+     "objet": "bureau",
+     "anim": "sit",
+     "nuage": 1,
+     "note": 1,
+     "reponse": "Petit bureau, mais elle est seule dedans. La salle pleine d'à côté est plus urgente.",
+     "modele": "character-female-a"
+    }
+   ]
+  }
+ },
+ "ui": {
+  "bulle": "Entrer",
+  "bouton": "Entrer chez le client",
+  "sur": "Chez {nom}",
+  "regle": "Regarde bien l'air de la pièce, puis touche la bonne personne.",
+  "titres": [
+   "À côté !",
+   "Pas mal !",
+   "En plein dans le mille !"
+  ],
+  "gains": [
+   "Rien de perdu : on recommence demain matin.",
+   "Facture +{g} €",
+   "Facture +{g} €, et un rapport bien plus solide"
+  ],
+  "continuer": "Continuer",
+  "plusTard": "Plus tard",
+  "meilleur": "Il fallait choisir : {r}."
+ }
+}

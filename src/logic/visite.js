@@ -58,7 +58,7 @@ export const Visite = {
       return;
     }
     if (C || this.absence || this.e.scene || !this.elanActif()) return;
-    const x = this.e.affaires.find((m) => m.etape === 'mission' && !m.imprevu && m.fin != null && (this.e.t - m.debutMission) / (m.duree || 1) >= K.apartirDe && m.fin - this.e.t > K.resteMin);
+    const x = this.e.affaires.find((m) => m.etape === 'mission' && !m.imprevu && !(this.atelier() && this.atelier().affaire === m.id) && m.fin != null && (this.e.t - m.debutMission) / (m.duree || 1) >= K.apartirDe && m.fin - this.e.t > K.resteMin);
     if (x) { V.coup = { affaire: x.id, niveau: 0, etat: 'pret', prix: x.prix }; this.emettre('coupPret', x); }
   },
   coup() { const C = this.e.visite && this.e.visite.coup; return C && (C.etat === 'pret' || C.etat === 'ouvert') ? C : null; },

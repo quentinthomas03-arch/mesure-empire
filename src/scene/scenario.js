@@ -161,6 +161,11 @@ export class Scenario {
     r0.rotation.x = -Math.PI / 2; r0.position.y = 0.03; r0.userData.anneau = true; o.add(r0);
     this.m.scene.add(o); this.devant.set(a.id, { o, geos });
   }
+  // Pendant la visite de l'atelier, le repère planté devant la porte ne cache pas la pièce.
+  montrerRepere(id, oui) {
+    const E = this.equipes.get(id) || {}, D = this.devant.get(id);
+    for (const o of [E.appareil, E.anneau, E.colonne, E.tech && E.tech.objet, D && D.o]) if (o) o.visible = oui;
+  }
   enleverDevant(id) { const x = this.devant.get(id); if (!x) return; this.m.scene.remove(x.o); for (const g of x.geos) g.dispose(); this.devant.delete(id); }
 
   animer(dt) {
