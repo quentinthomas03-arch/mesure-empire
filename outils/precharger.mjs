@@ -9,7 +9,7 @@ export function modules() {
   const vus = new Set(), file = ['src/main.js'];
   while (file.length) {
     const f = file.shift(); if (vus.has(f)) continue; vus.add(f);
-    for (const [, x] of lire(f).matchAll(/^\s*(?:import|export)\b[^;]*?from\s*['"]([^'"]+)['"]/gm)) file.push(x === 'three' ? 'vendor/three/three.module.js' : x.startsWith('three/addons/') ? 'vendor/three/addons/' + x.slice(13) : path.posix.join(path.posix.dirname(f), x));
+    for (const [, x] of lire(f).matchAll(/(?:^|[;}/])\s*(?:import|export)\b[^;]*?from\s*['"]([^'"]+)['"]/gm)) file.push(x === 'three' ? 'vendor/three/three.module.min.js' : x.startsWith('three/addons/') ? 'vendor/three/addons/' + x.slice(13) : path.posix.join(path.posix.dirname(f), x));
   }
   return [...vus];
 }

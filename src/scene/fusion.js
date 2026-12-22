@@ -35,6 +35,11 @@ const pareil = (o, s) => {
 export class Fusion {
   constructor(racine) { this.racine = racine; this.suivis = new Map(); this.paquets = new Set(); this.attente = []; this.n = 0; }
 
+  // À l'ouverture : réunit tout de suite ce qui est immobile. `bouger` fait avancer la ville d'un pas, pour écarter ce qui roule ou marche.
+  amorcer(bouger) {
+    for (let k = 0; k < STABLE + 3; k++) { bouger(k); this.racine.updateMatrixWorld(); this.i = 0; this.suivre(); }
+    this.preparer(); while (this.attente.length) this.regrouper(this.attente.shift());
+  }
   // Appelée avant chaque image.
   suivre() {
     const R = this.racine; if (!R.visible || (this.i = (this.i || 0) + 1) % 3 !== 1) return; this.n++;

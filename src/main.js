@@ -196,23 +196,29 @@ async function demarrer() {
   moteur.couvert = () => ui.feuille.classList.contains('ouverte') || ui.modale.classList.contains('vu');
   moteur.majCamera();
   progres(0.95, 'On allume la lumière…');
-  try { await moteur.renderer.compileAsync(moteur.scene, moteur.camera); } catch { /* compilé au premier rendu */ }
- moteur.demarrer();
-  ui.majBulles();
-  progres(1); performance.mark('jeu-pret');
-  $('chargement').classList.add('fini');
-  const villeSet = new Set(modelesVille);
-  A.chargerTout(listeModelesInterieurs(D.interieurs, D.techniciens).filter((u) => !villeSet.has(u))).then(() => { if (interieur.id) interieur.reconstruire(); });
   const intro = () => { if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.intro.gerard + ' ' + (jeu.e.metier === 'rejets' ? D.textes.intro.choixRejets : D.textes.intro.choixVlep), 9); jeu.e.drapeaux.introVue = true; } };
-  const depart = () => ui.montrerDepart(() => { intro(); enregistrer(); });
-  // Tout début : proposer l'écran d'accueil avant le premier choix (téléphone, pas déjà installé).
+  // Tout premier départ : le nom et le métier se choisissent pendant que la carte graphique se prépare.
+  const ecran = $('chargement'); let pret = false;
+  const depart = () => ui.montrerDepart(() => { if (!pret) ecran.classList.remove('fini'); intro(); enregistrer(); });
   options.offreInstallation = () => offre; options.oublierOffre = () => { offre = null; };
-  const installee = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-  if (!jeu.e.drapeaux.departChoisi) {
+  const installee = navigator.standalone || matchMedia('(display-mode: standalone)').matches, nouveau = !jeu.e.drapeaux.departChoisi;
+  if (nouveau) {
     // iPhone : la partie de Safari ne suit pas dans l'appli installée, donc on propose avant de jouer. Ailleurs, après la première réussite.
     const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     if (mobile && !installee && ios) ui.montrerInstallation(depart); else { depart(); if (mobile && !installee) options.apresPremier = () => { const essai = () => (ui.ecranLibre() ? ui.montrerInstallation() : setTimeout(essai, 15000)); essai(); }; }
+    ecran.classList.add('fini'); performance.mark('depart-visible'); await new Promise((r) => setTimeout(r, 60));
   }
+  // Les objets immobiles sont réunis avant (la ville bouge un peu pour distinguer ce qui roule).
+  moteur.fusion.amorcer((k) => { ville.animer(0.15, k * 0.15); foule.animer(0.15); trafic.animer(0.15); });
+  // On prépare les effets pour la vraie cible du rendu (le post-traitement), sinon tout est préparé deux fois.
+  try { await moteur.preparer(); } catch { /* compilé au premier rendu */ }
+ moteur.demarrer();
+  ui.majBulles();
+  progres(1); performance.mark('jeu-pret');
+  pret = true; ecran.classList.add('fini');
+  const villeSet = new Set(modelesVille);
+  A.chargerTout(listeModelesInterieurs(D.interieurs, D.techniciens).filter((u) => !villeSet.has(u))).then(() => { if (interieur.id) interieur.reconstruire(); });
+  if (nouveau) { /* déjà affiché */ }
   else if (absence > 60) revenir(absence);
   else intro();
   // Score envoyé par un collègue, dans le lien.

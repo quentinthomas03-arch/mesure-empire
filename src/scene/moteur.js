@@ -58,7 +58,7 @@ export class Moteur {
     this.conteneur = conteneur;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap; // (« Soft » est converti en PCF au premier rendu : tout serait préparé deux fois)
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -109,6 +109,14 @@ export class Moteur {
     s.mapSize.set(q.ombre, q.ombre);
     this.construireComposeur();
     this.redimensionner();
+  }
+
+  // Prépare tous les effets sans figer la page, y compris ceux du post-traitement.
+  async preparer() {
+    const r = this.renderer, C = this.composer, S = new THREE.Scene(), F = new THREE.Scene(), g = new THREE.PlaneGeometry(1, 1), mat = (x, o) => { if (x && x.isMaterial) o.add(new THREE.Mesh(g, x)); };
+    for (const p of C.passes) { if (p.enabled || p === this.passeHalo) for (const [k, x] of Object.entries(p)) if (k !== 'scene') for (const y of Array.isArray(x) ? x : [x]) mat(y, p === C.passes[C.passes.length - 1] ? F : S); }
+    r.setRenderTarget(C.renderTarget1); const L = [r.compileAsync(this.scene, this.camera), r.compileAsync(S, this.camera)];
+    r.setRenderTarget(null); L.push(r.compileAsync(F, this.camera)); await Promise.all(L); g.dispose();
   }
 
   construireComposeur() {
