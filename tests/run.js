@@ -1199,5 +1199,22 @@ test('marché : fermé au début, ouvert après quelques missions', () => {
   const jeu = partie68(); jeu.e.stats.missions = 0; vrai(!jeu.marcheActif()); egal(jeu.cours('vlep'), 1); jeu.e.stats.missions = D.reglages.marche.apresMissions; vrai(jeu.marcheActif());
 });
 
+const rouge69 = (jeu, metier, type) => { const c = D.clients.clients.find((x) => x.metier === metier && (!type || x.type === type)); for (let i = 0; ; i++) { const a = { id: 'P' + i, client: c.id, etape: 'rapport', prix: 2000, tech: jeu.e.equipe[0].id, debutMission: 10 }; if (jeu.mesure(a).etat === 'rouge') return a; } };
+test('mesure : résultat fixe par affaire, trois couleurs, proportions prévues', () => {
+  const jeu = partie68(), n = { vert: 0, orange: 0, rouge: 0 };
+  for (let i = 0; i < 3000; i++) { const a = { id: 'M' + i, client: 'fonderie_kessler', debutMission: i }, m = jeu.mesure(a); n[m.etat]++; egal(jeu.mesure(a).v, m.v); vrai(m.etat !== 'rouge' || m.v > 1); }
+  vrai(Math.abs(n.vert / 3000 - D.reglages.credit.partConforme) < 0.04 && n.rouge / 3000 > 0.14 && n.rouge / 3000 < 0.26, JSON.stringify(n));
+});
+test('pression : seulement si la limite est dépassée, crédibilité et contrôle suivent le choix', () => {
+  const jeu = partie68(); jeu.hasard = () => 0.1; jeu.e.pressionLibre = 0; const s = jeu.scene('pression_atelier'), a = rouge69(jeu, 'vlep'); jeu.e.affaires = [a];
+  egal(jeu.affairePression(s.declencheur, s.id), a); vrai(jeu.e.pressionLibre > jeu.e.t, 'pas deux à la suite'); egal(jeu.affairePression(s.declencheur, 'autre'), null);
+  const jouer = (id, choix, aff) => { jeu.e.scene = { id, affaire: aff ? aff.id : null, vars: {}, depuis: jeu.e.t }; return jeu.choisir(choix); };
+  const c0 = jeu.credit(), g0 = jeu.e.argent; jouer('pression_atelier', 'refuser', a); vrai(jeu.credit() > c0); egal(jeu.e.argent, g0);
+  jouer('pression_atelier', 'adoucir', a); egal(jeu.e.argent, g0 + 600); vrai(jeu.credit() < c0); egal(jeu.e.dossiers.length, 1);
+  egal(jeu.dossierControle(), null, 'trop tôt'); jeu.e.t = jeu.e.dossiers[0].t + 1; egal(jeu.dossierControle().client, a.client); egal(jeu.e.dossiers.length, 0);
+  jeu.e.credit = 10; vrai(jeu.boudeCredit(D.clients.clients.find((x) => x.type === 'hopital').id)); vrai(!jeu.boudeCredit('fonderie_kessler')); vrai(jeu.bonusCreditJury() < 0);
+  for (const x of D.scenes.scenes.filter((x) => x.declencheur.type === 'pression')) { egal(x.choix.map((k) => k.id).join(), 'refuser,aider,adoucir'); vrai(x.choix[1].defaut && x.choix[2].effets.dossier && x.choix[0].effets.credit > 0, x.id); for (const m of x.declencheur.metiers) vrai(D.metiers.metiers.some((k) => k.id === m)); }
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

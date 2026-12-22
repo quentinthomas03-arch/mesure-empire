@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.69.0 — 1.5 : tenir bon sur un résultat
+
+- Résultat de la mesure lisible par tous : une barre verte, orange ou rouge avec la limite, dans l'écriture du rapport et les dilemmes.
+- Pression des clients (scenes.json, type pression) : six dilemmes quand la limite est dépassée, environ un par jour. Les effets de chaque réponse sont affichés avant de choisir.
+- Crédibilité de 0 à 100 (reglages.credit) : elle joue sur les devis signés, la note de l'inspection et, trop basse, fait fuir la santé et les collectivités.
+- Un rapport adouci peut ressortir lors d'un contrôle surprise, des heures ou des jours plus tard.
+- Simulé sur 21 jours avec trois styles de joueur : arranger les résultats finit avec 9 à 11 contrôles et une crédibilité proche de 10.
+
 ## 0.68.0 — 1.5 : le jury, les Mesures d'or, le marché
 
 - Jury (reglages.jury, src/logic/renommee.js) : chaque rapport est noté sur 40 par le labo, l'inspection, le client et Gérard. Quatre angles de rapport, 16 accords à découvrir avec les types de clients, prime et mur pour les meilleurs.

@@ -143,7 +143,8 @@
     "elan": "Tu es là, alors tout le monde accélère ! Pendant 6 minutes, une mission dure 4 minutes au lieu de 2 h 30. Profites-en pour décider.",
     "concours": "Une enveloppe dorée au courrier : les Mesures d’or. Je sors ma cravate.",
     "vise": "Bien vu. Je glisse le mot {metier} dans toutes mes conversations.",
-    "marcheOuvert": "Le marché est ouvert : bouton des vues, en haut à droite. Les prix de nos métiers bougent. Regarde avant de signer."
+    "marcheOuvert": "Le marché est ouvert : bouton des vues, en haut à droite. Les prix de nos métiers bougent. Regarde avant de signer.",
+    "creditBas": "On ne nous croit plus. Les hôpitaux et les mairies appellent ailleurs. Il va falloir tenir bon sur quelques rapports."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -1411,6 +1412,40 @@
       "acheter": "{n} pour {p} €",
       "ferme": "Non pratiqué",
       "bientot": "Le marché ouvre après {n} missions."
+    },
+    "credit": {
+      "titre": "Crédibilité",
+      "aide": "Tenir bon sur un résultat la fait monter. L’arranger la fait chuter, et un contrôle peut suivre.",
+      "etats": {
+        "haut": "On te croit sur parole",
+        "moyen": "On te fait confiance",
+        "fragile": "On relit derrière toi",
+        "bas": "La santé et les collectivités n’appellent plus"
+      },
+      "resultat": "Résultat de la mesure",
+      "limite": "Limite",
+      "verdicts": {
+        "vert": "Conforme",
+        "orange": "Proche de la limite",
+        "rouge": "Au-dessus de la limite"
+      },
+      "objets": {
+        "vlep": "Air respiré au poste",
+        "rejets": "Fumées de la cheminée",
+        "bruit": "Niveau de bruit",
+        "radon": "Radon dans l’air",
+        "aeration": "Air vicié dans la pièce",
+        "ssp": "Pollution du sol",
+        "eau": "Qualité de l’eau",
+        "autre": "Mesure sur site"
+      },
+      "effets": {
+        "argent": "Argent",
+        "credit": "Crédibilité",
+        "humeur": "Client",
+        "risque": "Risque de contrôle",
+        "hasard": "Coup de poker"
+      }
     }
   },
   "auditeurs": [

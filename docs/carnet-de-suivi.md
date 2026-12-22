@@ -84,7 +84,8 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | (22/12) « pocket city pour les graphique les vue etc » | ✅ 0.67 (vue tournante, vue rue, vues Clients et Recettes, saisons) |
 | (22/12) « inspire toi de game dev story ou sim companies pour la jouabilité scenar etc » | ✅ 0.68 (jury, Mesures d’or, marché, chapitre 9) |
 | (22/12) Conseil partagé sur la boucle de jeu : boucle simple, 2 ou 3 piliers, « trésorerie comprise en 5 secondes » | ✅ 0.68 (docs/piliers.md, relevé du jour, ouverture progressive). Reste : faire tester par une vraie personne |
-| (22/12) Retour d’une autre IA : tension trésorerie / crédibilité / carnet d’adresses, client qui veut « adoucir » un résultat | 🟡 0.69. Le reste existait déjà (appels d’offres, matériel, aléas, labo, accréditations, SSP, ICPE) |
+| (22/12) Conseils grand public : pictogrammes et couleurs, missions racontées, dilemmes du maire et de l’industriel | ✅ 0.69 (barre vert/orange/rouge, effets visibles avant de choisir). ⬜ À faire : une pastille de couleur commune à la mission et à son matériel ; premier client encore plus simple |
+| (22/12) Retour d’une autre IA : tension trésorerie / crédibilité / carnet d’adresses, client qui veut « adoucir » un résultat | ✅ 0.69 (six dilemmes, crédibilité, contrôle surprise). Le reste existait déjà (appels d’offres, matériel, aléas, labo, accréditations, SSP, ICPE) |
 
 ## Histoire et idées
 | Demande | Statut |

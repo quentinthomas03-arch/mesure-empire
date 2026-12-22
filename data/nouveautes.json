@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.69.0",
+      "points": [
+        "Vert, orange, rouge : chaque mesure se lit d’un coup d’œil.",
+        "Des clients te demandent d’arranger un résultat. Tenir bon, aider ou céder ?",
+        "Ta crédibilité compte : trop basse, les hôpitaux et les mairies n’appellent plus."
+      ]
+    },
+    {
       "version": "0.68.0",
       "points": [
         "Chaque rapport passe devant un jury : trouve l’angle qui plaît à chaque type de client.",

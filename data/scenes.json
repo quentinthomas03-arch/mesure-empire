@@ -1965,6 +1965,337 @@
         "gerard": "Il te reste des étoiles à aller chercher dans chaque ville. Moi, je prends ma retraite. Enfin, presque.",
         "bouton": "Continuer"
       }
+    },
+    {
+      "id": "pression_gymnase",
+      "repetable": true,
+      "declencheur": {
+        "type": "pression",
+        "metiers": [
+          "aeration",
+          "radon",
+          "bruit",
+          "vlep"
+        ],
+        "types": [
+          "collectivite"
+        ],
+        "chance": 0.6
+      },
+      "titre": "Le ruban est déjà coupé",
+      "texte": "{client} : « L’inauguration est demain, les petits fours sont commandés. Vous pourriez fermer les yeux sur la mesure ? »",
+      "gerard": "Les petits fours, ça se congèle. Un rapport, non.",
+      "choix": [
+        {
+          "id": "refuser",
+          "texte": "Garder le résultat",
+          "reponse": "« Bon. Je préviens le traiteur. » L’inauguration est décalée. On parle de toi au conseil municipal, en bien.",
+          "effets": {
+            "credit": 6,
+            "humeur": -1
+          }
+        },
+        {
+          "id": "aider",
+          "texte": "Proposer une ouverture partielle",
+          "reponse": "Une salle ouvre, l’autre attend les travaux. Les petits fours ont été sauvés.",
+          "effets": {
+            "argentPart": -0.12,
+            "credit": 3,
+            "humeur": 1
+          },
+          "defaut": true
+        },
+        {
+          "id": "adoucir",
+          "texte": "Fermer les yeux",
+          "reponse": "Ruban coupé, photo prise. Tu es dessus, au troisième rang. C’est bien ça, le problème.",
+          "effets": {
+            "argentPart": 0.3,
+            "credit": -14,
+            "humeur": 1,
+            "dossier": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pression_fumees",
+      "repetable": true,
+      "declencheur": {
+        "type": "pression",
+        "metiers": [
+          "rejets"
+        ],
+        "chance": 0.6
+      },
+      "titre": "Une cheminée très expressive",
+      "texte": "{client} dépasse la limite. « On ne savait pas. Aidez-nous à trouver une solution, on fera ce qu’il faut. »",
+      "gerard": "Un client qui demande de l’aide, ça s’encadre aussi.",
+      "choix": [
+        {
+          "id": "refuser",
+          "texte": "Livrer le résultat, sans plus",
+          "reponse": "Le rapport est juste, un peu sec. Ils cherchent la solution chez un autre.",
+          "effets": {
+            "credit": 4,
+            "humeur": -0.5
+          }
+        },
+        {
+          "id": "aider",
+          "texte": "Rester une journée pour régler le filtre",
+          "reponse": "Le filtre était monté à l’envers. Depuis 2019. Le client te cite dans tous ses dîners.",
+          "effets": {
+            "argentPart": -0.15,
+            "credit": 4,
+            "humeur": 2
+          },
+          "defaut": true
+        },
+        {
+          "id": "adoucir",
+          "texte": "Arrondir vers le bas",
+          "reponse": "Le chiffre passe sous la limite. La fumée, elle, n’a pas lu le rapport.",
+          "effets": {
+            "argentPart": 0.3,
+            "credit": -14,
+            "humeur": 1,
+            "dossier": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pression_atelier",
+      "repetable": true,
+      "declencheur": {
+        "type": "pression",
+        "metiers": [
+          "vlep"
+        ],
+        "chance": 0.6
+      },
+      "titre": "« À peine » au-dessus",
+      "texte": "{client} : « C’est à peine au-dessus. Vous n’auriez pas mesuré le mauvais jour ? Disons, un jour sans poussière ? »",
+      "gerard": "Le bon jour, c’est celui où les gens travaillent.",
+      "choix": [
+        {
+          "id": "refuser",
+          "texte": "Le chiffre reste",
+          "reponse": "Silence au téléphone. Puis : « Envoyez. » Trois semaines après, l’aspiration est changée.",
+          "effets": {
+            "credit": 6,
+            "humeur": -1
+          }
+        },
+        {
+          "id": "aider",
+          "texte": "Proposer une aspiration et une contre-mesure",
+          "reponse": "Il râle sur le prix, puis demande si tu connais un bon installateur.",
+          "effets": {
+            "argentPart": -0.12,
+            "credit": 3,
+            "humeur": 1
+          },
+          "defaut": true
+        },
+        {
+          "id": "adoucir",
+          "texte": "Choisir « un meilleur jour »",
+          "reponse": "La poussière a disparu du rapport. Pas de l’atelier.",
+          "effets": {
+            "argentPart": 0.3,
+            "credit": -14,
+            "humeur": 1,
+            "dossier": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pression_voisins",
+      "repetable": true,
+      "declencheur": {
+        "type": "pression",
+        "metiers": [
+          "bruit"
+        ],
+        "chance": 0.6
+      },
+      "titre": "La sono du samedi soir",
+      "texte": "{client} : « Les voisins exagèrent. Si vous mesuriez depuis le parking, derrière le camion ? »",
+      "gerard": "Derrière un camion, même un concert est calme.",
+      "choix": [
+        {
+          "id": "refuser",
+          "texte": "Mesurer chez les voisins",
+          "reponse": "Le voisin t’a offert un café. Il n’avait pas dormi depuis mars.",
+          "effets": {
+            "credit": 6,
+            "humeur": -1
+          }
+        },
+        {
+          "id": "aider",
+          "texte": "Proposer un limiteur de son",
+          "reponse": "La musique baisse à 23 h. Tout le monde prétend que c’était son idée.",
+          "effets": {
+            "argentPart": -0.12,
+            "credit": 3,
+            "humeur": 1
+          },
+          "defaut": true
+        },
+        {
+          "id": "adoucir",
+          "texte": "Mesurer derrière le camion",
+          "reponse": "Mesure parfaite. Celle du camion.",
+          "effets": {
+            "argentPart": 0.3,
+            "credit": -14,
+            "humeur": 1,
+            "dossier": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pression_terrain",
+      "repetable": true,
+      "declencheur": {
+        "type": "pression",
+        "metiers": [
+          "ssp"
+        ],
+        "chance": 0.6
+      },
+      "titre": "Un terrain plein d’avenir",
+      "texte": "{client} : « Les appartements sont déjà vendus. Le petit point rouge sur la carte, il pourrait être orange ? »",
+      "gerard": "Moi aussi, j’aimerais que mon genou soit orange.",
+      "choix": [
+        {
+          "id": "refuser",
+          "texte": "Le point reste rouge",
+          "reponse": "Le chantier s’arrête une semaine. Les futurs habitants ne sauront jamais ton nom. Dommage.",
+          "effets": {
+            "credit": 6,
+            "humeur": -1
+          }
+        },
+        {
+          "id": "aider",
+          "texte": "Proposer un plan de dépollution",
+          "reponse": "On déplace le parking, on évacue la terre. Le projet tient debout.",
+          "effets": {
+            "argentPart": -0.12,
+            "credit": 3,
+            "humeur": 1
+          },
+          "defaut": true
+        },
+        {
+          "id": "adoucir",
+          "texte": "Changer la couleur du point",
+          "reponse": "Orange. Très joli orange. Le sol, lui, n’a pas changé de couleur.",
+          "effets": {
+            "argentPart": 0.4,
+            "credit": -14,
+            "humeur": 1,
+            "dossier": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pression_ecole",
+      "repetable": true,
+      "declencheur": {
+        "type": "pression",
+        "metiers": [
+          "radon",
+          "aeration"
+        ],
+        "chance": 0.6
+      },
+      "titre": "La salle du fond",
+      "texte": "{client} : « Si vous écrivez ça, il faudra fermer une salle. Et où est-ce qu’on met les gens ? »",
+      "gerard": "Dehors, c’est très bien aéré.",
+      "choix": [
+        {
+          "id": "refuser",
+          "texte": "Écrire le vrai résultat",
+          "reponse": "La salle ferme quinze jours. Une ventilation neuve arrive. Quelqu’un t’envoie un dessin.",
+          "effets": {
+            "credit": 6,
+            "humeur": -1
+          }
+        },
+        {
+          "id": "aider",
+          "texte": "Venir expliquer sur place",
+          "reponse": "Tu ouvres une fenêtre, tu montres l’appareil. Le chiffre descend devant tout le monde. Applaudissements.",
+          "effets": {
+            "argentPart": -0.12,
+            "credit": 3,
+            "humeur": 1
+          },
+          "defaut": true
+        },
+        {
+          "id": "adoucir",
+          "texte": "Écrire « à surveiller »",
+          "reponse": "Trois mots très pratiques. Personne ne surveille rien.",
+          "effets": {
+            "argentPart": 0.3,
+            "credit": -14,
+            "humeur": 1,
+            "dossier": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "controle_dossier",
+      "repetable": true,
+      "declencheur": {
+        "type": "controle"
+      },
+      "titre": "Un vieux dossier revient",
+      "texte": "Contrôle surprise. L’inspecteur pose le rapport de {client} sur la table. « Votre résultat est étonnant. Nous avons refait la mesure. Le nôtre l’est moins. »",
+      "gerard": "Je sors le café. Le bon.",
+      "choix": [
+        {
+          "id": "assumer",
+          "texte": "Reconnaître et refaire la mesure",
+          "reponse": "« C’est noté. C’est rare. » L’amende est réduite. La leçon, non.",
+          "effets": {
+            "argent": -2500,
+            "credit": -6
+          },
+          "defaut": true
+        },
+        {
+          "id": "nier",
+          "texte": "Dire que l’appareil était capricieux",
+          "reponse": "Il demande à voir l’appareil.",
+          "effets": {
+            "hasard": {
+              "chance": 0.35,
+              "oui": {
+                "credit": -2,
+                "texte": "L’appareil tombe en panne devant lui. Un miracle."
+              },
+              "non": {
+                "argent": -7000,
+                "credit": -18,
+                "reputation": -0.2,
+                "texte": "L’appareil marche parfaitement. Il est même très en forme."
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "variantes": {

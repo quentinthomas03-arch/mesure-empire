@@ -21,7 +21,7 @@ export const Jury = {
     const m = this.metierDe(a).id, metier = this.niveauJalon(m), note = (x) => borne(Math.round(x + (this.hasard() * 2 - 1) * P.alea), 1, 10);
     const notes = {
       labo: note(P.mesure.base + P.mesure.parEtoile * tech.etoiles + (a.diplome ? P.mesure.diplome : 0) - (a.incomplet ? P.mesure.incomplet : 0) - (a.fatigue ? P.mesure.fatigue : 0)),
-      inspection: note((P.style[a.style] ?? 5) + (relu ? P.relecture : 0) - (a.conteste ? P.conteste : 0)),
+      inspection: note((P.style[a.style] ?? 5) + this.bonusCreditJury() + (relu ? P.relecture : 0) - (a.conteste ? P.conteste : 0)),
       client: note(P.accord[accord] - (a.conteste ? P.conteste : 0)),
       gerard: note(P.metier.base + P.metier.parJalon * metier)
     };
@@ -29,6 +29,7 @@ export const Jury = {
     const prime = Math.round(a.prix * (mention.prime || 0) / 10) * 10; a.prix += prime;
     if (mention.humeur && this.R.humeur) this.humeur(a.client, mention.humeur);
     const avant = E.records[m] || 0, record = avant > 0 && total > avant; if (total > avant) E.records[m] = total;
+    this.crediterRapport(!a.conteste);
     E.n++; const X = E.enCours; X.nb++; X.somme += total; X.public += notes.client;
     const fiche = { client: a.client, metier: m, angle: a.angle, total, le: this.horloge() || 0 };
     if (!X.meilleur || total > X.meilleur.total) X.meilleur = fiche;
@@ -114,4 +115,37 @@ export const Tresorerie = {
     lignes.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
     return { total, lignes, entrees: lignes.filter((x) => x.v > 0).reduce((s, x) => s + x.v, 0), sorties: -lignes.filter((x) => x.v < 0).reduce((s, x) => s + x.v, 0), hier: G.hier };
   }
+};
+
+// ---------- Crédibilité et pression des clients (reglages.credit) ----------
+const hacher = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+export const Credit = {
+  creditActif() { return !!this.R.credit && !this.tutoriel; },
+  credit() { return this.e.credit ?? (this.R.credit || {}).depart ?? 60; },
+  crediter(n) { if (!this.creditActif()) return; const av = this.credit(), S = this.R.credit.seuilBas; this.e.credit = borne(Math.round((av + n) * 10) / 10, 0, 100); if (av >= S && this.e.credit < S) this.emettre('creditBas', this.e.credit); },
+  crediterRapport(ok) { const K = this.R.credit; if (!this.creditActif()) return; if (!ok) this.crediter(K.conteste); else if (this.credit() < K.plafondRapports) this.crediter(Math.min(K.rapport, K.plafondRapports - this.credit())); },
+  bonusCredit() { return this.creditActif() ? (this.credit() - this.R.credit.depart) * this.R.credit.chanceParPoint : 0; },
+  bonusCreditJury() { if (!this.creditActif()) return 0; const c = this.credit(); return c >= this.R.credit.seuilHaut ? 1 : c < this.R.credit.seuilBas ? -2 : 0; },
+  // Sous le seuil bas, les clients publics et la santé n'appellent plus.
+  boudeCredit(id) { return this.creditActif() && this.credit() < this.R.credit.seuilBas && this.R.credit.exigeants.includes((this.client(id) || {}).type); },
+
+  // Résultat de la mesure, en part de la limite (1 = pile à la limite). Fixé par l'affaire : il ne change jamais.
+  mesure(a) {
+    const K = this.R.credit; if (!K || !a) return null; const x = hacher(a.id + a.client + Math.round(a.debutMission || 0)), y = hacher('b' + a.id + a.client);
+    let v = x < K.partConforme ? 0.15 + 0.5 * y : x < K.partConforme + K.partLimite ? 0.75 + 0.22 * y : 1.12 + 0.6 * y;
+    v = Math.round(v * 100) / 100; return { v, etat: v > 1 ? 'rouge' : v >= 0.7 ? 'orange' : 'vert' };
+  },
+  affairePression(d, sid) {
+    const K = this.R.credit, e = this.e; if (!this.creditActif() || e.stats.missions < K.apresMissions || e.t < (e.pressionLibre || 0)) return null;
+    for (const x of e.affaires) {
+      if (!['rapport', 'redaction'].includes(x.etape) || x.pression || x.contrat || (x.tires || {})[sid]) continue;
+      const c = this.client(x.client); if (!c || !d.metiers.includes(c.metier) || (d.types && !d.types.includes(c.type)) || this.mesure(x).etat !== 'rouge') continue;
+      x.tires = { ...(x.tires || {}), [sid]: true }; if (this.hasard() >= d.chance) continue;
+      x.pression = true; e.pressionLibre = e.t + K.ecartSecondes; return x;
+    }
+    return null;
+  },
+  ouvrirDossier(a) { const [x, y] = this.R.credit.controle.delai; (this.e.dossiers || (this.e.dossiers = [])).push({ client: a.client, t: this.e.t + x + this.hasard() * (y - x) }); },
+  // Un rapport adouci ressort parfois. Sinon, le dossier se referme sans bruit.
+  dossierControle() { const L = this.e.dossiers || [], i = L.findIndex((x) => this.e.t >= x.t); if (i < 0) return null; const [x] = L.splice(i, 1); return this.hasard() < this.R.credit.controle.chance ? x : null; }
 };

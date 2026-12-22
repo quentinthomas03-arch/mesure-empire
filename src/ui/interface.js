@@ -146,6 +146,7 @@ export class Interface {
     j.on('redaction', () => this.majBulles());
     j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); this.montrerJury(affaire); });
     j.on('encaisse', () => { const D = j.e.drapeaux; if (!j.absence && !D.marcheVu && j.marcheActif()) { D.marcheVu = true; this.direGerard(this.T.gerard.marcheOuvert, 10, true); } });
+    j.on('creditBas', () => { if (!j.absence) this.direGerard(this.T.gerard.creditBas, 9, true); });
     j.on('concours', () => { if (!j.absence) this.direGerard(this.T.gerard.concours, 6, true); });
     j.on('vise', (m) => { if (m) this.direGerard(remplir(this.T.gerard.vise, { metier: (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m }), 5); });
     j.on('jalon', (x) => { const m = this.D.metiers.metiers.find((y) => y.id === x.metier); this.direGerard(remplir(this.T.gerard.jalon, { metier: m ? m.nom : x.metier, n: x.n }), 7); this.confettis(this.rail || document.body); });
@@ -1297,6 +1298,7 @@ export class Interface {
     const libres = j.redacteursLibres();
     let redacteur = (libres.find((t) => t.id === a.tech) || libres[0] || {}).id || null, relecteur = null;
     const corps = h('div', 'choix-liste');
+    if (j.creditActif()) corps.insertAdjacentHTML('beforeend', this.vueMesure(a));
     const zoneQui = h('div', 'qui-redige'); corps.appendChild(zoneQui);
     const cartes = R.rapport.styles.map((s) => {
       const x = h('button', 'carte-ligne', `<div><b>${esc(s.nom)}</b><span>${esc(s.texte)}</span></div><em></em>`);
@@ -1673,7 +1675,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <div><small>${U.missions}</small><b>${s.missions}</b></div>
       <div><small>${U.devis}</small><b>${s.devisGagnes} / ${s.devis}</b></div>
       <div><small>${U.reputation}</small><b>${this.jeu.e.reputation.toFixed(2).replace('.', ',')} ★</b></div>
-      <div><small>${this.U.agence.pompes}</small><b>${this.jeu.e.pompes}</b></div></div>` + this.vueJury() + this.vueAlbum() + this.vueCombos();
+      <div><small>${this.U.agence.pompes}</small><b>${this.jeu.e.pompes}</b></div></div>` + this.vueCredit() + this.vueJury() + this.vueAlbum() + this.vueCombos();
     const corps = h('div'), pil = h('div'), suite = h('div'); suite.innerHTML = html; corps.append(pil, suite);
     const maj = () => { const v = this.vuePilotage() + this.vueCap(); if (v === pil._v) return; pil._v = v; pil.innerHTML = v; this.brancherCap(pil, maj); pil.querySelectorAll('[data-ecran]').forEach((b) => { b.onclick = () => this.ouvrirEcran(b.dataset.ecran); }); };
     if (!this.jeu.tutoriel) suite.insertAdjacentHTML('beforeend', `<h4>${esc(this.U.elan.titre)}</h4><p class="petit">${esc(this.U.elan.aide)}</p>`);
@@ -1887,6 +1889,26 @@ if (!j.tutoriel && j.attentions('clients').length) {
       : `<b>${esc(U.recettesTitre)}</b>` + (cl.filter((c) => R[c.id]).sort((a, b) => R[b.id] - R[a.id]).slice(0, 3).map((c, i) => `<span>${i + 1}. ${esc(c.nom)} · ${formatArgent(R[c.id])} €</span>`).join('') || `<span>${esc(U.recettesVide)}</span>`);
   }
 
+  // ---------- 1.5 : résultat lisible par tous et crédibilité ----------
+  vueMesure(a) {
+    const M = this.jeu.mesure(a), U = this.U.credit; if (!M) return '';
+    const m = this.jeu.metierDe(a).id, L = 62, x = Math.min(97, M.v * L);
+    return `<div class="mesure me-${M.etat}"><div class="me-tete"><span>${esc(U.objets[m] || U.objets.autre)}</span><b>${esc(U.verdicts[M.etat])}</b></div><div class="me-barre"><i style="width:${x}%"></i><s style="left:${L}%"></s></div><small style="margin-left:${L}%">${esc(U.limite)}</small></div>`;
+  }
+  vueCredit(court) {
+    const j = this.jeu, U = this.U.credit, K = this.D.reglages.credit; if (!j.creditActif()) return '';
+    const c = Math.round(j.credit()), n = c >= K.seuilHaut ? 'haut' : c < K.seuilBas ? 'bas' : c < K.depart - 5 ? 'fragile' : 'moyen';
+    return `${court ? '' : `<h4>${esc(U.titre)}</h4>`}<div class="credit cr-${n} ${court ? 'court' : ''}"><div><b>${esc(court ? U.titre : U.etats[n])}</b><strong>${c}<small> / 100</small></strong></div><div class="cr-barre"><i style="width:${c}%"></i></div></div>${court ? '' : `<p class="petit">${esc(U.aide)}</p>`}`;
+  }
+  // Ce que chaque réponse va changer, visible avant de choisir.
+  pucesEffets(s, c, a) {
+    if (!['pression', 'controle'].includes(s.declencheur.type)) return '';
+    const f = c.effets || {}, U = this.U.credit.effets, L = [], argent = (f.argent || 0) + (f.argentPart && a ? Math.round(a.prix * f.argentPart / 10) * 10 : 0), sg = (n) => (n > 0 ? '+' : '−') + formatArgent(Math.abs(n));
+    if (argent) L.push([argent > 0, sg(argent) + ' €']); if (f.credit) L.push([f.credit > 0, U.credit + ' ' + sg(f.credit)]); if (f.humeur) L.push([f.humeur > 0, U.humeur + ' ' + (f.humeur > 0 ? '▲' : '▼')]);
+    if (f.dossier) L.push([false, U.risque]); if (f.hasard) L.push([null, U.hasard]);
+    return `<span class="puces">${L.map(([b, t]) => `<em class="${b == null ? 'gris' : b ? 'bon' : 'mal'}">${esc(t)}</em>`).join('')}</span>`;
+  }
+
   // ---------- 1.5 : jury, Mesures d'or, marché ----------
   montrerJury(a) {
     const J = a.jury, j = this.jeu; if (!J || j.absence || document.hidden || this.modale.classList.contains('vu') || this.feuille.classList.contains('ouverte') || this.racine.classList.contains('en-recit')) return;
@@ -2068,10 +2090,12 @@ if (!j.tutoriel && j.attentions('clients').length) {
     if (vars.montant != null) vars.montant = formatArgent(vars.montant);
     this.modale.innerHTML = `<div class="modale scene">
       <div class="s-tete">${this.img(a ? 'client' : 'gerard', 'mini')}<div><small>${esc(a ? U.imprevu : U.decision)}</small><div class="m-titre">${esc(s.titre)}</div></div></div>
-      <p class="s-texte">${esc(remplir(s.texte, vars))}</p>
+      <p class="s-texte">${esc(remplir(s.texte, vars)).replace(/« /g, "«\u00a0").replace(/ ([»?!:;])/g, "\u00a0$1")}</p>
+      ${s.declencheur.type === 'pression' && a ? this.vueMesure(a) : ''}
       ${s.gerard ? `<p class="s-gerard"><b>Gérard</b> « ${esc(s.gerard)} »</p>` : ''}
+      ${['pression', 'controle'].includes(s.declencheur.type) ? this.vueCredit(true) : ''}
       ${(() => { const d = j.delaiImprevu(), c = d != null && j.choixParDefaut(); if (!c) return ''; const f = new Date(Date.now() + j.enReel(Math.max(0, d)) * 1000); return `<p class="s-delai">${this.img('chrono', 'in')} ${esc(remplir(this.U.tranche.delai, { h: f.getHours() + ' h ' + String(f.getMinutes()).padStart(2, '0'), c: remplir(c.texte, vars) }))}</p>`; })()}
-      <div class="s-choix">${s.choix.filter((c) => !(c.condition && (c.condition.pasDansEquipe || c.condition.localEst)) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(remplir(c.texte, vars))}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}</button>`).join('')}</div></div>`;
+      <div class="s-choix">${s.choix.filter((c) => !(c.condition && (c.condition.pasDansEquipe || c.condition.localEst)) || j.choixPossible(c)).map((c) => `<button class="b-choix" data-c="${c.id}" ${j.choixPossible(c) ? '' : 'disabled'}>${esc(remplir(c.texte, vars))}${j.choixPossible(c) ? '' : `<small>${U.indisponible}</small>`}${this.pucesEffets(s, c, a)}</button>`).join('')}</div></div>`;
     this.modale.classList.add('vu');
     this.modale.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
       const r = j.choisir(b.dataset.c); if (!r) return;

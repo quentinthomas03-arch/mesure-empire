@@ -2,7 +2,7 @@
 // équipe, véhicules, petites tâches et gains de l'agence.
 // Pur JavaScript, sans navigateur : il tourne aussi dans les tests (node).
 import * as R from './regles.js';
-import { Jury, Marche, Tresorerie } from './renommee.js';
+import { Jury, Marche, Tresorerie, Credit } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
 
@@ -395,7 +395,7 @@ export class Jeu {
   }
 
   // Chance réelle de signer, bonus compris (affichée telle quelle sur le devis).
-  chanceSigner(c, niveau) { return Math.max(0.05, Math.min((this.R.devis.niveaux.find((n) => n.id === niveau) || {}).chanceMax || 0.97, R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte) + (this.tutoriel ? 0 : this.regle('chance', 0) + this.effetTalent('chance') + ((this.palierClient(c.id) || {}).chance || 0)))); }
+  chanceSigner(c, niveau) { return Math.max(0.05, Math.min((this.R.devis.niveaux.find((n) => n.id === niveau) || {}).chanceMax || 0.97, R.chanceDevis(this.R, c, niveau, this.e.reputation, this.e.difficulte) + (this.tutoriel ? 0 : this.regle('chance', 0) + this.effetTalent('chance') + this.bonusCredit() + ((this.palierClient(c.id) || {}).chance || 0)))); }
   // Ce que la mission laisse une fois la route, le carburant et le labo payés.
   margeMission(c, prix) {
     const n = (this.D.metiers.metiers.find((m) => m.id === c.metier) || {}).techniciensParMission || 1, k = R.coutsMission(this.R, c, n), K = !this.tutoriel && this.R.couts.carburant;
@@ -811,7 +811,7 @@ export class Jeu {
       if (s.metier && s.metier !== e.metier) continue;
       if (!s.repetable && e.scenesVues.includes(s.id)) continue;
       if (e.scenesReport && e.t < (e.scenesReport[s.id] || 0)) continue;
-      const d = s.declencheur; let a = null;
+      const d = s.declencheur; let a = null, dossier = null;
       const RY = this.R.cadenceImprevus; if (RY && !this.tutoriel && RY.types.includes(d.type) && e.t < (e.imprevuLibre || 0)) continue;
       if (d.type === 'mission') {
         a = e.affaires.find((x) => x.etape === 'mission' && x.client === d.client && x.fin != null && (e.t - x.debutMission) >= (x.duree || 1) * d.moment);
@@ -843,6 +843,8 @@ export class Jeu {
         if (d.si && d.si.drapeau && !e.drapeaux[d.si.drapeau]) { P[s.id] = e.t + 300; continue; }
         const [mn, mx] = d.intervalle; P[s.id] = e.t + mn + this.hasard() * (mx - mn);
       }
+      else if (d.type === 'pression') { a = this.affairePression(d, s.id); if (!a) continue; a.imprevu = true; }
+      else if (d.type === 'controle') { dossier = this.dossierControle(); if (!dossier) continue; }
       else if (d.type === 'parts') { if (!e.parts || e.parts[d.camp] == null || (d.max != null && e.parts[d.camp] >= d.max) || (d.min != null && e.parts[d.camp] < d.min) || e.drapeaux[d.camp + '_absorbes'] || (d.sansAbsorbe && e.drapeaux[d.sansAbsorbe + '_absorbes']) || this.tutoriel) continue; if (d.techEtoilesMin && !((this.meilleurTech() || {}).etoiles >= d.techEtoilesMin)) continue; }
       else if (d.type === 'contreOffre') {
         if (this.tutoriel || e.drapeaux.jaunes_absorbes || e.stats.missions < (d.apresMissions || 0)) continue;
@@ -858,7 +860,7 @@ export class Jeu {
       else if (d.type === 'demande') { if (this.tutoriel || !e.equipe.some((t) => t.demande)) continue; }
       else if (d.type === 'veutPartir') { if (this.tutoriel || !e.equipe.some((t) => t.veutPartir && !this.enMission().some((x) => this.techsDe(x).includes(t.id)))) continue; }
       else continue;
-      const vars = this.varsScene(s);
+      const vars = this.varsScene(s); if (dossier) vars.client = (this.client(dossier.client) || {}).nom || '';
       const sj = s.variantes ? { ...s, ...this.D.scenes.variantes[s.variantes][vars.variante] } : s;
       if (sj.choix.every((c) => !this.choixPossible(c))) { if (!s.repetable) e.scenesVues.push(s.id); continue; }
       e.scene = { id: s.id, affaire: a ? a.id : null, vars, depuis: e.t };
@@ -961,6 +963,9 @@ export class Jeu {
     if (f.chance != null && this.hasard() >= f.chance) return null;
     if (f.argent) { e.argent += f.argent; this.emettre('argent', { delta: f.argent, motif: 'scène' }); }
     if (f.reputation) e.reputation = Math.max(0, Math.min(5, Math.round((e.reputation + f.reputation) * 100) / 100));
+    if (f.credit) this.crediter(f.credit);
+    if (a && f.argentPart) { const m = Math.round(a.prix * f.argentPart / 10) * 10; e.argent += m; this.emettre('argent', { delta: m, motif: m < 0 ? 'Geste commercial' : 'scène' }); }
+    if (a && f.dossier) this.ouvrirDossier(a);
     if (f.moral) e.moral = Math.max(0, Math.min(100, e.moral + f.moral));
     if (a && f.dureeMission && a.etape === 'mission') { a.fin += f.dureeMission; a.duree += f.dureeMission; }
     if (a && f.incomplet) a.incomplet = true;
@@ -1032,7 +1037,7 @@ export class Jeu {
       this.emettre('clientFache', this.client(id));
     }
   }
-  clientFache(id) { return ((this.e.clientsFaches || {})[id] || 0) > this.e.t; }
+  clientFache(id) { if (this.boudeCredit(id)) return true; return ((this.e.clientsFaches || {})[id] || 0) > this.e.t; }
 
   // ---------- Équipe : démissions ----------
   sousPaye(t) { return !t.joueur && this.salaire(t) < (this.R.salaires.technicien[t.etoiles] || 0) * 0.97; }
@@ -1600,7 +1605,7 @@ export class Jeu {
     const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
-    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, supports: e.supports || 0, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
+    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, credit: e.credit, supports: e.supports || 0, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
     n.argent += n.reseau.length * P.argentParAgence;
     n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
@@ -2044,4 +2049,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit);
