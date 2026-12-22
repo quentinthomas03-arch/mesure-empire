@@ -6,6 +6,7 @@ import { Style } from './style.js';
 import { Visite } from './visite.js';
 import { Vie } from './vie.js';
 import { Monde } from './monde.js';
+import { Bureau } from './bureau.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -93,7 +94,7 @@ export class Jeu {
   }
 
   on(nom, f) { if (!this.ecouteurs.has(nom)) this.ecouteurs.set(nom, []); this.ecouteurs.get(nom).push(f); }
-  emettre(nom, donnees) { this.noter(nom, donnees); this.suivreVisite(nom, donnees); this.suivreVie(nom, donnees); this.suivreMonde(nom, donnees); for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
+  emettre(nom, donnees) { this.noter(nom, donnees); this.suivreVisite(nom, donnees); this.suivreVie(nom, donnees); this.suivreMonde(nom, donnees); this.suivreBureau(nom, donnees); for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
 
   get tutoriel() { return !this.e.drapeaux.tutorielFini; }
   // Le joueur qui connaît déjà passe le tutoriel : les appels suivants arrivent normalement.
@@ -1614,7 +1615,7 @@ export class Jeu {
     Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, credit: e.credit, supports: e.supports || 0, colis: e.colis, garage: e.garage, mobilier: e.mobilier, placement: e.placement, themesVus: e.themesVus, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
     n.argent += n.reseau.length * P.argentParAgence;
     // L'album, les fêtes, Sylvie et les enquêtes suivent le joueur ; le chantier est propre à chaque ville.
-    n.poussieres = e.poussieres ? { ...e.poussieres, libres: [] } : undefined; n.mascotte = e.mascotte; n.saynetes = e.saynetes; n.alerte = e.alerte; n.finale = e.finale; n.pas = 99;
+    n.poussieres = e.poussieres ? { ...e.poussieres, libres: [] } : undefined; n.mascotte = e.mascotte; n.saynetes = e.saynetes; n.alerte = e.alerte; n.finale = e.finale; n.pas = 99; for (const k of ['defi', 'defiPropose', 'scores', 'collegues', 'joueurId', 'pseudo', 'impossibles', 'gesteProchain']) if (e[k] !== undefined) n[k] = e[k]; if (e.gazette) n.gazette = { ...e.gazette, faits: [], base: { m: 0, c: 0 } };
     n.souvenirs = e.souvenirs; n.fetes = e.fetes; n.invit = e.invit; if (e.duel) n.duel = { niveau: e.duel.niveau, victoires: e.duel.victoires, defaites: e.duel.defaites, k: e.duel.k, prochain: 0 }; if (e.enquete) n.enquete = { etat: 'finie', prochain: 0, vus: e.enquete.vus, resolues: e.enquete.resolues, serie: e.enquete.serie };
     // L'histoire continue d'une ville à l'autre : les chapitres vus et les choix restent, les traces en ville repartent de zéro.
     if (e.histoire) n.histoire = { ...JSON.parse(JSON.stringify(e.histoire)), quand: {}, dernier: undefined };
@@ -2066,4 +2067,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau);

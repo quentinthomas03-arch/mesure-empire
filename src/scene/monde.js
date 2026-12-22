@@ -65,6 +65,7 @@ export function construireMascotte(id) { const P = new Pate(); (BETES[id] || BET
 
 // ---------- Cadeaux de la collection et coupe de la finale ----------
 export function construireCadeau(id, especes) {
+  if (id === 'fantome_manoir') { const g = construirePoussiere({ corps: 'goutte', c1: '#ffffff', c2: '#dfe6f4', extra: 'chapeau' }); g.scale.setScalar(1.05); return g; }
   if (id === 'peluche_geante') { const g = construirePoussiere(especes ? especes.find((e) => e.id === 'dodo') : { corps: 'rond', c1: '#a9b7ff', c2: '#7585e0', extra: 'bonnet', dort: true }); g.scale.setScalar(1.35); return g; }
   if (id === 'coupe_france') { const P = new Pate().boite(0.7, 0.16, 0.7, '#2c3036').boite(0.54, 0.34, 0.54, '#1f2937', 0, 0.16).boite(0.36, 0.14, 0.02, '#ffce2e', 0, 0.26, 0.275).cyl(0.09, 0.16, 0.2, '#e0a518', 0, 0.5).cyl(0.36, 0.13, 0.52, '#ffce2e', 0, 0.68).cyl(0.4, 0.37, 0.07, '#fff0a8', 0, 1.18); for (const s of [-1, 1]) P.tore(0.17, 0.035, '#e0a518', s * 0.38, 0.95, 0); for (const [i, c] of ['#2F7DF6', '#ffffff', '#e0463c'].entries()) P.boite(0.09, 0.3, 0.012, c, -0.09 + i * 0.09, 0.78, 0.31); return P.fin(); }
   const g = new Pate().boite(1.5, 0.5, 0.6, '#7a5236').boite(1.6, 0.07, 0.7, '#5f3e27', 0, 0.5).boite(1.44, 0.03, 0.5, '#e8f1fb', 0, 1.0).boite(1.5, 0.07, 0.6, '#5f3e27', 0, 1.5).boite(0.05, 0.96, 0.05, '#5f3e27', -0.72, 0.56, 0.26).boite(0.05, 0.96, 0.05, '#5f3e27', 0.72, 0.56, 0.26).boite(1.5, 0.96, 0.04, '#dbe9fb', 0, 0.56, -0.28).fin();

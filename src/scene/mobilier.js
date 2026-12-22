@@ -83,5 +83,5 @@ export function construireMeuble(M, I) {
   if (!modelesMeubles([M]).every((u) => A.estCharge(u))) return null;
   const g = new THREE.Group(), b = pack(M.modele, I); g.add(b.o); if (M.dessus) { const d = pack(M.dessus, I), p = new THREE.Group(); p.add(d.o); p.position.y = b.h; g.add(p); } return g;
 }
-for (const id of ['vitrine_poussieres', 'peluche_geante', 'coupe_france']) FAITS[id] = () => construireCadeau(id);
+for (const id of ['vitrine_poussieres', 'peluche_geante', 'coupe_france', 'fantome_manoir']) FAITS[id] = () => construireCadeau(id);
 export const FABRIQUES = [...Object.keys(FAITS), ...TYPES_TERRASSE.map((t) => 'terrasse:' + t)];

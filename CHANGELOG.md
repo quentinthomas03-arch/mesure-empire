@@ -1,5 +1,18 @@
 # Journal des versions
 
+## 1.1.0 — Entre collègues
+
+Règles : `src/logic/bureau.js`. Contenu : `data/bureau.json`. Chiffres : `reglages.bureau`.
+
+- **Le défi du jour** : la même enquête et la même alerte pour tout le monde, un seul essai, un score sur 100 à envoyer.
+- **Le classement** : aucun serveur. Le score voyage dans le lien envoyé (après le #) ; on l'ouvre ou on colle le message. Vues « Aujourd'hui » et « 7 jours ».
+- **Tes collègues dans le jeu** : prénom, look et manie de chaque technicien. Tout reste sur le téléphone.
+- **Le coup de main** : un geste de cinq secondes sur une mission en cours, toujours facultatif. Six gestes selon le métier, petit bonus sur la facture.
+- **Dix clients impossibles** : fantôme, dragon, soucoupe mal garée… Un cadeau au cinquième.
+- **La Gazette** : un journal tous les cinq jours, écrit avec ce qui s'est vraiment passé.
+- **La carte postale** : mode photo dans les vues de la ville, trois styles.
+- **Corrigé** : le voile de la météo (1.0, jamais mise en ligne) bloquait les touchers sur la ville.
+
 ## 1.0.0 — Le jeu complet
 
 Règles : `src/logic/monde.js`. Contenu : `data/monde.json`. Chiffres : `reglages.monde`.

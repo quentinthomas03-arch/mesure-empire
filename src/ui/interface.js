@@ -5,6 +5,7 @@ import { EcransStyle } from './style.js';
 import { EcransVisite } from './visite.js';
 import { EcransVie } from './vie.js';
 import { EcransMonde } from './monde.js';
+import { EcransBureau } from './bureau.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -395,7 +396,7 @@ export class Interface {
     const attente = this.jeu.attenteTutoriel();
     if (attente) libelle = this.U.action.accelerer;
     const actif = ACTIONS.includes(p.etape) || !!attente || this._coup || !!this._invit;
-    const icone = this._invit ? { enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible' }[this._invit.type] : this._coup ? 'cible' : attente ? 'evenement' : this._diag ? ({ technicien: 'perso', local: 'batiment', vehicule: 'voiture', pompes: 'labo', kit: 'labo', habilitation: 'diplome', clients: 'telephone', moral: 'perso' }[this._diag.id] || 'cible') : { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
+    const icone = this._invit ? { enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible', defi: 'trophee', gazette: 'livre', impossible: 'evenement' }[this._invit.type] : this._coup ? 'cible' : attente ? 'evenement' : this._diag ? ({ technicien: 'perso', local: 'batiment', vehicule: 'voiture', pompes: 'labo', kit: 'labo', habilitation: 'diplome', clients: 'telephone', moral: 'perso' }[this._diag.id] || 'cible') : { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
     const cle = libelle + actif + icone;
     if (cle !== this._bouton) {
       this.bouton.innerHTML = `${this.img(icone)}<span>${esc(libelle)}</span>`;
@@ -589,6 +590,7 @@ export class Interface {
     if (a.etape === 'appel') return 2;
     if (a.etape === 'mission' && this.jeu.posePossible(a)) return 3;
     if (a.etape === 'rapport') return 4;
+    if (a.etape === 'mission' && this.jeu.missionGeste() === a) return 6;
     if (a.etape === 'aPlanifier') return this.jeu.manque(a) ? 8 : 5;
     return 50 + ['reponse', 'mission', 'labo', 'redaction'].indexOf(a.etape);
   }
@@ -604,6 +606,7 @@ export class Interface {
     if (b.type === 'tache') return this.recolterTache(b.tache.id, b.el);
     const a = b.affaire;
     if (this.jeu.posePossible(a)) return this.poser(a, b.el);
+    if (a.etape === 'mission' && this.jeu.missionGeste() === a && this.gesteMission(a)) return;
     this.agirSur(a);
   }
 
@@ -612,7 +615,7 @@ export class Interface {
     let html = '', cls = 'bulle';
     let enCours = false;
     if (b.type === 'rachat') { html = `${this.img('batiment')}<span>${U.rachat.bulle}</span>`; cls += ' or secoue'; }
-    else if (b.type === 'invit') { html = `${this.img({ enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible' }[b.iv.type])}<span>${esc(U.vie.bulles[b.iv.type])}</span>`; cls += ' invit secoue'; }
+    else if (b.type === 'invit') { html = `${this.img({ enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible', defi: 'trophee', gazette: 'livre', impossible: 'evenement' }[b.iv.type])}<span>${esc(U.vie.bulles[b.iv.type])}</span>`; cls += ' invit secoue'; }
     else if (b.type === 'coup') { html = `${this.img('cible')}<span>${esc(U.coup.bulle)}</span>`; cls += ' decisif secoue'; }
     else if (b.type === 'quartier') { html = `${this.img('carte')}<span>${U.quartier.bulle}</span>`; cls += ' action'; }
     else if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? this.img('trophee', 'in') : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
@@ -627,6 +630,7 @@ export class Interface {
       else if (a.etape === 'rapport') { html = `${this.img('rapport')}<span>${U.bulles.rapport}</span>`; cls += ' action'; }
       else if (a.etape === 'aEncaisser') { html = `${this.img('piece')}<span>+${formatArgent(a.prix)}</span>`; cls += ' or'; }
       else if (a.etape === 'mission' && this.jeu.posePossible(a)) { html = `${this.img('labo')}<span>${this.jeu.metierDe(a).bullePose || U.bulles.pose} ${a.poses + 1}/${a.posesMax}</span>`; cls += ' action'; enCours = false; }
+      else if (a.etape === 'mission' && this.jeu.missionGeste() === a) { html = `${this.img('labo')}<span>${esc(this.U.bureau.geste.bulle)}</span>`; cls += ' invit'; enCours = false; }
       else if (enCours) {
         const ico = { reponse: 'telephone', mission: 'perso', labo: 'labo', redaction: 'rapport' }[a.etape];
         html = `<i class="anneau"></i>${this.img(ico)}${this.jeu.tutoriel || a.fin == null ? '' : `<span>${this.quandCourt(a.fin - this.jeu.e.t)}</span>`}`; cls += ' attente' + (this.jeu.tutoriel ? '' : ' minutee');
@@ -848,7 +852,7 @@ export class Interface {
         }
         html += '</div>';
       }
-      html += this.vueCollection() + this.vueVie() + this.vueEmbellie();
+      html += this.vueBureau() + this.vueCollection() + this.vueVie() + this.vueEmbellie();
       if (defis.length || blocs) html += '<h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
       html += '<div class="liste">';
       if (!liste.length) html += `<p class="texte">${esc(U.tousFaits)}</p>`;
@@ -863,7 +867,7 @@ export class Interface {
       { const bb = corps.querySelector('[data-but]'); if (bb) bb.onclick = () => { this.prendreBut(bb); maj(true); }; }
         corps.querySelectorAll('[data-national]').forEach((b) => { b.onclick = () => { if (b.dataset.national === 'oui') { if (j.accepterNational()) this.confettis(b); } else j.refuserNational(); maj(true); }; });
         { const bs = corps.querySelector('.b-semaine'); if (bs) bs.onclick = () => { const g = j.recupererSemaine(); if (g) { this.confettis(bs); this.flotter(`+${formatArgent(g)}`, 'gainvol'); } maj(true); }; }
-      { const c = corps.querySelector('[data-collection]'); if (c) c.onclick = () => this.ouvrirCollection(); }
+      this.brancherBureau(corps); { const c = corps.querySelector('[data-collection]'); if (c) c.onclick = () => this.ouvrirCollection(); }
       corps.querySelectorAll('[data-defi]').forEach((b) => b.onclick = () => {
         const g = j.recupererDefi(b.dataset.defi);
         if (g) { this.confettis(b); this.pluieDePieces(b, 6); this.flotter(`+${formatArgent(g)}`, 'gainvol'); this.montrerToast(this.U.defis.bravo); }
@@ -963,14 +967,14 @@ export class Interface {
     const M = this.moteur;
     if (!this.enLoupe) {
       if (!this.interieur || !this.interieur.id) return;
-      this.enLoupe = { zoom: M.zoom, cible: M.cible.clone(), zoomMax: this.ctrl.zoomMax };
+      this.racine.classList.add('en-loupe'); this.enLoupe = { zoom: M.zoom, cible: M.cible.clone(), zoomMax: this.ctrl.zoomMax };
       this.feuille.classList.remove('ouverte'); this.voile.classList.remove('vu', 'transparent');
       const b = this.ville.batiments.get(this.interieur.id).def;
       this.ctrl.zoomMax = this.enLoupe.zoomMax * 2.2;
       const zoom = Math.min(this.ctrl.zoomMax, 52 / Math.max(this.interieur.lx, this.interieur.lz));
       this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.x, 1.4, b.z), innerWidth / 2, innerHeight * 0.48, zoom), zoom);
     } else {
-      const L = this.enLoupe; this.enLoupe = null;
+      const L = this.enLoupe; this.enLoupe = null; this.racine.classList.remove('en-loupe');
       this.ctrl.zoomMax = L.zoomMax; this.ctrl.viser(L.cible, Math.min(L.zoom, L.zoomMax));
       this.feuille.classList.add('ouverte'); this.voile.classList.add('vu', 'transparent');
     }
@@ -987,7 +991,7 @@ export class Interface {
   }
 
   fermerInterieur() {
-    if (this.enLoupe) { this.ctrl.zoomMax = this.enLoupe.zoomMax; this.enLoupe = null; }
+    if (this.enLoupe) { this.ctrl.zoomMax = this.enLoupe.zoomMax; this.enLoupe = null; this.racine.classList.remove('en-loupe'); }
     if (!this.interieur || !this.interieur.id) return;
     this.fermerDeco(); this.interieur.fermer();
     this.parole.classList.remove('vu'); this.paroleDe = null;
@@ -1032,6 +1036,7 @@ export class Interface {
 
   // ---------- Toucher un bâtiment ----------
   toucherBatiment(id, onglet) {
+    if (this._photo) return;
     if (!id) return;
     this.ville.selectionner(id); this.ville.rebondir(id, 0.6);
     if (id === 'garage') return this.jeu.tutoriel ? this.ouvrirAgence() : this.ouvrirGarage();
@@ -1414,8 +1419,8 @@ if (!j.tutoriel && j.attentions('equipe').length) {
         const droite = enForm || a ? `<i class="non">…</i>` : t.etoiles >= 5 ? '<i class="ok">✓</i>'
           : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
           : `<button class="b-acheter" data-form="${t.id}" ${e.argent < prix ? 'disabled' : ''}>${U.former}<small>${nb(prix)} €</small></button>`;
-        html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}${t.mecontent >= 1 || j.sousPaye(t) ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.mecontent)}</span>` : ''}${t.fatigue >= (this.D.reglages.planning || {}).fatigueHaute ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.fatigue)}</span>` : ''}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
-        html += this.ligneVie(t);
+        html += `<div class="rangee">${this.img(this.I['p-m-' + t.modele] || !t.joueur ? this.portraitDe(t.modele) : 'perso', 'mini portrait')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}${t.mecontent >= 1 || j.sousPaye(t) ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.mecontent)}</span>` : ''}${t.fatigue >= (this.D.reglages.planning || {}).fatigueHaute ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.fatigue)}</span>` : ''}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
+        html += this.ligneVie(t) + this.puceBureau(t);
         if (!j.tutoriel && this.D.talents) {
           const UT = this.U.talents, tl = (t.talents || []).map((id) => j.talent(id)).filter(Boolean);
           let ligne = tl.map((T) => `<span class="talent" title="${esc(T.texte)}">${T.picto} ${esc(T.nom)}</span>`).join('');
@@ -1445,7 +1450,7 @@ if (!j.tutoriel && j.attentions('equipe').length) {
         const sal = r.salaireFixe ?? R.salaires.technicien[r.etoiles];
         const conf = confirme === 'emb-' + r.id;
         const tag = r.apprenti ? `<em class="tag-cand">${U.apprenti}</em>` : r.canal === 'debauchage' ? `<em class="tag-cand jaune">${U.exJaunes}</em>` : '';
-        html += `<div class="rangee candidat">${this.img('client', 'mini')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span> ${tag}</b><small>${esc(trait)} · ${nb(sal)}${U.parMois}${r.expire ? ' · ' + esc(remplir(U.partDans, { m: this.duree(Math.max(0, r.expire - e.t)) })) : ''}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
+        html += `<div class="rangee candidat">${this.img(this.portraitDe(r.modele), 'mini portrait')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span> ${tag}</b><small>${esc(trait)} · ${nb(sal)}${U.parMois}${r.expire ? ' · ' + esc(remplir(U.partDans, { m: this.duree(Math.max(0, r.expire - e.t)) })) : ''}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
           ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}" ${plein ? 'disabled' : ''}>${U.embaucher}</button>`}</div>`;
       }
       const KC = (R.recrutement || {}).canaux || [];
@@ -1858,11 +1863,12 @@ if (!j.tutoriel && j.attentions('clients').length) {
   // ---------- 1.4 : vues de la ville : tourner, rue, clients, recettes ----------
   construireVues() {
     const U = this.U.vues, T = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    this.vues = h('div', 'vues', `<button class="v-ouvrir" aria-label="${esc(U.titre)}">${T('M12 3 21 8l-9 5-9-5zM3.5 12.3 12 17l8.5-4.7M3.5 16.3 12 21l8.5-4.7')}</button><div class="v-liste">${[['tourner', 'M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5'], ['rue', 'M9 21 10.5 4M15 21 13.5 4M12 6v2M12 11v2.5M12 17v3M3 21h18'], ['clients', 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'], ['recettes', 'M5 20v-6M10 20V9M15 20v-8M20 20V4'], ['marche', 'M3 17l6-6 4 4 8-9M15 6h6v6']].map(([k, d]) => `<button data-vue="${k}">${T(d)}<span>${esc(U[k])}</span></button>`).join('')}</div>`);
+    this.vues = h('div', 'vues', `<button class="v-ouvrir" aria-label="${esc(U.titre)}">${T('M12 3 21 8l-9 5-9-5zM3.5 12.3 12 17l8.5-4.7M3.5 16.3 12 21l8.5-4.7')}</button><div class="v-liste">${[['tourner', 'M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5'], ['rue', 'M9 21 10.5 4M15 21 13.5 4M12 6v2M12 11v2.5M12 17v3M3 21h18'], ['clients', 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'], ['recettes', 'M5 20v-6M10 20V9M15 20v-8M20 20V4'], ['marche', 'M3 17l6-6 4 4 8-9M15 6h6v6'], ['photo', 'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z']].map(([k, d]) => `<button data-vue="${k}">${T(d)}<span>${esc(U[k])}</span></button>`).join('')}</div>`);
     this.legende = h('div', 'v-legende cache'); this.racine.append(this.vues, this.legende);
     this.vues.querySelector('.v-ouvrir').onclick = () => { if (this.vues.classList.toggle('ouvert')) return; this.fermerVues(); };
     this.vues.querySelectorAll('[data-vue]').forEach((b) => b.onclick = () => {
       const k = b.dataset.vue; if (k === 'tourner') { this.moteur.tourner(1); return; }
+      if (k === 'photo') { this.modePhoto(); return; }
       if (k === 'marche') { if (!this.jeu.marcheActif()) { this.montrerToast(remplir(this.U.marche.bientot, { n: this.D.reglages.marche.apresMissions })); return; } this.fermerVues(); this.ouvrirMarche(); return; }
       if (k === 'rue') { const on = b.classList.toggle('on'); this.moteur.vueRue(on); this.ctrl.viser(this.moteur.cible.clone(), on ? 2.3 : 1); return; }
       this.montrerCalque(this._calque === k ? null : k);
@@ -2187,4 +2193,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau);

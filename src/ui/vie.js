@@ -10,7 +10,7 @@ const auHasard = (L) => L[Math.floor(Math.random() * L.length)];
 const COULEURS = ['#8d99ab', '#ff9f2e', '#ff3b3b'];
 
 export const EcransVie = {
-  portraitDe(modele) { const H = this.D.histoire.personnages, k = Object.keys(H).find((x) => H[x].modele === modele); return this.I['p-m-' + modele] ? 'p-m-' + modele : k && this.I['p-' + k] ? 'p-' + k : 'client'; },
+  portraitDe(modele) { const H = this.D.histoire.personnages, k = Object.keys(H).find((x) => H[x].modele === modele), g = ((this.D.reglages.gerants || {}).liste || []).find((x) => x.modele === modele), d = (this.D.reglages.direction || {}).modele === modele; return ['m-' + modele, k, g && 'g-' + g.id, d && 'direction'].filter(Boolean).map((x) => 'p-' + x).find((x) => this.I[x]) || 'client'; },
   // Une fenêtre simple : visage, texte, deux ou trois choix. Chaque choix renvoie { titre, texte, fete } à afficher, ou rien pour fermer.
   carteVie({ sur, titre, portrait, image, texte, choix, plusTard = true }) {
     const U = this.U.vie, M = this.modale, fermer = () => { M.classList.remove('vu'); this._vieOuverte = false; this.majBulles(); }; this._vieOuverte = true;
@@ -28,7 +28,7 @@ export const EcransVie = {
   effetsVie(c) { return [c.argent ? `${c.argent > 0 ? '+' : '−'}${formatArgent(Math.abs(c.argent))} €` : '', c.moral ? `Moral +${c.moral}` : '', c.coeurs ? `+${c.coeurs} ♥` : ''].filter(Boolean).join(' · '); },
 
   ouvrirInvitation(x = this.jeu.invitation()) {
-    if (!x) return this.majBulles(); if (this.ouvrirMonde(x)) return; const j = this.jeu, V = this.D.vie, U = this.U.vie;
+    if (!x) return this.majBulles(); if (this.ouvrirMonde(x) || this.ouvrirBureau(x)) return; const j = this.jeu, V = this.D.vie, U = this.U.vie;
     if (x.type === 'enquete') { if (j.e.enquete && j.e.enquete.etat === 'ouverte') return this.lancerEnquete(); j.ouvrirEnquete(); const c = j.casEnquete(); return this.carteVie({ sur: U.enquete.sur, titre: c.titre, portrait: 'p-fabre', texte: `« ${c.plainte} »`, choix: [{ texte: U.enquete.ouvrir, f: () => { setTimeout(() => this.lancerEnquete(), 60); } }] }); }
     if (x.type === 'vie') return this.montrerVie(x);
     if (x.type === 'chantier') return this.montrerChantier(x);
@@ -89,7 +89,7 @@ export const EcransVie = {
 
   // ---------- Enquête : la ville devient le plateau de jeu ----------
   async lancerEnquete() {
-    const j = this.jeu, E = j.e.enquete, K = this.D.reglages.vie.enquete, U = this.U.vie.enquete, V = this.D.vie, cas = j.casEnquete(); if (!E || E.etat !== 'ouverte' || this._enquete) return;
+    const j = this.jeu, E = j.enqueteC(), defi = !!j._defiActif, K = this.D.reglages.vie.enquete, U = this.U.vie.enquete, V = this.D.vie, cas = j.casEnquete(); if (!E || E.etat !== 'ouverte' || this._enquete) return;
     const P3 = await import('../scene/projets.js'), M = this.moteur, avant = { cible: M.cible.clone(), zoom: M.zoom }; this.fermerFeuille && this.feuille.classList.contains('ouverte') && this.fermerFeuille(); this.gerard.classList.add('cache');
     const Q = this._enquete = { g: new THREE.Group(), els: [] }; this.ville.groupe.add(Q.g); this.racine.classList.add('en-enquete'); this.ancres.classList.add('cachees');
     const div = (c, h = '') => { const e = document.createElement(c.startsWith('b:') ? 'button' : 'div'); e.className = c.replace('b:', ''); e.innerHTML = h; this.racine.appendChild(e); Q.els.push(e); return e; };
@@ -109,7 +109,7 @@ export const EcransVie = {
       pts.forEach((p) => { p.e.style.display = !reste || vise || E.capteurs.some((k) => k.i === p.i) ? 'none' : ''; }); sus.forEach((s) => { s.e.classList.toggle('exclu', !R.includes(s.id)); s.e.classList.toggle('vise', vise === s.id); s.e.classList.toggle('pret', R.length === 1 && R[0] === s.id); });
       const nom = vise && j.nomSuspect(vise); bas.innerHTML = vise ? `<b>${esc(insec(remplir(U.accuser, { nom: enPhrase(nom) })))}</b><div class="enq-deux"><button class="douter">${esc(U.non)}</button><button class="oui">${esc(insec(U.oui))}</button></div>`
         : `<b class="l${dernier ? dernier.n : ''}">${esc(insec(dernier ? U.lectures[dernier.n] : reste ? U.regle : U.choisir))}</b><small>${esc(reste ? `${remplir(reste > 1 ? U.reste : U.resteUn, { n: reste })}, ${U.ouChoisir}` : U.accuserQui)}</small>`;
-      if (vise) { bas.querySelector('.douter').onclick = () => { vise = null; maj(); }; bas.querySelector('.oui').onclick = () => { const r = j.accuser(vise); fin(); this.resultatEnquete(r, cas); }; }
+      if (vise) { bas.querySelector('.douter').onclick = () => { vise = null; maj(); }; bas.querySelector('.oui').onclick = () => { const r = j.accuser(vise); fin(); if (defi) this.resultatEnqueteDefi(r, cas); else this.resultatEnquete(r, cas); }; }
     };
     pts.forEach((p) => { p.e.onclick = () => { const k = j.poserCapteur(p.i); if (!k) return; cone(k, true); setTimeout(() => { if (this._enquete === Q) maj(k); }, 350); p.e.style.display = 'none'; }; });
     sus.forEach((s) => { s.e.onclick = () => { vise = s.id; maj(); }; });
@@ -117,7 +117,7 @@ export const EcransVie = {
     // Étiquettes : décalées pour ne couvrir ni un emplacement ni une autre étiquette.
     const ranger = () => { const pris = pts.map((p) => { const q = M.versEcran(p.v, {}); return [q.x - 17, q.x + 17, q.y - 17, q.y + 17]; }); Q.dy = {}; for (const s of sus) { const q = M.versEcran(s.v, {}), l = s.e.offsetWidth / 2, x = Math.max(l + 6, Math.min(innerWidth - l - 6, q.x)); let best = 0, bo = 1e9; for (const d of [0, -14, -28, 14, -42, -56, 28, -70, -84]) { const y = q.y + d, r = [x - l, x + l, y - 17, y + 17], o = pris.reduce((a, b) => a + Math.max(0, Math.min(r[1], b[1]) - Math.max(r[0], b[0])) * Math.max(0, Math.min(r[3], b[3]) - Math.max(r[2], b[2])), 0) + Math.abs(d) * 0.5; if (o < bo) { bo = o; best = d; } } Q.dy[s.id] = best; pris.push([x - l, x + l, q.y + best - 17, q.y + best + 17]); } };
     setTimeout(() => { if (this._enquete === Q) ranger(); }, 900);
-    const fin = () => { this._enquete = null; this.racine.classList.remove('en-enquete'); this.ancres.classList.remove('cachees'); Q.els.forEach((e) => e.remove()); Q.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); Q.g.removeFromParent(); this.ctrl.viser(avant.cible, avant.zoom); this.majBulles(); };
+    const fin = () => { this._enquete = null; j._defiActif = false; this.racine.classList.remove('en-enquete'); this.ancres.classList.remove('cachees'); Q.els.forEach((e) => e.remove()); Q.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); Q.g.removeFromParent(); this.ctrl.viser(avant.cible, avant.zoom); this.majBulles(); };
     maj(); Q.placer();
   },
   resultatEnquete(r, cas) {

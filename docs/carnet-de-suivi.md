@@ -118,7 +118,8 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « ramène de nouvelles idées pour la prochaine grosse version » (22/12) | Six idées proposées | ✅ choix fait (ligne suivante) |
 | « 3 ne m'interresse pas le reste go » (22/12) | Enquête « Qui pollue ? », équipe attachante, grand chantier, duel contre Sylvie, fêtes | ✅ 0.74, pas encore en ligne (à essayer sur iPhone). Mode photo : 🚫 abandonné |
 | « pas encore propose d'autres choses qu'on envoie une vraie grosse version complete » (22/12) | La 0.74 reste en local. Proposé pour la 1.0 : collection de poussières, grande alerte, météo qui compte, mascotte, vraie fin, dix premières minutes refaites, finitions en attente | « Oui, les sept » → ✅ 1.0.0 |
-| « avant noel j'ai un jeu complet à envoyer à mes collegue pour jouer pendant les fetes » (22/12) | 1.0.0 complète, avec un bouton « Envoyer le jeu à un collègue » dans les réglages | 🟡 prête en local, mise en ligne à valider |
+| « avant noel j'ai un jeu complet à envoyer à mes collegue pour jouer pendant les fetes » (22/12) | 1.0.0 complète, avec un bouton « Envoyer le jeu à un collègue » dans les réglages | « Pas encore » : reste en local |
+| « je veux encore des nouvelles idées d'améliorations » puis « oubli noel ca va sortir après surement pour le reste tous le struc un peu cool fau tpas hésiter » (22/12) | Sept idées réalisées : défi du jour, classement, collègues dans le jeu, coup de main, clients impossibles, Gazette, carte postale. Calendrier de Noël abandonné | ✅ 1.1.0, en local |
 
 ## Ordre de travail (mis à jour à chaque version)
 

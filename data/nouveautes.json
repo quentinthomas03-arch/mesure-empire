@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.1.0",
+      "points": [
+        "Un défi par jour, le même pour tous. Envoie ton score à tes collègues.",
+        "Donne leur nom, leur tête et leur manie à tes techniciens.",
+        "Des clients impossibles, une Gazette et des cartes postales."
+      ]
+    },
+    {
       "version": "1.0.0",
       "points": [
         "Attrape les 28 poussières de la ville. Certaines sont légendaires.",

@@ -2,7 +2,7 @@
 // Contenu : data/monde.json. Chiffres : reglages.monde. Les invitations passent par vie.js (une seule à la fois).
 // Le hasard de ce fichier ne touche pas à hasard() : la partie reste identique avec ou sans lui.
 const H = 3600000;
-const hache = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+export const hache = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
 
 export const Monde = {
   mondeActif() { return !!(this.R.monde && this.D.monde); },
@@ -82,7 +82,7 @@ export const Monde = {
     const K = this.R.monde.alerte, A = this.e.alerte || (this.e.alerte = {}), k = total ? proteges / total : 0, th = this.themeAlerte(); A.n = (A.n || 0) + 1; A.prochain = this.horloge() + K.heures * H; A.mieux = Math.max(A.mieux || 0, proteges);
     const argent = Math.round(k * Math.min(K.prime.max, K.prime.base + K.prime.parMission * this.e.stats.missions) / 10) * 10, coeurs = Math.floor(k * K.coeurs), rep = k >= 0.5 ? K.reputation * k : -K.reputation * 0.5;
     if (argent) { this.e.argent += argent; this.emettre('argent', { delta: argent, motif: 'Alerte' }); } if (coeurs) this.gagnerCoeurs(coeurs); this.e.reputation = Math.max(0, Math.min(5, Math.round((this.e.reputation + rep) * 100) / 100));
-    this.noterInvit('alerte'); if (k >= 0.8) { this.souvenir('alerte', { a: th.id, n: proteges, t: total }, null); if (this.poussieresE().libres.length < 6) this.lacherPoussiere('fumerolle'); } return { argent, coeurs, k, proteges, total };
+    this.noterInvit('alerte'); if (this.R.bureau) this.noterFait(k >= 0.5 ? 'alerteOui' : 'alerteNon', { n: proteges }); if (k >= 0.8) { this.souvenir('alerte', { a: th.id, n: proteges, t: total }, null); if (this.poussieresE().libres.length < 6) this.lacherPoussiere('fumerolle'); } return { argent, coeurs, k, proteges, total };
   },
 
   // ---------- La finale nationale ----------
@@ -103,7 +103,7 @@ export const Monde = {
     const force = this.forceFinale(M.id), g = `${F.essais}|${F.manche}|${i}|${this.e.stats.missions}`, ok = T.type === 'sure' ? true : T.type === 'force' ? force >= K.seuilForce : hache(g) < K.chanceAudace, plus = T.type === 'sure' ? K.sure : T.type === 'force' ? (ok ? K.force : K.forceRatee) : ok ? K.audace : 0;
     const toi = Math.round(K.base + force * K.poids + plus), elle = Math.round(K.sylvie[F.manche] + hache(g + 's') * K.alea - (F.essais - 1) * K.aideParEssai); F.toi += toi; F.elle += elle; F.detail.push([toi, elle]); F.manche++;
     const r = { toi, elle, ok, force, texte: ok ? T.oui : T.non, fini: F.manche >= this.D.monde.finale.manches.length };
-    if (r.fini) { r.gagne = F.toi >= F.elle; F.etat = r.gagne ? 'gagnee' : 'perdue'; F.prochain = this.horloge() + K.revancheHeures * H; if (r.gagne) { this.e.drapeaux.finaleGagnee = true; this.e.argent += K.prime; this.emettre('argent', { delta: K.prime, motif: 'Finale' }); this.gagnerCoeurs(K.coeurs); this.recevoirMeuble('coupe_france'); this.souvenir('finale', { t: F.toi, s: F.elle }, null); } }
+    if (r.fini) { r.gagne = F.toi >= F.elle; F.etat = r.gagne ? 'gagnee' : 'perdue'; F.prochain = this.horloge() + K.revancheHeures * H; if (r.gagne) { this.e.drapeaux.finaleGagnee = true; this.e.argent += K.prime; this.emettre('argent', { delta: K.prime, motif: 'Finale' }); this.gagnerCoeurs(K.coeurs); this.recevoirMeuble('coupe_france'); if (this.R.bureau) this.noterFait('finale', {}); this.souvenir('finale', { t: F.toi, s: F.elle }, null); } }
     return r;
   },
   bilanFinal() {

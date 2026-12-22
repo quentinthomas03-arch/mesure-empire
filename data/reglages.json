@@ -1620,6 +1620,7 @@
       }
     ]
   },
+  "bureau": {"_note":"1.1 : gestes, clients impossibles, défi du jour, Gazette (src/logic/bureau.js).","geste":{"apresMissions":3,"ecartMinutes":8,"passerMinutes":180,"parfait":0.04,"bien":0.02,"max":160},"impossible":{"apresMissions":9,"heures":42,"prime":{"base":350,"parMission":12,"max":1500},"facteur":{"parfait":1.3,"bien":1,"rate":0.4},"ose":1.5,"coeurs":1,"cadeau":{"n":5,"meuble":"fantome_manoir"}},"defi":{"apresMissions":4,"premierJour":"2026-12-22","trouve":40,"capteur":10,"capteursMax":2,"alerte":40,"parPoint":6,"coeurs":1,"collegues":40},"gazette":{"apresMissions":6,"jours":5,"faitsMax":24}},
   "monde": {
     "caisseHeures": 8,
     "_note": "1.0 : le monde (src/logic/monde.js, contenu data/monde.json). poussieres : legendaire, meteo, metier, nouvelle = seuils de tirage par mission ; doree = nombre de prises pour la version dorée. meteo : change toutes les `heures` heures réelles ; prix et duree par métier. alerte : durée en secondes réelles. finale : base + force × poids + tactique, contre sylvie + hasard.",
@@ -2158,6 +2159,7 @@
       {"id":"region_palmier","nom":"Le palmier","fait":"terrasse:palmier","prix":0,"cadeau":true,"texte":"Il a demandé sa mutation deux fois."},
       {"id":"vitrine_poussieres","nom":"La vitrine des poussières","fait":"vitrine_poussieres","prix":0,"cadeau":true,"texte":"Ne pas ouvrir. Vraiment."},
       {"id":"peluche_geante","nom":"La peluche géante","fait":"peluche_geante","prix":0,"cadeau":true,"texte":"Officiellement, c’est du matériel de formation."},
+      {"id":"fantome_manoir","nom":"Le fantôme du manoir","fait":"fantome_manoir","prix":0,"cadeau":true,"texte":"Il fait « hou », mais à moins de 40 décibels."},
       {"id":"coupe_france","nom":"La coupe de France","fait":"coupe_france","prix":0,"cadeau":true,"texte":"Elle est lourde. On l’a pesée onze fois."},
       {"id":"sapin","nom":"Le sapin du marché","fait":"sapin","prix":0,"cadeau":true,"texte":"Il perd ses aiguilles, jamais son moral."},
       {"id":"confettis","nom":"Le canon à confettis","fait":"confettis","prix":0,"cadeau":true,"texte":"Interdit en réunion. Donc utilisé en réunion."},

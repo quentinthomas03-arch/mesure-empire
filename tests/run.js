@@ -1293,7 +1293,7 @@ test('histoire : la suite d’un choix attend sa trace et ses missions', () => {
 function partieVie(h = Date.UTC(2026, 8, 15, 10)) { const j = partie65(); let ms = h; j._horloge = () => ms; j.avancerHeure = (x) => (ms += x * 3600000); j.e.stats.missions = 20; j.e.argent = 50000; j.e.colis = { prochain: h + 9e9, vus: [] }; return { jeu: j }; }
 test('Vie : une seule invitation à la fois, espacée, et rien pendant le tutoriel', () => {
   const { jeu } = partieVie(), K = D.reglages.vie; const x = jeu.invitation(); vrai(x && x.type, 'aucune invitation');
-  jeu.noterInvit(x.type); egal(jeu.invitation(), null); jeu.avancerHeure(K.ecartMinutes / 60 + 0.01); const y = jeu.invitation(); vrai(y && y.type !== x.type, 'la même revient');
+  if (x.type === 'gazette') jeu.composerGazette(); else jeu.noterInvit(x.type); egal(jeu.invitation(), null); jeu.avancerHeure(K.ecartMinutes / 60 + 0.01); const y = jeu.invitation(); vrai(y && y.type !== x.type, 'la même revient');
 });
 test('Enquête : toutes les affaires sont solubles et les mesures désignent toujours le vrai coupable', () => {
   const { jeu } = partieVie(), P = D.vie.points, K = D.reglages.vie.enquete;
@@ -1374,6 +1374,50 @@ test('premiers pas : dans l’ordre, payés une fois, cadeau de la région', () 
 test('nouvelle région : collection, mascotte et finale suivent le joueur', () => {
   const { jeu } = partieMonde(); jeu.poussieresE().vues = { copeau: 3 }; jeu.adopterMascotte('chien', 'Rex'); jeu.e.drapeaux.finaleGagnee = true; jeu.etatRegion = () => 'possible';
   const n = jeu.ouvrirRegion('corse'); egal(n.poussieres.vues.copeau, 3); egal(n.mascotte.nom, 'Rex'); vrai(n.drapeaux.finaleGagnee); const s = deserialiser(serialiser(n, 1), D); egal(s.mascotte.nom, 'Rex', 'sauvegardé :');
+});
+
+console.log('Le bureau entre collègues (1.1)');
+const partieBureau = (t) => { const p = partieVie(t); p.jeu.e.stats.missions = 40; p.jeu.e.argent = 5000; return p; };
+test('défi : identique chez tout le monde, soluble, un nouveau chaque jour', () => {
+  const vus = new Set(); for (let d = 0; d < 40; d++) {
+    const t = new Date(2027, 0, 5 + d, 9).getTime(), a = partieBureau(t).jeu, b = partieBureau(t + 9 * 3600000).jeu; b.e.region = 'corse'; b.e.ville = 'Autre'; b.e.graine = 999;
+    const x = a.commencerDefi(), y = b.commencerDefi(); egal(JSON.stringify(x), JSON.stringify(y), 'même défi :'); const cas = D.vie.enquetes.find((q) => q.id === x.enq.cas); vrai(a.enqueteSoluble(cas, x.enq.vents), 'soluble'); vus.add(JSON.stringify(x.enq));
+  } vrai(vus.size > 35, 'varié');
+});
+test('défi : score sur 100, payé une fois, l’enquête de la ville ne bouge pas', () => {
+  const { jeu, avancerHeure } = partieBureau(new Date(2027, 0, 5, 9).getTime()); vrai(jeu.invit_defi()); jeu.proposerDefi(); egal(jeu.invit_defi(), null); const ville = JSON.stringify(jeu.e.enquete);
+  const x = jeu.commencerDefi(); jeu._defiActif = true; jeu.poserCapteur(0); egal(x.enq.capteurs.length, 1); const r = jeu.accuser(x.enq.coupable); jeu._defiActif = false; vrai(r.ok); egal(r.points, 60); egal(JSON.stringify(jeu.e.enquete), ville);
+  const a = jeu.e.argent, f = jeu.finirDefi([true, true, true, true, true, true]); egal(f.score, 100); vrai(jeu.e.argent > a); egal(jeu.finirDefi([true]), null); egal(jeu.commencerDefi().score, 100, 'un seul essai :'); jeu.avancerHeure(24); egal(jeu.scoreDuJour(), null); vrai(jeu.invit_defi());
+});
+test('classement : le score voyage dans le message, sans rien casser', () => {
+  const t = new Date(2027, 0, 5, 9).getTime(), a = partieBureau(t).jeu, b = partieBureau(t).jeu; a.nommer('  Zoé <b>é️ '); const n = a.numeroDefi(); a.e.scores = { [n]: 87, [n - 1]: 40 }; b.nommer('Paul'); b.e.scores = { [n]: 60 };
+  const c = a.codeScore(), r = b.lireScore(`Coucou\nTu fais mieux ? https://exemple.test/jeu/#s=${c}`); egal(r.score, 87); vrai(!/[<>]/.test(r.nom)); const L = b.classement(); egal(L[0].score, 87); egal(L[1].moi, true); egal(b.classement(true)[0].score, 127); egal(b.aBattre().score, 87);
+  egal(b.lireScore('#s=' + c.slice(0, -1) + (c.endsWith('a') ? 'b' : 'a')), null, 'abîmé :'); egal(b.lireScore('bonjour'), null); egal(b.lireScore(null), null); vrai(a.lireScore('#s=' + c).moi); b.lireScore('#s=' + c); egal(Object.keys(b.e.collegues).length, 1, 'pas de doublon :'); b.oublierCollegue(r.id); egal(b.classement().length, 1);
+});
+test('geste : de temps en temps, petit bonus, jamais deux fois', () => {
+  const { jeu } = partieBureau(); const a = { id: 'g1', client: 'menuiserie_dubois', etape: 'mission', prix: 2000, tech: jeu.e.equipe[0].id }; vrai(jeu.gestePossible(a)); egal(jeu.finirGeste(a, 'parfait'), 80); egal(a.prix, 2080); egal(jeu.finirGeste(a, 'parfait'), 0);
+  const b = { ...a, id: 'g2', geste: undefined }; egal(jeu.gestePossible(b), null, 'repos :'); jeu.avancerHeure(1); vrai(jeu.gestePossible(b)); jeu.passerGeste(b); jeu.avancerHeure(1); egal(jeu.gestePossible({ ...b, geste: undefined }), null); for (const m of e_metiersPose()) vrai(D.bureau.gestes[m], 'geste de ' + m);
+});
+function e_metiersPose() { return D.metiers.metiers.filter((m) => m.actionPose).map((m) => m.id); }
+test('clients impossibles : tous jouables, une fois, un cadeau au cinquième', () => {
+  const { jeu } = partieBureau(); let n = 0, m = null; for (;;) { const x = jeu.invit_impossible(); if (!x) break; const r = jeu.finirImpossible(x.sujet, n % 3 ? 'bien' : 'rate'); vrai(r.argent > 0, x.sujet); if (r.meuble) m = [r.n, r.meuble.id]; egal(jeu.finirImpossible(x.sujet, 'bien'), null); egal(jeu.invit_impossible(), null, 'repos :'); jeu.avancerHeure(50); n++; }
+  egal(n, D.bureau.impossibles.length); egal(m[0], 5); vrai(jeu.mobilier().some((o) => o.id === m[1])); for (const x of D.bureau.impossibles) vrai(D.bureau.gestes[x.geste] && x.choix.length === 2 && x.oui && x.non, x.id);
+});
+test('collègues : nom, look et manie, le rêve ne change pas', () => {
+  const { jeu } = partieBureau(); const t = jeu.e.equipe.find((x) => !x.joueur) || (jeu.e.equipe.push({ id: 'zz', prenom: 'Léa', etoiles: 2, traits: [], modele: 'character-female-a' }), jeu.e.equipe[jeu.e.equipe.length - 1]); const r = jeu.reve(t).id;
+  vrai(jeu.personnaliser(t.id, { prenom: 'Martine', modele: D.bureau.looks[2], manie: 'cafe' })); egal(t.prenom, 'Martine'); egal(jeu.reve(t).id, r); egal(t.phrase, jeu.manie(t).dit); jeu.personnaliser(t.id, { prenom: '   ', modele: 'inconnu' }); egal(t.prenom, 'Martine'); egal(t.modele, D.bureau.looks[2]);
+  const moi = jeu.e.equipe.find((x) => x.joueur), avant = moi.prenom; jeu.personnaliser(moi.id, { prenom: 'Bob', modele: D.bureau.looks[5] }); egal(moi.prenom, avant); egal(jeu.pseudo(), 'Bob');
+});
+test('Gazette : une vraie une, trois brèves, tous les cinq jours', () => {
+  const { jeu } = partieBureau(); jeu.e.gazette = undefined; jeu.noterFait('contestation', {}); jeu.noterFait('impossibleOui', { t: 'Le fantôme du manoir' }); vrai(jeu.invit_gazette()); const N = jeu.composerGazette(); vrai(/fantôme/.test(N.une.titre), N.une.titre); vrai(N.breves.length >= 3); vrai(!/\{\w+\}|undefined/.test(JSON.stringify([N.une, N.breves])), 'texte complet'); egal(jeu.invit_gazette(), null); jeu.avancerHeure(24 * 5 + 1); vrai(jeu.invit_gazette());
+  const F = { p: 'Léa', n: 4, t: 'X' }; for (const t of Object.keys(D.bureau.gazette.unes)) { jeu.noterFait(t, F); const Z = jeu.composerGazette(); vrai(Z.une.titre && !/\{\w+\}|undefined/.test(JSON.stringify([Z.une, Z.breves])), t); }
+});
+test('nouvelle région : classement, défi et Gazette suivent', () => {
+  const { jeu } = partieBureau(); jeu.nommer('Bob'); jeu.e.scores = { 3: 50 }; jeu.e.collegues = { abcd: { nom: 'Zoé', scores: {} } }; jeu.composerGazette(); jeu.etatRegion = () => 'possible'; const n = deserialiser(serialiser(jeu.ouvrirRegion('corse'), 1), D); egal(n.pseudo, 'Bob'); egal(n.scores[3], 50); egal(n.collegues.abcd.nom, 'Zoé'); egal(n.gazette.n, 1);
+});
+
+test('calques plein écran : le doigt passe à travers, vers la ville', () => {
+  const css = readFileSync(new URL('../src/ui/theme-pro.css', import.meta.url), 'utf8'), r = (css.match(/[^}]*#ui > \.voile-meteo[^}]*\}/) || [''])[0]; vrai(/pointer-events: none/.test(r) && /photo-ui/.test(r), 'voile météo ou mode photo');
 });
 
 console.log(`\n${ok} réussis, ${ko} en échec`);

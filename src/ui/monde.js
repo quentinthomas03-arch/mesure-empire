@@ -112,7 +112,7 @@ export const EcransMonde = {
     for (; z > 0.3; z -= 0.02) { M.cible.copy(m); M.zoom = z; M.majCamera(); const P = L.map((v) => M.versEcran(v, {})), X = P.map((p) => p.x), Y = P.map((p) => p.y), x0 = Math.min(...X), x1 = Math.max(...X), h0 = Math.min(...Y), h1 = Math.max(...Y); if (x1 - x0 < innerWidth - 110 && h1 - h0 < y1 - y0) { c = this.cibleQuiMontre(m, innerWidth / 2 + M.versEcran(m, {}).x - (x0 + x1) / 2, (y0 + y1) / 2 + M.versEcran(m, {}).y - (h0 + h1) / 2, z); break; } }
     M.cible.copy(a.c); M.zoom = a.z; M.majCamera(); this.ctrl.viser(c, z);
   },
-  jouerAlerte(th) {
+  jouerAlerte(th, puis) {
     const j = this.jeu, U = this.U.monde.alerte, K = this.D.reglages.monde.alerte, M = this.moteur, avant = { c: M.cible.clone(), z: M.zoom }; if (this._enquete) return; if (this.feuille.classList.contains('ouverte')) this.fermerFeuille(); this.gerard.classList.add('cache'); this.racine.classList.add('en-enquete'); this.ancres.classList.add('cachees');
     const G = new THREE.Group(), els = []; this.ville.groupe.add(G); const src = this.ville.batiments.get(th.source), S = this.D.monde.lieuxAlerte.filter((x) => this.ville.batiments.has(x.id) && x.id !== th.source).slice(0, K.lieux);
     // Ordre de passage : du plus proche au plus loin du départ.
@@ -123,7 +123,7 @@ export const EcransMonde = {
     const dire = (s) => { dit = s; dessiner(); }, dessiner = () => { bas.innerHTML = `<b>${esc(insec(dit || U.touche))}</b><div class="al-equipes">${equipes.map((q) => `<span class="${q.l ? (q.arrive ? 'place' : 'route') : 'libre'}">${this.img('voiture', 'in')}${esc(q.l ? (q.arrive ? U.place : U.route) : U.libre)}</span>`).join('')}</div>`; };
     const envoyer = (l) => { if (fini || l.etat !== 'attente' || l.eq) return; const q = equipes.find((x) => !x.l); if (!q) return dire(U.occupees); q.l = l; l.eq = q; q.arrive = false; q.quand = t + K.trajet; l.e.classList.add('envoye'); navigator.vibrate && navigator.vibrate(10); dessiner(); };
     const quitter = () => { fini = true; this._enquete = null; this._ciel = null; this.racine.classList.remove('en-enquete'); this.ancres.classList.remove('cachees'); els.forEach((e) => e.remove()); M3.vider(G); this.ctrl.viser(avant.c, avant.z); };
-    haut.querySelector('.fermer').onclick = () => { quitter(); this._invitTard = Date.now() + 20 * 60000; this.majBulles(); };
+    haut.querySelector('.fermer').onclick = () => { if (puis) { if (!haut.classList.contains('stop')) { haut.classList.add('stop'); return dire(this.U.bureau.defi.stop); } quitter(); return puis(L.map((l) => l.etat === 'sauve')); } quitter(); this._invitTard = Date.now() + 20 * 60000; this.majBulles(); };
     const placer = () => {
       const n = performance.now(), dt = Math.min(0.1, (n - der) / 1000); der = n; if (fini) return; t += dt; N.userData.animer(t);
       if (!vent && t > K.vent) { vent = true; const A = L.filter((l) => l.etat === 'attente' && l.t > t + 5); if (A.length > 1) { const a = A[0], b = A[A.length - 1]; [a.t, b.t] = [b.t, a.t]; dire(U.vent); haut.classList.add('secoue'); } }
@@ -134,7 +134,7 @@ export const EcransMonde = {
         const p = M.versEcran(l.v.clone().setY(4), {}); l.e.style.transform = `translate(${Math.max(46, Math.min(innerWidth - 46, p.x))}px, ${p.y}px) translate(-50%, -50%)`;
       }
       if (suivant) { const c = suivant.v, r = Math.max(0.35, suivant.t - t), k = Math.min(1, dt / r * 1.6); N.position.x += (c.x - N.position.x) * k; N.position.z += (c.z - N.position.z) * k; N.position.y += (13 + Math.sin(t * 1.4) - N.position.y) * 0.05; } else {
-        fini = true; const n = L.filter((l) => l.etat === 'sauve').length; setTimeout(() => { quitter(); const r = j.finirAlerte(n, L.length); this.resultatVie({ sur: U.sur, titre: th.nom, portrait: 'p-fabre' }, { titre: U.fins[r.k === 1 ? 2 : r.k >= 0.5 ? 1 : 0], rate: r.k < 0.5, fete: r.k >= 0.5, texte: `${remplir(U.bilan, { n, t: L.length })} ${th.fin}`, gains: [r.argent && `+${formatArgent(r.argent)} €`, r.coeurs && `+${r.coeurs} ♥`] }); }, 900); }
+        fini = true; const n = L.filter((l) => l.etat === 'sauve').length; setTimeout(() => { quitter(); if (puis) return puis(L.map((l) => l.etat === 'sauve')); const r = j.finirAlerte(n, L.length); this.resultatVie({ sur: U.sur, titre: th.nom, portrait: 'p-fabre' }, { titre: U.fins[r.k === 1 ? 2 : r.k >= 0.5 ? 1 : 0], rate: r.k < 0.5, fete: r.k >= 0.5, texte: `${remplir(U.bilan, { n, t: L.length })} ${th.fin}`, gains: [r.argent && `+${formatArgent(r.argent)} €`, r.coeurs && `+${r.coeurs} ♥`] }); }, 900); }
       const s = `${L.filter((l) => l.etat === 'sauve').length} / ${L.length}`, st = haut.querySelector('strong'); if (st.textContent !== s) st.textContent = s;
     };
     this._enquete = { placer }; this.cadrerLieux(L.map((l) => l.v), 170, innerHeight - 190); dessiner(); placer();
@@ -154,8 +154,8 @@ export const EcransMonde = {
     this._vieOuverte = true; const I = await import('./icones.js'), C = await I.rendreMeubles([this.jeu.meuble('coupe_france')], this.D.interieurs), b = this.jeu.bilanFinal(), U = this.U.monde.fin; this._vieOuverte = true; this.modale.innerHTML = `<div class="modale finale bilan-final"><div class="bf-coupe"><img src="${C.coupe_france}" alt=""></div><small class="vi-sur">${esc(U.sur)}</small><div class="m-titre">${esc(this.jeu.nomSociete())}</div><div class="bf-grille">${Object.entries(U.lignes).filter(([k]) => b[k]).map(([k, [un, des]]) => `<div><b>${formatArgent(b[k])}</b><small>${esc(b[k] > 1 ? des : un)}</small></div>`).join('')}</div><p>${esc(insec(U.texte))}</p><button class="b-jaune">${esc(U.continuer)}</button><button class="b-ligne bf-partage">${esc(U.partager)}</button></div>`;
     this.modale.classList.add('vu'); setTimeout(() => this.confettis(this.modale.querySelector('.bf-coupe')), 400); this.modale.querySelector('.b-jaune').onclick = () => { this.modale.classList.remove('vu'); this._vieOuverte = false; this.majBulles(); }; this.modale.querySelector('.bf-partage').onclick = () => this.partager(remplir(U.message, b));
   },
-  async partager(texte = this.U.monde.partage.message) {
-    const url = location.origin + location.pathname, U = this.U.monde.partage; try { if (navigator.share) return void await navigator.share({ title: 'Mesure Empire', text: texte, url }); await navigator.clipboard.writeText(`${texte} ${url}`); this.montrerToast(U.copie); } catch (e) { if (!e || e.name !== 'AbortError') this.montrerToast(url); }
+  async partager(texte = this.U.monde.partage.message, suite = '') {
+    const url = location.origin + location.pathname + suite, U = this.U.monde.partage; try { if (navigator.share) return void await navigator.share({ title: 'Mesure Empire', text: texte, url }); await navigator.clipboard.writeText(`${texte} ${url}`); this.montrerToast(U.copie); } catch (e) { if (!e || e.name !== 'AbortError') this.montrerToast(url); }
   },
 
   // ---------- Premiers pas (à la place du but de visite) ----------

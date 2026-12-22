@@ -204,6 +204,9 @@ export class Moteur {
     boucle();
   }
 
+  // La vue actuelle, copiée dans une image (Gazette, carte postale).
+  photo() { this.composer.render(0); const s = this.renderer.domElement, c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); return c; }
+
   // Une image : mise à jour puis rendu (appelable à la main pour les vérifications).
   image(dt) {
     this.tempsEcoule = (this.tempsEcoule || 0) + dt;

@@ -3,7 +3,7 @@
 const H = 3600000;
 const hache = (s) => { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 100003; return h; };
 const EVT = { missionFinie: 'missions', devisEnvoye: 'devis', rapportEnvoye: 'rapports' };
-const ORDRE = ['enquete', 'vie', 'mascotte', 'chantier', 'alerte', 'duel', 'saynete', 'fete'];
+const ORDRE = ['enquete', 'vie', 'mascotte', 'chantier', 'alerte', 'duel', 'saynete', 'impossible', 'fete'];
 
 // ---------- Géométrie du vent : un capteur « regarde » d'où vient l'air, dans un cône ----------
 export function lectureCapteur(p, vent, source, K) { // vent : angle vers lequel souffle l'air
@@ -21,6 +21,7 @@ export const Vie = {
     if (e.enquete && e.enquete.etat === 'ouverte') return { type: 'enquete', lieu: 'mairie' };
     { const f = this.invit_finale(); if (f) return { type: 'finale', ...f }; }
     const h = this.horloge(), d = h - ((e.invit || {}).le || 0); if (e.invit && d >= 0 && d < K.ecartMinutes * 60000) return null;
+    if (this.R.bureau) for (const t of ['gazette', 'defi']) { const x = this['invit_' + t](); if (x) return { type: t, ...x }; }
     const i = ORDRE.indexOf((e.invit || {}).type) + 1;
     for (let k = 0; k < ORDRE.length; k++) { const t = ORDRE[(i + k) % ORDRE.length], x = this['invit_' + t](); if (x) return { type: t, ...x }; }
     return null;
@@ -38,7 +39,7 @@ export const Vie = {
   invit_enquete() { const K = this.R.vie.enquete, E = this.e.enquete; return this.e.stats.missions >= K.apresMissions && (!E || this.horloge() >= E.prochain || E.prochain - this.horloge() > K.heures * H) ? { lieu: 'mairie' } : null; },
   lieuSuspect(id) { const b = (this.D.ville.batiments || []).find((x) => x.id === id); return b ? [b.x, b.z] : null; },
   nomSuspect(id) { const c = this.D.clients.clients.find((x) => x.local && x.batiment === id); return c ? c.nom : this.D.vie.lieux[id]; },
-  casEnquete() { const E = this.e.enquete; return E && this.D.vie.enquetes.find((x) => x.id === E.cas); },
+  casEnquete() { const E = this.enqueteC(); return E && this.D.vie.enquetes.find((x) => x.id === E.cas); },
   ouvrirEnquete() {
     const e = this.e, K = this.R.vie.enquete, vus = (e.enquete || {}).vus || []; if (e.enquete && e.enquete.etat === 'ouverte') return e.enquete;
     let L = this.D.vie.enquetes.filter((x) => !vus.includes(x.id)); const neuf = L.length > 0; if (!neuf) L = this.D.vie.enquetes;
@@ -53,14 +54,15 @@ export const Vie = {
     for (let a = 0; a < P.length; a++) for (let b = 0; b < P.length; b++) if (b !== a) for (let c = 0; c < P.length; c++) if (c !== a && c !== b && new Set(S.map((_, i) => '' + sig[0][a][i] + sig[1][b][i] + sig[2][c][i])).size === S.length) return true;
     return false;
   },
-  ventEnquete() { const E = this.e.enquete; return E.vents[Math.min(E.capteurs.length, E.vents.length - 1)]; },
+  ventEnquete() { const E = this.enqueteC(); return E.vents[Math.min(E.capteurs.length, E.vents.length - 1)]; },
   poserCapteur(i) {
-    const E = this.e.enquete, K = this.R.vie.enquete, p = this.D.vie.points[i]; if (!E || E.etat !== 'ouverte' || !p || E.capteurs.length >= K.capteurs || E.capteurs.some((c) => c.i === i)) return null;
+    const E = this.enqueteC(), K = this.R.vie.enquete, p = this.D.vie.points[i]; if (!E || E.etat !== 'ouverte' || !p || E.capteurs.length >= K.capteurs || E.capteurs.some((c) => c.i === i)) return null;
     const vent = this.ventEnquete(), c = { i, vent, n: lectureCapteur(p, vent, this.lieuSuspect(E.coupable), K) }; E.capteurs.push(c); return c;
   },
   // Suspects encore possibles, au vu des mesures.
-  suspectsRestants() { const E = this.e.enquete, K = this.R.vie.enquete, P = this.D.vie.points; return this.casEnquete().suspects.map((s) => s.id).filter((id) => E.capteurs.every((c) => lectureCapteur(P[c.i], c.vent, this.lieuSuspect(id), K) === c.n)); },
+  suspectsRestants() { const E = this.enqueteC(), K = this.R.vie.enquete, P = this.D.vie.points; return this.casEnquete().suspects.map((s) => s.id).filter((id) => E.capteurs.every((c) => lectureCapteur(P[c.i], c.vent, this.lieuSuspect(id), K) === c.n)); },
   accuser(id) {
+    if (this._defiActif) return this.accuserDefi(id);
     const E = this.e.enquete, K = this.R.vie.enquete; if (!E || E.etat !== 'ouverte') return null;
     const ok = id === E.coupable, reste = K.capteurs - E.capteurs.length, prime = ok ? Math.min(K.prime.max, K.prime.base + K.prime.parMission * this.e.stats.missions) + reste * K.capteurEconomise : 0;
     E.etat = 'finie'; E.prochain = this.horloge() + K.heures * H; this.noterInvit('enquete');
@@ -133,7 +135,7 @@ export const Vie = {
     const K = this.R.vie.duel, D = this.e.duel; if (!D || D.etat !== 'fini') return null; const N = K.niveau, gagne = D.gagne, gain = gagne ? D.mise * 2 + K.prime : 0;
     D.victoires = (D.victoires || 0) + (gagne ? 1 : 0); D.defaites = (D.defaites || 0) + (gagne ? 0 : 1); D.niveau = Math.max(N.min, Math.min(N.max, (D.niveau ?? N.depart) + (gagne ? N.siGagne : N.siPerdu))); D.k = (D.k || 0) + 1;
     if (gain) { this.e.argent += gain; this.emettre('argent', { delta: gain, motif: 'Duel' }); } if (gagne && this.e.parts) this.deplacerParts('bleus', { jaunes: 1 }, K.parts);
-    D.etat = 'pause'; D.prochain = this.horloge() + K.pauseHeures * H; this.noterInvit('duel');
+    if (this.R.bureau) this.noterFait(gagne ? 'duelOui' : 'duelNon', {}); D.etat = 'pause'; D.prochain = this.horloge() + K.pauseHeures * H; this.noterInvit('duel');
     if (gagne && D.victoires === K.respect) this.souvenir('respect', {}, null); return { gagne, gain, toi: D.toi, elle: gagne ? Math.min(D.cible, D.toi - 1) : D.cible, victoires: D.victoires, defaites: D.defaites };
   },
 

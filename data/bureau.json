@@ -1,0 +1,470 @@
+{
+ "_note": "1.1 : le bureau entre collègues. Gestes du technicien, clients impossibles, Gazette, personnalisation. Règles : src/logic/bureau.js. Chiffres : reglages.bureau.",
+ "looks": [
+  "character-female-a",
+  "character-female-b",
+  "character-female-c",
+  "character-female-d",
+  "character-female-e",
+  "character-male-a",
+  "character-male-b",
+  "character-male-c",
+  "character-male-d",
+  "character-male-e"
+ ],
+ "manies": [
+  {
+   "id": "cafe",
+   "nom": "Vit au café",
+   "dit": "Je mesure mieux après le septième.",
+   "gazette": "{p} atteint son neuvième café avant 10 h. La machine demande une prime."
+  },
+  {
+   "id": "retard",
+   "nom": "Toujours en retard",
+   "dit": "J’étais presque à l’heure. Hier.",
+   "gazette": "{p} arrive à l’heure. L’alarme incendie se déclenche par réflexe."
+  },
+  {
+   "id": "plantes",
+   "nom": "Parle aux plantes",
+   "dit": "Le ficus est d’accord avec moi.",
+   "gazette": "{p} organise la réunion d’équipe avec le ficus. Il a été très constructif."
+  },
+  {
+   "id": "reunion",
+   "nom": "Adore les réunions",
+   "dit": "On fait un point sur le point ?",
+   "gazette": "{p} organise une réunion pour réduire les réunions. Elle dure toute la journée."
+  },
+  {
+   "id": "tupperware",
+   "nom": "Perd ses boîtes repas",
+   "dit": "Qui a pris ma boîte bleue ?",
+   "gazette": "Le frigo est ouvert : on y trouve onze boîtes à {p}, dont une qui date du permis de construire."
+  },
+  {
+   "id": "velo",
+   "nom": "Vient à vélo, le dit",
+   "dit": "Quatorze kilomètres. Contre le vent.",
+   "gazette": "{p} vient à vélo. {p} l’a dit onze fois. On tient les comptes."
+  },
+  {
+   "id": "tableur",
+   "nom": "Fait tout en tableur",
+   "dit": "J’ai un tableau pour ça.",
+   "gazette": "{p} a fait un tableau de tous ses tableaux. Il est déjà faux."
+  },
+  {
+   "id": "chaussettes",
+   "nom": "Chaussettes improbables",
+   "dit": "Aujourd’hui : des ananas.",
+   "gazette": "Les chaussettes de {p} inquiètent jusqu’à la préfecture."
+  },
+  {
+   "id": "imprimante",
+   "nom": "Ennemi de l’imprimante",
+   "dit": "Elle sait ce qu’elle a fait.",
+   "gazette": "{p} et l’imprimante ont accepté une médiation. L’imprimante n’est pas venue."
+  },
+  {
+   "id": "blagues",
+   "nom": "Blagues de cantine",
+   "dit": "Tu connais celle du débitmètre ? Elle est limite.",
+   "gazette": "{p} raconte sa blague du débitmètre pour la centième fois. Quelqu’un a ri. Enquête ouverte."
+  }
+ ],
+ "gestes": {
+  "vlep": {
+   "type": "curseur",
+   "titre": "Règle la pompe",
+   "texte": "Touche quand l’aiguille est dans le vert.",
+   "bas": "1",
+   "haut": "3",
+   "cible": "2 L/min",
+   "oui": [
+    "Débit parfait. Gérard a essuyé une larme.",
+    "Deux litres pile. On l’encadre."
+   ],
+   "bien": [
+    "Dans la tolérance. La norme respire.",
+    "Ça passe. Comme d’habitude."
+   ],
+   "non": [
+    "La pompe tousse. On recommence, mais en silence.",
+    "Elle aspire les cheveux du chef d’atelier."
+   ]
+  },
+  "rejets": {
+   "type": "visee",
+   "titre": "Vise le conduit",
+   "texte": "Touche quand la perche est en face du trou.",
+   "cible": "Trappe",
+   "oui": [
+    "Du premier coup. La cheminée applaudit.",
+    "En plein dedans. Avec le vent."
+   ],
+   "bien": [
+    "Ça rentre. Avec un petit bruit.",
+    "Dedans ! Presque élégant."
+   ],
+   "non": [
+    "À côté. Un pigeon a tout vu.",
+    "La perche dit bonjour au mur."
+   ]
+  },
+  "bruit": {
+   "type": "maintien",
+   "titre": "Cale le sonomètre",
+   "texte": "Garde le doigt appuyé, lâche dans le vert.",
+   "bouton": "Maintenir",
+   "bas": "60",
+   "haut": "110",
+   "cible": "94 dB",
+   "oui": [
+    "94 décibels pile. Un métronome.",
+    "Calé. Même le silence est impressionné."
+   ],
+   "bien": [
+    "Calé, à un cheveu près.",
+    "Ça tient. Chut."
+   ],
+   "non": [
+    "Trop fort. Le chien du voisin a répondu.",
+    "Tu as mesuré ta propre respiration."
+   ]
+  },
+  "radon": {
+   "type": "curseur",
+   "titre": "Pose le détecteur",
+   "texte": "Entre un et deux mètres du sol. Touche dans le vert.",
+   "bas": "0 m",
+   "haut": "3 m",
+   "cible": "1,5 m",
+   "oui": [
+    "Pile à la bonne hauteur. Il a l’air heureux.",
+    "Parfait. Maintenant, on l’oublie deux mois."
+   ],
+   "bien": [
+    "Bonne hauteur. Le chat ne l’attrapera pas.",
+    "Ça ira très bien là."
+   ],
+   "non": [
+    "Dans le lustre. Audacieux.",
+    "Sous le tapis. Ce n’est pas la méthode."
+   ]
+  },
+  "aeration": {
+   "type": "maintien",
+   "titre": "Mesure la bouche",
+   "texte": "Garde le doigt appuyé, lâche dans le vert.",
+   "bouton": "Maintenir",
+   "bas": "0",
+   "haut": "60",
+   "cible": "30 m³/h",
+   "oui": [
+    "Lecture parfaite. La bouche dit merci.",
+    "Stable. Un vrai chirurgien de la ventilation."
+   ],
+   "bien": [
+    "Lecture correcte. Ça souffle.",
+    "C’est noté. Au crayon, mais noté."
+   ],
+   "non": [
+    "Tu as mesuré le ventilateur du collègue.",
+    "Le cône est resté coincé. Encore."
+   ]
+  },
+  "ssp": {
+   "type": "tapoter",
+   "titre": "Fore jusqu’à deux mètres",
+   "texte": "Tape vite pour descendre !",
+   "bouton": "Forer",
+   "cible": "2 m",
+   "oui": [
+    "Deux mètres en un éclair. Les taupes ont évacué.",
+    "Forage express. On a trouvé une fourchette."
+   ],
+   "bien": [
+    "Deux mètres, c’est bon. Et chaud.",
+    "On y est. Le sol aussi est fatigué."
+   ],
+   "non": [
+    "Bloqué sur un caillou. Il s’appelle Bernard.",
+    "Un mètre dix. On dira que c’est un trou de golf."
+   ]
+  }
+ },
+ "impossibles": [
+  {
+   "id": "fantome",
+   "titre": "Le fantôme du manoir",
+   "client": "Mme de La Tourelle",
+   "geste": "bruit",
+   "texte": "Il fait « hou » à 3 heures du matin. J’aimerais savoir s’il dépasse la réglementation.",
+   "choix": [
+    "Mesurer toute la nuit",
+    "Lui parler d’abord"
+   ],
+   "oui": "Émergence : 9 décibels. Le fantôme est en infraction. Il a promis de faire « hou » moins fort.",
+   "non": "Le sonomètre a surtout enregistré Gérard. Il a crié deux fois."
+  },
+  {
+   "id": "pere_noel",
+   "titre": "Le traîneau diesel",
+   "client": "Un monsieur barbu",
+   "geste": "rejets",
+   "texte": "Mes rennes sont en congé. J’ai pris un moteur. Dites-moi que ça passe au contrôle.",
+   "choix": [
+    "Viser le pot d’échappement",
+    "Mesurer un renne pour comparer"
+   ],
+   "oui": "Le moteur passe. Le renne, non. On n’en dira pas plus.",
+   "non": "La perche a fini dans la hotte. Un enfant va recevoir une sonde."
+  },
+  {
+   "id": "fromage",
+   "titre": "La cave à fromages",
+   "client": "M. Affinois",
+   "geste": "aeration",
+   "texte": "Les voisins disent que ma cave sent. Moi, je ne sens rien. Depuis 1987.",
+   "choix": [
+    "Entrer sans masque, par politesse",
+    "Entrer avec deux masques"
+   ],
+   "oui": "Le débit d’air est bon. C’est l’air qui a demandé à sortir.",
+   "non": "L’anémomètre a fondu. Le comté, lui, va bien."
+  },
+  {
+   "id": "licorne",
+   "titre": "La poudre de licorne",
+   "client": "Atelier Paillette",
+   "geste": "vlep",
+   "texte": "Nos salariées brillent. Même chez elles. Même au travers des vêtements.",
+   "choix": [
+    "Prélever l’air",
+    "Prélever une salariée volontaire"
+   ],
+   "oui": "Sous la limite. Mais toute l’équipe scintille, et ce sera comme ça jusqu’à Pâques.",
+   "non": "La pompe s’est mise à briller. On ne l’a plus jamais retrouvée dans le noir. Enfin, si."
+  },
+  {
+   "id": "dragon",
+   "titre": "Le dragon de l’incinérateur",
+   "client": "L’équipe de nuit",
+   "geste": "rejets",
+   "texte": "Il est entré en mars. Il chauffe bien. On voudrait le garder, mais proprement.",
+   "choix": [
+    "Mesurer pendant qu’il dort",
+    "Lui demander de souffler"
+   ],
+   "oui": "Oxydes d’azote : conformes. Haleine : hors champ d’accréditation.",
+   "non": "Il a éternué. La perche mesure maintenant douze centimètres."
+  },
+  {
+   "id": "chateau",
+   "titre": "Le château à vendre",
+   "client": "Un comte pressé",
+   "geste": "radon",
+   "texte": "Trois cents pièces, douze courants d’air et une crypte. L’acheteur vient demain. Le radon aussi ?",
+   "choix": [
+    "Commencer par la crypte",
+    "Commencer par la cuisine"
+   ],
+   "oui": "Le radon est bas partout. Le prix aussi, depuis la visite de la crypte.",
+   "non": "Le détecteur est dans une armure. On ne sait plus laquelle."
+  },
+  {
+   "id": "tresor",
+   "titre": "Le trésor du pirate",
+   "client": "Capitaine Yvon",
+   "geste": "ssp",
+   "texte": "La carte dit de creuser ici. Et la mairie dit qu’il me faut un diagnostic de pollution. Creusons ensemble.",
+   "choix": [
+    "Creuser sur la croix",
+    "Creuser à côté, par méthode"
+   ],
+   "oui": "Pas de pollution. Un coffre, vide, avec un mot : « Trop tard. Sylvie. »",
+   "non": "On a trouvé une canalisation. Toute la rue l’a trouvée avec nous."
+  },
+  {
+   "id": "ronfleur",
+   "titre": "Le ronfleur du troisième",
+   "client": "Tout l’immeuble",
+   "geste": "bruit",
+   "texte": "Il ronfle. Le quatrième étage a déménagé. Au cinquième.",
+   "choix": [
+    "Poser le micro sur le palier",
+    "Poser le micro sur le ronfleur"
+   ],
+   "oui": "87 décibels. Il est classé entre la tondeuse et l’avion de chasse.",
+   "non": "Tu t’es endormi avant lui. On a 6 heures de toi."
+  },
+  {
+   "id": "extraterrestre",
+   "titre": "La soucoupe mal garée",
+   "client": "Un être en imperméable",
+   "geste": "aeration",
+   "texte": "Notre véhicule sent le renfermé. 400 années-lumière, quatre passagers, aucune fenêtre.",
+   "choix": [
+    "Mesurer le renouvellement d’air",
+    "Ouvrir la porte"
+   ],
+   "oui": "Il manquait un filtre. Ils paient comptant. En une monnaie qui flotte.",
+   "non": "La porte s’est refermée. Tu as visité Mars vingt minutes. Aucun frais de route remboursé."
+  },
+  {
+   "id": "reunion",
+   "titre": "La réunion sans fin",
+   "client": "Direction des directions",
+   "geste": "aeration",
+   "texte": "Ils sont entrés lundi. Le CO₂ monte. Personne n’ose conclure.",
+   "choix": [
+    "Mesurer discrètement",
+    "Proposer une pause"
+   ],
+   "oui": "Le CO₂ était à 4 000 ppm. Tu as ouvert une fenêtre. On t’a nommé directeur de la fenêtre.",
+   "non": "Tu es resté coincé dedans. Tu as maintenant trois actions à suivre."
+  }
+ ],
+ "gazette": {
+  "unes": {
+   "finale": [
+    [
+     "{s} championne de France",
+     "Sylvie a serré des mains. Elle en a serré certaines un peu fort."
+    ]
+   ],
+   "depart": [
+    [
+     "{p} quitte le navire",
+     "Son mug est resté. Un comité décidera de son sort."
+    ]
+   ],
+   "embauche": [
+    [
+     "{p} débarque chez {s}",
+     "Premier jour réussi : il y avait une chaise. Presque la bonne."
+    ],
+    [
+     "Arrivée de {p} : la cafetière tremble",
+     "L’équipe s’agrandit. Pas le frigo."
+    ]
+   ],
+   "contestation": [
+    [
+     "Un rapport revient comme un pigeon",
+     "« Il manque un truc », dit le client. Il a refusé de préciser lequel."
+    ],
+    [
+     "Le client a lu le rapport. En entier.",
+     "Une première. {s} n’y était pas préparée."
+    ]
+   ],
+   "alerteOui": [
+    [
+     "{n} lieux sauvés du nuage",
+     "La mairie parle d’héroïsme. Les héros parlent de pause-café."
+    ]
+   ],
+   "alerteNon": [
+    [
+     "Le nuage est passé. Partout.",
+     "« On a sauvé l’essentiel », dit {s}. L’essentiel n’a pas souhaité s’exprimer."
+    ]
+   ],
+   "enqueteOui": [
+    [
+     "L’odeur avait un coupable",
+     "Trois capteurs, un peu de vent, et une confession très gênée."
+    ]
+   ],
+   "enqueteNon": [
+    [
+     "Erreur sur le coupable",
+     "L’innocent a reçu des excuses et un calendrier de {s}."
+    ]
+   ],
+   "legendaire": [
+    [
+     "Une créature légendaire en ville",
+     "Elle s’appelle {p}. Elle a refusé la photo, puis a demandé à la revoir."
+    ]
+   ],
+   "impossibleOui": [
+    [
+     "« {t} » : affaire classée",
+     "Personne n’y croyait. Même pas le client. Surtout pas le client."
+    ]
+   ],
+   "impossibleNon": [
+    [
+     "« {t} » : on préfère ne pas en parler",
+     "Le dossier est rangé dans l’armoire du fond. Celle qui grince."
+    ]
+   ],
+   "geste": [
+    [
+     "Un geste parfait, trois témoins",
+     "{p} a réussi un réglage du premier coup. Un pigeon a applaudi."
+    ]
+   ],
+   "duelOui": [
+    [
+     "Sylvie perd le duel",
+     "Elle parle d’un « bon entraînement ». Son agrafeuse a volé."
+    ]
+   ],
+   "duelNon": [
+    [
+     "Sylvie gagne le duel",
+     "Elle a envoyé des fleurs. Jaunes. Avec la facture."
+    ]
+   ],
+   "mascotte": [
+    [
+     "{p} prend la direction morale de l’agence",
+     "Son programme : plus de siestes, plus de croquettes. Large adhésion."
+    ]
+   ],
+   "missions": [
+    [
+     "{n} missions en quelques jours",
+     "Les chaussures de sécurité réclament un syndicat."
+    ],
+    [
+     "{s} ne s’arrête plus",
+     "{n} missions. La voiture connaît la route. Elle y va seule."
+    ]
+   ]
+  },
+  "remplissage": [
+   "Le rond-point fête ses dix ans. Il a tourné en rond.",
+   "Un pigeon entre à la mairie. Il a obtenu un rendez-vous avant tout le monde.",
+   "La boulangerie change la recette du croissant. Deux blessés dans les discussions.",
+   "Travaux rue de la Gare : la date de fin est classée secret-défense.",
+   "Le club de pétanque annule son tournoi. Trop de tension.",
+   "Une poubelle jaune retrouvée dans le bac vert. La police scientifique est sur place.",
+   "Le lycée ouvre une fenêtre. L’air entre. Tout le monde est surpris.",
+   "Un chat mesure 26 décibels. Il a demandé une copie du rapport."
+  ],
+  "annonces": [
+   "Vends imprimante. Fonctionne le mardi. Agressive.",
+   "Perdu débitmètre très attaché à son propriétaire. Répond au nom de Maurice.",
+   "Échange réunion de 14 h contre à peu près n’importe quoi.",
+   "Cherche stylo prêté en 2019. Je sais qui tu es.",
+   "Donne cactus. Trop bavard.",
+   "Loue place de parking. Ne rentre pas en marche avant. Ni en marche arrière.",
+   "Achète silence, au poids.",
+   "Cours de tableur. Prévoir mouchoirs."
+  ],
+  "horoscope": [
+   "Pompes : quelqu’un va te déranger pendant que tu comptes. Recommence.",
+   "Capteurs : évite les gens qui disent « c’est rapide ».",
+   "Blouses : une tache mystérieuse. Ne cherche pas à savoir.",
+   "Casques : le café sera bon. Profites-en, c’est rare.",
+   "Filtres : on te demandera « une petite modif ». Fuis.",
+   "Cheminées : tu prendras de la hauteur. Pense au harnais."
+  ]
+ }
+}

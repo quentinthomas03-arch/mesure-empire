@@ -1318,7 +1318,8 @@
         "or": "Au plus haut",
         "demande": "Affaire en cours"
       },
-      "marche": "Marché"
+      "marche": "Marché",
+      "photo": "Photo"
     },
     "jury": {
       "titre": "Le jury du rapport",
@@ -1752,7 +1753,10 @@
         "alerte": "Alerte en ville !",
         "saynete": "Il s’est passé un truc",
         "finale": "La finale nationale",
-        "poussiere": "Attrape la poussière !"
+        "poussiere": "Attrape la poussière !",
+        "defi": "Le défi du jour",
+        "gazette": "La Gazette est arrivée",
+        "impossible": "Un client… spécial"
       },
       "bulles": {
         "enquete": "Enquête",
@@ -1763,7 +1767,10 @@
         "mascotte": "Visiteur",
         "alerte": "Alerte !",
         "saynete": "Oups",
-        "finale": "Finale"
+        "finale": "Finale",
+        "defi": "Défi",
+        "gazette": "Journal",
+        "impossible": "Euh…"
       },
       "plusTard": "Plus tard",
       "continuer": "Continuer",
@@ -1848,7 +1855,8 @@
           "respect": "Sylvie : « {t} »",
           "mascotte": "{p} s’installe à l’agence. Personne n’a voté contre.",
           "alerte": "Grande alerte : {n} lieux protégés sur {t}.",
-          "finale": "Champions de France ! {t} à {s} contre Sylvie."
+          "finale": "Champions de France ! {t} à {s} contre Sylvie.",
+          "impossible": "Client impossible : {t}. On s’en souviendra."
         }
       },
       "chantier": {
@@ -2057,6 +2065,129 @@
         "aide": "Continue tes missions : le gros bouton en bas t’aide."
       },
       "caisse": "Ta caisse sera pleine dans {h} : repasse avant, le surplus est perdu."
+    },
+    "bureau": {
+      "geste": {
+        "sur": "Un coup de main",
+        "passer": "Passer",
+        "parfait": "Parfait !",
+        "bien": "Bien joué",
+        "rate": "Raté…",
+        "gain": "+{n} € sur la facture",
+        "pret": "Prêt ?",
+        "bulle": "Coup de main"
+      },
+      "impossible": {
+        "sur": "Client impossible",
+        "compte": "Dossiers impossibles : {n} sur {t}",
+        "cadeau": "Cadeau pour l’agence : {m}",
+        "oui": "Affaire résolue",
+        "non": "Presque…",
+        "risque": [
+          "Tranquille",
+          "Plus délicat, payé moitié plus"
+        ]
+      },
+      "defi": {
+        "sur": "Défi n° {n}",
+        "titre": "Le défi du jour",
+        "texte": "Une enquête, puis une alerte. Tout le monde a exactement les mêmes. Un seul essai.",
+        "attend": "{nom} a fait {s}. À toi.",
+        "jouer": "Jouer le défi",
+        "reprendre": "Reprendre le défi",
+        "plusTard": "Plus tard",
+        "suite": "Et maintenant, l’alerte",
+        "stop": "Touche encore ✕ pour arrêter là",
+        "bientot": "Le défi s’ouvre après {n} missions.",
+        "enquete": "Enquête",
+        "alerte": "Alerte",
+        "points": "{n} points sur 100",
+        "fins": [
+          "Demain sera un autre jour.",
+          "Honorable. Même Sylvie hausse un sourcil.",
+          "Très fort. Envoie-le à quelqu’un qui t’agace.",
+          "Score parfait. Encadre-le."
+        ],
+        "envoyer": "Envoyer mon score",
+        "voir": "Voir le classement",
+        "demain": "Prochain défi demain.",
+        "message": "Mesure Empire, défi n° {n} : {s}/100\nEnquête {e}\nAlerte {a}\nTu fais mieux ?"
+      },
+      "classement": {
+        "titre": "Entre collègues",
+        "jour": "Aujourd’hui",
+        "semaine": "7 jours",
+        "nom": "Ton nom dans le classement",
+        "nomVide": "Écris d’abord ton nom",
+        "toi": "toi",
+        "vide": "Personne n’a encore joué aujourd’hui.",
+        "seul": "Envoie ton score à un collègue. Quand il t’envoie le sien, il apparaît ici.",
+        "ajouter": "Ajouter un collègue",
+        "aide": "Colle ici le message reçu.",
+        "coller": "Coller",
+        "ok": "{nom} rejoint ton classement : {s} points",
+        "okSans": "{nom} rejoint ton classement",
+        "non": "Je ne trouve pas de score dans ce message.",
+        "moi": "C’est ton propre score. Bien essayé.",
+        "retirer": "Retirer {nom}",
+        "defis": [
+          "{n} défi",
+          "{n} défis"
+        ],
+        "recu": "Un score est arrivé",
+        "recuTexte": "{nom} a fait {s} au défi n° {n}.",
+        "recuSans": "{nom} est dans ton classement.",
+        "safari": "Si tu joues depuis l’icône de ton écran d’accueil, copie plutôt le message et colle-le dans « Entre collègues ».",
+        "compris": "Compris",
+        "carte": "Joue le défi du jour",
+        "carteFait": "Ton score : {s}. {r}",
+        "rang": [
+          "Tu es en tête !",
+          "Tu es {n}e."
+        ]
+      },
+      "perso": {
+        "bouton": "Nom et look",
+        "titre": "Qui est-ce ?",
+        "titreToi": "Et toi, tu ressembles à qui ?",
+        "texte": "Donne-lui le nom d’un collègue. Ça reste sur ton téléphone.",
+        "nom": "Prénom",
+        "manie": "Sa manie",
+        "garder": "C’est tout à fait ça",
+        "fait": "{p} est plus vrai que nature",
+        "texteToi": "Ton nom part seulement avec les scores que tu envoies."
+      },
+      "gazette": {
+        "nom": "La Gazette de {v}",
+        "numero": "N° {n}",
+        "prix": "Prix : un café",
+        "breves": "En bref",
+        "annonce": "Petite annonce",
+        "horoscope": "Horoscope",
+        "chiffres": "{m} missions, {c} € encaissés depuis le dernier numéro.",
+        "fermer": "Retour au travail",
+        "carte": "Relire la Gazette",
+        "legende": "La ville, ce matin. Photo : un stagiaire.",
+        "envoyer": "Envoyer la une",
+        "message": "« {t} » À lire dans La Gazette de {v}."
+      },
+      "photo": {
+        "titre": "Cadre ta photo",
+        "styles": {
+          "carte": "Carte postale",
+          "polaroid": "Instantané",
+          "affiche": "Affiche"
+        },
+        "prendre": "Prendre la photo",
+        "baisers": "Bons baisers de",
+        "slogan": "Air pur, ou presque",
+        "envoyer": "Envoyer",
+        "enregistrer": "Enregistrer",
+        "refaire": "Refaire",
+        "prete": "Et voilà",
+        "message": "Bons baisers de {v} !",
+        "erreur": "La photo n’a pas pu partir. Essaie « Enregistrer »."
+      }
     }
   },
   "auditeurs": [
