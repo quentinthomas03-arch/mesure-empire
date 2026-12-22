@@ -125,7 +125,7 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « ce n’est pas encore assez fluide à mon goût sur pc » (22/12) | Objets immobiles réunis, flou allégé, réglage automatique propre à l’ordinateur. Mesuré sur son PC : 30 → 55 images/s | ✅ 1.3.0, en ligne le 22/12 |
 | « un jeu mobile ou jeu tout court tu ne devrais pas avoir besoin de scroll » (22/12) | Écrans en pages avec sommaire, fenêtres ajustées à l’écran, panneau à droite sur PC. Reste une bande de vignettes au garage et en décoration | ✅ 1.3.0, en ligne le 22/12 |
 | « ramène de nouvelles idées pour la prochaine version » puis « Lance les cinq » (22/12) | Démarrage rapide, « Ton quartier », « Entre chez le client », améliorer en touchant l’objet, visiter l’agence d’un collègue. Non retenus pour l’instant : charte d’agence, laboratoire maison, convoi national | ✅ 1.4.0, en ligne le 22/12 (à essayer sur iPhone) |
-| Premier chargement trop long en ligne, « Oui, corrige » (22/12) | Le choix de l’entreprise s’affiche avant la ville : 7,4 s au lieu de 16,1 s en connexion lente simulée | ✅ 1.4.1, en local, pas encore en ligne |
+| Premier chargement trop long en ligne, « Oui, corrige » (22/12) | Le choix de l’entreprise s’affiche avant la ville : 7,4 s au lieu de 16,1 s en connexion lente simulée | ✅ 1.4.1, en ligne le 22/12 |
 
 ## Ordre de travail (mis à jour à chaque version)
 
