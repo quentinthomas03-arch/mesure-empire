@@ -210,3 +210,33 @@ bernard: Je vais être franc : les autres agences du réseau vous regardent. Cer
 - bernard: Continuez comme ça. Et décrochez le lundi matin.
 gerard: Tu vois ? Même le siège finit par venir jusqu'ici.
 -> END
+
+=== trophee ===
+Le lendemain des Mesures d'or. Le trophée trône sur la photocopieuse. Personne n'ose plus photocopier.
+martine: Il est un peu lourd. C'est du laiton ?
+gerard: C'est de la fierté, Martine.
+lucas: C'est écrit « made in polystyrène » dessous.
+La porte s'ouvre. Sylvie Brécard, sans manteau jaune pour une fois.
+sylvie: Félicitations. Vraiment. J'ai lu votre rapport. En entier.
+gerard: Même les annexes ?
+sylvie: Surtout les annexes. J'aurais une question. Comment vous faites pour que les clients les lisent ?
+* [On écrit pour la personne qui va le lire]
+    sylvie: C'est tout ?
+    gerard: C'est tout. Ça fait trente ans que je le dis, et trente ans qu'on me demande si c'est tout.
+    sylvie: Je vais le répéter chez nous. Sans dire d'où ça vient.
+    >>reputation:0.15
+* [Venez travailler une journée avec nous]
+    sylvie: Chez vous ? Avec le café de Gérard ?
+    martine: On a changé la machine.
+    lucas: On a changé le filtre.
+    Elle est restée jusqu'à 18 h. Elle a même relu deux rapports.
+    >>moral:15
+* [C'est un secret de fabrication]
+    sylvie: Je m'en doutais. Alors je vais débaucher votre stagiaire.
+    lucas: Je suis titulaire.
+    sylvie: Et susceptible. Gardez-le.
+    Deux de ses clients ont appelé dans l'heure. Ils avaient lu le rapport, eux aussi.
+    >>appel:2
+- sylvie: L'an prochain, le prix est pour nous.
+gerard: L'an prochain, prends une étagère. Ça évite la photocopieuse.
+-> END

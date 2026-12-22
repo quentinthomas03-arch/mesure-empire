@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.68.0 — 1.5 : le jury, les Mesures d'or, le marché
+
+- Jury (reglages.jury, src/logic/renommee.js) : chaque rapport est noté sur 40 par le labo, l'inspection, le client et Gérard. Quatre angles de rapport, 16 accords à découvrir avec les types de clients, prime et mur pour les meilleurs.
+- Les Mesures d'or : première remise de prix au 10e rapport, puis tous les 40. Trois prix contre les Jaunes, les Verts et les Rouges.
+- Marché (reglages.marche), ouvert après 6 missions : cours de chaque métier, métier visé, filtres et tubes à acheter au bon moment.
+- Ton argent : relevé du jour par poste, total toujours égal à la variation réelle, cause principale en une phrase.
+- Chapitre 9, « Le discours de trop ». Piliers du jeu écrits dans docs/piliers.md.
+- Équilibre simulé sur 21 jours : environ 5 % d'encaissements en plus, une remise de prix par jour.
+
 ## 0.67.0 — 1.4 : la ville façon Pocket City
 
 - Arbres, buissons et herbes redessinés (src/scene/vegetation.js) : feuillage ondulé, branches nues en hiver, roux en automne ; pins parasols, cyprès et oliviers dans le Sud.

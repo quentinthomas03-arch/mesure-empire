@@ -144,7 +144,10 @@ export class Interface {
     j.on('missionFinie', () => { this.direGerard(j.e.drapeaux.attenteLaboVue ? G.labo : G.attenteLabo, 7); j.e.drapeaux.attenteLaboVue = true; this.majBulles(); peupler(); });
     j.on('resultatsLabo', () => { this.direGerard(G.rapport); this.majBulles(); });
     j.on('redaction', () => this.majBulles());
-    j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); });
+    j.on('rapportEnvoye', ({ affaire, redacteur }) => { this.direGerard(affaire.conteste && redacteur && !redacteur.joueur ? remplir(G.rapportConteste, { prenom: redacteur.prenom }) : G.rapportEnvoye); this.majBulles(); this.montrerJury(affaire); });
+    j.on('encaisse', () => { const D = j.e.drapeaux; if (!j.absence && !D.marcheVu && j.marcheActif()) { D.marcheVu = true; this.direGerard(this.T.gerard.marcheOuvert, 10, true); } });
+    j.on('concours', () => { if (!j.absence) this.direGerard(this.T.gerard.concours, 6, true); });
+    j.on('vise', (m) => { if (m) this.direGerard(remplir(this.T.gerard.vise, { metier: (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m }), 5); });
     j.on('jalon', (x) => { const m = this.D.metiers.metiers.find((y) => y.id === x.metier); this.direGerard(remplir(this.T.gerard.jalon, { metier: m ? m.nom : x.metier, n: x.n }), 7); this.confettis(this.rail || document.body); });
     j.on('absorbe', (camp) => { if (camp === 'jaunes') setTimeout(() => this.direGerard(this.T.gerard.prestigeDispo, 9), 8000); });
     j.on('combo', (k) => setTimeout(() => { this.direGerard(remplir(this.T.gerard.combo, { nom: k.nom, texte: k.texte }), 9); this.confettis(this.rail || document.body); }, 2500));
@@ -260,6 +263,7 @@ export class Interface {
     const now = performance.now(); if (!this.recit || this.recit.actif || now - (this._tChap || 0) < 1000) return; this._tChap = now;
     const j = this.jeu;
     if (j.absence || document.hidden || this.modale.classList.contains('vu') || this.feuille.classList.contains('ouverte') || this._reponseOuverte) return;
+    if (j.e.jury && j.e.jury.remise && !j.e.scene) { this.montrerConcours(); return; }
     const ch = j.chapitreAJouer(); if (!ch) return;
     this.gerard.classList.add('cache'); this.doigt.classList.add('cache');
     this.recit.fini = () => { this.majBulles(); this.majHaut(); if (j.e.scene) setTimeout(() => this.montrerScene(), 400); else if (j.talentsEnAttente().length) setTimeout(() => this.montrerTalent(j.talentsEnAttente()[0]), 400); };
@@ -330,20 +334,22 @@ export class Interface {
   }
 
   // Détail des charges : ce que coûte l'agence chaque mois et chaque minute.
+  // Ton argent : la variation du jour en une phrase, les postes du plus lourd au plus léger, puis le rythme par heure.
   ouvrirCharges() {
     this.conseil('charges');
-    const j = this.jeu, U = this.U.charges;
-    const corps = h('div');
+    const j = this.jeu, U = this.U.charges, corps = h('div');
     const maj = () => {
-      const d = j.detailCharges(), K = this.D.reglages.charges, k = 60 / (K.joursOuvresParMois * K.secondesParJourOuvre);
+      const V = j.releve(), max = Math.max(1, ...V.lignes.map((x) => Math.abs(x.v))), d = j.detailCharges(), K = this.D.reglages.charges, k = 60 / (K.joursOuvresParMois * K.secondesParJourOuvre);
+      const cause = V.lignes.find((x) => (x.v < 0) === (V.total < 0)), sg = (n) => (n < 0 ? '−' : '+') + formatArgent(Math.abs(n)) + ' €';
       const ligne = (nom, m) => `<div class="rangee cond"><div class="large"><b>${esc(nom)}</b><small>${formatArgent(m)} € / mois</small></div><b class="rouge">−${formatArgent(Math.round(m * k))}${U.parMinute}</b></div>`;
-      remplacerDoux(corps, `${ligne(U.salaires, d.salaires)}${ligne(U.loyer, d.loyer)}${ligne(U.vehicules, d.vehicules)}${ligne(U.fixes, d.fixes)}
-        <div class="rangee cond total-charges"><div class="large"><b>${U.total}</b></div><b class="rouge">−${formatArgent(j.chargesParMinute())}${U.parMinute}</b></div>
-        <div class="rangee cond"><div class="large"><b>${esc(this.U.prestationsNom || 'Prestations et clients fidèles')}</b></div><b class="vert">+${formatArgent(j.revenuParMinute())}${U.parMinute}</b></div>
-        <p class="petit">${esc(U.aide)}</p>`);
+      remplacerDoux(corps, `<div class="tr-total ${V.total < 0 ? 'moins' : 'plus'}"><small>${esc(U.aujourdhui)}</small><b>${sg(V.total)}</b><span>${esc(cause ? remplir(V.total < 0 ? U.causeMoins : U.causePlus, { p: U.postes[cause.id].toLowerCase() }) : U.calme)}</span></div>
+        ${V.lignes.map((x) => `<div class="tr-ligne ${x.v < 0 ? 'moins' : 'plus'}"><span>${esc(U.postes[x.id])}</span><b>${sg(x.v)}</b><i style="width:${Math.max(2, Math.round(Math.abs(x.v) / max * 100))}%"></i></div>`).join('')}
+        ${V.hier != null ? `<p class="petit">${esc(remplir(U.hier, { v: sg(V.hier) }))}</p>` : ''}
+        <h4>${esc(U.rythme)}</h4><div class="rangee cond"><div class="large"><b>${esc(U.prestations)}</b></div><b class="vert">+${formatArgent(j.revenuPassifParMinute())}${U.parMinute}</b></div>
+        <details class="tr-detail"><summary><b>${esc(U.titreFixe)}</b><b class="rouge">−${formatArgent(j.chargesParMinute())}${U.parMinute}</b></summary>${ligne(U.salaires, d.salaires)}${ligne(U.loyer, d.loyer)}${ligne(U.vehicules, d.vehicules)}${ligne(U.fixes, d.fixes)}<p class="petit">${esc(U.aide)}</p></details>`);
     };
     maj();
-    this.ouvrirFeuille({ icone: 'piece', titre: U.titre, corps, maj });
+    this.ouvrirFeuille({ icone: 'piece', titre: U.titre, corps });
   }
 
   ouvrirParts() {
@@ -1062,7 +1068,9 @@ export class Interface {
       ${c.ref ? `<p class="ref-client">${this.img('livre', 'in')}<span>${c.local ? `<b>${esc(U.local)}</b> · ` : ''}${esc(c.ref)}</span></p>` : ''}
       ${(() => { const m = this.D.metiers.metiers.find((x) => x.id === c.metier); return m && m.simple ? `<details class="cestquoi"><summary>${esc(U.cestQuoi)}</summary><p>${esc(m.simple)}</p>${m.ref ? `<p class="ref">${this.img('livre', 'in')} ${esc(m.ref)}</p>` : ""}</details>` : ""; })()}
       ${this.jeu.humeurDe(c.id) ? `<p class="humeur h${this.jeu.humeurDe(c.id) > 0 ? 'plus' : 'moins'}">${esc(this.U.humeurs[Math.round(this.jeu.humeurDe(c.id)) + 3])}</p>` : ''}
+      ${this.jeu.marcheActif() ? `<button class="cours-devis" data-marche>${this.fleche(c.metier)}<span>${esc(remplir(this.U.marche.devis, { m: (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom, v: this.pourCent(this.jeu.cours(c.metier)) }))}</span></button>` : ''}
       <div class="choix3"></div><p class="remarque"></p>`;
+    { const b = corps.querySelector('[data-marche]'); if (b) b.onclick = () => this.ouvrirMarche(); }
     const zone = corps.querySelector('.choix3');
     const cartes = R.devis.niveaux.map((n) => {
       const ch = this.jeu.chanceSigner(c, n.id), px = this.jeu.prixDevis(c, n.id);
@@ -1285,6 +1293,7 @@ export class Interface {
     this.conseil('rapport');
     const j = this.jeu, c = j.client(a.client); const R = this.D.reglages, U = this.U.redaction;
     let choix = 'standard';
+    const juge = j.juryActif(), type = juge && j.typeClient(c); let angle = juge ? j.meilleurAngle(type) : null;
     const libres = j.redacteursLibres();
     let redacteur = (libres.find((t) => t.id === a.tech) || libres[0] || {}).id || null, relecteur = null;
     const corps = h('div', 'choix-liste');
@@ -1293,6 +1302,12 @@ export class Interface {
       const x = h('button', 'carte-ligne', `<div><b>${esc(s.nom)}</b><span>${esc(s.texte)}</span></div><em></em>`);
       x.dataset.id = s.id; x.onclick = () => { choix = s.id; maj(); }; corps.appendChild(x); return x;
     });
+    // Angle du rapport : l'accord avec le type de client se découvre en essayant.
+    if (juge) {
+      const UJ = this.U.jury, z = h('div', 'angles'); zoneQui.after(z);
+      const peindre = () => { z.innerHTML = `<h4>${esc(UJ.angle)} · ${esc(UJ.types[type])}</h4><div class="an-grille">${R.jury.angles.map((x) => { const k = j.accordConnu(type, x.id); return `<button data-angle="${x.id}" class="${x.id === angle ? 'choisi' : ''}"><b>${esc(x.nom)}</b><em class="ac${k == null ? 'x' : k}">${esc(k == null ? UJ.inconnu : UJ.accords[k])}</em></button>`; }).join('')}</div><p class="petit">${esc(R.jury.angles.find((x) => x.id === angle).texte)} ${esc(UJ.angleAide)}</p>`; z.querySelectorAll('[data-angle]').forEach((b) => { b.onclick = () => { angle = b.dataset.angle; peindre(); }; }); };
+      peindre();
+    }
     const risqueDe = () => {
       const t = j.e.equipe.find((x) => x.id === redacteur); if (!t) return 0;
       const s = R.rapport.styles.find((x) => x.id === choix), K = R.rapport.contestation;
@@ -1313,7 +1328,7 @@ export class Interface {
       cartes.forEach((x) => { x.classList.toggle('choisi', x.dataset.id === choix); x.querySelector('em').textContent = `${Math.round(j.dureeRedaction(x.dataset.id, redacteur, relecteur))} ${this.U.rapport.duree}`; });
       pied.disabled = !redacteur;
     };
-    const pied = this.boutonJaune(this.T.boutons.rediger, () => { if (redacteur) { j.rediger(a.id, choix, redacteur, relecteur); this.fermerFeuille(); } });
+    const pied = this.boutonJaune(this.T.boutons.rediger, () => { if (redacteur) { j.rediger(a.id, choix, redacteur, relecteur, angle); this.fermerFeuille(); } });
     maj();
     this.ouvrirFeuille({ icone: 'rapport', titre: this.U.rapport.titre, sousTitre: esc(c.nom), corps, pied });
   }
@@ -1658,7 +1673,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <div><small>${U.missions}</small><b>${s.missions}</b></div>
       <div><small>${U.devis}</small><b>${s.devisGagnes} / ${s.devis}</b></div>
       <div><small>${U.reputation}</small><b>${this.jeu.e.reputation.toFixed(2).replace('.', ',')} ★</b></div>
-      <div><small>${this.U.agence.pompes}</small><b>${this.jeu.e.pompes}</b></div></div>` + this.vueAlbum() + this.vueCombos();
+      <div><small>${this.U.agence.pompes}</small><b>${this.jeu.e.pompes}</b></div></div>` + this.vueJury() + this.vueAlbum() + this.vueCombos();
     const corps = h('div'), pil = h('div'), suite = h('div'); suite.innerHTML = html; corps.append(pil, suite);
     const maj = () => { const v = this.vuePilotage() + this.vueCap(); if (v === pil._v) return; pil._v = v; pil.innerHTML = v; this.brancherCap(pil, maj); pil.querySelectorAll('[data-ecran]').forEach((b) => { b.onclick = () => this.ouvrirEcran(b.dataset.ecran); }); };
     if (!this.jeu.tutoriel) suite.insertAdjacentHTML('beforeend', `<h4>${esc(this.U.elan.titre)}</h4><p class="petit">${esc(this.U.elan.aide)}</p>`);
@@ -1847,11 +1862,12 @@ if (!j.tutoriel && j.attentions('clients').length) {
   // ---------- 1.4 : vues de la ville : tourner, rue, clients, recettes ----------
   construireVues() {
     const U = this.U.vues, T = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    this.vues = h('div', 'vues', `<button class="v-ouvrir" aria-label="${esc(U.titre)}">${T('M12 3 21 8l-9 5-9-5zM3.5 12.3 12 17l8.5-4.7M3.5 16.3 12 21l8.5-4.7')}</button><div class="v-liste">${[['tourner', 'M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5'], ['rue', 'M9 21 10.5 4M15 21 13.5 4M12 6v2M12 11v2.5M12 17v3M3 21h18'], ['clients', 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'], ['recettes', 'M5 20v-6M10 20V9M15 20v-8M20 20V4']].map(([k, d]) => `<button data-vue="${k}">${T(d)}<span>${esc(U[k])}</span></button>`).join('')}</div>`);
+    this.vues = h('div', 'vues', `<button class="v-ouvrir" aria-label="${esc(U.titre)}">${T('M12 3 21 8l-9 5-9-5zM3.5 12.3 12 17l8.5-4.7M3.5 16.3 12 21l8.5-4.7')}</button><div class="v-liste">${[['tourner', 'M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5'], ['rue', 'M9 21 10.5 4M15 21 13.5 4M12 6v2M12 11v2.5M12 17v3M3 21h18'], ['clients', 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'], ['recettes', 'M5 20v-6M10 20V9M15 20v-8M20 20V4'], ['marche', 'M3 17l6-6 4 4 8-9M15 6h6v6']].map(([k, d]) => `<button data-vue="${k}">${T(d)}<span>${esc(U[k])}</span></button>`).join('')}</div>`);
     this.legende = h('div', 'v-legende cache'); this.racine.append(this.vues, this.legende);
     this.vues.querySelector('.v-ouvrir').onclick = () => { if (this.vues.classList.toggle('ouvert')) return; this.fermerVues(); };
     this.vues.querySelectorAll('[data-vue]').forEach((b) => b.onclick = () => {
       const k = b.dataset.vue; if (k === 'tourner') { this.moteur.tourner(1); return; }
+      if (k === 'marche') { if (!this.jeu.marcheActif()) { this.montrerToast(remplir(this.U.marche.bientot, { n: this.D.reglages.marche.apresMissions })); return; } this.fermerVues(); this.ouvrirMarche(); return; }
       if (k === 'rue') { const on = b.classList.toggle('on'); this.moteur.vueRue(on); this.ctrl.viser(this.moteur.cible.clone(), on ? 2.3 : 1); return; }
       this.montrerCalque(this._calque === k ? null : k);
     });
@@ -1869,6 +1885,63 @@ if (!j.tutoriel && j.attentions('clients').length) {
     this.ville.calque(L);
     this.legende.innerHTML = k === 'clients' ? `<b>${esc(U.clients)}</b>` + Object.keys(C).map((x) => `<span><i style="background:${C[x]}"></i>${esc(U.legende[x])}</span>`).join('')
       : `<b>${esc(U.recettesTitre)}</b>` + (cl.filter((c) => R[c.id]).sort((a, b) => R[b.id] - R[a.id]).slice(0, 3).map((c, i) => `<span>${i + 1}. ${esc(c.nom)} · ${formatArgent(R[c.id])} €</span>`).join('') || `<span>${esc(U.recettesVide)}</span>`);
+  }
+
+  // ---------- 1.5 : jury, Mesures d'or, marché ----------
+  montrerJury(a) {
+    const J = a.jury, j = this.jeu; if (!J || j.absence || document.hidden || this.modale.classList.contains('vu') || this.feuille.classList.contains('ouverte') || this.racine.classList.contains('en-recit')) return;
+    const U = this.U.jury, ordre = ['labo', 'inspection', 'client', 'gerard'], c = j.client(a.client);
+    if (this.carteJury) this.carteJury.remove(); clearTimeout(this._jury);
+    const el = this.carteJury = h('button', 'jury', `<div class="ju-tete"><small>${esc(U.titre)}</small><b>${esc(c.nom)}</b></div><div class="ju-notes">${ordre.map((k, i) => `<div style="--i:${i}" class="${J.notes[k] >= 9 ? 'top' : J.notes[k] <= 4 ? 'bas' : ''}"><b>${J.notes[k]}</b><small>${esc(U.juges[k])}</small></div>`).join('')}</div>
+      <div class="ju-total m-${J.mention}"><b>${J.total}<small> / 40</small></b><div><strong>${esc(U.mentions[J.mention])}</strong><span>${esc(U.avis[J.mention])}</span></div></div>
+      ${J.nouveau ? `<p class="ju-plus"><em class="ac${J.accord}">${esc(U.accords[J.accord])}</em> ${esc(U.nouveau)} : ${esc(U.types[J.type])} × ${esc(this.D.reglages.jury.angles.find((x) => x.id === J.angle).nom)}</p>` : ''}${J.record ? `<p class="ju-plus">★ ${esc(U.record)}</p>` : ''}${J.prime ? `<p class="ju-plus vert">${esc(U.prime)} : +${formatArgent(J.prime)} €</p>` : ''}`);
+    el.onclick = () => { el.classList.remove('vu'); setTimeout(() => el.remove(), 300); };
+    this.racine.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('vu')));
+    if (J.mention === 'reference') setTimeout(() => this.confettis(el), 1500);
+    this._jury = setTimeout(() => el.onclick(), 7500);
+  }
+
+  vueJury() {
+    const j = this.jeu; if (!j.juryActif()) return '';
+    const U = this.U.jury, R = this.D.reglages.jury, E = j.juryE(), types = Object.keys(R.accords), nT = E.trophees.length, connus = Object.keys(j.e.accords || {}).length;
+    const nomM = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
+    return `<h4>${esc(this.U.concours.titre)}</h4><p class="petit">${esc(((n) => remplir(n > 1 ? U.prochain : U.prochainUn, { e: E.edition, n }))(Math.max(1, j.tailleEdition() - E.enCours.nb)))}${nT ? ' · <b>' + esc(nT > 1 ? remplir(U.trophees, { n: nT }) : U.trophee) + '</b>' : ''}</p>
+      <h4>${esc(U.mur)}</h4>${E.mur.length ? `<div class="mur">${E.mur.map((x) => `<div class="${x.total >= R.mentions[0].min ? 'or' : ''}"><b>${x.total}</b><span>${esc((j.client(x.client) || {}).nom || '')}</span><small>${esc(nomM(x.metier))}</small></div>`).join('')}</div>` : `<p class="petit">${esc(remplir(U.murVide, { n: (R.mentions.filter((x) => x.mur).pop() || {}).min }))}</p>`}
+      <h4>${esc(U.carnet)}</h4><p class="petit">${esc(remplir(U.carnetAide, { n: connus, t: types.length * R.angles.length }))}</p>
+      <div class="carnet"><span></span>${R.angles.map((x) => `<b>${esc(x.nom)}</b>`).join('')}${types.map((t) => `<b>${esc(U.types[t])}</b>` + R.angles.map((x) => { const k = j.accordConnu(t, x.id); return `<i class="ac${k == null ? 'x' : k}" title="${esc(k == null ? U.inconnu : U.accords[k])}">${k == null ? '?' : ['–', '✓', '★'][k]}</i>`; }).join('')).join('')}</div>`;
+  }
+
+  montrerConcours() {
+    const j = this.jeu, r = j.e.jury.remise, U = this.U.concours, UJ = this.U.jury; if (!r) return;
+    let k = -1; const total = r.prix.reduce((s, p) => s + p.prime, 0), nG = r.prix.filter((p) => p.gagne).length;
+    const page = () => {
+      const p = r.prix[k]; let html;
+      if (k < 0) html = `<div class="co-coupe">${this.img('trophee')}</div><p class="m-texte">${esc(U.intro)}</p><button class="b-jaune">${esc(U.ouvrir)}</button>`;
+      else if (p) html = `<h3>${esc(U.prix[p.id])}</h3><div class="co-liste">${p.classement.map((x, i) => `<div class="c-${x.camp}" style="--i:${3 - i}"><i>${i + 1}</i><span>${esc(U.camps[x.camp])}</span><b>${String(x.note.toFixed(1)).replace('.', ',')}</b></div>`).join('')}</div>
+        <p class="co-verdict ${p.gagne ? 'gagne' : ''}">${esc(p.gagne ? U.gagne + ' +' + formatArgent(p.prime) + ' €' : remplir(U.perdu, { camp: U.campsDe[p.classement[0].camp] }))}</p><button class="b-jaune">${esc(U.suivant)}</button>`;
+      else html = `<div class="co-coupe">${'★'.repeat(nG)}<i>${'★'.repeat(r.prix.length - nG)}</i></div><p class="m-texte">${esc(U.bilan[Math.min(3, nG)])}</p><p class="m-sous">${esc(U.carton[r.edition % U.carton.length])}</p><button class="b-jaune">${esc(total ? remplir(U.finGain, { p: formatArgent(total) }) : U.fin)}</button>`;
+      this.modale.innerHTML = `<div class="modale concours"><small class="co-ed">${esc(remplir(U.edition, { n: r.edition }))}</small><div class="m-titre">${esc(U.titre)}</div>${html}</div>`;
+      if (p && p.gagne) setTimeout(() => this.confettis(this.modale), 900);
+      this.modale.querySelector('.b-jaune').onclick = () => { k++; if (k <= r.prix.length) return page(); this.modale.classList.remove('vu'); j.recupererConcours(); this.majBulles(); this.majHaut(); };
+    };
+    page(); this.modale.classList.add('vu');
+  }
+
+  pourCent(k) { const p = Math.round((k - 1) * 100); return (p > 0 ? '+' : p < 0 ? '−' : '') + Math.abs(p) + ' %'; }
+  fleche(m) { const t = this.jeu.tendance(m); return `<i class="fl f${t}" aria-hidden="true">${t > 0 ? '▲' : t < 0 ? '▼' : '■'}</i>`; }
+  courbe(L, base) { const a = Math.min(...L, base), b = Math.max(...L, base), y = (v) => (26 - 22 * (v - a) / ((b - a) || 1)).toFixed(1), haut = L[L.length - 1] >= base; return `<svg class="courbe ${haut ? 'h' : 'b'}" viewBox="0 0 92 30" aria-hidden="true"><line x1="0" x2="92" y1="${y(base)}" y2="${y(base)}"/><polyline points="${L.map((v, i) => (2 + 86 * i / (L.length - 1)).toFixed(1) + ',' + y(v)).join(' ')}"/><circle cx="88" cy="${y(L[L.length - 1])}" r="2.6"/></svg>`; }
+  ouvrirMarche() {
+    const j = this.jeu, U = this.U.marche, S = this.D.reglages.marche.supports, corps = h('div'); if (!j.marcheActif()) return;
+    const maj = () => {
+      const p = j.prixSupport(), n = j.e.supports || 0, avis = j.avisSupport(), mes = j.e.metiers || [j.e.metier];
+      const html = `<p class="petit">${esc(U.aide)}</p><h4>${esc(U.metiers)}</h4>${mes.map((id) => ({ id, k: j.cours(id) })).sort((a, b) => b.k - a.k).map(({ id, k }) => `<div class="rangee cours"><div class="large"><b>${esc((this.D.metiers.metiers.find((x) => x.id === id) || {}).nom || id)}</b><small class="${k >= 1 ? 'vert' : 'rouge'}">${this.fleche(id)} ${this.pourCent(k)}</small></div>${this.courbe(j.historique(id), 1)}${mes.length > 1 ? `<button class="b-acheter ${j.e.vise === id ? 'vise' : ''}" data-vise="${id}">${esc(j.e.vise === id ? U.vise : U.viser)}</button>` : ''}</div>`).join('')}${mes.length > 1 ? `<p class="petit">${esc(U.viseAide)}</p>` : ''}
+        <h4>${esc(U.supports)}</h4><p class="petit">${esc(U.supportsAide)}</p><div class="rangee cours"><div class="large"><b>${esc(remplir(U.unite, { p }))}</b><small>${esc(remplir(U.stock, { n, max: S.max }))}</small></div>${this.courbe(j.historique('supports'), S.prix)}</div><p class="avis a-${avis}">${esc(U.avis[avis])}</p>
+        <div class="lots">${S.lots.map((l) => `<button class="b-acheter" data-lot="${l}" ${n + l > S.max || j.e.argent < l * p ? 'disabled' : ''}>${esc(n + l > S.max ? U.plein : remplir(U.acheter, { n: l, p: formatArgent(l * p) }))}</button>`).join('')}</div>`;
+      if (corps._v === html) return; corps._v = html; corps.innerHTML = html;
+      corps.querySelectorAll('[data-vise]').forEach((b) => { b.onclick = () => { j.viser(b.dataset.vise); maj(); }; });
+      corps.querySelectorAll('[data-lot]').forEach((b) => { b.onclick = () => { if (j.acheterSupports(Number(b.dataset.lot))) { maj(); this.majHaut(); } }; });
+    };
+    maj(); this.ouvrirFeuille({ icone: 'stats', titre: U.titre, corps, maj });
   }
 
   // ---------- 1.4 : logo de la société ----------

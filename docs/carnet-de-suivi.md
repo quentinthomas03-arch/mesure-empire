@@ -82,7 +82,9 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | (22/12) « possibilité de créer son logo de la société truc simple avec des forme geométrique e tle nom de la société » | ✅ 0.66 (enseigne, drapeau, voitures, fiche de l'agence) |
 | (22/12) « Encore le graphisme » | ✅ 0.67 (arbres, véhicules, matières, saisons, nouveaux commerces) ; fluidité à confirmer sur un vrai téléphone |
 | (22/12) « pocket city pour les graphique les vue etc » | ✅ 0.67 (vue tournante, vue rue, vues Clients et Recettes, saisons) |
-| (22/12) « inspire toi de game dev story ou sim companies pour la jouabilité scenar etc » | 🟡 en cours, 0.68 |
+| (22/12) « inspire toi de game dev story ou sim companies pour la jouabilité scenar etc » | ✅ 0.68 (jury, Mesures d’or, marché, chapitre 9) |
+| (22/12) Conseil partagé sur la boucle de jeu : boucle simple, 2 ou 3 piliers, « trésorerie comprise en 5 secondes » | ✅ 0.68 (docs/piliers.md, relevé du jour, ouverture progressive). Reste : faire tester par une vraie personne |
+| (22/12) Retour d’une autre IA : tension trésorerie / crédibilité / carnet d’adresses, client qui veut « adoucir » un résultat | 🟡 0.69. Le reste existait déjà (appels d’offres, matériel, aléas, labo, accréditations, SSP, ICPE) |
 
 ## Histoire et idées
 | Demande | Statut |

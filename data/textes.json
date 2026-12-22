@@ -140,7 +140,10 @@
       "J’ai retrouvé un filtre de 2009 derrière le photocopieur. Il est encore dans les délais d’analyse ? Non.",
       "Les Jaunes ont livré un rapport de deux pages. Une pour le titre, une pour la facture."
     ],
-    "elan": "Tu es là, alors tout le monde accélère ! Pendant 6 minutes, une mission dure 4 minutes au lieu de 2 h 30. Profites-en pour décider."
+    "elan": "Tu es là, alors tout le monde accélère ! Pendant 6 minutes, une mission dure 4 minutes au lieu de 2 h 30. Profites-en pour décider.",
+    "concours": "Une enveloppe dorée au courrier : les Mesures d’or. Je sors ma cravate.",
+    "vise": "Bien vu. Je glisse le mot {metier} dans toutes mes conversations.",
+    "marcheOuvert": "Le marché est ouvert : bouton des vues, en haut à droite. Les prix de nos métiers bougent. Regarde avant de signer."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -761,14 +764,34 @@
       "occupe": "Tout le monde est occupé : le rapport attendra un rédacteur libre."
     },
     "charges": {
-      "titre": "Charges du mois",
+      "titre": "Ton argent",
       "salaires": "Salaires chargés",
       "loyer": "Loyer",
       "vehicules": "Véhicules",
       "fixes": "Assurances, logiciels, comptable",
       "parMinute": "/h",
       "total": "Total",
-      "aide": "Prélevées en continu. Un mois de charges correspond à 21 missions d’une journée."
+      "aide": "Prélevées en continu. Un mois de charges correspond à 21 missions d’une journée.",
+      "titreFixe": "Charges fixes",
+      "aujourdhui": "Aujourd’hui",
+      "causeMoins": "Surtout à cause de : {p}.",
+      "causePlus": "Surtout grâce à : {p}.",
+      "calme": "Rien n’a encore bougé aujourd’hui.",
+      "hier": "Hier : {v}",
+      "rythme": "Chaque heure, sans rien faire",
+      "prestations": "Prestations et clients fidèles",
+      "postes": {
+        "missions": "Missions payées",
+        "prestations": "Prestations",
+        "primes": "Primes et objectifs",
+        "absence": "Gains pendant ton absence",
+        "charges": "Charges fixes et frais",
+        "labo": "Laboratoire et filtres",
+        "trajets": "Trajets et repas",
+        "pannes": "Garage",
+        "achats": "Achats et embauches",
+        "divers": "Divers"
+      }
     },
     "humeurs": [
       "Furieux",
@@ -1277,7 +1300,117 @@
         "fidele": "Fidèle",
         "or": "Au plus haut",
         "demande": "Affaire en cours"
-      }
+      },
+      "marche": "Marché"
+    },
+    "jury": {
+      "titre": "Le jury du rapport",
+      "angle": "Angle du rapport",
+      "angleAide": "Chaque type de client préfère un angle. Essaie, le jeu retient tes découvertes.",
+      "inconnu": "À découvrir",
+      "accords": [
+        "À côté",
+        "Bon accord",
+        "Accord parfait"
+      ],
+      "juges": {
+        "labo": "Le labo",
+        "inspection": "L’inspection",
+        "client": "Le client",
+        "gerard": "Gérard"
+      },
+      "types": {
+        "industrie": "Industrie",
+        "petite_entreprise": "Petite entreprise",
+        "hopital": "Santé",
+        "collectivite": "Collectivité"
+      },
+      "mentions": {
+        "reference": "Rapport de référence",
+        "remarque": "Rapport remarqué",
+        "solide": "Rapport solide",
+        "moyen": "Peut mieux faire",
+        "rate": "À refaire au propre"
+      },
+      "avis": {
+        "reference": "Encadrez-le. Non, vraiment, encadrez-le.",
+        "remarque": "On l’a lu jusqu’au bout. Même les annexes.",
+        "solide": "Rien à redire. Gérard a cherché, pourtant.",
+        "moyen": "Les chiffres y sont. Le plaisir de lecture, moins.",
+        "rate": "Le client a cru que c’était le brouillon."
+      },
+      "nouveau": "Découverte",
+      "record": "Nouveau record du métier",
+      "prime": "Prime du client",
+      "mur": "Mur des rapports",
+      "murVide": "À partir de {n} / 40, un rapport est accroché ici.",
+      "carnet": "Carnet des angles",
+      "carnetAide": "{n} accords découverts sur {t}.",
+      "prochain": "Mesures d’or : édition {e} dans {n} rapports",
+      "trophees": "{n} trophées",
+      "trophee": "1 trophée",
+      "prochainUn": "Mesures d’or : édition {e} au prochain rapport"
+    },
+    "concours": {
+      "titre": "Les Mesures d’or",
+      "edition": "Édition n° {n}",
+      "intro": "Salle des fêtes, nappes en papier, micro qui siffle. Les quatre réseaux sont là.",
+      "ouvrir": "Ouvrir l’enveloppe",
+      "suivant": "Prix suivant",
+      "fin": "Rentrer à l’agence",
+      "finGain": "Empocher {p} €",
+      "prix": {
+        "rapport": "Meilleur rapport",
+        "agence": "Agence de l’année",
+        "public": "Prix des clients"
+      },
+      "gagne": "C’est pour nous !",
+      "perdu": "Le prix va aux {camp}.",
+      "camps": {
+        "bleus": "Nous",
+        "jaunes": "Les Jaunes",
+        "verts": "Les Verts",
+        "rouges": "Les Rouges"
+      },
+      "campsDe": {
+        "jaunes": "Jaunes",
+        "verts": "Verts",
+        "rouges": "Rouges"
+      },
+      "bilan": [
+        "Aucun prix cette fois. Gérard a quand même pris trois parts de tarte.",
+        "Un prix. Gérard le tient comme un nouveau-né.",
+        "Deux prix. Il va falloir une étagère.",
+        "Les trois prix. Sylvie Brécard est partie avant le dessert."
+      ],
+      "carton": [
+        "Prix spécial « Dosimètre en carton » : les Jaunes, pour un rapport signé avant la mesure.",
+        "Prix spécial « Dosimètre en carton » : les Jaunes, pour une pompe restée dans la voiture.",
+        "Prix spécial « Dosimètre en carton » : les Verts, pour 64 pages d’annexes et aucune conclusion.",
+        "Prix spécial « Dosimètre en carton » : les Rouges, pour un logo plus grand que le tableau des résultats."
+      ]
+    },
+    "marche": {
+      "titre": "Le marché",
+      "aide": "Le cours d’un métier change le prix de tes devis. Il monte et descend en deux ou trois jours.",
+      "metiers": "Cours des métiers",
+      "viser": "Viser",
+      "vise": "Visé",
+      "viseAide": "Le métier visé appelle plus souvent.",
+      "devis": "Cours {m} : {v}",
+      "supports": "Filtres et tubes",
+      "supportsAide": "Un support par prélèvement : le labo facture 40 % de moins. Achète quand c’est bas.",
+      "stock": "{n} en stock sur {max}",
+      "unite": "{p} € pièce",
+      "avis": {
+        "bon": "Prix bas : bon moment",
+        "moyen": "Prix habituel",
+        "cher": "Prix haut : attends un peu"
+      },
+      "plein": "Réserve pleine",
+      "acheter": "{n} pour {p} €",
+      "ferme": "Non pratiqué",
+      "bientot": "Le marché ouvre après {n} missions."
     }
   },
   "auditeurs": [
@@ -1301,7 +1434,7 @@
     "planning": "Choisis qui part. Plus il a d’étoiles, plus la mission va vite.",
     "quartier": "Un nouveau quartier : de nouveaux clients, mais il faut payer pour l’ouvrir.",
     "ao": "Un appel d’offres : plusieurs bureaux répondent. Le prix compte, ta réputation aussi.",
-    "charges": "Ce que coûte l’agence chaque heure. Ça tombe même quand tu ne fais rien.",
+    "charges": "Ton relevé du jour. Le poste le plus lourd est en haut : c’est par lui qu’on commence.",
     "parts": "La part de la ville de chaque bureau. Quand les Jaunes passent sous la barre, tu peux les racheter."
   }
 }

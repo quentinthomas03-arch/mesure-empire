@@ -2,6 +2,7 @@
 // équipe, véhicules, petites tâches et gains de l'agence.
 // Pur JavaScript, sans navigateur : il tourne aussi dans les tests (node).
 import * as R from './regles.js';
+import { Jury, Marche, Tresorerie } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
 
@@ -88,7 +89,7 @@ export class Jeu {
   }
 
   on(nom, f) { if (!this.ecouteurs.has(nom)) this.ecouteurs.set(nom, []); this.ecouteurs.get(nom).push(f); }
-  emettre(nom, donnees) { for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
+  emettre(nom, donnees) { this.noter(nom, donnees); for (const f of this.ecouteurs.get(nom) || []) f(donnees); for (const f of this.ecouteurs.get('*') || []) f(nom, donnees); }
 
   get tutoriel() { return !this.e.drapeaux.tutorielFini; }
   // Le joueur qui connaît déjà passe le tutoriel : les appels suivants arrivent normalement.
@@ -337,6 +338,11 @@ export class Jeu {
     let tous = [...ordre, ...this.D.clients.clients.map((c) => c.id).filter((id) => !ordre.includes(id))];
     const mail = this.prospectionActive('mailing');
     if (mail && mail.secteur) { const ok = tous.filter((id) => (this.client(id) || {}).secteur === mail.secteur && (this.e.metiers || [this.e.metier]).includes(this.client(id).metier) && !actifs.has(id) && this.clientInstalle(this.client(id)) && !this.clientFache(id)); if (ok.length) return this.client(ok[Math.floor(this.hasard() * ok.length)]); }
+    // Le métier visé sur le marché passe devant, une fois sur deux environ (reglages.marche.viseChance).
+    if (this.e.vise && this.marcheActif() && dispo.has(this.e.vise) && this.hasard() < this.R.marche.viseChance) {
+      const v = tous.filter((id) => { const c = this.client(id); return c && c.metier === this.e.vise && !actifs.has(id) && this.clientInstalle(c) && !this.clientFache(id); });
+      if (v.length) return this.client(v[Math.floor(this.hasard() * v.length)]);
+    }
     const M = this.mecanique(), horsSaison = (c) => M.saisonMetier && c.metier === M.saisonMetier.metier && !M.saisonMetier.mois.includes(this.date().mois);
     tous = tous.filter((id) => { const c = this.client(id); return !c || !horsSaison(c); });
     if (M.metierVedette && dispo.has(M.metierVedette) && !this.tutoriel && this.hasard() < 0.5) {
@@ -393,7 +399,7 @@ export class Jeu {
   // Ce que la mission laisse une fois la route, le carburant et le labo payés.
   margeMission(c, prix) {
     const n = (this.D.metiers.metiers.find((m) => m.id === c.metier) || {}).techniciensParMission || 1, k = R.coutsMission(this.R, c, n), K = !this.tutoriel && this.R.couts.carburant;
-    return Math.round(prix - k.deplacement - R.coutsMission(this.R, c, 1).labo * (1 - (this.palierPiece('labo').laboRemise || 0)) - (K ? (K.base + (K.parSecteur[c.secteur] || 0)) * (c.jours || 1) : 0));
+    return Math.round(prix - k.deplacement - this.factureLabo(c) - (K ? (K.base + (K.parSecteur[c.secteur] || 0)) * (c.jours || 1) : 0));
   }
   envoyerDevis(id, niveau) {
     const a = this.affaire(id); if (!a || a.etape !== 'appel') return false;
@@ -498,7 +504,7 @@ export class Jeu {
 
   finMission(a) {
     const c = this.client(a.client);
-    this.depenser(Math.round(R.coutsMission(this.R, c, 1).labo * (1 - (this.palierPiece('labo').laboRemise || 0))), 'Laboratoire');
+    this.depenser(this.factureLabo(c, true), 'Laboratoire');
     this.e.stats.missions++;
     { const m = this.metierDe(a).id, P = this.e.parMetier || (this.e.parMetier = {}); const n0 = this.niveauJalon(m); P[m] = (P[m] || 0) + 1; if (this.niveauJalon(m) > n0 && !this.absence) this.emettre('jalon', { metier: m, n: P[m] }); }
     for (const id of this.techsDe(a)) this.e.drapeaux['missionFaite_' + id] = true;
@@ -537,14 +543,14 @@ export class Jeu {
     const t = this.e.equipe.find((x) => x.id === redacteurId), v = t ? ((this.R.etoiles[t.etoiles] || {}).vitesse || 1) : 1;
     return s.dureeSecondes * (1 - this.bonus('redaction')) / v * (t ? this.effetTalent('redaction', t, 1) : 1) * (relecteurId ? 1 + ((this.R.equipe || {}).relecture || {}).dureeFacteur : 1);
   }
-  rediger(id, style, redacteurId, relecteurId) {
+  rediger(id, style, redacteurId, relecteurId, angle) {
     const a = this.affaire(id); if (!a || a.etape !== 'rapport') return false;
     const s = this.R.rapport.styles.find((x) => x.id === style); if (!s) return false;
     const libres = this.redacteursLibres();
     if (!redacteurId) redacteurId = (libres.find((t) => t.id === a.tech) || libres[0] || this.e.equipe.find((t) => t.id === a.tech) || this.e.equipe[0]).id;
     const red = this.e.equipe.find((t) => t.id === redacteurId), rel = relecteurId && this.e.equipe.find((t) => t.id === relecteurId);
     a.redacteur = redacteurId; a.relecteur = rel && rel.id !== redacteurId ? rel.id : null;
-    a.style = style; a.etape = 'redaction'; a.duree = this.dureeRedaction(style, redacteurId, a.relecteur); a.fin = this.e.t + a.duree;
+    a.style = style; if (angle) a.angle = angle; a.etape = 'redaction'; a.duree = this.dureeRedaction(style, redacteurId, a.relecteur); a.fin = this.e.t + a.duree;
     void red;
     this.emettre('redaction', a);
     return true;
@@ -566,6 +572,7 @@ export class Jeu {
       gain = (s.reputation + this.R.etoiles[tech.etoiles].reputationParMission) * this.freinReputation();
     }
     this.e.reputation = Math.max(0, Math.min(5, Math.round((this.e.reputation + gain) * 100) / 100));
+    this.juger(a, tech, relu);
     a.etape = 'attentePaiement'; a.duree = R.delaiPaiementSecondes(this.R, this.client(a.client), this.tutoriel) * (a.paiementFacteur || 1) * this.regle('paiement', 1); a.fin = this.e.t + a.duree;
     if (!this.tutoriel && this.R.humeur) { if (a.conteste) this.humeur(a.client, this.R.humeur.conteste); else if (a.style === 'soigne') this.humeur(a.client, this.R.humeur.soigne); }
     const S = this.e.stats; if (a.conteste) S.contestations = (S.contestations || 0) + 1; if (a.style === 'soigne') S.soignes = (S.soignes || 0) + 1; if (relu) S.relus = (S.relus || 0) + 1;
@@ -1593,7 +1600,7 @@ export class Jeu {
     const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
-    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
+    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, supports: e.supports || 0, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
     n.argent += n.reseau.length * P.argentParAgence;
     n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.
@@ -1606,7 +1613,7 @@ export class Jeu {
   }
   // ---------- Jalons par métier ----------
   niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
-  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * (1 + this.effetTalent('prix')) * this.regle('prix', 1) * pm * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * (1 + this.effetTalent('prix')) * this.regle('prix', 1) * pm * this.cours(c.metier) * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
   niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
   prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }
@@ -2037,3 +2044,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie);

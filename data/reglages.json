@@ -1366,5 +1366,170 @@
         "prime": 10000
       }
     ]
+  },
+  "jury": {
+    "_note": "Le jury note chaque rapport sur 40 : le labo (technicien), l'inspection (style, relecture), le client (angle du rapport), Gérard (expérience du métier). accords : 0 à côté, 1 bon, 2 parfait, à découvrir. mentions : prime en part du prix. concours : une remise de prix tous les N rapports (premier : la toute première) ; notes de base des rivaux sur 40, + hausse à chaque édition.",
+    "angles": [
+      {
+        "id": "clair",
+        "nom": "Pédagogique",
+        "texte": "Des mots simples, une synthèse en première page."
+      },
+      {
+        "id": "chiffre",
+        "nom": "Chiffré",
+        "texte": "Tableaux, incertitudes, tout est détaillé."
+      },
+      {
+        "id": "conseil",
+        "nom": "Conseil",
+        "texte": "Des solutions pour réduire les expositions et les rejets."
+      },
+      {
+        "id": "terrain",
+        "nom": "Terrain",
+        "texte": "Photos, plan des postes, déroulé de la journée."
+      }
+    ],
+    "accords": {
+      "industrie": {
+        "clair": 0,
+        "chiffre": 1,
+        "conseil": 2,
+        "terrain": 1
+      },
+      "petite_entreprise": {
+        "clair": 2,
+        "chiffre": 0,
+        "conseil": 1,
+        "terrain": 1
+      },
+      "hopital": {
+        "clair": 1,
+        "chiffre": 2,
+        "conseil": 1,
+        "terrain": 0
+      },
+      "collectivite": {
+        "clair": 1,
+        "chiffre": 0,
+        "conseil": 1,
+        "terrain": 2
+      }
+    },
+    "points": {
+      "alea": 0.8,
+      "mesure": {
+        "base": 4,
+        "parEtoile": 1,
+        "diplome": 0.8,
+        "incomplet": 3,
+        "fatigue": 1
+      },
+      "style": {
+        "express": 4,
+        "standard": 6.5,
+        "soigne": 8.5
+      },
+      "relecture": 1,
+      "conteste": 3,
+      "accord": [
+        3.5,
+        6.5,
+        9
+      ],
+      "metier": {
+        "base": 5,
+        "parJalon": 0.9
+      }
+    },
+    "mentions": [
+      {
+        "id": "reference",
+        "min": 36,
+        "prime": 0.1,
+        "humeur": 1,
+        "mur": true
+      },
+      {
+        "id": "remarque",
+        "min": 33,
+        "prime": 0.04,
+        "mur": true
+      },
+      {
+        "id": "solide",
+        "min": 25,
+        "prime": 0
+      },
+      {
+        "id": "moyen",
+        "min": 18,
+        "prime": 0
+      },
+      {
+        "id": "rate",
+        "min": 0,
+        "prime": 0,
+        "humeur": -1
+      }
+    ],
+    "murMax": 8,
+    "concours": {
+      "rapports": 40,
+      "hausse": 0.6,
+      "hausseMax": 3,
+      "alea": 1.6,
+      "reputation": 0.06,
+      "primeParEdition": 0.2,
+      "prix": [
+        {
+          "id": "rapport",
+          "prime": 2000
+        },
+        {
+          "id": "agence",
+          "prime": 3000
+        },
+        {
+          "id": "public",
+          "prime": 1500
+        }
+      ],
+      "rivaux": {
+        "jaunes": {
+          "rapport": 28,
+          "agence": 21,
+          "public": 23
+        },
+        "verts": {
+          "rapport": 32,
+          "agence": 25,
+          "public": 29.5
+        },
+        "rouges": {
+          "rapport": 34,
+          "agence": 27.5,
+          "public": 26
+        }
+      },
+      "premier": 10
+    }
+  },
+  "marche": {
+    "_note": "Cours de chaque métier : il monte et descend sur 2 à 3 jours (amplitude) et multiplie le prix des devis. viseChance : chance qu'un appel vienne du métier visé. apresMissions : le marché s'ouvre après N missions. supports : filtres et tubes ; part = part de la facture du labo évitée, un support par prélèvement.",
+    "apresMissions": 6,
+    "amplitude": 0.16,
+    "viseChance": 0.55,
+    "supports": {
+      "prix": 42,
+      "amplitude": 0.4,
+      "part": 0.4,
+      "max": 80,
+      "lots": [
+        10,
+        40
+      ]
+    }
   }
 }

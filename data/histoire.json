@@ -110,6 +110,14 @@
       "condition": {
         "drapeau": "national_fini"
       }
+    },
+    {
+      "id": "trophee",
+      "numero": 9,
+      "titre": "Le discours de trop",
+      "condition": {
+        "drapeau": "premierTrophee"
+      }
     }
   ],
   "textes": {

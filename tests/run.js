@@ -1156,5 +1156,48 @@ test('recettes : chaque encaissement est compté chez le bon client', () => {
   jeu.encaisser('R1'); jeu.encaisser('R2'); egal(jeu.e.recettes[c], 1000);
 });
 
+const partie68 = () => { const jeu = partie65(); jeu.e.affaires = []; jeu.e.stats.missions = 20; return jeu; };
+const affaire68 = (jeu, c, style, plus = {}) => { const a = { id: 'J' + Math.random(), client: c.id, etape: 'redaction', prix: 2000, style, tech: jeu.e.equipe[0].id, redacteur: jeu.e.equipe[0].id, ...plus }; jeu.e.affaires.push(a); return a; };
+test('jury : quatre notes, accord découvert puis retenu, prime sur les meilleurs rapports', () => {
+  const jeu = partie68(), c = D.clients.clients.find((x) => x.type === 'industrie' && x.metier === 'vlep'), t = jeu.e.equipe[0];
+  egal(jeu.accordConnu('industrie', 'conseil'), null);
+  const a = affaire68(jeu, c, 'soigne', { angle: 'conseil', diplome: true }); t.etoiles = 5; jeu.hasard = () => 0.5; const J = jeu.juger(a, t, true);
+  egal(J.accord, 2); vrai(J.nouveau); egal(J.total, Object.values(J.notes).reduce((s, x) => s + x, 0)); for (const x of Object.values(J.notes)) vrai(x >= 1 && x <= 10);
+  egal(jeu.accordConnu('industrie', 'conseil'), 2); egal(jeu.meilleurAngle('industrie'), 'conseil');
+  const b = affaire68(jeu, c, 'express', { angle: 'clair', incomplet: true, conteste: true }); t.etoiles = 1; const K = jeu.juger(b, t, false);
+  vrai(K.total < J.total && b.prix === 2000, 'pas de prime pour un rapport raté'); vrai(a.prix >= 2000);
+  for (const type of Object.keys(D.reglages.jury.accords)) { const v = Object.values(D.reglages.jury.accords[type]); egal(v.length, D.reglages.jury.angles.length); egal(v.filter((x) => x === 2).length, 1, type); vrai(D.textes.ui.jury.types[type]); }
+  for (const m of D.reglages.jury.mentions) vrai(D.textes.ui.jury.mentions[m.id] && D.textes.ui.jury.avis[m.id], m.id);
+});
+test('Mesures d’or : la première édition arrive vite, le gain n’est versé qu’une fois', () => {
+  const jeu = partie68(), c = D.clients.clients.find((x) => x.metier === 'vlep'), n = jeu.tailleEdition(); jeu.e.equipe[0].etoiles = 5;
+  for (let i = 0; i < n; i++) jeu.juger(affaire68(jeu, c, 'soigne', { diplome: true }), jeu.e.equipe[0], true);
+  const r = jeu.e.jury.remise; vrai(r && r.prix.length === 3); for (const p of r.prix) { egal(p.classement.length, 4); egal(p.gagne, p.classement[0].camp === 'bleus'); }
+  r.prix[0].gagne = true; r.prix[0].prime = 2000; const av = jeu.e.argent, g = jeu.recupererConcours(); egal(jeu.e.argent, av + g); vrai(g >= 2000); egal(jeu.recupererConcours(), 0);
+  vrai(jeu.e.drapeaux.premierTrophee); vrai(jeu.tailleEdition() > n);
+});
+test('marché : cours bornés, métier visé, supports qui allègent le labo', () => {
+  const jeu = partie68(), M = D.reglages.marche, h0 = Date.UTC(2026, 11, 22, 9); let h = h0; jeu._horloge = () => h;
+  let mn = 9, mx = 0, somme = 0; for (let i = 0; i < 600; i++) { h = h0 + i * 3600000; const k = jeu.cours('vlep'); mn = Math.min(mn, k); mx = Math.max(mx, k); somme += k; }
+  vrai(mn >= 1 - M.amplitude - 0.01 && mx <= 1 + M.amplitude + 0.01 && mx - mn > M.amplitude, mn + ' ' + mx); vrai(Math.abs(somme / 600 - 1) < 0.02, 'moyenne neutre');
+  h = h0; const c = D.clients.clients.find((x) => x.metier === 'vlep' && (x.prelevements || 0) >= 2), plein = jeu.factureLabo(c); jeu.e.argent = 1e5; vrai(jeu.acheterSupports(10)); vrai(jeu.factureLabo(c) < plein);
+  egal(jeu.e.supports, 10); jeu.factureLabo(c, true); egal(jeu.e.supports, 10 - c.prelevements); vrai(!jeu.acheterSupports(M.supports.max));
+  vrai(!jeu.viser('atex')); vrai(jeu.viser('vlep')); egal(jeu.e.vise, 'vlep'); jeu.viser('vlep'); egal(jeu.e.vise, null);
+});
+test('histoire : chaque chapitre a son texte ink', () => {
+  const ink = readFileSync(new URL('../data/histoire.ink', import.meta.url), 'utf8'); for (const c of D.histoire.chapitres) vrai(ink.includes('=== ' + c.id + ' ==='), c.id);
+});
+
+test('relevé du jour : le total égale toujours la variation d’argent, la veille est gardée', () => {
+  const jeu = partie68(); let h = new Date(2026, 11, 22, 9).getTime(); jeu._horloge = () => h; jeu.e.registre = null; const d0 = jeu.e.argent; jeu.registre();
+  jeu.depenser(500, 'Laboratoire'); jeu.depenser(1200, 'Recrutement'); jeu.e.affaires = [{ id: 'V1', client: D.clients.clients[0].id, etape: 'aEncaisser', prix: 900 }]; jeu.encaisser('V1'); jeu.e.argent += 77;
+  const V = jeu.releve(); egal(V.total, jeu.e.argent - d0); egal(V.lignes.reduce((s, x) => s + x.v, 0), V.total); egal(V.lignes[0].id, 'achats'); egal(V.lignes.find((x) => x.id === 'divers').v, 77);
+  for (const x of V.lignes) vrai(D.textes.ui.charges.postes[x.id], x.id);
+  const t = V.total, av = jeu.e.argent; h += 86400000; jeu.depenser(100, 'Carburant'); egal(jeu.releve().hier, t); egal(jeu.releve().total, -100); egal(jeu.e.argent, av - 100);
+});
+test('marché : fermé au début, ouvert après quelques missions', () => {
+  const jeu = partie68(); jeu.e.stats.missions = 0; vrai(!jeu.marcheActif()); egal(jeu.cours('vlep'), 1); jeu.e.stats.missions = D.reglages.marche.apresMissions; vrai(jeu.marcheActif());
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

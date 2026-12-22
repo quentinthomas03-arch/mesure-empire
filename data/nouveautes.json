@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.68.0",
+      "points": [
+        "Chaque rapport passe devant un jury : trouve l’angle qui plaît à chaque type de client.",
+        "Les Mesures d’or : trois prix à décrocher contre les Jaunes, les Verts et les Rouges.",
+        "Touche ton argent pour voir d’où il vient et où il part. Et surveille le marché avant de signer."
+      ]
+    },
+    {
       "version": "0.67.0",
       "points": [
         "La ville est redessinée : arbres, voitures, pelouse, façades, et de nouveaux commerces.",
