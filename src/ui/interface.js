@@ -10,6 +10,7 @@ import { EcransBureau } from './bureau.js';
 import { EcransTerrains } from './terrains.js';
 import { EcransAteliers } from './ateliers.js';
 import { EcransSurPlace } from './surplace.js';
+import { EcransVoisins } from './voisins.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -2228,4 +2229,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace, EcransVoisins);

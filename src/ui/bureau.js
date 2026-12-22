@@ -77,9 +77,9 @@ export const EcransBureau = {
   // Carte de l'écran Objectifs.
   vueBureau() {
     const j = this.jeu, U = this.U.bureau; if (!j.defiOuvert()) return ''; const s = j.scoreDuJour(), L = j.classement(), moi = L.find((x) => x.moi), rang = moi && L.length > 1 ? (moi.rang === 1 ? U.classement.rang[0] : remplir(U.classement.rang[1], { n: moi.rang })) : U.defi.demain, g = (j.e.gazette || {}).numero;
-    return `<button class="carte-vie" data-classement><b>${esc(U.classement.titre)} <span class="cv-n">${s ?? '›'}</span></b><small>${esc(s == null ? U.classement.carte : remplir(U.classement.carteFait, { s, r: rang }))}</small></button>${g ? `<button class="b-ligne" data-gazette>${this.img('livre', 'in')} ${esc(U.gazette.carte)}</button>` : ''}`;
+    return `<button class="carte-vie" data-classement><b>${esc(U.classement.titre)} <span class="cv-n">${s ?? '›'}</span></b><small>${esc(s == null ? U.classement.carte : remplir(U.classement.carteFait, { s, r: rang }))}</small></button>${g ? `<button class="b-ligne" data-gazette>${this.img('livre', 'in')} ${esc(U.gazette.carte)}</button>` : ''}${this.vueVoisins()}`;
   },
-  brancherBureau(corps) { const c = corps.querySelector('[data-classement]'), g = corps.querySelector('[data-gazette]'); if (c) c.onclick = () => this.ouvrirClassement(); if (g) g.onclick = () => { this.fermerFeuille(); this.montrerGazette(this.jeu.e.gazette.numero); }; },
+  brancherBureau(corps) { const c = corps.querySelector('[data-classement]'), g = corps.querySelector('[data-gazette]'), vo = corps.querySelector('[data-voisins]'); if (vo) vo.onclick = () => this.ouvrirVoisins(); if (c) c.onclick = () => this.ouvrirClassement(); if (g) g.onclick = () => { this.fermerFeuille(); this.montrerGazette(this.jeu.e.gazette.numero); }; },
   ouvrirClassement(nomDabord = false) {
     const j = this.jeu, U = this.U.bureau.classement, V = this.U.bureau.defi, corps = document.createElement('div'); corps.className = 'classement'; let sem = false;
     const maj = () => {
@@ -87,7 +87,7 @@ export const EcransBureau = {
       corps.innerHTML = `<button class="b-jaune cl-jouer">${esc(s == null ? (j.defiJour() ? V.reprendre : V.jouer) : V.envoyer)}</button><label class="champ"><small>${esc(U.nom)}</small><input class="cl-nom" maxlength="16" autocomplete="off" value="${esc(j.pseudo())}"></label>
         <div class="segment">${[[false, U.jour], [true, U.semaine]].map(([k, t]) => `<button data-s="${k ? 1 : 0}" class="${k === sem ? 'choisi' : ''}">${esc(t)}</button>`).join('')}</div>
         <div class="cl-liste">${L.map((x) => `<div class="${x.moi ? 'moi' : ''}"><i>${x.rang === 1 ? '👑' : x.rang}</i><b>${esc(x.nom || U.toi)}${x.moi && x.nom ? ` <small>(${esc(U.toi)})</small>` : ''}${sem ? `<small>${esc(remplir(U.defis[x.n > 1 ? 1 : 0], { n: x.n }))}</small>` : ''}</b><strong>${x.score}</strong>${x.id ? `<button data-x="${x.id}" aria-label="${esc(remplir(U.retirer, { nom: x.nom }))}">✕</button>` : '<span></span>'}</div>`).join('') || `<p class="petit">${esc(U.vide)}</p>`}</div>${Object.keys(j.e.collegues || {}).length ? '' : `<p class="petit">${esc(U.seul)}</p>`}
-        <div class="cl-ajout"><b>${esc(U.ajouter)}</b><textarea rows="2" placeholder="${esc(U.aide)}"></textarea><button class="b-ligne">${esc(U.coller)}</button></div>`;
+        <div class="cl-ajout"><b>${esc(U.ajouter)}</b><textarea rows="2" placeholder="${esc(U.aide)}"></textarea><button class="b-ligne">${esc(U.coller)}</button></div>${this.vueVoisins()}`; { const vo = corps.querySelector('[data-voisins]'); if (vo) vo.onclick = () => this.ouvrirVoisins(); }
       const nom = corps.querySelector('.cl-nom'); nom.oninput = () => j.nommer(nom.value); nom.onchange = () => { nom.value = j.pseudo(); maj(); };
       corps.querySelector('.cl-jouer').onclick = () => { if (s == null) return this.jouerDefi(); if (!j.pseudo()) { this.montrerToast(U.nomVide); return nom.focus(); } this.envoyerScore(); };
       corps.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => { sem = b.dataset.s === '1'; maj(); }; }); corps.querySelectorAll('[data-x]').forEach((b) => { b.onclick = () => { if (!b.classList.contains('sur')) return b.classList.add('sur'); j.oublierCollegue(b.dataset.x); maj(); }; });
@@ -98,7 +98,7 @@ export const EcransBureau = {
   },
   // Un lien reçu d'un collègue : le score est dans l'adresse (après le #, jamais envoyé au serveur).
   recevoirLien() {
-    if (!/^#s=/.test(location.hash)) return; const r = this.jeu.lireScore(location.hash); history.replaceState(null, '', location.pathname + location.search); if (!r || r.moi) return; const U = this.U.bureau.classement, app = navigator.standalone || matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    if (this.recevoirVoisin()) return; if (!/^#s=/.test(location.hash)) return; const r = this.jeu.lireScore(location.hash); history.replaceState(null, '', location.pathname + location.search); if (!r || r.moi) return; const U = this.U.bureau.classement, app = navigator.standalone || matchMedia('(display-mode: standalone)').matches, ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
     const essai = () => { if (this.jeu.tutoriel || !this.ecranLibre()) return setTimeout(essai, 4000); this.resultatVie({ sur: U.titre, titre: U.recu, portrait: 'p-fabre' }, { texte: remplir(r.score == null ? U.recuSans : U.recuTexte, { nom: r.nom, s: r.score, n: r.n }) + (ios && !app ? ' ' + U.safari : '') }); }; setTimeout(essai, 2500);
   },
 

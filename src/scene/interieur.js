@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as A from './assets.js';
+import { construireSurprise } from './surprises.js';
 import { construireMascotte } from './monde.js';
 import { construireMeuble, modelesMeubles } from './mobilier.js';
 import { empreinte } from '../logic/style.js';
@@ -84,7 +85,7 @@ export class Interieur {
       if (mb.si && mb.si.deco && !(this.jeu.e.deco || {})[mb.si.deco]) continue; // déco achetée
       const url = A.chemin('furniture', mb.m); if (!A.estCharge(url)) continue;
       const o = this.objet(url, (this.I.echelleMeubles || 2.1) * (mb.s || 1), mb.x, solY + (mb.y || 0), mb.z, 0), plat = mb.m.startsWith('rug'), cle = 'b' + i, D = id === 'agence' && !mb.y && MOBILES.has(mb.m) && deplace[cle];
-      const m = { o, cle, plat, ...this.demis(o), x: D ? D[0] : mb.x, z: D ? D[1] : mb.z, r: D ? D[2] : mb.rot || 0, y: mb.y || 0 }; m.bon = [m.x, m.z, m.r]; g.add(o); this.placer(m);
+      const m = { o, cle, plat, ...this.demis(o), x: D ? D[0] : mb.x, z: D ? D[1] : mb.z, r: D ? D[2] : mb.rot || 0, y: mb.y || 0 }; m.bon = [m.x, m.z, m.r]; g.add(o); this.placer(m); if (mb.m === 'tableRound') { const bt = new THREE.Box3().setFromObject(o); o.userData.table = bt.max.y - bt.min.y; }
       if (id !== 'agence' || mb.y) continue; if (MOBILES.has(mb.m)) this.mobiles.push(m); else if (!plat) this.fixes.push(empreinte(m.x, m.z, m.hx, m.hz, m.r));
     }
     if (id === 'agence' && this.jeu.mobilier) for (const o of this.jeu.mobilier()) if (o.p) this.ajouter(this.jeu.meuble(o.id), o);
@@ -98,10 +99,17 @@ export class Interieur {
     for (const x of def.objets || []) { x.g.position.set(x.x, solY, x.z); g.add(x.g); x.g.traverse((o) => { if (o.isMesh) this.geos.push(o.geometry); }); }
     this.m.scene.add(g);
     this.solY = solY;
+    if (id === 'agence' && this.jeu.surpriseTable) this.poserSurprise((this.jeu.surpriseTable() || {}).id);
     this.peupler();
     return true;
   }
 
+  // 1.4 : la surprise d'un collègue, au milieu de la table ronde.
+  poserSurprise(id) {
+    if (this.surprise) { this.surprise.removeFromParent(); this.surprise = null; this.mobiles = (this.mobiles || []).filter((x) => x.cle !== 'surprise'); } if (!id || !this.groupe) return null; const o = construireSurprise(id), T = (this.def.meubles || []).find((m) => m.m === 'tableRound'); if (!o || !T) return null;
+    let y = 0.95; for (const c of this.groupe.children) if (Math.abs(c.position.x - T.x) < 0.02 && Math.abs(c.position.z - T.z) < 0.02 && c.userData.table) y = c.userData.table;
+    o.position.set(T.x, this.solY + y, T.z); o.rotation.y = Math.PI / 4; o.scale.setScalar(1.05); o.traverse((k) => { if (k.isMesh) this.geos.push(k.geometry); }); this.groupe.add(o); this.surprise = o; const m = { o, cle: 'surprise', plat: true, x: T.x, z: T.z, hx: 0, hz: 0, r: 45, saut: 0 }; this.saute = m; return o;
+  }
   // ---------- Déco à placer (src/ui/style.js) ----------
   demis(o) { o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); return { hx: (b.max.x - b.min.x) / 2, hz: (b.max.z - b.min.z) / 2 }; }
   placer(m) { m.o.position.set(m.x, (this.solY || 0.35) + (m.y || 0) + (m.plat ? 0.006 * (1 + this.mobiles.indexOf(m)) : 0), m.z); m.o.rotation.y = m.r * RAD; }
@@ -253,7 +261,7 @@ export class Interieur {
         p.objet.rotation.y = Math.atan2((p.a.x - p.de.x) * p.sens, (p.a.z - p.de.z) * p.sens);
       }
     }
-    for (const m of this.mobiles || []) if (m.saut != null) { m.saut += dt / 0.45; const k = Math.min(1, m.saut), s = 1 + Math.sin(k * Math.PI * 3) * 0.12 * (1 - k); m.o.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); if (k >= 1) m.saut = null; }
+    for (const m of [...(this.mobiles || []), ...(this.saute ? [this.saute] : [])]) if (m.saut != null) { m.saut += dt / 0.45; const k = Math.min(1, m.saut), s = 1 + Math.sin(k * Math.PI * 3) * 0.12 * (1 - k); m.o.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); if (k >= 1) m.saut = null; }
     this.animerBete(dt, t);
     for (const m of this.lueurs) m.emissiveIntensity = 0.75 + Math.sin(t * 3.1) * 0.2 + Math.sin(t * 7.3) * 0.08;
     // Pompes posées pendant la mission : on les voit apparaître.

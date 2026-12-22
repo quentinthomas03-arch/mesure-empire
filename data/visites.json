@@ -1,0 +1,119 @@
+{
+ "_note": "1.4 : visiter l'agence d'un collègue. Aucun serveur : l'agence et la surprise voyagent dans l'adresse, après le #. bon : true = cadeau, false = blague. L'objet est dessiné dans src/scene/surprises.js.",
+ "regles": {
+  "apresMissions": 3,
+  "agences": 12,
+  "moral": 4,
+  "moralVisite": 2,
+  "heures": 24,
+  "parJour": 3
+ },
+ "surprises": [
+  {
+   "id": "croissants",
+   "nom": "Croissants",
+   "picto": "🥐",
+   "envoi": "Six croissants. Enfin, cinq.",
+   "recu": "Six croissants. Il en manque un, l'enquête est ouverte.",
+   "bon": true
+  },
+  {
+   "id": "cafe",
+   "nom": "Grand café",
+   "picto": "☕",
+   "envoi": "Un café géant, sans sucre, sans excuse.",
+   "recu": "Un café géant. La réunion de 8 h peut commencer.",
+   "bon": true
+  },
+  {
+   "id": "cactus",
+   "nom": "Cactus",
+   "picto": "🌵",
+   "envoi": "Un cactus. Il survivra, lui.",
+   "recu": "Un cactus. Enfin une plante que personne n'arrosera trop.",
+   "bon": true
+  },
+  {
+   "id": "trophee",
+   "nom": "Trophée",
+   "picto": "🏆",
+   "envoi": "Le trophée du collègue le plus supportable.",
+   "recu": "Le trophée du collègue le plus supportable. À exposer.",
+   "bon": true
+  },
+  {
+   "id": "canard",
+   "nom": "Canard géant",
+   "picto": "🦆",
+   "envoi": "Un canard en plastique. Aucune explication.",
+   "recu": "Un canard en plastique géant. Aucune explication fournie.",
+   "bon": false
+  },
+  {
+   "id": "postits",
+   "nom": "Mur de post-it",
+   "picto": "📝",
+   "envoi": "Quarante post-it, tous écrits « Rappelle-moi ».",
+   "recu": "Quarante post-it « Rappelle-moi ». Aucun n'est signé.",
+   "bon": false
+  },
+  {
+   "id": "alu",
+   "nom": "Tout en alu",
+   "picto": "🎁",
+   "envoi": "Sa table emballée dans du papier alu.",
+   "recu": "Ta table est emballée dans du papier alu. Même la chaise a peur.",
+   "bon": false
+  },
+  {
+   "id": "coussin",
+   "nom": "Coussin péteur",
+   "picto": "🎈",
+   "envoi": "Un coussin péteur. Intemporel.",
+   "recu": "Un coussin péteur. Le directeur s'est assis en premier.",
+   "bon": false
+  }
+ ],
+ "paroles": [
+  "Chut, il y a un audit ce matin.",
+  "Tu viens pour la photocopieuse ?",
+  "Le café est offert. Le bon, non.",
+  "On t'attendait. Enfin, on attendait quelqu'un.",
+  "Touche à rien, c'est étalonné.",
+  "Ta chaise est mieux que la nôtre ?"
+ ],
+ "ui": {
+  "carte": "Visiter une agence",
+  "carteAide": "Montre la tienne, entre chez tes collègues, laisse une surprise.",
+  "titre": "Agences des collègues",
+  "inviter": "Faire visiter mon agence",
+  "nomVide": "Écris d'abord ton nom",
+  "nom": "Ton nom",
+  "vide": "Envoie ton agence à un collègue. Quand il t'envoie la sienne, elle apparaît ici.",
+  "entrer": "Entrer",
+  "coller": "Coller un lien reçu",
+  "aide": "Colle ici le message reçu.",
+  "non": "Je ne trouve pas d'agence dans ce message.",
+  "moi": "C'est ta propre agence. Tu y es déjà.",
+  "ajoutee": "{nom} t'ouvre sa porte",
+  "message": "Viens visiter mon agence, {s}. {m} missions au compteur, le café est encore chaud.",
+  "chez": "Chez {nom}",
+  "infos": "{s} · {m} missions",
+  "question": "Laisse-lui une surprise sur la table",
+  "envoyer": "Envoyer à {nom}",
+  "choisir": "Choisis une surprise",
+  "sortir": "Sortir",
+  "visite": "Belle visite : moral +{n}",
+  "messageSurprise": "Je suis passé dans ton agence. J'ai laissé quelque chose sur la table.",
+  "recuSur": "Quelqu'un est passé",
+  "recuTitre": "{nom} t'a laissé une surprise",
+  "recuGain": "Moral +{n}",
+  "recuVu": "Tu l'as déjà reçue.",
+  "voir": "Aller voir",
+  "invite": "{nom} t'invite dans son agence",
+  "inviteTexte": "{s}, {m} missions. La porte est ouverte.",
+  "entrerChez": "Entrer",
+  "plusTard": "Plus tard",
+  "safari": "Si tu joues depuis l'icône de ton écran d'accueil, copie plutôt le message et colle-le dans « Agences des collègues »."
+ }
+}

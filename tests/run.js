@@ -1456,6 +1456,15 @@ test('Améliorer sur place : chaque pièce a son bouton dans l’agence, sans se
   const L = D.pieces.surPlace.postes, ids = L.map((x) => x.id); egal(new Set(ids).size, ids.length); for (const p of D.pieces.pieces) vrai(L.some((x) => x.type === 'piece' && x.id === p.id), p.id); for (const t of ['local', 'materiel', 'accreditation', 'special']) vrai(L.some((x) => x.type === t && x.nom && x.picto), t);
   for (const a of L) for (const b of L) if (a !== b) vrai(Math.hypot(((a.x - a.z) - (b.x - b.z)) * 0.7, (a.x + a.z - b.x - b.z) * 0.35 - (a.y - b.y) * 0.85) > 1.1, a.id + ' / ' + b.id);
 });
+test('Chez un collègue : l’agence et la surprise voyagent dans un lien, rien d’étranger n’entre dans la partie', () => {
+  const A = finTuto(), B = finTuto(); for (const j of [A, B]) { j.e.stats.missions = 12; j._horlogeSim = Date.UTC(2026, 11, 22, 10); } A.nommer('Karim'); B.nommer('Lucie'); A.e.pieces = { pause: 4 }; A.e.mobilier = [{ id: D.reglages.mobilier.liste[1].id, x: 1.5, z: -1.25, r: 90, p: 1 }];
+  const code = '#v=' + A.codeAgence(); vrai(code.length < 1800, 'lien court : ' + code.length); const v = B.lireAgence('Viens voir ' + code); vrai(v && v.nom === 'Karim' && v.pieces.pause === 4 && v.mobilier.length === 1 && v.missions === 12, 'agence lue');
+  vrai(A.lireAgence(code).moi, 'la mienne'); egal(B.lireAgence(code.slice(0, -1) + (code.endsWith('a') ? 'b' : 'a')), null); egal(B.lireAgence('bonjour'), null);
+  const avant = JSON.stringify(B.e), P = B.chezCollegue(v); P.styleAgence(); P.mobilier().push({}); P.enMission(); P.e.pieces.pause = 1; egal(JSON.stringify(B.e), avant, 'ma partie intacte'); egal(B.agences().length, 1);
+  const m0 = B.e.moral = 50; vrai(B.noterVisite(v) > 0 && B.e.moral > m0 && B.noterVisite(v) === 0, 'une visite par jour');
+  const lien = '#c=' + B.codeSurprise(v, 'canard'); vrai(B.recevoirSurprise(lien).autre, 'pas pour moi'); A.e.moral = 50; const s = A.recevoirSurprise(lien); vrai(s && s.nom === 'Lucie' && s.moral > 0 && A.surpriseTable().id === 'canard', 'reçue'); vrai(A.recevoirSurprise(lien).deja, 'une seule fois'); egal(A.e.moral, 50 + s.moral);
+  const A2 = new Jeu(D, deserialiser(serialiser(A.e), D)); A2._horlogeSim = A._horlogeSim + 3600000; egal(A2.surpriseTable().id, 'canard'); A2._horlogeSim += 48 * 3600000; egal(A2.surpriseTable(), null); for (const x of D.visites.surprises) vrai(x.nom && x.picto && x.envoi && x.recu, x.id);
+});
 test('un dilemme à la fois : une pause après chaque choix, puis la suite arrive', () => {
   D.reglages.cadenceImprevus.ecartScenesReel = 90;
   try {

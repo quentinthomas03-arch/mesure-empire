@@ -9,6 +9,7 @@ import { Monde } from './monde.js';
 import { Bureau } from './bureau.js';
 import { Terrains } from './terrains.js';
 import { Ateliers } from './ateliers.js';
+import { Voisins } from './voisins.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -2076,4 +2077,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins);

@@ -4,10 +4,10 @@ import { hache } from './monde.js';
 const H = 3600000, J = 86400000;
 const EVT = { depart: (d) => d.prenom && !d.interim && ['depart', { p: d.prenom }], embauche: (d) => d.prenom && !d.interim && ['embauche', { p: d.prenom }], contestation: () => ['contestation', {}], enqueteFinie: (d) => [d.ok ? 'enqueteOui' : 'enqueteNon', {}], mascotte: (d) => ['mascotte', { p: d.nom }] };
 const POIDS = { finale: 9, impossibleOui: 8, impossibleNon: 8, legendaire: 7, depart: 6, mascotte: 6, embauche: 5, alerteOui: 5, alerteNon: 5, duelOui: 5, duelNon: 5, enqueteOui: 4, enqueteNon: 4, geste: 3, contestation: 3, missions: 1 };
-const enCode = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const deCode = (s) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
-const sceau = (s) => Math.floor(hache('sceau' + s) * 1679616).toString(36).padStart(4, '0');
-const nomPropre = (s) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+export const enCode = (o) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const deCode = (s) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
+export const sceau = (s) => Math.floor(hache('sceau' + s) * 1679616).toString(36).padStart(4, '0');
+export const nomPropre = (s) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 const entier = (n, max) => Number.isInteger(n) && n >= 0 && n <= max;
 
 export const Bureau = {

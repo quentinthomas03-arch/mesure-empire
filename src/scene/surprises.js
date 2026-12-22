@@ -1,0 +1,14 @@
+// 1.4 : les surprises laissées sur la table d'un collègue (data/visites.json).
+import { Pate } from './mobilier.js';
+const S = {
+  croissants() { const P = new Pate().cyl(0.62, 0.55, 0.08, '#ffffff', 0, 0, 0); for (let i = 0; i < 5; i++) { const a = i * 1.256; P.tore(0.17, 0.085, i % 2 ? '#d98f3a' : '#e6a64e', Math.cos(a) * 0.3, 0.17, Math.sin(a) * 0.3, Math.PI / 2, a, 3.6); } return P; },
+  cafe: () => new Pate().cyl(0.42, 0.34, 0.85, '#2F7DF6').cyl(0.37, 0.37, 0.02, '#4a2a16', 0, 0.85).tore(0.22, 0.07, '#2F7DF6', 0.44, 0.45, 0).cyl(0.6, 0.55, 0.06, '#ffffff'),
+  cactus: () => new Pate().cyl(0.34, 0.25, 0.42, '#d9713c').cyl(0.38, 0.38, 0.1, '#c25f2d', 0, 0.38).boule(0.26, '#3f9b52', 0, 0.85, 0, [1, 1.7, 1]).boule(0.13, '#48a85c', 0.3, 0.85, 0, [1, 1.5, 1], 10).boule(0.12, '#48a85c', -0.28, 1, 0, [1, 1.4, 1], 10).boule(0.1, '#ff6b9d', 0, 1.32, 0, [1, 0.8, 1], 8),
+  trophee: () => new Pate().boite(0.55, 0.22, 0.55, '#5a3a22').boite(0.36, 0.1, 0.02, '#ffe08a', 0, 0.06, 0.28).cyl(0.07, 0.13, 0.35, '#e8a91c', 0, 0.22).cyl(0.4, 0.16, 0.5, '#ffc83a', 0, 0.55).cyl(0.34, 0.34, 0.02, '#c98a10', 0, 1.05).tore(0.17, 0.045, '#e8a91c', 0.42, 0.82, 0).tore(0.17, 0.045, '#e8a91c', -0.42, 0.82, 0),
+  canard: () => new Pate().boule(0.52, '#ffd22e', 0, 0.42, 0, [1, 0.8, 1.25]).boule(0.34, '#ffd22e', 0, 1.02, 0.3).boule(0.15, '#ff8a1f', 0, 0.98, 0.66, [1.2, 0.5, 1.2], 10).boule(0.06, '#1b1f27', 0.17, 1.12, 0.56, [1, 1, 1], 8).boule(0.06, '#1b1f27', -0.17, 1.12, 0.56, [1, 1, 1], 8).boule(0.22, '#f5bd12', 0.48, 0.48, -0.05, [0.4, 0.8, 1.4], 10).boule(0.22, '#f5bd12', -0.48, 0.48, -0.05, [0.4, 0.8, 1.4], 10).boule(0.16, '#ffd22e', 0, 0.62, -0.62, [0.8, 0.9, 1], 10),
+  postits() { const P = new Pate(), C = ['#ffe14d', '#ff8fb8', '#7fd8ff', '#a6e36b']; for (let i = 0; i < 34; i++) { const a = i * 2.39996, r = 0.13 * Math.sqrt(i) * 1.05; P.boite(0.2, 0.012, 0.2, C[i % 4], Math.cos(a) * r, 0.004 + (i % 5) * 0.012, Math.sin(a) * r, a); } P.boite(0.5, 0.62, 0.42, '#eceff4', 0, 0.02); for (let i = 0; i < 12; i++) P.boite(0.14, 0.14, 0.012, C[(i + 1) % 4], -0.16 + (i % 3) * 0.16, 0.06 + Math.floor(i / 3) * 0.145, 0.215); return P; },
+  alu: () => new Pate().cyl(0.92, 0.92, 0.07, '#cfd6df').boule(0.3, '#e6ebf1', 0, 0.3, 0, [1.3, 1, 1], 6).boule(0.2, '#bcc5d0', 0.5, 0.2, 0.2, [1, 1.1, 1], 5).boule(0.17, '#dfe5ec', -0.45, 0.18, 0.25, [1.2, 1, 1], 5).cyl(0.12, 0.12, 0.5, '#d5dce5', -0.35, 0.05, -0.35).cyl(0.075, 0.075, 0.75, '#aeb8c5', 0.35, 0.15, -0.45, 'x'),
+  coussin: () => new Pate().boule(0.6, '#f0528a', 0, 0.2, 0, [1, 0.36, 1]).boite(0.26, 0.05, 0.4, '#d63a72', 0, 0.17, 0.68).boule(0.09, '#ffffff', 0.2, 0.39, 0.12, [1, 0.4, 1], 8).boule(0.09, '#ffffff', -0.2, 0.39, 0.12, [1, 0.4, 1], 8)
+};
+export const SURPRISES = Object.keys(S);
+export const construireSurprise = (id) => (S[id] ? S[id]().fin() : null);
