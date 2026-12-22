@@ -296,3 +296,20 @@ h4::before { display: none !important; }
 .i-picto { width: 48px; height: 48px; border-radius: 12px; background: #fff; color: #1f64d8; display: grid; place-items: center; box-shadow: 0 1px 4px rgba(15, 40, 90, .14); } .i-picto svg { width: 28px; height: 28px; } .i-picto img { width: 38px; height: 38px; border-radius: 9px; }
 .i-note { margin: 10px 0 4px; font-size: 13px; line-height: 1.4; color: #6b4a00; background: #fff5d9; border-radius: 12px; padding: 9px 11px; text-align: left; }
 .i-direct { margin-top: 14px; } .i-suite { flex: none; }
+
+/* 1.4 : vues de la ville. */
+.vues { position: absolute; right: 8px; top: calc(var(--haut) + 104px); z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; pointer-events: none; }
+.vues button { pointer-events: auto; } .vues svg { width: 22px; height: 22px; flex: none; }
+.v-ouvrir { width: 44px; height: 44px; border-radius: 14px; background: #fff; color: #1b2b4a; display: grid; place-items: center; box-shadow: 0 4px 14px rgba(10, 20, 40, .2); }
+.vues.ouvert .v-ouvrir { background: #1f64d8; color: #fff; }
+.v-liste { display: none; flex-direction: column; gap: 6px; align-items: flex-end; } .vues.ouvert .v-liste { display: flex; }
+.v-liste button { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 14px; background: #fff; color: #1b2b4a; font-weight: 700; font-size: 14px; box-shadow: 0 4px 14px rgba(10, 20, 40, .2); }
+.v-liste button.on { background: #1f64d8; color: #fff; }
+.v-legende { position: absolute; left: 8px; top: calc(var(--haut) + 104px); z-index: 6; display: grid; gap: 5px; padding: 10px 12px; border-radius: 14px; background: #fff; color: #1b2b4a; font-size: 13px; font-weight: 600; box-shadow: 0 4px 14px rgba(10, 20, 40, .2); max-width: 60vw; }
+.v-legende.cache { display: none; } .v-legende b { font-size: 14px; } .v-legende span { display: flex; align-items: center; gap: 7px; } .v-legende i { width: 13px; height: 13px; border-radius: 4px; flex: none; }
+.en-recit > .vues, .en-recit > .v-legende { display: none; }
+.en-calque > .suivi, .en-calque > .passer-tuto { opacity: 0; pointer-events: none; }
+.v-legende span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-legende { max-width: min(66vw, 280px); }
+.en-tuto > .vues { display: none; }
+.feuille.ouverte ~ .vues, .feuille.ouverte ~ .v-legende { display: none; }

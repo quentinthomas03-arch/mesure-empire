@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.67.0 — 1.4 : la ville façon Pocket City
+
+- Arbres, buissons et herbes redessinés (src/scene/vegetation.js) : feuillage ondulé, branches nues en hiver, roux en automne ; pins parasols, cyprès et oliviers dans le Sud.
+- Neuf véhicules maison (src/scene/vehicules.js), à l'échelle, une seule pièce chacun.
+- Matières calculées (src/scene/matiere.js) : joints de façade, bardage, rangs de tuiles, pelouse sans motif répété, tranche du terrain en couches de terre.
+- Saisons réelles : neige en hiver selon la région (regions.json, neige), aucune en PACA ni en Corse.
+- Vues de la ville : tourner d'un quart de tour, vue rue, vue Clients, vue Recettes (recettes par client gardées dans la partie).
+- Ville plus dense : pharmacie, fleuriste, cinéma, deux maisons, terrain de foot, fontaine, kiosque, jeux.
+
 ## 0.66.0 — 1.4 : la ville habillée, ton logo, le jeu en appli
 
 - Bâtiments (src/scene/habillage.js, choix dans data/ville.json) : toits équipés, fenêtres sur les murs aveugles, façades et abords propres à chaque métier. Pièces fusionnées : 1 262 appels de dessin contre 2 004 dans la même ville.

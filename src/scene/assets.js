@@ -8,6 +8,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 const prets = new Map();
+import { matiere } from './matiere.js';
+const GENRE = { commercial: 'commercial', industrial: 'industrial', suburban: 'suburban', roads: 'sol' };
 let envMap = null;
 
 export function setEnvMap(tex) { envMap = tex; }
@@ -70,7 +72,7 @@ export function chemin(pack, nom) { return `assets/models/${pack}/${nom}.glb`; }
 
 export async function charger(url) {
   if (!cache.has(url)) {
-    cache.set(url, loader.loadAsync(url).then((g) => { partagerTextures(g.scene, url); adoucir(g.scene); prets.set(url, g); return g; }));
+    cache.set(url, loader.loadAsync(url).then((g) => { partagerTextures(g.scene, url); adoucir(g.scene); const G = GENRE[url.split('/').slice(-2, -1)[0]]; if (G) g.scene.traverse((o) => { if (o.isMesh) matiere(o.material, G); }); prets.set(url, g); return g; }));
   }
   return cache.get(url);
 }
@@ -117,7 +119,7 @@ export function retexturer(objet, cle, fn) {
       const k = cle + '|' + m.map.uuid + '|' + m.name;
       if (!texCache.has(k)) {
         const kt = cle + '|' + m.map.uuid;
-        if (texCache.has(kt)) { const m2 = m.clone(); m2.map = texCache.get(kt); m2.userData.adouci = true; if (m2.emissiveMap) materiauxFenetres.add(m2); texCache.set(k, m2); return m2; }
+        if (texCache.has(kt)) { const m2 = m.clone(); m2.map = texCache.get(kt); m2.userData.adouci = true; matiere(m2, m.userData.matiere); if (m2.emissiveMap) materiauxFenetres.add(m2); texCache.set(k, m2); return m2; }
         const img = m.map.image;
         const c = document.createElement('canvas');
         c.width = img.width; c.height = img.height;
@@ -134,7 +136,7 @@ export function retexturer(objet, cle, fn) {
         t.colorSpace = THREE.SRGBColorSpace; t.flipY = m.map.flipY; t.anisotropy = 4;
         t.magFilter = m.map.magFilter; t.minFilter = m.map.minFilter; t.wrapS = m.map.wrapS; t.wrapT = m.map.wrapT;
         texCache.set(kt, t);
-        const m2 = m.clone(); m2.map = t; m2.userData.adouci = true; if (m2.emissiveMap) materiauxFenetres.add(m2);
+        const m2 = m.clone(); m2.map = t; m2.userData.adouci = true; matiere(m2, m.userData.matiere); if (m2.emissiveMap) materiauxFenetres.add(m2);
         texCache.set(k, m2);
       }
       return texCache.get(k);

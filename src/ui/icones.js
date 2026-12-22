@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as A from '../scene/assets.js';
+import { construireVehicule } from '../scene/vehicules.js';
 
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0, ...o });
 const boite = (l, h, p, r, c, o) => new THREE.Mesh(new RoundedBoxGeometry(l, h, p, 4, r), typeof c === 'string' ? mat(c, o) : c);
@@ -218,7 +219,7 @@ export function genererIcones(personnages = {}) {
   const fabriques = {
     piece, etoile, coffre, cadenas, chrono, diplome, cible, cadeau, trophee, livre, missions: presse, evenement: calendrier, stats, carte: epingle, reglages: engrenage, telephone, labo: fiole, rapport,
     batiment: () => { const g = modele('commercial', 'building-c', teinteBleue); g.rotation.set(0.32, -0.6, 0); return g; },
-    voiture: () => { const g = modele('cars', 'sedan', teinteBleue); g.rotation.set(0.35, -0.7, 0); return g; },
+    voiture: () => { const g = new THREE.Group(); { const o = construireVehicule('sedan', '#2F7DF6'); o.position.y = -0.75; g.add(o); g.scale.setScalar(0.56); } g.rotation.set(0.35, -0.7, 0); return g; },
     perso: () => portrait('character-worker'),
     gerard: () => portrait('character-male-e'),
     client: () => portrait('character-male-c')

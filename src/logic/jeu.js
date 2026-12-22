@@ -57,6 +57,7 @@ export function nouvelEtat(D, options = {}) {
     stats: { devis: 0, devisGagnes: 0, missions: 0, chiffre: 0, depenses: 0, charges: 0, poses: 0, taches: 0, retards: 0, contestations: 0, soignes: 0, relus: 0 },
     derniereVisite: null,
     numeroAffaire: 0,
+    recettes: {},                 // client -> total encaissé (vue « Recettes » de la ville)
     reseau: []                    // agences déjà ouvertes avant celle-ci : { region, ville, missions }
   };
 }
@@ -583,7 +584,7 @@ export class Jeu {
     const a = this.affaire(id); if (!a || a.etape !== 'aEncaisser') return 0;
     a.etape = 'fini';
     if (this.absence) this.e.coffre += a.prix * this.rendementAbsence(); else this.e.argent += a.prix;
-    this.e.stats.chiffre += a.prix;
+    this.e.stats.chiffre += a.prix; if (a.client) { const R = this.e.recettes || (this.e.recettes = {}); R[a.client] = (R[a.client] || 0) + a.prix; }
     this.e.encaissements.push({ t: this.e.t, montant: a.prix });
     if (this.e.encaissements.length > 200) this.e.encaissements.shift();
     if (!this.e.clientsFideles.some((c) => c.client === a.client)) this.e.clientsFideles.push({ client: a.client, prix: a.prix });

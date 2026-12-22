@@ -405,6 +405,11 @@
     }
   ],
   "batiments": [
+    {"id":"pharmacie","modele":"commercial/building-d","x":-2.2,"z":-12,"rot":90,"echelle":7.5,"enseigne":"PHARMACIE","couleurCroix":"#2fa35a"},
+    {"id":"fleuriste","modele":"commercial/building-e","x":-1.6,"z":-22.5,"rot":90,"echelle":6.5,"enseigne":"FLEURISTE","couleurAuvent":"#d6568c"},
+    {"id":"maison_nord","modele":"suburban/building-type-c","x":-2.4,"z":-33,"rot":90,"echelle":7},
+    {"id":"cinema","modele":"commercial/building-i","x":-30,"z":17,"rot":180,"echelle":6.5,"enseigne":"CINÉMA"},
+    {"id":"maison_est","modele":"suburban/building-type-g","x":41,"z":-1.2,"rot":0,"echelle":7},
     {
       "id": "agence",
       "nom": "Agence des Bleus",
@@ -796,6 +801,11 @@
     }
   ],
   "habillage": {
+    "pharmacie": {"toit":["clim"],"facade":["croix"],"sol":["banc"]},
+    "fleuriste": {"toit":["verriere"],"facade":["auvent"],"sol":["massif","massif"]},
+    "cinema": {"toit":["antenne","clim"],"facade":["bandes"],"sol":["velos"]},
+    "maison_nord": {"sol":["potager"]},
+    "maison_est": {"sol":["linge"]},
     "_note": "1.4 : habillage de chaque bâtiment. toit, facade, sol : éléments dessinés dans src/scene/habillage.js. Un élément sans place libre n'est simplement pas posé.",
     "agence": {"sol":["velos","massif"]},
     "hopital": {"toit":["helico","clim"],"facade":["croix"],"sol":["banc","massif"]},
@@ -825,6 +835,10 @@
     "ecole": {"toit":["solaire","trappe"],"sol":["jeux","banc"]}
   },
   "mobilier": [
+    ["foot", -37, -17, 0],
+    ["fontaine", -12, -14, 0],
+    ["kiosque", -12, 29, 0],
+    ["jeux", -9, -22, 0],
     ["abribus",-19.5,12.6,0],
     ["banc",-9,12.2,0],
     ["velos",-6,12.4,0],

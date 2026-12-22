@@ -88,6 +88,8 @@ export class Moteur {
     this.directionSoleil = new THREE.Vector3(-0.55, 1, 0.35).normalize();
 
     this.miseAJour = [];
+    // Point de vue : quart de tour (0 à 3) et inclinaison ; la lumière tourne avec, les façades vues restent éclairées.
+    this.angle = { v: 0, but: 0 }; this.incl = { v: 1.05, but: 1.05 };
     this.horloge = new THREE.Clock();
     this.compteurImages = 0;
     this.appliquerQualite(qualite);
@@ -149,6 +151,20 @@ export class Moteur {
     if (this.composer) this.composer.setSize(w, h);
     if (this.passeFlou) this.passeFlou.uniforms.resolution.value.set(w * this.renderer.getPixelRatio(), h * this.renderer.getPixelRatio());
     this.majCamera();
+  }
+
+  orienter() {
+    const a = Math.atan2(1, 1.15) + this.angle.v, h = 1.524, b = this.angle.v, c = Math.cos(b), s = Math.sin(b);
+    this.dir.set(Math.sin(a) * h, this.incl.v, Math.cos(a) * h).normalize();
+    this.directionSoleil.set(-0.55 * c + 0.35 * s, 1, 0.55 * s + 0.35 * c).normalize();
+    this.majCamera();
+  }
+  tourner(n = 1) { this.angle.but += n * Math.PI / 2; }
+  vueRue(oui) { this.incl.but = oui ? 0.5 : 1.05; }
+  vueNormale(sec) { this.angle.v = Math.atan2(Math.sin(this.angle.v), Math.cos(this.angle.v)); this.angle.but = 0; this.incl.but = 1.05; if (sec) { this.angle.v = 0; this.incl.v = 1.05; this.orienter(); } }
+  animerVue(dt) {
+    let bouge = false; for (const x of [this.angle, this.incl]) { const d = x.but - x.v; if (Math.abs(d) < 0.0005) { if (d) { x.v = x.but; bouge = true; } continue; } x.v += d * Math.min(1, dt * 6); bouge = true; }
+    if (bouge) this.orienter();
   }
 
   majCamera() {

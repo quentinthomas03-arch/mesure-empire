@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.67.0",
+      "points": [
+        "La ville est redessinée : arbres, voitures, pelouse, façades, et de nouveaux commerces.",
+        "De vraies saisons : neige en hiver selon ta région, arbres roux en automne.",
+        "Un nouveau bouton sur la ville : tourne-la, descends dans la rue, vois tes clients et ce qu’ils rapportent."
+      ]
+    },
+    {
       "version": "0.66.0",
       "points": [
         "La ville est habillée : toits équipés, terrasses, stocks devant les ateliers, passages piétons, tuiles ou ardoises selon ta région.",

@@ -1262,6 +1262,22 @@
           "texte": "L’icône arrive avec tes autres applis."
         }
       ]
+    },
+    "vues": {
+      "titre": "Vues de la ville",
+      "tourner": "Tourner",
+      "rue": "Vue rue",
+      "clients": "Clients",
+      "recettes": "Recettes",
+      "recettesTitre": "Recettes par client",
+      "recettesVide": "Encaisse une première mission pour voir qui rapporte.",
+      "legende": {
+        "jamais": "Jamais servi",
+        "servi": "Déjà servi",
+        "fidele": "Fidèle",
+        "or": "Au plus haut",
+        "demande": "Affaire en cours"
+      }
     }
   },
   "auditeurs": [

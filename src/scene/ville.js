@@ -7,6 +7,9 @@ import { construireRepere } from './reperes.js';
 import { construireTerrasse } from './terrasse.js';
 import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto } from './habillage.js';
 import { dessinerLogo } from '../ui/logo.js';
+import { matiere, SAISON } from './matiere.js';
+import { Plantation, creerFlocons } from './vegetation.js';
+import { construireVehicule, peindreVehicule, estVehicule } from './vehicules.js';
 let TEINTES = {}; // couleurs de la région (herbe, feuillages), voir reperes.js
 
 const RAD = Math.PI / 180;
@@ -21,9 +24,6 @@ export function listeModeles(v) {
   for (const b of v.batiments) ajoute(b.modele);
   for (const o of v.decor.objets) ajoute(o.modele);
   ajoute(v.decor.lampadaires.modele);
-  for (const g of v.vehiculesGares) ajoute(g.modele);
-  for (const t of v.trafic) t.modeles.forEach(ajoute);
-  for (const f of [...v.decor.foret, ...v.decor.alignements, ...(v.quartiers || []).flatMap((q) => q.foret || [])]) for (const t of f.types) s.add(A.chemin('nature', t));
   for (const r of ['construction-fence', 'construction-cone']) s.add(A.chemin('roads', r));
   for (const r of ['road-straight', 'road-bend', 'road-intersection', 'road-crossroad', 'road-end-round', 'road-bridge']) s.add(A.chemin('roads', r));
   for (const m of v.pietons.modeles) s.add(A.chemin('characters', m));
@@ -98,9 +98,9 @@ export class Ville {
     est.quadraticCurveTo(H, -H, H - R, -H);
     [...zs].reverse().forEach((z) => est.lineTo(this.berge(z) + demi, -z));
 
-    const herbe = new THREE.MeshStandardMaterial({ map: texHerbe(), roughness: 0.95, envMapIntensity: 0.3 });
-    herbe.map.repeat.set(1 / 22, 1 / 22); herbe.color.set(this.teinteHerbe);
-    const terre = new THREE.MeshStandardMaterial({ map: texStrates('#9a7653', '#7d5d40', '#b48b62'), roughness: 1 });
+    const herbe = matiere(new THREE.MeshStandardMaterial({ roughness: 0.97, envMapIntensity: 0.25 }), 'herbe');
+    herbe.color.set(this.teinteHerbe);
+    const terre = matTerre();
     const epaisseurHerbe = 1.4;
     for (const s of [ouest, est]) {
       const g = new THREE.ExtrudeGeometry(s, { depth: epaisseurHerbe - 0.35, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 3, curveSegments: 6 });
@@ -117,7 +117,7 @@ export class Ville {
     const gs = new THREE.ExtrudeGeometry(socle, { depth: 6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2 });
     gs.rotateX(-Math.PI / 2); gs.translate(0, -epaisseurHerbe - 6.2, 0);
     const lit = new THREE.MeshStandardMaterial({ color: '#8a7a5e', roughness: 1 });
-    const mSocle = new THREE.Mesh(gs, [lit, new THREE.MeshStandardMaterial({ map: texStrates('#7b5a3e', '#654a33', '#8f6a48'), roughness: 1 })]);
+    const mSocle = new THREE.Mesh(gs, [lit, matTerre()]);
     mSocle.receiveShadow = true;
     this.groupe.add(mSocle);
     // Ombre douce du diorama sur la « table ».
@@ -149,14 +149,14 @@ export class Ville {
         return sh;
       };
       const groupe = new THREE.Group(); groupe.visible = false; this.groupe.add(groupe);
-      const herbe = new THREE.MeshStandardMaterial({ map: texHerbe(), roughness: 0.95, envMapIntensity: 0.3 }); herbe.map.repeat.set(1 / 22, 1 / 22);
-      const terre = new THREE.MeshStandardMaterial({ map: texStrates('#9a7653', '#7d5d40', '#b48b62'), roughness: 1 });
+      const herbe = matiere(new THREE.MeshStandardMaterial({ roughness: 0.97, envMapIntensity: 0.25 }), 'herbe');
+      const terre = matTerre();
       const gH = new THREE.ExtrudeGeometry(forme(), { depth: ep - 0.35, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 3, curveSegments: 6 });
       gH.rotateX(-Math.PI / 2); gH.translate(0, -ep, 0);
       const sol = new THREE.Mesh(gH, [herbe, terre]); sol.receiveShadow = true; this.groupe.add(sol);
       const gS = new THREE.ExtrudeGeometry(forme(), { depth: 6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2 });
       gS.rotateX(-Math.PI / 2); gS.translate(0, -ep - 6.2, 0);
-      const socle = new THREE.Mesh(gS, [new THREE.MeshStandardMaterial({ color: '#8a7a5e', roughness: 1 }), new THREE.MeshStandardMaterial({ map: texStrates('#7b5a3e', '#654a33', '#8f6a48'), roughness: 1 })]);
+      const socle = new THREE.Mesh(gS, [new THREE.MeshStandardMaterial({ color: '#8a7a5e', roughness: 1 }), matTerre()]);
       socle.receiveShadow = true; this.groupe.add(socle);
       // Brume : nuages ronds posés sur le terrain fermé, et un panneau « BIENTÔT ».
       const brume = new THREE.Group(); this.groupe.add(brume);
@@ -330,7 +330,7 @@ export class Ville {
     for (const l of this.v.lots) {
       const tex = l.type === 'parking' ? texParking(l) : l.type === 'pave' ? texPave() : l.type === 'beton' ? texBeton() : texDalle();
       const g = new RoundedBoxGeometry(l.l, 0.3, l.p, 2, 0.12);
-      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, envMapIntensity: 0.3 });
+      const mat = matiere(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, envMapIntensity: 0.3 }), 'sol');
       const mesh = new THREE.Mesh(g, mat);
       mesh.position.set(l.x, 0.08, l.z);
       mesh.receiveShadow = true;
@@ -394,22 +394,22 @@ export class Ville {
       }
     }
     for (const { g, v } of this.garees || []) if (g.equipe === camp) {
-      v.traverse((o) => { if (o.isMesh && o.userData.matAvantEquipe) o.material = o.userData.matAvantEquipe; if (o.isMesh) A.retexturer(o, 'carro-' + vers, carrosserieFn(coul)); });
+      peindreVehicule(v, COULEURS_EQUIPES[vers]);
     }
   }
 
   // ---------- Bâtiments ----------
   poser(def, modele, echelle) {
-    const [p, n] = modele.split('/');
-    const o = A.copie(A.chemin(p, n));
-    if (p !== 'nature' && p !== 'characters') {
+    const [p, n] = modele.split('/'), auto = p === 'cars' && estVehicule(n);
+    const o = auto ? construireVehicule(n, def.equipe && COULEURS_EQUIPES[def.equipe]) : A.copie(A.chemin(p, n));
+    if (auto) echelle = 1;
+    if (!auto && p !== 'characters') {
       // 1.3 : une façade pastel par bâtiment (hors voitures), choisie d'après son identifiant : la ville a des couleurs.
       const F = this.palettesFacades, cle = def.id || (def.x + ',' + def.z);
       let h = 0; for (const ch of String(cle)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-      const k = p === 'cars' || !F || F.length < 2 ? 0 : h % F.length;
+      const k = !F || F.length < 2 ? 0 : h % F.length;
       A.retexturer(o, 'bat' + (k ? '-f' + k : ''), k ? F[k] : this.paletteBat);
       if (p === 'suburban' && /building/.test(n)) { const T = this.v.toits || TOITS, c = T[h % T.length]; A.retexturer(o, 'toit-' + c, toitFn(A.hex(c))); }
-      if (p === 'cars') o.traverse((m) => { if (m.isMesh) m.material = laque(m.material); });
     }
     o.scale.setScalar(echelle);
     // Centrer l'empreinte sur (x,z) et poser au sol.
@@ -421,7 +421,7 @@ export class Ville {
     pivot.position.set(def.x, def.y || 0, def.z);
     pivot.rotation.y = (def.rot || 0) * RAD;
     pivot.userData.taille = boite.getSize(new THREE.Vector3());
-    if (p === 'cars' && !/box|cone/.test(n)) { const t = pivot.userData.taille; detaillerVehicule(pivot, ombreContact(t.x * 1.5, t.z * 1.2, 0.65, false, -0.1), def.equipe); }
+    if (auto) { const t = pivot.userData.taille; detaillerVehicule(pivot, ombreContact(t.x * 1.5, t.z * 1.2, 0.65, false, -0.1), def.equipe); }
     return pivot;
   }
 
@@ -477,6 +477,20 @@ export class Ville {
     }
   }
 
+  // ---------- Vues de gestion : un voile de couleur sur chaque bâtiment (et une colonne pour les recettes) ----------
+  calque(liste) {
+    if (this.groupeCalque) { this.groupe.remove(this.groupeCalque); this.groupeCalque.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); this.groupeCalque = null; }
+    if (!liste) return;
+    const g = this.groupeCalque = new THREE.Group(); this.groupe.add(g);
+    for (const { id, couleur, hauteur } of liste) {
+      const b = this.batiments.get(id); if (!b || !b.objet.visible) continue;
+      const t = b.taille, y = b.objet.position.y, mk = (geo, o) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: couleur, transparent: true, opacity: o, depthWrite: false, toneMapped: false })); m.raycast = () => {}; m.renderOrder = 3; g.add(m); return m; };
+      const v = mk(new THREE.BoxGeometry(t.x + 0.5, t.y + 0.4, t.z + 0.5), 0.55); v.position.set(b.def.x, y + t.y / 2, b.def.z); v.rotation.y = (b.def.rot || 0) * RAD;
+      const s = mk(new THREE.BoxGeometry(t.x + 3, 0.06, t.z + 3), 0.75); s.position.set(b.def.x, 0.36, b.def.z); s.rotation.y = v.rotation.y;
+      if (hauteur) { const c = mk(new THREE.CylinderGeometry(1.5, 1.5, hauteur, 24), 1); c.material.dispose(); c.material = new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.55, emissive: couleur, emissiveIntensity: 0.15 }); c.castShadow = true; c.position.set(b.def.x, y + t.y + hauteur / 2 + 0.3, b.def.z); }
+    }
+  }
+
   // ---------- Contour de sélection : bleu épais ----------
   contourSelection() {
     this.selection = new THREE.Group();
@@ -504,8 +518,6 @@ export class Ville {
   voitureEquipe(modele, equipe) {
     const v = this.poser({ x: 0, z: 0, rot: 0, equipe }, modele, this.v.echelles.cars);
     v.position.y = 0.24;
-    const coul = A.hex(COULEURS_EQUIPES[equipe]);
-    v.traverse((o) => { if (o.isMesh) A.retexturer(o, 'carro-' + equipe, carrosserieFn(coul)); });
     return v;
   }
 
@@ -515,7 +527,6 @@ export class Ville {
       const v = this.poser({ x: p.x, z: p.z, rot: p.rot + (this.rand() - 0.5) * 6, equipe: g.equipe }, g.modele, this.v.echelles.cars);
       v.position.y = 0.24;
       (this.garees || (this.garees = [])).push({ g, v });
-      if (g.equipe) { const coul = A.hex(COULEURS_EQUIPES[g.equipe]); v.traverse((o) => { if (o.isMesh) o.userData.matAvantEquipe = o.material; if (o.isMesh) A.retexturer(o, 'carro-' + g.equipe, carrosserieFn(coul)); }); }
       this.groupe.add(v);
       if (g.id) this.voitures.set(g.id, { objet: v, place: p });
       this.occupe.push({ x0: p.x - 2, x1: p.x + 2, z0: p.z - 2, z1: p.z + 2 });
@@ -545,13 +556,9 @@ export class Ville {
         this.occupe.push({ x0: x - 1.4, x1: x + 1.4, z0: z - 1.4, z1: z + 1.4 }); n++;
       }
     }
-    const m = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
-    for (const [type, liste] of parType) for (const morceau of A.morceaux(A.chemin('nature', type))) {
-      const im = new THREE.InstancedMesh(morceau.geometry, adoucirNature(morceau.material), liste.length);
-      liste.forEach((it, i) => { qq.setFromAxisAngle(Y, it.r); sc.setScalar(it.s); p.set(it.x, 0.05, it.z); m.compose(p, qq, sc).multiply(morceau.matrix); im.setMatrixAt(i, m); });
-      im.castShadow = true; im.receiveShadow = true; this.quartiers.get(q.id).groupe.add(im);
-    }
+    this.planter(parType, this.quartiers.get(q.id).groupe);
   }
+  planter(parType, parent) { (this.plantations || (this.plantations = [])).push(new Plantation(parType, parent, TEINTES.feuilles)); }
 
   decor() {
     for (const q of this.v.quartiers || []) this.foretsQuartier(q);
@@ -579,23 +586,13 @@ export class Ville {
         ajoute(al.types[k % al.types.length], x, z, ech * (0.85 + this.rand() * 0.25), this.rand() * Math.PI * 2);
       }
     }
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
-    this.arbres = [];
-    for (const [type, liste] of parType) {
-      for (const morceau of A.morceaux(A.chemin('nature', type))) {
-        const im = new THREE.InstancedMesh(morceau.geometry, adoucirNature(morceau.material), liste.length);
-        liste.forEach((it, i) => {
-          q.setFromAxisAngle(Y, it.r); s.setScalar(it.s); p.set(it.x, 0.05, it.z);
-          m.compose(p, q, s).multiply(morceau.matrix);
-          im.setMatrixAt(i, m);
-        });
-        im.castShadow = true; im.receiveShadow = true;
-        this.groupe.add(im);
-        if (/tree|bush/.test(type)) this.arbres.push(im);
-      }
-    }
+    // Touffes d'herbe et fleurs semées un peu partout, hors des routes et des bâtiments.
+    const S = this.v.taille - 6, semis = ['grass', 'grass_large', 'grass', 'flower_yellowA', 'grass', 'flower_redA'];
+    for (let k = 0; k < 260; k++) { const x = (this.rand() - 0.5) * S, z = (this.rand() - 0.5) * S; if (this.libre(x, z, 0)) ajoute(semis[k % 6], x, z, ech * (0.7 + this.rand() * 0.5), this.rand() * 6.28); }
+    this.planter(parType, this.groupe);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
     // Une tache d'ombre douce au pied de chaque arbre (ils ne flottent plus).
-    const pieds = []; for (const [type, liste] of parType) if (/tree|bush/.test(type) && !/Small/.test(type)) pieds.push(...liste);
+    const pieds = []; for (const [type, liste] of parType) if (!/flower|grass|rock|Small/.test(type)) pieds.push(...liste);
     if (pieds.length) {
       const tache = ombreContact(1, 1, 0.5, true, 0);
       const im = new THREE.InstancedMesh(tache.geometry, tache.material, pieds.length);
@@ -639,11 +636,22 @@ export class Ville {
     this._nuit = k;
     A.allumerFenetres(k);
     if (this.matHalos) this.matHalos.opacity = k * 0.42;
-    allumerPhares(k);
+    allumerPhares(k); if (TERRE) TERRE.emissiveIntensity = 0.3 * (1 - 0.8 * k);
     ENSEIGNES.nuit = k * 0.75; for (const m of ENSEIGNES) m.emissiveIntensity = ENSEIGNES.nuit;
     // Les reflets du ciel baissent avec le jour : sinon murs et carrosseries restent blancs la nuit.
     const vus = new Set();
     this.m.scene.traverse((o) => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m.envMapIntensity != null && !vus.has(m)) { vus.add(m); if (m.userData.reflet == null) m.userData.reflet = m.envMapIntensity; m.envMapIntensity = m.userData.reflet * (1 - 0.55 * k); } });
+  }
+
+  // La saison du jeu habille la ville : herbe, feuillages, neige selon la région (regions.json, neige).
+  saison(nom) {
+    if (this._saison === nom) return; this._saison = nom;
+    const H = { printemps: ['#83bd58', '#acd46f', '#63a54b'], ete: ['#7fb45a', '#a3c96c', '#5f9a4c'], automne: ['#93a857', '#b5b766', '#78924a'], hiver: ['#87a05f', '#a7b07a', '#728b52'] }[nom] || ['#7fb45a', '#a3c96c', '#5f9a4c'];
+    SAISON.herbeA.value.set(H[0]); SAISON.herbeB.value.set(H[1]); SAISON.herbeC.value.set(H[2]);
+    const n = nom === 'hiver' ? (this.v.neige ?? 0.6) : 0; SAISON.neige.value = n;
+    for (const p of this.plantations || []) p.saison(nom);
+    if (n >= 0.5 && !this.flocons) { this.flocons = creerFlocons(); this.groupe.add(this.flocons); }
+    if (this.flocons) this.flocons.visible = n >= 0.5;
   }
 
   drapeau(b) {
@@ -812,6 +820,8 @@ export class Ville {
       const k = 1 + Math.sin((performance.now() - this.selection.userData.t0) / 220) * 0.015;
       this.selection.scale.set(k, 1, k);
     }
+    SAISON.temps.value = t;
+    if (this.flocons && this.flocons.visible) this.flocons.userData.animer(dt, t, this.m.cible);
     if (this.eau) this.eau.material.uniforms.temps.value = t;
   }
 }
@@ -828,38 +838,6 @@ function equipeFn(coul) {
 // Toits des maisons : tuiles, ardoises… selon la région (regions.json, toits), au lieu du vert d'origine.
 const TOITS = ['#b5573f', '#8f4a3c', '#6b6f7d'];
 function toitFn(c) { const l0 = 118; return (r, g, b) => { if (g < r + 35 || g < b + 8 || g < 90) return null; const k = 0.35 + 0.65 * ((r + g + b) / 3) / l0; return c.map((v) => Math.min(255, v * k)); }; }
-// Peinture des voitures : laquée, avec les reflets du ciel.
-const laques = new Map();
-function laque(m) { if (Array.isArray(m)) return m.map(laque); if (!laques.has(m)) { const c = m.clone(); c.roughness = 0.3; c.envMapIntensity = 1.15; c.userData.adouci = true; laques.set(m, c); } return laques.get(m); }
-function carrosserieFn(coul) {
-  // Les couleurs vives (carrosserie) prennent la couleur d'équipe.
-  return (r, g, b) => {
-    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
-    if (mx - mn > 60 && mx > 120 && !(b > r && b > g && mn > 180)) { const k = 0.45 + (r + g + b) / 765 * 0.9; return [coul[0] * k, coul[1] * k, coul[2] * k].map((v) => Math.min(255, v)); }
-    return null;
-  };
-}
-const natCache = new Map();
-function adoucirNature(m) {
-  const mats = Array.isArray(m) ? m : [m];
-  const res = mats.map((x) => {
-    if (natCache.has(x.uuid)) return natCache.get(x.uuid);
-    const c = x.clone();
-    const n = (x.name || '').toLowerCase();
-    if (c.color) {
-      if (n.includes('leafsfall')) c.color.set(TEINTES.automne || '#f0a04b');
-      else if (n.includes('leafsdark')) c.color.set(TEINTES.sombre || '#3f8f4a');
-      else if (n.includes('leafs')) c.color.set(TEINTES.feuilles || '#62b552');
-      else if (n.includes('grass') || n.includes('bush') || n.includes('plant')) c.color.set('#5aa94b');
-      else if (n.includes('wood') || n.includes('bark')) c.color.set('#8a6146');
-      else if (n.includes('purple')) c.color.set('#8b5fd0');
-    }
-    c.roughness = 0.9; c.metalness = 0;
-    natCache.set(x.uuid, c); return c;
-  });
-  return Array.isArray(m) ? res : res[0];
-}
-
 // ---------- Géométries d'interface au sol ----------
 function rectArrondi(l, p, r) {
   const s = new THREE.Shape(); const x = -l / 2, y = -p / 2;
@@ -937,22 +915,18 @@ function canvasTex(w, h, dessin, rep = true) {
   if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
   return t;
 }
-function texHerbe() {
-  return canvasTex(512, 512, (x, w, h) => {
-    x.fillStyle = '#8fcf6e'; x.fillRect(0, 0, w, h);
-    const r = alea(7);
-    for (let i = 0; i < 70; i++) { const cx = r() * w, cy = r() * h, rad = 30 + r() * 90; const g = x.createRadialGradient(cx, cy, 0, cx, cy, rad);
-      const c = r() < 0.5 ? 'rgba(120,190,90,0.35)' : 'rgba(170,215,110,0.32)'; g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g;
-      for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { x.save(); x.translate(dx, dy); x.beginPath(); x.arc(cx, cy, rad, 0, 7); x.fill(); x.restore(); } }
-    for (let i = 0; i < 2600; i++) { x.fillStyle = r() < 0.5 ? 'rgba(70,140,60,0.22)' : 'rgba(210,240,150,0.22)'; x.fillRect(r() * w, r() * h, 2, 3); }
+// Tranche du terrain : couches de terre ondulées, cailloux ; légèrement éclairée pour ne pas virer au noir à l'ombre.
+let TERRE = null;
+function matTerre() {
+  if (TERRE) return TERRE;
+  const t = canvasTex(512, 256, (x, w, h) => {
+    const r = alea(3), C = ['#8d6a49', '#a98660', '#94704e', '#bb9a72', '#86664a', '#a07a54'];
+    x.fillStyle = C[0]; x.fillRect(0, 0, w, h);
+    for (let i = 1; i < 6; i++) { const y0 = h * i / 6; x.fillStyle = C[i]; x.beginPath(); x.moveTo(0, h); for (let u = 0; u <= w; u += 8) x.lineTo(u, y0 + 7 * Math.sin(u / w * 6.283 * (1 + i % 3) + i * 2) + 3 * Math.sin(u / w * 6.283 * 5 + i)); x.lineTo(w, h); x.fill(); }
+    for (let i = 0; i < 260; i++) { x.fillStyle = r() < 0.5 ? 'rgba(60,40,25,.16)' : 'rgba(235,215,180,.22)'; x.beginPath(); x.ellipse(r() * w, r() * h, 1 + r() * 4, 1 + r() * 2.4, 0, 0, 7); x.fill(); }
   });
-}
-function texStrates(a, b, c) {
-  return canvasTex(64, 256, (x, w, h) => {
-    const r = alea(3); let y = 0;
-    while (y < h) { const e = 10 + r() * 30; x.fillStyle = [a, b, c][Math.floor(r() * 3)]; x.fillRect(0, y, w, e); y += e; }
-    for (let i = 0; i < 300; i++) { x.fillStyle = 'rgba(0,0,0,0.08)'; x.fillRect(r() * w, r() * h, 2, 2); }
-  });
+  t.repeat.set(1 / 13, 1 / 6.3);
+  return (TERRE = new THREE.MeshStandardMaterial({ map: t, roughness: 1, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.3 }));
 }
 function texDalle() {
   const t = canvasTex(256, 256, (x, w, h) => {

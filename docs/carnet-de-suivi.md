@@ -80,6 +80,9 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | Nouveaux bâtiments qui se construisent, carte qui s'agrandit, clients qui apparaissent | ✅ quartiers |
 | (22/12) « l'amélioration extérieur des batiment du quartier des véhicule etc il y a encore du taff » | ✅ 0.66 (toits, façades, abords, rues, véhicules, nuit) ; fluidité à confirmer sur un vrai iPhone |
 | (22/12) « possibilité de créer son logo de la société truc simple avec des forme geométrique e tle nom de la société » | ✅ 0.66 (enseigne, drapeau, voitures, fiche de l'agence) |
+| (22/12) « Encore le graphisme » | ✅ 0.67 (arbres, véhicules, matières, saisons, nouveaux commerces) ; fluidité à confirmer sur un vrai téléphone |
+| (22/12) « pocket city pour les graphique les vue etc » | ✅ 0.67 (vue tournante, vue rue, vues Clients et Recettes, saisons) |
+| (22/12) « inspire toi de game dev story ou sim companies pour la jouabilité scenar etc » | 🟡 en cours, 0.68 |
 
 ## Histoire et idées
 | Demande | Statut |

@@ -1145,5 +1145,16 @@ test('habillage : la ville ne cite que des éléments qui existent', () => {
   for (const m of D.ville.mobilier) vrai(new RegExp('\\b' + m[0] + ': \\{').test(src), m[0]);
 });
 
+test('0.67 : régions avec une part de neige, véhicules et essences connus, vues nommées', () => {
+  for (const r of D.regions.regions) vrai(r.neige >= 0 && r.neige <= 1, r.id);
+  const veg = readFileSync(new URL('../src/scene/vegetation.js', import.meta.url), 'utf8');
+  for (const r of D.regions.regions) for (const a of (r.decor || {}).arbres || []) vrai(a.startsWith('tree') || new RegExp('\\b' + a + '\\b').test(veg), a);
+  for (const k of ['tourner', 'rue', 'clients', 'recettes']) vrai(D.textes.ui.vues[k], k);
+});
+test('recettes : chaque encaissement est compté chez le bon client', () => {
+  const jeu = partie65(), c = D.clients.clients[0].id; jeu.e.recettes = {}; jeu.e.affaires = [{ id: 'R1', client: c, etape: 'aEncaisser', prix: 700 }, { id: 'R2', client: c, etape: 'aEncaisser', prix: 300 }];
+  jeu.encaisser('R1'); jeu.encaisser('R2'); egal(jeu.e.recettes[c], 1000);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

@@ -5,8 +5,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as A from './assets.js';
+import { matiere } from './matiere.js';
 
-const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0, envMapIntensity: 0.45 });
+const MAT = matiere(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0, envMapIntensity: 0.45 }), 'objet');
 const VITRE = new THREE.MeshStandardMaterial({ color: '#a9cbe6', roughness: 0.12, metalness: 0.1, envMapIntensity: 1.2, emissive: '#ffa846', emissiveIntensity: 0 });
 A.materiauxFenetres.add(VITRE); // s'allume la nuit avec les autres fenêtres
 const PHARE = new THREE.MeshStandardMaterial({ color: '#fffbe8', emissive: '#fff1c4', emissiveIntensity: 0.15, roughness: 0.3 });
@@ -77,6 +78,9 @@ const SOL = {
   linge: { l: 4, p: 1.4, f(V) { for (const x of [-1.7, 1.7]) V.cyl(0.06, 0.06, 1.8, '#a98a63', x, 0, 0, 6).boite(0.08, 0.08, 0.9, '#a98a63', x, 1.7); V.boite(3.4, 0.02, 0.02, '#eeeeee', 0, 1.7); [['#ffffff', 0.9], ['#8fc0ff', 0.6], ['#f28bb3', 0.7], ['#ffffff', 0.9]].forEach(([c, h], i) => V.boite(0.62, h, 0.03, c, -1.2 + i * 0.8, 1.7 - h)); } },
   jeux: { l: 5, p: 3.2, f(V) { V.boite(4.8, 0.06, 3, '#e9b872'); V.boite(0.9, 1.3, 0.9, '#2f7df6', -1.4).boite(2.1, 0.1, 0.7, '#f3c33c', 0, 0.62, 0, [0, 0, -0.62]).cone(0.8, 0.7, '#e4574c', -1.4, 2.1, 0, 4); for (const x of [-1.78, -1.02]) V.boite(0.08, 0.8, 0.08, '#ffffff', x, 1.3, 0.38); for (const z of [-1, 1]) V.boite(0.1, 1.9, 0.1, '#3aa868', 1.7, 0, z); V.boite(0.1, 0.1, 2.1, '#3aa868', 1.7, 1.85).boite(0.4, 0.06, 0.5, '#e4574c', 1.7, 0.6, 0); } },
   panier: { l: 6, p: 4, f(V) { V.boite(5.8, 0.06, 3.8, '#c9674f').boite(5.4, 0.02, 0.08, '#ffffff', 0, 0.06, 1.7).boite(5.4, 0.02, 0.08, '#ffffff', 0, 0.06, -1.7).boite(0.08, 0.02, 3.4, '#ffffff', 0, 0.06); for (const s of [-1, 1]) { V.boite(0.12, 2.1, 0.12, '#59616c', s * 2.6).boite(0.08, 0.8, 1.2, '#ffffff', s * 2.45, 1.8); V.ajoute(new THREE.TorusGeometry(0.24, 0.04, 5, 12), '#f28b3c', s * 2.15, 2, 0, [Math.PI / 2, 0, 0]); } } },
+  foot: { l: 14, p: 9, f(V) { V.boite(13.8, 0.06, 8.8, '#5fae52'); for (let i = 0; i < 7; i += 2) V.boite(13.8 / 7, 0.02, 8.8, '#6fbe5e', -6.9 + (i + 0.5) * 13.8 / 7, 0.06); const L = (w, p, x, z) => V.boite(w, 0.02, p, '#ffffff', x, 0.085, z); L(13, 0.1, 0, 4.1); L(13, 0.1, 0, -4.1); L(0.1, 8.2, 0, 0); for (const s of [-1, 1]) { L(0.1, 8.2, s * 6.5, 0); L(0.1, 4.2, s * 4.6, 0); L(1.9, 0.1, s * 5.55, 2.1); L(1.9, 0.1, s * 5.55, -2.1); for (const z of [-1.2, 1.2]) V.boite(0.09, 1.3, 0.09, '#ffffff', s * 6.55, 0.06, z); V.boite(0.09, 0.09, 2.5, '#ffffff', s * 6.55, 1.3); } V.ajoute(new THREE.TorusGeometry(1.2, 0.05, 4, 28), '#ffffff', 0, 0.1, 0, [Math.PI / 2, 0, 0]).boule(0.18, '#ffffff', 1.4, 0.26, 0.7); } },
+  fontaine: { l: 4.4, p: 4.4, f(V) { V.cyl(2.2, 2.2, 0.1, '#d9cbb2', 0, 0, 0, 28).cyl(1.6, 1.7, 0.5, '#cfc8bb', 0, 0.05, 0, 24).cyl(1.4, 1.4, 0.04, '#58bfe0', 0, 0.54, 0, 24).cyl(0.2, 0.3, 1.1, '#cfc8bb', 0, 0.5, 0, 12).cyl(0.75, 0.3, 0.2, '#cfc8bb', 0, 1.5, 0, 18).cyl(0.62, 0.62, 0.03, '#8fdcf2', 0, 1.69, 0, 18).cone(0.14, 0.7, '#dff6ff', 0, 1.65, 0, 8); } },
+  kiosque: { l: 4, p: 4, f(V) { V.cyl(1.9, 1.95, 0.35, '#d9cbb2', 0, 0, 0, 8); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.39; V.cyl(0.07, 0.07, 1.9, '#f5f3ec', Math.cos(a) * 1.65, 0.35, Math.sin(a) * 1.65, 6); } V.cone(2.2, 1.1, '#3f7f79', 0, 2.25, 0, 8).boule(0.14, '#e0b23a', 0, 3.4, 0); } },
   bennes: { l: 4.4, p: 2.2, f(V) { for (const [x, c] of [[-1.1, '#3aa868'], [1.1, '#f28b3c']]) { V.boite(1.8, 0.95, 1.5, c, x, 0.15).boite(1.95, 0.1, 1.65, '#4b5260', x, 1.05); V.boule(0.45, '#8f6a43', x - 0.3, 1.1, 0).boule(0.35, '#9aa0aa', x + 0.4, 1.12, 0.2); } } },
   bornes: { l: 3.2, p: 1.2, f(V) { for (const x of [-0.9, 0.9]) V.boite(0.5, 1.3, 0.35, '#ffffff', x).boite(0.4, 0.4, 0.02, '#2f7df6', x, 0.75, 0.18).boite(0.52, 0.12, 0.37, '#3aa868', x, 1.3); } },
   abribus: { l: 4, p: 1.8, f(V) { V.boite(3.8, 0.12, 1.6, '#3b4452', 0, 2.2).vitre(3.6, 1.7, 0.06, 0, 0.4, -0.65); for (const x of [-1.75, 1.75]) V.boite(0.1, 2.2, 0.1, '#3b4452', x, 0, -0.65).boite(0.1, 2.2, 0.1, '#3b4452', x, 0, 0.6); V.boite(2.2, 0.1, 0.45, '#b9854f', 0, 0.5, -0.35).boite(0.08, 1.4, 1, '#f3c33c', 1.75, 0.6, 0); } }
@@ -110,17 +114,17 @@ function caseToit(T, r, r0) {
   if (!ok.length) return null; const c = ok[Math.floor(r0 * ok.length)]; T.pris.push({ ...c, r }); return c;
 }
 
-// Fenêtres sur les pans de mur aveugles tournés vers la caméra (sud et est).
+// Fenêtres sur les pans de mur aveugles des quatre côtés (la ville peut tourner).
 function fenetres(V, l, bb, cadre) {
   let n = 0; const c = bb.getCenter(new THREE.Vector3());
-  for (const face of ['x', 'z']) {
-    const u0 = face === 'x' ? bb.min.z : bb.min.x, u1 = face === 'x' ? bb.max.z : bb.max.x, loin = (face === 'x' ? bb.max.x : bb.max.z) + 6;
-    const tir = (u, y) => { const h = face === 'x' ? tirer(l, loin, y, u, -1, 0, 0) : tirer(l, u, y, loin, 0, 0, -1); return h ? h.distance : null; };
+  for (const face of ['x', 'z']) for (const S of [1, -1]) {
+    const u0 = face === 'x' ? bb.min.z : bb.min.x, u1 = face === 'x' ? bb.max.z : bb.max.x, loin = (S > 0 ? (face === 'x' ? bb.max.x : bb.max.z) : (face === 'x' ? bb.min.x : bb.min.z)) + 6 * S;
+    const tir = (u, y) => { const h = face === 'x' ? tirer(l, loin, y, u, -S, 0, 0) : tirer(l, u, y, loin, 0, 0, -S); return h ? h.distance : null; };
     const nu = Math.max(1, Math.floor((u1 - u0 - 1.2) / 2.3)), du = (u1 - u0) / nu;
     for (let y = bb.min.y + 2.1; y < bb.max.y - 1.5; y += 2.7) for (let i = 0; i < nu; i++) {
       const u = u0 + (i + 0.5) * du, d = tir(u, y); if (d == null || d > 6 + 3) continue;
       if ([[-0.8, -0.95], [0.8, -0.95], [-0.8, 0.95], [0.8, 0.95], [0, 0.95], [0, -0.95], [0.8, 0], [-0.8, 0]].some(([a, h]) => { const e = tir(u + a, y + h); return e == null || Math.abs(e - d) > 0.04; })) continue;
-      const p = loin - d, ry = face === 'x' ? Math.PI / 2 : 0;
+      const p = loin - d * S, ry = (face === 'x' ? Math.PI / 2 : 0) + (S < 0 ? Math.PI : 0);
       V.place(face === 'x' ? p : u, y, face === 'x' ? u : p, ry);
       V.boite(1.36, 1.56, 0.14, cadre, 0, -0.78, 0).vitre(1.08, 1.28, 0.1, 0, -0.64, 0.05).boite(0.07, 1.28, 0.12, cadre, 0, -0.64, 0.06).boite(1.56, 0.12, 0.34, cadre, 0, -0.9, 0.1); n++;
     }

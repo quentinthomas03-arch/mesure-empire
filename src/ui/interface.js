@@ -106,6 +106,7 @@ export class Interface {
     // Loupe de la vue intérieure : la feuille se range, la caméra s'approche, on peut pincer pour zoomer.
     this.loupe = h('button', 'loupe cache', '<i>🔍</i> <span></span>'); R.appendChild(this.loupe);
     this.loupe.onclick = (ev) => { ev.stopPropagation(); this.basculerLoupe(); };
+    this.construireVues();
     // Tutoriel : un doigt montre ce qu'il faut toucher, avec une courte consigne ; « Passer » à tout moment.
     this.doigt = h('div', 'doigt cache', '<i>👆</i><span></span>'); R.appendChild(this.doigt);
     this.passer = h('button', 'passer-tuto cache', esc(this.U.tuto.passer)); R.appendChild(this.passer);
@@ -603,7 +604,7 @@ export class Interface {
   majDoigt() {
     const j = this.jeu, U = this.U.tuto;
     const actif = j.tutoriel && j.e.drapeaux.departChoisi && !this.modale.classList.contains('vu');
-    this.passer.classList.toggle('cache', !actif);
+    this.passer.classList.toggle('cache', !actif); this.racine.classList.toggle('en-tuto', !!this.jeu.tutoriel);
     let cible = null, texte = '';
     if (actif) {
       if (this.feuille.classList.contains('ouverte')) {
@@ -974,6 +975,7 @@ export class Interface {
     const deja = this.interieur.id === id;
     if (!this.interieur.ouvrir(id)) return false;
     if (!deja && this.ctrl) {
+      this.fermerVues && this.fermerVues(); this.moteur.vueNormale(true); // la vue intérieure se lit dans le sens habituel
       if (!this.vueAvant) this.vueAvant = { cible: this.moteur.cible.clone(), zoom: this.moteur.zoom };
       const b = this.ville.batiments.get(id).def;
       const taille = Math.max(this.interieur.lx, this.interieur.lz);
@@ -1840,6 +1842,33 @@ if (!j.tutoriel && j.attentions('clients').length) {
       if (++this.tapsVersion >= 5) { this.tapsVersion = 0; const on = this.options.basculerRapide(); this.montrerToast(on ? U.rapideOn : U.rapideOff); }
     };
     this.ouvrirFeuille({ icone: 'reglages', titre: U.titre, corps });
+  }
+
+  // ---------- 1.4 : vues de la ville : tourner, rue, clients, recettes ----------
+  construireVues() {
+    const U = this.U.vues, T = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+    this.vues = h('div', 'vues', `<button class="v-ouvrir" aria-label="${esc(U.titre)}">${T('M12 3 21 8l-9 5-9-5zM3.5 12.3 12 17l8.5-4.7M3.5 16.3 12 21l8.5-4.7')}</button><div class="v-liste">${[['tourner', 'M20 12a8 8 0 1 1-2.6-5.9M20 3v4.5h-4.5'], ['rue', 'M9 21 10.5 4M15 21 13.5 4M12 6v2M12 11v2.5M12 17v3M3 21h18'], ['clients', 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'], ['recettes', 'M5 20v-6M10 20V9M15 20v-8M20 20V4']].map(([k, d]) => `<button data-vue="${k}">${T(d)}<span>${esc(U[k])}</span></button>`).join('')}</div>`);
+    this.legende = h('div', 'v-legende cache'); this.racine.append(this.vues, this.legende);
+    this.vues.querySelector('.v-ouvrir').onclick = () => { if (this.vues.classList.toggle('ouvert')) return; this.fermerVues(); };
+    this.vues.querySelectorAll('[data-vue]').forEach((b) => b.onclick = () => {
+      const k = b.dataset.vue; if (k === 'tourner') { this.moteur.tourner(1); return; }
+      if (k === 'rue') { const on = b.classList.toggle('on'); this.moteur.vueRue(on); this.ctrl.viser(this.moteur.cible.clone(), on ? 2.3 : 1); return; }
+      this.montrerCalque(this._calque === k ? null : k);
+    });
+  }
+  fermerVues() { if (!this.vues) return; this.vues.classList.remove('ouvert'); this.vues.querySelectorAll('.on').forEach((b) => b.classList.remove('on')); this.montrerCalque(null); this.moteur.vueNormale(); }
+  montrerCalque(k) {
+    this._calque = k; this.racine.classList.toggle('en-calque', !!k); const U = this.U.vues, j = this.jeu; this.vues.querySelectorAll('[data-vue=clients],[data-vue=recettes]').forEach((b) => b.classList.toggle('on', b.dataset.vue === k));
+    this.legende.classList.toggle('cache', !k); if (!k) { this.ville.calque(null); return; }
+    const L = [], C = { jamais: '#8d97a6', servi: '#5db1ff', fidele: '#1f64f0', or: '#f3b51b', demande: '#ff7a2f' }, vus = new Set(j.affairesActives().map((a) => a.client));
+    const cl = this.D.clients.clients.filter((c) => c.batiment && this.ville.batiments.has(c.batiment) && j.clientInstalle(c)), R = j.e.recettes || {}, max = Math.max(1, ...cl.map((c) => R[c.id] || 0));
+    for (const c of cl) {
+      if (k === 'clients') { const n = j.etoilesClient(c.id); L.push({ id: c.batiment, couleur: C[vus.has(c.id) ? 'demande' : n >= 3 ? 'or' : n ? 'fidele' : (j.e.parClient || {})[c.id] ? 'servi' : 'jamais'] }); }
+      else { const v = R[c.id] || 0; L.push({ id: c.batiment, couleur: v ? (v > max * 0.6 ? '#1f9d57' : v > max * 0.25 ? '#6cc04a' : '#f3b51b') : '#8d97a6', hauteur: v ? 1.5 + 11 * v / max : 0 }); }
+    }
+    this.ville.calque(L);
+    this.legende.innerHTML = k === 'clients' ? `<b>${esc(U.clients)}</b>` + Object.keys(C).map((x) => `<span><i style="background:${C[x]}"></i>${esc(U.legende[x])}</span>`).join('')
+      : `<b>${esc(U.recettesTitre)}</b>` + (cl.filter((c) => R[c.id]).sort((a, b) => R[b.id] - R[a.id]).slice(0, 3).map((c, i) => `<span>${i + 1}. ${esc(c.nom)} · ${formatArgent(R[c.id])} €</span>`).join('') || `<span>${esc(U.recettesVide)}</span>`);
   }
 
   // ---------- 1.4 : logo de la société ----------

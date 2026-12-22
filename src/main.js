@@ -151,9 +151,9 @@ async function demarrer() {
   moteur.miseAJour.push((dt, t) => {
     const vitesse = options.rapide ? D.reglages.temps.vitesseModeRapide : 1;
     if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse / jeu.echelle()); // temps réel : 1 s de jeu = echelle s réelles
-    ctrl.animer(); ctrl.animerVisee(dt);
+    ctrl.animer(); ctrl.animerVisee(dt); moteur.animerVue(dt);
     ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ambiance.animer(dt);
-    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
+    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.saison(d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
     ui.animer(dt);
     if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }
     if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; if (!document.hidden) jeu.debutVisite(); enregistrer(); }
