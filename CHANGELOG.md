@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.74.0 — La ville et l'équipe prennent vie
+
+Règles : `src/logic/vie.js`. Contenu : `data/vie.json`. Chiffres : `reglages.vie`. Une seule invitation à la fois, espacée de 45 minutes, sur une bulle violette en ville et sur le bouton du bas.
+
+- **Qui pollue ?** 8 affaires, 4 suspects chacune. On pose jusqu'à 3 capteurs selon le vent, les innocents se rayent, on accuse.
+- **Équipe** : 8 rêves à soutenir (le technicien ne démissionne plus), amitiés et disputes, album de souvenirs gardé d'une ville à l'autre.
+- **Grand chantier** : stade, serre ou théâtre, en 3 phases avancées par les missions, jusqu'à 3 étoiles.
+- **Duel contre Sylvie** : 24 heures, une mise au choix, un niveau qui s'adapte.
+- **Fêtes** : Noël, carnaval, été, Halloween, selon la vraie date. Décor sur la place, mission absurde, meuble à gagner.
+
 ## 0.73.0 — Plus simple, plus vivant
 
 **Ergonomie**

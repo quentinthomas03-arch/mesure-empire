@@ -11,6 +11,7 @@ import { dessinerLogo } from '../ui/logo.js';
 import { matiere, SAISON } from './matiere.js';
 import { Plantation, creerFlocons } from './vegetation.js';
 import { Embellie } from './embellie.js';
+import { Projets } from './projets.js';
 import { construireVehicule, peindreVehicule, estVehicule, rhabiller } from './vehicules.js';
 let TEINTES = {}; // couleurs de la région (herbe, feuillages), voir reperes.js
 
@@ -61,6 +62,7 @@ export class Ville {
     this.reperes();
     this.terrasse();
     habiller(this);
+    this.projets = new Projets(this);
     this.embellie = new Embellie(this); // réserve ses emplacements avant les arbres
     this.decor();
     this.lampadaires();

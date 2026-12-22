@@ -1620,6 +1620,91 @@
       }
     ]
   },
+  "vie": {
+    "_note": "1.7 : vie de la ville et de l'équipe (src/logic/vie.js, contenu data/vie.json). Une seule invitation à la fois, espacées de ecartMinutes (minutes réelles). enquete : demiAngle (radians) et pres (distance) du capteur. duel : cible = techniciens × parTechnicien × niveau, le niveau s'adapte aux résultats.",
+    "ecartMinutes": 45,
+    "enquete": {
+      "apresMissions": 4,
+      "heures": 40,
+      "capteurs": 3,
+      "demiAngle": 0.7,
+      "pres": 30,
+      "prime": {
+        "base": 500,
+        "parMission": 25,
+        "max": 2500
+      },
+      "capteurEconomise": 250,
+      "coeurs": 2,
+      "reputation": 0.05
+    },
+    "equipe": {
+      "souvenirsMax": 40,
+      "confidenceMissions": 4,
+      "suiteMissions": 10,
+      "duoMissions": 7,
+      "moralAmis": 4,
+      "moralReve": 8,
+      "promesseRompue": 2,
+      "chanceReconciliation": 0.65
+    },
+    "chantier": {
+      "apresMissions": 12,
+      "missions": [
+        6,
+        8,
+        8
+      ],
+      "missionsRapide": 2,
+      "soigner": [
+        1500,
+        2500,
+        3500
+      ],
+      "prime": [
+        2500,
+        4000,
+        6000,
+        9000
+      ],
+      "coeurs": [
+        4,
+        5,
+        7,
+        10
+      ],
+      "reputation": 0.1
+    },
+    "duel": {
+      "apresMissions": 8,
+      "heures": 24,
+      "pauseHeures": 30,
+      "stats": [
+        "missions",
+        "rapports",
+        "devis"
+      ],
+      "parTechnicien": 2.6,
+      "mises": [
+        0,
+        500,
+        1500
+      ],
+      "prime": 400,
+      "parts": 1,
+      "respect": 3,
+      "niveau": {
+        "depart": 0.8,
+        "min": 0.4,
+        "max": 1.8,
+        "siGagne": 0.12,
+        "siPerdu": -0.15
+      }
+    },
+    "fetes": {
+      "apresMissions": 3
+    }
+  },
   "garage": {
     "_note": "Garage : purement visuel. modeles, couleurs, bandes, toits : prix en euros, 0 = offert. gamme : véhicule livré avec un niveau de confort (reglages.flotte), pas à vendre seul. id des modèles, bandes et toits : dessins de src/scene/vehicules.js.",
     "modeles": [
@@ -1876,6 +1961,10 @@
       }
     ],
     "liste": [
+      {"id":"sapin","nom":"Le sapin du marché","fait":"sapin","prix":0,"cadeau":true,"texte":"Il perd ses aiguilles, jamais son moral."},
+      {"id":"confettis","nom":"Le canon à confettis","fait":"confettis","prix":0,"cadeau":true,"texte":"Interdit en réunion. Donc utilisé en réunion."},
+      {"id":"transat","nom":"Le transat","fait":"transat","prix":0,"cadeau":true,"texte":"Pour les pauses « techniques »."},
+      {"id":"citrouille","nom":"La citrouille qui sourit","fait":"citrouille","prix":0,"cadeau":true,"texte":"Elle surveille la photocopieuse."},
       {
         "id": "aloes",
         "nom": "Aloès",

@@ -88,7 +88,7 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | (22/12) « travailler la fluidité du jeu » | ✅ 0.70 (11 → 33 images/s dans son Chrome). Reste : vérifier sur un vrai téléphone |
 | (22/12) « les propositions du type de rapport soit c'est trop, soit c'est pas clair […] a toi de juger » | ✅ 0.70 (angles supprimés, un seul choix avec la préférence du client affichée) |
 | (22/12) « peut plus de choix dans les vehicules, dans la déco […] développé le coté jeu ésthétique satisfaisant visuel […] réfléchis à des option dans ce sens » | 🟡 Cinq options proposées |
-| (22/12) « Les effets d'abord » | ✅ 0.71 (pièces depuis le client, tampon, coffre, colis à ouvrir, bâtiments qui rebondissent). Ensuite : garage, déco à placer, ville qui s'embellit, mode photo |
+| (22/12) « Les effets d'abord » | ✅ 0.71 (pièces depuis le client, tampon, coffre, colis à ouvrir, bâtiments qui rebondissent). Ensuite : garage, déco à placer, ville qui s'embellit (faits en 0.72 et 0.73) |
 | (22/12) Conseils grand public : pictogrammes et couleurs, missions racontées, dilemmes du maire et de l’industriel | ✅ 0.69 (barre vert/orange/rouge, effets visibles avant de choisir). ⬜ À faire : une pastille de couleur commune à la mission et à son matériel ; premier client encore plus simple |
 | (22/12) Retour d’une autre IA : tension trésorerie / crédibilité / carnet d’adresses, client qui veut « adoucir » un résultat | ✅ 0.69 (six dilemmes, crédibilité, contrôle surprise). Le reste existait déjà (appels d’offres, matériel, aléas, labo, accréditations, SSP, ICPE) |
 
@@ -114,7 +114,9 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « peut plus de choix dans les véhicules, dans la déco… » (22/12) | Garage et déco à placer soi-même | ✅ 0.72, enregistrée en local, pas encore en ligne |
 | « si c'est pour renvoyer une version dans 15 min, aucun intérêt » (22/12) | Grouper les mises en ligne | ✅ règle appliquée dès la 0.72 |
 | « pour toi cette version est bonne ou on peut encore bosser dessus ? jouabilité ? ergo ? graphique ? histoire ? » (22/12) | Avis franc et priorités | ✅ avis donné |
-| « fais l'ensemble de tes propositions oui » (22/12) | Ergonomie (5 boutons progressifs, objectifs repliés, textes courts), rythme (but, moment décisif, fin de visite), ville qui s'embellit en 10 étapes, 6 chapitres à conséquences visibles | ✅ 0.73 (à essayer sur iPhone) |
+| « fais l'ensemble de tes propositions oui » (22/12) | Ergonomie (5 boutons progressifs, objectifs repliés, textes courts), rythme (but, moment décisif, fin de visite), ville qui s'embellit en 10 étapes, 6 chapitres à conséquences visibles | ✅ 0.73, en ligne le 22/12 (à essayer sur iPhone) |
+| « ramène de nouvelles idées pour la prochaine grosse version » (22/12) | Six idées proposées | ✅ choix fait (ligne suivante) |
+| « 3 ne m'interresse pas le reste go » (22/12) | Enquête « Qui pollue ? », équipe attachante, grand chantier, duel contre Sylvie, fêtes | ✅ 0.74, pas encore en ligne (à essayer sur iPhone). Mode photo : 🚫 abandonné |
 
 ## Ordre de travail (mis à jour à chaque version)
 

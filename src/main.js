@@ -94,6 +94,7 @@ async function demarrer() {
   // Portraits : personnages de l'histoire + gérants (1.3 : des visages plutôt que des pictos).
   const persos = { ...((D.histoire || {}).personnages || {}) };
   for (const g of (D.reglages.gerants || {}).liste || []) if (g.modele) persos['g-' + g.id] = { modele: g.modele };
+  { const connus = new Set(Object.values(persos).map((p) => p.modele)); for (const m of ['female-a', 'female-b', 'female-c', 'female-d', 'female-e', 'male-a', 'male-b', 'male-c', 'male-d', 'male-e'].map((x) => 'character-' + x)) if (!connus.has(m)) persos['m-' + m] = { modele: m }; }
   if ((D.reglages.direction || {}).modele) persos.direction = { modele: D.reglages.direction.modele };
  const icones = (() => {
     const cle = 'me-icones-' + version;
@@ -120,6 +121,8 @@ async function demarrer() {
   // Campagne (1.2) : chapitres de data/histoire.ink.
   ui.recit = new Recit({ jeu, D, icones, racine: document.getElementById('ui'), source: () => fetch('data/histoire.ink', { cache: 'no-cache' }).then((r) => r.text()) });
   ui.embellir = ui_embellie;
+  // Grand chantier et décor de fête (1.7).
+  const majProjets = () => ville.projets.regler(jeu.e.chantierVille, jeu.fete()); majProjets(); jeu.on('chantierVille', majProjets); setInterval(majProjets, 60000);
   let enregistrerBloque = false;
   const enregistrer = () => { if (!enregistrerBloque) Sauvegarde.enregistrer(jeu.e); };
 

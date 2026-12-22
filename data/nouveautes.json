@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.74.0",
+      "points": [
+        "Qui pollue ? Pose tes capteurs, lis le vent, trouve le coupable.",
+        "Ton équipe a des rêves, des amitiés et un album de souvenirs.",
+        "Un grand chantier pour la ville, des duels contre Sylvie et des fêtes toute l’année."
+      ]
+    },
+    {
       "version": "0.73.0",
       "points": [
         "Plus simple : 5 boutons, qui arrivent quand ils servent.",

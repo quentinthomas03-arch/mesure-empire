@@ -1,0 +1,517 @@
+{
+ "_note": "1.7 : contenu de la vie de la ville et de l'équipe (règles : src/logic/vie.js, chiffres : reglages.vie). Enquêtes : 4 suspects (bâtiments de ville.json) et ce qu'on découvre si c'est lui. Points : emplacements possibles des capteurs.",
+ "points": [
+  [
+   -30,
+   8.5
+  ],
+  [
+   -12,
+   9
+  ],
+  [
+   7,
+   7
+  ],
+  [
+   30,
+   7
+  ],
+  [
+   42,
+   8
+  ],
+  [
+   -21,
+   27
+  ],
+  [
+   7,
+   -14
+  ],
+  [
+   7,
+   -32
+  ],
+  [
+   -12,
+   -14
+  ],
+  [
+   -34,
+   -15
+  ],
+  [
+   12,
+   32
+  ],
+  [
+   31,
+   -6
+  ]
+ ],
+ "lieux": {
+  "fonderie": "Fonderie Kessler",
+  "commerce1": "La boulangerie",
+  "cinema": "Le cinéma",
+  "immeuble1": "La carrosserie",
+  "immeuble2": "L’atelier de peinture",
+  "mairie": "La mairie",
+  "hopital": "L’hôpital",
+  "incinerateur": "L’incinérateur",
+  "ferme1": "La menuiserie",
+  "pharmacie": "La pharmacie",
+  "fleuriste": "Le fleuriste",
+  "jaunes": "Les Jaunes"
+ },
+ "enquetes": [
+  {
+   "id": "chou",
+   "titre": "L’odeur de chou",
+   "plainte": "Toute la ville sent le chou depuis mardi. Personne n’en cuisine. Enfin, personne n’avoue.",
+   "suspects": [
+    {
+     "id": "commerce1",
+     "cause": "Le nouveau pain « santé ». Recette retirée de la vente, et de la mémoire."
+    },
+    {
+     "id": "hopital",
+     "cause": "La cantine testait le menu détox. Les patients guérissent plus vite, pour partir."
+    },
+    {
+     "id": "ferme1",
+     "cause": "La colle à bois avait tourné. Personne n’osait le dire au patron."
+    },
+    {
+     "id": "mairie",
+     "cause": "Le déjeuner du conseil municipal. Oublié dans un tiroir. Depuis mars."
+    }
+   ]
+  },
+  {
+   "id": "rose",
+   "titre": "La poussière rose",
+   "plainte": "Mes administrés retrouvent leurs voitures roses. Les vélos aussi. Et un chien.",
+   "suspects": [
+    {
+     "id": "immeuble2",
+     "cause": "Un ventilateur oublié devant le pistolet à peinture. Il avait chaud."
+    },
+    {
+     "id": "immeuble1",
+     "cause": "Une commande spéciale : un corbillard rose. Ne posez pas de questions."
+    },
+    {
+     "id": "cinema",
+     "cause": "La machine à barbe à papa fonctionnait à l’envers."
+    },
+    {
+     "id": "fonderie",
+     "cause": "Un bidon de colorant tombé dans le four. Kessler trouve ça « presque gai »."
+    }
+   ]
+  },
+  {
+   "id": "eternue",
+   "titre": "La ville éternue",
+   "plainte": "Un discours de douze minutes, quarante éternuements. J’ai dû dire « à vos souhaits » plus que « merci ».",
+   "suspects": [
+    {
+     "id": "fleuriste",
+     "cause": "Un arrivage de mimosa. Trois tonnes. Une erreur de virgule."
+    },
+    {
+     "id": "commerce1",
+     "cause": "Un sac de poivre à la place de la farine. Les croissants sont intéressants."
+    },
+    {
+     "id": "ferme1",
+     "cause": "L’aspirateur à sciure soufflait dehors. Quelqu’un l’avait « réparé »."
+    },
+    {
+     "id": "pharmacie",
+     "cause": "Un carton de poil à gratter périmé, vidé par la fenêtre."
+    }
+   ]
+  },
+  {
+   "id": "brule",
+   "titre": "Un goût de brûlé",
+   "plainte": "Les yaourts ont un goût de brûlé. Dans toute la ville. Même les yaourts fermés.",
+   "suspects": [
+    {
+     "id": "incinerateur",
+     "cause": "Un filtre monté à l’envers. La flèche était pourtant grosse."
+    },
+    {
+     "id": "fonderie",
+     "cause": "Le barbecue du personnel. Dans le grand four. C’était cuit."
+    },
+    {
+     "id": "commerce1",
+     "cause": "Le four est resté allumé tout le week-end. Le chat aussi, mais il va bien."
+    },
+    {
+     "id": "jaunes",
+     "cause": "Ils faisaient sécher des filtres au grille-pain. Voilà, voilà."
+    }
+   ]
+  },
+  {
+   "id": "bulles",
+   "titre": "Les bulles",
+   "plainte": "Il pleut des bulles de savon. Les enfants sont ravis. Moi, j’ai glissé.",
+   "suspects": [
+    {
+     "id": "hopital",
+     "cause": "La laverie a confondu le doseur et le bidon."
+    },
+    {
+     "id": "immeuble1",
+     "cause": "Le nouveau lavage auto, réglé sur « enthousiaste »."
+    },
+    {
+     "id": "fleuriste",
+     "cause": "Un stagiaire voulait des roses « vraiment propres »."
+    },
+    {
+     "id": "mairie",
+     "cause": "La fontaine de la cour. Un pari entre adjoints. On ne dira pas lesquels."
+    }
+   ]
+  },
+  {
+   "id": "menthe",
+   "titre": "Haleine fraîche",
+   "plainte": "L’air pique les yeux et sent la menthe. C’est agréable quatre minutes.",
+   "suspects": [
+    {
+     "id": "pharmacie",
+     "cause": "Une palette de pastilles, tombée devant le radiateur."
+    },
+    {
+     "id": "cinema",
+     "cause": "Le nouveau pop-corn à la menthe. Une séance. Aucun spectateur."
+    },
+    {
+     "id": "immeuble2",
+     "cause": "Un diluant « parfum fraîcheur ». L’étiquette disait « modérément »."
+    },
+    {
+     "id": "incinerateur",
+     "cause": "Quelqu’un a jeté huit mille tubes de dentifrice. On cherche un dentiste."
+    }
+   ]
+  },
+  {
+   "id": "tiede",
+   "titre": "Le vent tiède",
+   "plainte": "Il fait douze degrés de plus dans une seule rue. Les gens y installent des transats.",
+   "suspects": [
+    {
+     "id": "fonderie",
+     "cause": "La porte du four, restée ouverte « pour aérer »."
+    },
+    {
+     "id": "hopital",
+     "cause": "Le chauffage chauffait dehors. Depuis des mois. En silence."
+    },
+    {
+     "id": "jaunes",
+     "cause": "Un radiateur dirigé vers votre agence. Sylvie parle d’un hasard."
+    },
+    {
+     "id": "commerce1",
+     "cause": "Le boulanger chauffe sa terrasse au four à pain. C’est complet jusqu’à jeudi."
+    }
+   ]
+  },
+  {
+   "id": "fromage",
+   "titre": "L’affaire du fromage",
+   "plainte": "Ça sent le fromage. Fort. La préfecture a appelé pour savoir si on allait bien.",
+   "suspects": [
+    {
+     "id": "cinema",
+     "cause": "Les nachos géants. Le fromage a débordé dans la ventilation."
+    },
+    {
+     "id": "mairie",
+     "cause": "Le cadeau de la ville jumelée. Il fallait le mettre au frais."
+    },
+    {
+     "id": "jaunes",
+     "cause": "Le pot de départ de leur comptable. Personne n’a rangé."
+    },
+    {
+     "id": "ferme1",
+     "cause": "Une caisse d’affinage en pin « naturel ». Très naturel."
+    }
+   ]
+  }
+ ],
+ "reves": [
+  {
+   "id": "tele",
+   "nom": "Passer à la télé",
+   "cout": 900,
+   "dit": "Mon rêve ? Expliquer la poussière à la télé. Une minute. Avec un micro.",
+   "demande": "La télé locale cherche quelqu’un pour parler de poussière. C’est demain. Il faut une chemise propre.",
+   "oui": "Une minute d’antenne, et huit fois le mot « silice ». La famille a tout enregistré."
+  },
+  {
+   "id": "marathon",
+   "nom": "Courir un marathon",
+   "cout": 600,
+   "dit": "Un jour, je courrai un marathon. Pour l’instant, je cours après les pompes.",
+   "demande": "Le marathon de la ville, c’est dimanche. Il me manque des chaussures. Et du courage.",
+   "oui": "Arrivée en quatre heures et demie. Avec la pompe à la ceinture, par habitude."
+  },
+  {
+   "id": "food",
+   "nom": "Ouvrir un camion à crêpes",
+   "cout": 1500,
+   "dit": "Je voudrais tenir un camion à crêpes. Juste un week-end. Pour voir.",
+   "demande": "J’ai trouvé un camion à louer ce week-end. Tu nous suis ?",
+   "oui": "Deux cents crêpes. Dont quarante pour l’équipe. Le camion d’intervention sent encore le sucre."
+  },
+  {
+   "id": "livre",
+   "nom": "Écrire un polar",
+   "cout": 700,
+   "dit": "J’écris un roman policier. L’assassin, c’est l’amiante. Ne le dis à personne.",
+   "demande": "Un imprimeur est d’accord pour cent exemplaires. Il me manque un petit coup de pouce.",
+   "oui": "« Meurtre au seuil réglementaire ». Vendu à cent un exemplaires. On cherche encore l’erreur."
+  },
+  {
+   "id": "montagne",
+   "nom": "Mesurer l’air d’un sommet",
+   "cout": 1200,
+   "dit": "J’aimerais faire une mesure en haut d’une montagne. Un air parfait. Zéro partout.",
+   "demande": "J’ai repéré un sommet et un train. Il manque le billet. Et l’accord du chef.",
+   "oui": "Résultat : zéro. Partout. Photo du rapport encadrée dans le salon."
+  },
+  {
+   "id": "chorale",
+   "nom": "Monter une chorale",
+   "cout": 500,
+   "dit": "On devrait monter une chorale au bureau. C’est très sérieux. Enfin, presque.",
+   "demande": "La chorale a trois voix, et une salle à payer. Tu veux bien ? Tu n’es pas obligé de chanter.",
+   "oui": "Premier concert à la mairie. Les applaudissements : 82 décibels. Mesurés."
+  },
+  {
+   "id": "jardin",
+   "nom": "Avoir des abeilles",
+   "cout": 1000,
+   "dit": "Des ruches sur le toit de l’agence. Voilà. C’est dit.",
+   "demande": "L’apicultrice nous garde deux ruches. Il faut se décider avant qu’elles ne se décident.",
+   "oui": "Quarante mille nouvelles collègues. Aucune n’a demandé d’augmentation."
+  },
+  {
+   "id": "record",
+   "nom": "Battre un record",
+   "cout": 800,
+   "dit": "Le record de la plus petite incertitude de mesure. C’est mon Everest. Enfin, mon micro-Everest.",
+   "demande": "Le laboratoire est libre jeudi soir. J’y vais. Il me faut juste une nuit et du café.",
+   "oui": "Record battu, à 0,3 % près. L’équipe a applaudi avec précision."
+  }
+ ],
+ "opposes": [
+  [
+   "raleur",
+   "tchatcheur"
+  ],
+  [
+   "meticuleux",
+   "tete_en_l_air"
+  ],
+  [
+   "leve_tot",
+   "feignant"
+  ],
+  [
+   "ambitieux",
+   "travailleur"
+  ]
+ ],
+ "amities": [
+  "Ils ont découvert qu’ils détestaient le même client.",
+  "Coincés deux heures dans un ascenseur de chantier. Avec un seul sandwich.",
+  "Même blague, au même moment, devant l’inspectrice. Ça crée des liens.",
+  "Ils font du covoiturage. Et du karaoké. En même temps."
+ ],
+ "rivalites": [
+  "Une histoire de tasse. La tasse du chat. Ça ne se fait pas.",
+  "L’un range les pompes par taille, l’autre par humeur.",
+  "Depuis hier, ils communiquent par notes de service."
+ ],
+ "projets": [
+  {
+   "id": "stade",
+   "nom": "Le petit stade",
+   "texte": "Cinq cents places, une buvette, et un club qui n’a jamais gagné.",
+   "fin": "Premier match : zéro à zéro. La ville est folle de joie."
+  },
+  {
+   "id": "serre",
+   "nom": "La grande serre",
+   "texte": "Des palmiers, des papillons, et 26 degrés toute l’année.",
+   "fin": "Les retraités y ont déjà leurs habitudes. Les papillons aussi."
+  },
+  {
+   "id": "theatre",
+   "nom": "Le théâtre de plein air",
+   "texte": "Une scène, des gradins, et la troupe du boucher.",
+   "fin": "Première soirée : une tragédie. Involontairement drôle. Salle debout."
+  }
+ ],
+ "phases": [
+  {
+   "nom": "Les fondations",
+   "texte": "Le sol a peut-être des choses à dire. On sonde partout, ou on y va ?",
+   "soigner": "Sonder partout",
+   "vite": "On creuse"
+  },
+  {
+   "nom": "La structure",
+   "texte": "Le bruit réveille le quartier. On installe des murs antibruit ?",
+   "soigner": "Murs antibruit",
+   "vite": "Des bouchons d’oreilles"
+  },
+  {
+   "nom": "Les finitions",
+   "texte": "Peinture ordinaire, ou peinture sans odeur ? La maire a le nez sensible.",
+   "soigner": "La belle peinture",
+   "vite": "L’ordinaire"
+  }
+ ],
+ "sylvie": {
+  "defi": [
+   "Vous avez deux minutes ? Moi, j’ai un défi.",
+   "Mon équipe s’ennuie. La vôtre aussi, j’imagine.",
+   "J’ai parié votre défaite avec mon comptable. Aidez-moi."
+  ],
+  "defiRespect": [
+   "Un petit duel ? J’apporte le café, cette fois.",
+   "Vous m’avez manqué. Enfin, la concurrence m’a manqué."
+  ],
+  "gagne": [
+   "Vous avez triché. Non ? Bon. Bien joué.",
+   "Je recompte. Je recompte encore. Bravo.",
+   "Profitez-en. J’ai mis votre photo sur ma cible de fléchettes."
+  ],
+  "perdu": [
+   "Oh, c’était serré. Non, je plaisante.",
+   "J’ai fait encadrer le score. Vous voulez une copie ?",
+   "Ne soyez pas triste. Soyez plus rapide."
+  ],
+  "respect": "Vous savez quoi ? Vous êtes bons. Ne le répétez pas, je nierai."
+ },
+ "fetes": [
+  {
+   "id": "noel",
+   "nom": "Le marché de Noël",
+   "du": 1201,
+   "au": 106,
+   "meuble": "sapin",
+   "titre": "Mission : vin chaud",
+   "texte": "La maire veut savoir si les vapeurs du vin chaud sont dangereuses. Il faut mesurer. Longtemps.",
+   "choix": [
+    {
+     "texte": "Mesurer toute la soirée",
+     "reponse": "Résultat : ça réchauffe. L’équipe demande une contre-mesure demain.",
+     "moral": 12
+    },
+    {
+     "texte": "Installer un stand de l’agence",
+     "reponse": "Vous avez vendu 80 boules de Noël en forme de pompe. Personne ne sait pourquoi.",
+     "argent": 900
+    },
+    {
+     "texte": "Offrir les lumières de la place",
+     "reponse": "La place brille. On la voit depuis chez les Jaunes.",
+     "argent": -600,
+     "coeurs": 4
+    }
+   ]
+  },
+  {
+   "id": "carnaval",
+   "nom": "Le carnaval",
+   "du": 205,
+   "au": 308,
+   "meuble": "confettis",
+   "titre": "Mission : confettis",
+   "texte": "Deux tonnes de confettis dans l’air. Techniquement, ce sont des poussières.",
+   "choix": [
+    {
+     "texte": "Faire un vrai rapport",
+     "reponse": "« Poussières festives, conformes. » Le préfet l’a encadré.",
+     "argent": 700
+    },
+    {
+     "texte": "Défiler déguisés en pompes",
+     "reponse": "Premier prix du costume. L’équipe ne l’enlève plus.",
+     "moral": 12
+    },
+    {
+     "texte": "Aider à tout balayer",
+     "reponse": "La ville est propre. Il en restera jusqu’en juillet, dans les poches.",
+     "coeurs": 3
+    }
+   ]
+  },
+  {
+   "id": "ete",
+   "nom": "L’été en ville",
+   "du": 701,
+   "au": 825,
+   "meuble": "transat",
+   "titre": "Mission : canicule",
+   "texte": "Il fait 38 degrés. La maire demande où il fait frais. Elle le demande toutes les heures.",
+   "choix": [
+    {
+     "texte": "Faire la carte des coins frais",
+     "reponse": "Coin le plus frais : votre salle des pompes. Il y a la queue.",
+     "coeurs": 4
+    },
+    {
+     "texte": "Après-midi piscine pour l’équipe",
+     "reponse": "Le chlore était conforme. Vous avez vérifié. Par réflexe.",
+     "moral": 14
+    },
+    {
+     "texte": "Louer les ventilateurs du labo",
+     "reponse": "Vingt-deux ventilateurs, vingt-deux factures. L’air n’a jamais autant rapporté.",
+     "argent": 900
+    }
+   ]
+  },
+  {
+   "id": "halloween",
+   "nom": "Halloween",
+   "du": 1018,
+   "au": 1105,
+   "meuble": "citrouille",
+   "titre": "Mission : maison hantée",
+   "texte": "Des bruits la nuit, une odeur bizarre, un voisin qui jure avoir vu un drap. On vous appelle.",
+   "choix": [
+    {
+     "texte": "Mesurer le fantôme",
+     "reponse": "41 décibels, 12 degrés, aucune poussière. Un locataire modèle.",
+     "argent": 800
+    },
+    {
+     "texte": "Rester dormir sur place",
+     "reponse": "C’était la chaudière. L’équipe préfère dire que c’était le fantôme.",
+     "moral": 12
+    },
+    {
+     "texte": "Transformer ça en visite",
+     "reponse": "Trente visites guidées. Le fantôme demande un pourcentage.",
+     "coeurs": 4
+    }
+   ]
+  }
+ ]
+}

@@ -12,11 +12,12 @@ export const EcransVisite = {
     this.rail.querySelectorAll('.carre').forEach((b) => { const k = b.dataset.k, on = j.menuOuvert(k); b.classList.toggle('ferme', !on); if (!on) return; n++; this._menus.add(k); if (vus && !vus.has(k) && !j.tutoriel) { b.classList.add('nouveau'); this.montrerToast(remplir(this.U.menuNouveau, { nom: this.U.rail[k] })); } });
     this.rail.style.setProperty('--n', n);
   },
-  ecranLibre() { return !(this.jeu.absence || document.hidden || this.jeu.e.scene || this._deco || this._annonce || (this.recit && this.recit.actif) || this.modale.classList.contains('vu') || this.feuille.classList.contains('ouverte') || this._reponseOuverte); },
+  ecranLibre() { return !(this.jeu.absence || document.hidden || this.jeu.e.scene || this._deco || this._enquete || this._vieOuverte || this._annonce || (this.recit && this.recit.actif) || this.modale.classList.contains('vu') || this.feuille.classList.contains('ouverte') || this._reponseOuverte); },
   // Une chose à la fois, quand l'écran est libre : d'abord la ville, ensuite la fin de visite. Renvoie true si quelque chose s'affiche.
   verifierVisite() {
     const j = this.jeu; if (j.tutoriel || !this.ecranLibre()) return false;
     const n = j.etapesEmbellie(); if (this.embellir && n > this.ville.embellie.n) { this.annoncerEmbellie(n); return true; }
+    if (this.feterChantier()) return true;
     if (j.visiteFinie()) { const r = j.cloreVisite(); if (r && r.actif) { this.montrerFinVisite(r); return true; } }
     return false;
   },

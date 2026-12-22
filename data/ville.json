@@ -1,5 +1,5 @@
 {
-  "embellie": { "_note": "Emplacements réservés : kiosque et parc (la ville s'embellit), plage, affiche et coin de Gérard (choix de l'histoire).", "kiosque": [13, 38.5], "plage": [21.2, 27], "affiche": [9.5, 26], "coin": [0.5, 32] },
+  "embellie": { "_note": "Emplacements réservés : kiosque et parc (la ville s'embellit), plage, affiche et coin de Gérard (choix de l'histoire).", "kiosque": [13, 38.5], "plage": [21.2, 27], "affiche": [9.5, 26], "coin": [0.5, 32], "projet": [2.5, 40.8], "fete": [-13.6, 14.8] },
   "_note": "Plan de la première ville en 3D. Unités : mètres. x vers l'est, z vers le sud ; la caméra regarde depuis le sud-est. rot : orientation de la façade en degrés (0 = vers le sud/caméra, 90 = vers l'est). local : le bâtiment n'apparaît qu'à partir de ce local (bureau_12 < petit_local < agence). quartiers : terrains à ouvrir autour de la carte (plaque = emprise ; routes = cellules de route ajoutées ; les bâtiments, dalles et forêts portant « quartier » n'apparaissent qu'une fois le quartier ouvert, les bâtiments des clients après leur chantier).",
   "taille": 96,
   "tuile": 7,

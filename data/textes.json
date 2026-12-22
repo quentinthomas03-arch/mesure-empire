@@ -1735,7 +1735,145 @@
       "vide": "Tes choix d’histoire s’écriront ici.",
       "suite": "Ça n’est pas fini…"
     },
-    "menuNouveau": "Nouveau : {nom}"
+    "menuNouveau": "Nouveau : {nom}",
+    "vie": {
+      "une": "On t’attend en ville",
+      "boutons": {
+        "enquete": "Une enquête t’attend",
+        "vie": "On veut te parler",
+        "chantier": "Le grand chantier",
+        "duel": "Sylvie te cherche",
+        "fete": "C’est la fête"
+      },
+      "bulles": {
+        "enquete": "Enquête",
+        "vie": "Te parler",
+        "chantier": "Chantier",
+        "duel": "Sylvie",
+        "fete": "Fête"
+      },
+      "plusTard": "Plus tard",
+      "continuer": "Continuer",
+      "enquete": {
+        "sur": "Qui pollue ?",
+        "ouvrir": "Mener l’enquête",
+        "regle": "Pose tes capteurs. Chacun sent l’air qui vient du vent.",
+        "vent": "Le vent",
+        "reste": "{n} capteurs à poser",
+        "resteUn": "1 capteur à poser",
+        "choisir": "Touche le coupable",
+        "lectures": [
+          "Rien par là",
+          "C’est par là, loin",
+          "C’est tout près !"
+        ],
+        "accuser": "Coupable : {nom} ?",
+        "oui": "C’est lui !",
+        "non": "Pas sûr",
+        "quitter": "Finir plus tard",
+        "bravo": "Affaire résolue !",
+        "rate": "Mauvaise piste…",
+        "rateTexte": "Tu as accusé {a}, en public. C’était {c}.",
+        "gain": "+{p} €",
+        "eco": "{n} capteur économisé",
+        "ecos": "{n} capteurs économisés",
+        "serie": "{n} enquêtes réussies de suite",
+        "carte": "Enquêtes résolues",
+        "ouChoisir": "ou touche déjà le coupable",
+        "accuserQui": "Les suspects rayés sont innocents"
+      },
+      "equipe": {
+        "sur": {
+          "confidence": "Une confidence",
+          "reve": "Le grand jour",
+          "rivaux": "Ça chauffe"
+        },
+        "confidence": [
+          "On en reparlera, promis",
+          "Concentrons-nous sur le travail"
+        ],
+        "confidenceRep": [
+          "{p} repart en sifflant. Une promesse, ça se tient.",
+          "{p} hoche la tête. Tu entends un petit soupir."
+        ],
+        "reve": [
+          "Oui, je t’aide · {c} €",
+          "Pas maintenant"
+        ],
+        "reveNon": "« Ah. D’accord. » {p} avait déjà choisi sa chemise.",
+        "fidele": "{p} ne quittera plus jamais l’agence",
+        "fideleCourt": "Fidèle",
+        "rivaux": "{p} et {q} ne se parlent plus. {t}",
+        "rivauxChoix": [
+          "Les envoyer déjeuner ensemble",
+          "Séparer leurs bureaux"
+        ],
+        "rivauxRep": {
+          "ok": "Ils reviennent en riant. Personne ne saura de quoi. C’est mieux.",
+          "non": "Ils ont mangé en silence. Même le serveur était gêné.",
+          "separes": "Deux bureaux, deux ambiances. Le calme revient."
+        },
+        "reveLigne": "Rêve : {r}",
+        "ami": "S’entend bien avec {q}",
+        "rival": "Se dispute avec {q}",
+        "reveSous": "Et l’équipe s’en souviendra"
+      },
+      "album": {
+        "titre": "L’album de l’équipe",
+        "bouton": "L’album",
+        "n": "{n} souvenirs",
+        "vide": "Les grands moments de l’équipe viendront ici.",
+        "types": {
+          "arrivee": "{p} rejoint l’équipe.",
+          "depart": "{p} s’en va. {n} missions ensemble.",
+          "confidence": "{p} t’a confié son rêve : {r}.",
+          "reve": "{p} a réalisé son rêve : {r}. {t}",
+          "amis": "{p} et {q} deviennent inséparables. {t}",
+          "reconcilies": "{p} et {q} ont fait la paix.",
+          "chantier": "Inauguration : {b}. {t}",
+          "fete": "{f}. {t}",
+          "respect": "Sylvie : « {t} »"
+        }
+      },
+      "chantier": {
+        "sur": "Le grand chantier",
+        "projet": "La ville a un terrain, et confiance en toi",
+        "projetTexte": "On construit quoi ? Il restera là pour toujours.",
+        "vite": "Plus rapide",
+        "soigner": "+1 étoile · {c} €",
+        "travaux": "{f} / {n} missions",
+        "carte": "Le grand chantier",
+        "pret": "Une décision t’attend",
+        "fini": "Construit par la ville, mesuré par toi",
+        "inaug": "Inauguration !",
+        "gain": "+{p} € et {c} ♥"
+      },
+      "duel": {
+        "sur": "Le défi de Sylvie",
+        "texte": "{q} En 24 heures, qui fera le plus de {s} ? Mon équipe en fera {n}.",
+        "stats": {
+          "missions": "missions",
+          "rapports": "rapports",
+          "devis": "devis"
+        },
+        "mises": [
+          "Pour l’honneur",
+          "Miser {m} €"
+        ],
+        "carte": "Duel contre Sylvie",
+        "toi": "Toi",
+        "elle": "Sylvie",
+        "reste": "Encore {t}",
+        "gagne": "Tu as gagné !",
+        "perdu": "Sylvie l’emporte",
+        "gain": "+{p} €",
+        "score": "Victoires : toi {v}, Sylvie {d}",
+        "siGagne": "Si tu gagnes : +{p} €"
+      },
+      "fete": {
+        "cadeau": "Cadeau : {m}, à placer dans l’agence"
+      }
+    }
   },
   "auditeurs": [
     "Mme Ferrand",

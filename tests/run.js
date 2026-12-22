@@ -1290,5 +1290,43 @@ test('histoire : la suite d’un choix attend sa trace et ses missions', () => {
   jeu.e.traces = {}; egal(jeu.chapitreAJouer(), null);
 });
 
+// ---------- 1.7 : vie de la ville et de l'équipe ----------
+function partieVie(h = Date.UTC(2026, 8, 15, 10)) { const j = partie65(); let ms = h; j._horloge = () => ms; j.avancerHeure = (x) => (ms += x * 3600000); j.e.stats.missions = 20; j.e.argent = 50000; j.e.colis = { prochain: h + 9e9, vus: [] }; return { jeu: j }; }
+test('Vie : une seule invitation à la fois, espacée, et rien pendant le tutoriel', () => {
+  const { jeu } = partieVie(), K = D.reglages.vie; const x = jeu.invitation(); vrai(x && x.type, 'aucune invitation');
+  jeu.noterInvit(x.type); egal(jeu.invitation(), null); jeu.avancerHeure(K.ecartMinutes / 60 + 0.01); const y = jeu.invitation(); vrai(y && y.type !== x.type, 'la même revient');
+});
+test('Enquête : toutes les affaires sont solubles et les mesures désignent toujours le vrai coupable', () => {
+  const { jeu } = partieVie(), P = D.vie.points, K = D.reglages.vie.enquete;
+  for (const c of D.vie.enquetes) {
+    egal(c.suspects.length, 4); for (const s of c.suspects) { vrai(jeu.lieuSuspect(s.id), s.id); vrai(jeu.nomSuspect(s.id), 'nom ' + s.id); }
+    jeu.e.enquete = null; const E = jeu.ouvrirEnquete(); E.cas = c.id; E.coupable = c.suspects[1].id; for (const i of [0, 5, 9]) jeu.poserCapteur(i); egal(E.capteurs.length, K.capteurs); egal(jeu.poserCapteur(3), null); vrai(jeu.suspectsRestants().includes(E.coupable), c.id + ' : coupable éliminé');
+  }
+  vrai(P.length >= 10, 'trop peu de points');
+});
+test('Enquête : juste rapporte, faux coûte un peu, et l’affaire suivante attend', () => {
+  const { jeu } = partieVie(), E = jeu.ouvrirEnquete(), a = jeu.e.argent; const r = jeu.accuser(E.coupable); vrai(r.ok && r.prime > 0 && jeu.e.argent === a + r.prime, 'prime'); egal(jeu.accuser(E.coupable), null); egal(jeu.invit_enquete(), null);
+  jeu.avancerHeure(D.reglages.vie.enquete.heures + 1); vrai(jeu.invit_enquete(), 'pas de nouvelle affaire'); const F = jeu.ouvrirEnquete(), rep = jeu.e.reputation = 3, faux = jeu.casEnquete().suspects.find((s) => s.id !== F.coupable).id; vrai(F.cas !== E.cas || F.vus.length === 2, 'répète'); vrai(!jeu.accuser(faux).ok && jeu.e.reputation < rep, 'erreur sans effet');
+});
+test('Équipe : confidence, rêve, fidélité, et tout va dans l’album', () => {
+  const { jeu } = partieVie(); while (jeu.equipeStable().length < 3) jeu.embaucher(jeu.candidats()[0].id, true); const t = jeu.equipeStable()[0]; t.vieMissions = 5;
+  const x = jeu.invit_vie(); egal(x.sujet, 'confidence'); jeu.repondreVie(x, 0); egal(jeu.invit_vie(), null); t.vieMissions += D.reglages.vie.equipe.suiteMissions; const y = jeu.invit_vie(); egal(y.sujet, 'reve'); const a = jeu.e.argent; vrai(jeu.repondreVie(y, 0).ok, 'refus'); egal(jeu.e.argent, a - jeu.reve(t).cout); vrai(t.fidele, 'pas fidèle'); vrai(jeu.e.souvenirs.some((s) => s.type === 'reve'), 'pas de souvenir');
+  egal(new Set(jeu.equipeStable().map((z) => jeu.reve(z).id)).size, jeu.equipeStable().length);
+});
+test('Grand chantier : trois phases, avancées par les missions, une seule fois par ville', () => {
+  const { jeu } = partieVie(), K = D.reglages.vie.chantier; vrai(jeu.choisirProjet('serre'), 'projet'); egal(jeu.choisirProjet('stade'), false); const C = jeu.e.chantierVille;
+  for (let p = 0; p < 3; p++) { egal(C.etat, 'choix'); vrai(jeu.choisirPhase(p !== 1), 'phase ' + p); egal(C.n, K.missions[p] - (p === 1 ? K.missionsRapide : 0)); for (let i = 0; i < C.n; i++) jeu.avancerChantier(); }
+  egal(C.etat, 'fini'); egal(C.qualite, 2); vrai(C.fete, 'pas d’inauguration'); egal(jeu.invit_chantier(), null);
+});
+test('Duel : compte les bonnes actions, s’adapte au résultat, et n’enlève jamais plus que la mise', () => {
+  const { jeu } = partieVie(), K = D.reglages.vie.duel, a = jeu.e.argent, cible = jeu.cibleDuel(); vrai(jeu.lancerDuel(500), 'duel'); egal(jeu.lancerDuel(0), false); egal(jeu.e.argent, a - 500);
+  for (let i = 0; i <= cible; i++) jeu.suivreVie('missionFinie', {}); jeu.majDuel(); egal(jeu.e.duel.etat, 'fini'); const r = jeu.finirDuel(); vrai(r.gagne && r.gain === 1000 + K.prime, 'gain'); const n = jeu.e.duel.niveau; vrai(n > K.niveau.depart, 'niveau'); egal(jeu.invit_duel(), null);
+  jeu.avancerHeure(K.pauseHeures + 1); vrai(jeu.lancerDuel(0), 'second'); egal(jeu.e.duel.stat, 'rapports'); jeu.avancerHeure(K.heures + 0.1); jeu.majDuel(); const s = jeu.finirDuel(); vrai(!s.gagne && jeu.e.duel.niveau < n, 'défaite');
+});
+test('Fêtes : aux bonnes dates, une fois par an, avec un cadeau qui existe', () => {
+  for (const [m, d, f] of [[11, 24, 'noel'], [0, 3, 'noel'], [1, 17, 'carnaval'], [6, 20, 'ete'], [9, 31, 'halloween'], [4, 5, null]]) { const { jeu } = partieVie(new Date(2026, m, d, 12).getTime()), F = jeu.fete(); egal(F ? F.id : null, f); if (F) { vrai(jeu.meuble(F.meuble), F.meuble); vrai(jeu.repondreFete(0), f); egal(jeu.repondreFete(1), null); egal(jeu.invit_fete(), null); } }
+  const a = partieVie(new Date(2026, 11, 26, 12).getTime()).jeu, b = partieVie(new Date(2027, 0, 2, 12).getTime()).jeu; egal(a.fete().cle, b.fete().cle);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

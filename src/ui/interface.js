@@ -3,6 +3,7 @@ import { picto } from './pictos.js';
 import { Effets } from './effets.js';
 import { EcransStyle } from './style.js';
 import { EcransVisite } from './visite.js';
+import { EcransVie } from './vie.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -385,10 +386,11 @@ export class Interface {
     else if (diag) { const d = this.jeu.prochaineDecision(); if (d != null) libelle = remplir(this.jeu.enReel(d) < 3600 ? this.U.action.suite : this.U.action.prochaine, { h: this.quandCourt(d) }); }
     // Moment décisif en attente : le bouton y mène, même si le client est hors de l'écran.
     this._coup = !ACTIONS.includes(p.etape) && !!this.jeu.coup(); if (this._coup) { libelle = this.U.coup.titre; this._diag = null; }
+    this._invit = !this._coup && !ACTIONS.includes(p.etape) && !(this._invitTard > Date.now()) ? this.jeu.invitation() : null; if (this._invit) { libelle = this.U.vie.boutons[this._invit.type]; this._diag = null; }
     const attente = this.jeu.attenteTutoriel();
     if (attente) libelle = this.U.action.accelerer;
-    const actif = ACTIONS.includes(p.etape) || !!attente || this._coup;
-    const icone = this._coup ? 'cible' : attente ? 'evenement' : this._diag ? ({ technicien: 'perso', local: 'batiment', vehicule: 'voiture', pompes: 'labo', kit: 'labo', habilitation: 'diplome', clients: 'telephone', moral: 'perso' }[this._diag.id] || 'cible') : { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
+    const actif = ACTIONS.includes(p.etape) || !!attente || this._coup || !!this._invit;
+    const icone = this._invit ? { enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau' }[this._invit.type] : this._coup ? 'cible' : attente ? 'evenement' : this._diag ? ({ technicien: 'perso', local: 'batiment', vehicule: 'voiture', pompes: 'labo', kit: 'labo', habilitation: 'diplome', clients: 'telephone', moral: 'perso' }[this._diag.id] || 'cible') : { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
     const cle = libelle + actif + icone;
     if (cle !== this._bouton) {
       this.bouton.innerHTML = `${this.img(icone)}<span>${esc(libelle)}</span>`;
@@ -411,6 +413,7 @@ export class Interface {
 
   actionPrincipale() {
     if (this._coup && this.jeu.coup()) return this.montrerCoup();
+    if (this._invit) return this.ouvrirInvitation();
     if (this._diag) return this.ouvrirEcran(this._diag.ecran);
     const p = this.jeu.prochaineAction();
     if (p.etape === 'pose') return this.poser(p.affaire);
@@ -535,6 +538,7 @@ export class Interface {
     if (this.jeu.rachatPossible('jaunes') && this.ville.batiments.has('jaunes')) ajoute('jaunes', { cle: 'rachat', type: 'rachat' });
     const ao = this.jeu.aoActuel();
     if (ao) { const lot = this.jeu.lotAO(ao.lot), c = this.jeu.client(lot.client); ajoute(c.batiment && this.ville.batiments.has(c.batiment) ? c.batiment : 'agence', { cle: 'ao', type: 'ao', ao }); }
+    { const iv = this.jeu.invitation(); if (iv) ajoute(iv.lieu, { cle: 'invit', type: 'invit', iv }); }
     if (this.jeu.colisPret()) ajoute('agence', { cle: 'colis', type: 'colis' });
     if (this.caissePleine()) ajoute('agence', { cle: 'caisse', type: 'caisse' });
     for (const T of this.D.taches.taches) if (this.jeu.etatTache(T.id).etat === 'finie') ajoute('agence', { cle: 'tache-' + T.id, type: 'tache', tache: T });
@@ -566,6 +570,7 @@ export class Interface {
   // Ordre des actions sur un même lieu (moins = plus urgent ; 50 et plus = attente, rien à toucher).
   priorite(it) {
     if (it.type === 'coup') return 0.8;
+    if (it.type === 'invit') return 5.5;
     if (it.type === 'quartier') return 9;
     if (it.type === 'rachat') return 1.5;
     if (it.type === 'ao') return it.ao.etat === 'depose' ? 55 : 0.5;
@@ -583,6 +588,7 @@ export class Interface {
 
   toucherBulle(b) {
     if (b.type === 'coup') return this.montrerCoup();
+    if (b.type === 'invit') return this.ouvrirInvitation();
     if (b.type === 'quartier') return this.ouvrirQuartier(b.q.id);
     if (b.type === 'rachat') return this.ouvrirJaunes();
     if (b.type === 'ao') return this.ouvrirAO();
@@ -599,6 +605,7 @@ export class Interface {
     let html = '', cls = 'bulle';
     let enCours = false;
     if (b.type === 'rachat') { html = `${this.img('batiment')}<span>${U.rachat.bulle}</span>`; cls += ' or secoue'; }
+    else if (b.type === 'invit') { html = `${this.img({ enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau' }[b.iv.type])}<span>${esc(U.vie.bulles[b.iv.type])}</span>`; cls += ' invit secoue'; }
     else if (b.type === 'coup') { html = `${this.img('cible')}<span>${esc(U.coup.bulle)}</span>`; cls += ' decisif secoue'; }
     else if (b.type === 'quartier') { html = `${this.img('carte')}<span>${U.quartier.bulle}</span>`; cls += ' action'; }
     else if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? this.img('trophee', 'in') : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
@@ -687,6 +694,7 @@ export class Interface {
       const p = this.moteur.versEcran(this.interieur.tete(this.paroleDe));
       this.parole.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
     }
+    if (this._enquete && this._enquete.placer) this._enquete.placer();
     this.majBoost(); this.jouerFetes();
     if (this.feuilleMaj && !fige) this.feuilleMaj();
   }
@@ -832,7 +840,7 @@ export class Interface {
         }
         html += '</div>';
       }
-      html += this.vueEmbellie();
+      html += this.vueVie() + this.vueEmbellie();
       if (defis.length || blocs) html += '<h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
       html += '<div class="liste">';
       if (!liste.length) html += `<p class="texte">${esc(U.tousFaits)}</p>`;
@@ -1385,6 +1393,7 @@ if (!j.tutoriel && j.attentions('equipe').length) {
         html += `<h4>${U.onglets.equipe}</h4>`;
       }
       html += `<p class="petit">${U.equipeTexte}</p>`;
+      if (j.vieActive() && (e.souvenirs || []).length) html += `<button class="b-ligne" data-souvenirs>${this.img('livre', 'in')} ${esc(this.U.vie.album.bouton)} · ${esc(remplir(this.U.vie.album.n, { n: e.souvenirs.length }))}</button>`;
       for (const t of e.equipe) {
         const a = [...enMission.values()].find((x) => j.techsDe(x).includes(t.id));
         const enForm = t.formationFin > e.t;
@@ -1396,6 +1405,7 @@ if (!j.tutoriel && j.attentions('equipe').length) {
           : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
           : `<button class="b-acheter" data-form="${t.id}" ${e.argent < prix ? 'disabled' : ''}>${U.former}<small>${nb(prix)} €</small></button>`;
         html += `<div class="rangee">${this.img(t.joueur ? 'perso' : 'client', 'mini')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}${t.mecontent >= 1 || j.sousPaye(t) ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.mecontent)}</span>` : ''}${t.fatigue >= (this.D.reglages.planning || {}).fatigueHaute ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.fatigue)}</span>` : ''}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
+        html += this.ligneVie(t);
         if (!j.tutoriel && this.D.talents) {
           const UT = this.U.talents, tl = (t.talents || []).map((id) => j.talent(id)).filter(Boolean);
           let ligne = tl.map((T) => `<span class="talent" title="${esc(T.texte)}">${T.picto} ${esc(T.nom)}</span>`).join('');
@@ -1549,6 +1559,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       on('[data-flotte]', (b) => { j.monterFlotte(b.dataset.flotte); });
       on('[data-logo]', () => this.changerIdentite());
       on('[data-garage]', () => setTimeout(() => this.ouvrirGarage()));
+      on('[data-souvenirs]', () => setTimeout(() => this.ouvrirSouvenirs()));
       on('[data-meubler]', () => setTimeout(() => this.ouvrirDeco()));
       on('[data-style]', (b) => { const [g, id] = b.dataset.style.split(':'); j.choisirStyle(g, id); });
       on('[data-oui-deco]', (b) => { j.acheterDeco(b.dataset.ouiDeco); confirme = null; });
@@ -2164,4 +2175,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie);
