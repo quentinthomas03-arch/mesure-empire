@@ -1214,5 +1214,19 @@ test('pression : seulement si la limite est dépassée, crédibilité et contrô
   for (const x of D.scenes.scenes.filter((x) => x.declencheur.type === 'pression')) { egal(x.choix.map((k) => k.id).join(), 'refuser,aider,adoucir'); vrai(x.choix[1].defaut && x.choix[2].effets.dossier && x.choix[0].effets.credit > 0, x.id); for (const m of x.declencheur.metiers) vrai(D.metiers.metiers.some((k) => k.id === m)); }
 });
 
+test('colis : fermé au début, collection sans doublon, puis attente', () => {
+  const jeu = partie68(), K = D.reglages.colis; let h = new Date(2026, 11, 22, 9).getTime(); jeu._horloge = () => h; jeu.e.stats.missions = 0; vrai(!jeu.colisPret()); jeu.e.stats.missions = K.apresMissions; vrai(jeu.colisPret());
+  const vus = new Set();
+  for (let i = 0; i < K.objets.length; i++) { const r = jeu.ouvrirColis(); vrai(r && r.nouveau && !vus.has(r.objet.id)); vus.add(r.objet.id); egal(r.complet, i === K.objets.length - 1); vrai(!jeu.colisPret()); egal(jeu.ouvrirColis(), null); h += K.heures * 3600000; }
+  const r = jeu.ouvrirColis(); vrai(!r.nouveau && !r.complet); egal(jeu.objetsColis().length, K.objets.length);
+  h -= 30 * 86400000; vrai(jeu.colisPret(), 'horloge reculée');
+});
+test('colis : chaque gain est appliqué, chaque objet a son modèle', () => {
+  const K = D.reglages.colis;
+  for (const g of K.gains) { const jeu = partie68(); jeu.e.stats.missions = 50; jeu.e.moral = 40; jeu.R = { ...jeu.R, colis: { ...K, gains: [g] } }; const a = jeu.e.argent, s = jeu.e.supports || 0, m = jeu.e.moral; vrai(jeu.ouvrirColis()); egal(g.type === 'argent' ? jeu.e.argent - a : g.type === 'supports' ? jeu.e.supports - s : jeu.e.moral - m, g.n); vrai(D.textes.ui.colis.gains[g.type]); }
+  for (const o of K.objets) vrai(readFileSync(new URL('../assets/models/furniture/' + o.modele + '.glb', import.meta.url)).length > 100, o.modele);
+  for (const m of D.reglages.jury.mentions) vrai(D.textes.ui.jury.tampons[m.id], m.id);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

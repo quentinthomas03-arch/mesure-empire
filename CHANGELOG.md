@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.71.0 — 1.5 : des gestes qui font plaisir
+
+- Paiement : les pièces sortent du bâtiment du client, qui rebondit, et filent dans le compteur (src/ui/effets.js).
+- Rapport : un tampon s'abat sur la note du jury, le total se compte.
+- Retour dans le jeu : le coffre tremble, s'ouvre et se vide dans le compteur.
+- Colis : un carton à ouvrir devant l'agence toutes les 10 heures, avec un petit gain et un objet à collectionner (12 objets, reglages.colis). Un colis attend toujours, rien ne se perd.
+- Ville : un bâtiment rebondit quand on le touche ; étincelles à la fin d'un chantier, d'une amélioration ou d'un déménagement, jouées une fois l'écran refermé.
+- Les effets sont coupés si le téléphone demande de réduire les animations.
+
 ## 0.70.0 — 1.5 : chargement et fluidité
 
 - Chargement : la construction de la ville pouvait bloquer plusieurs minutes sur un navigateur qui exécute le code lentement (105 s mesurées sur un PC). Rayons rangés en grille (src/scene/rayons.js), volumes écrits directement, textures recoloriées par plages de couleur : 5 s sur le même PC.

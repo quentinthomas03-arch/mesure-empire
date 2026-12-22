@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.71.0",
+      "points": [
+        "Tu vois d’où vient l’argent : les pièces sortent de chez le client qui paie.",
+        "Un colis à ouvrir devant l’agence, avec 12 objets à collectionner.",
+        "Tampon sur les rapports, coffre qui se vide, bâtiments qui réagissent."
+      ]
+    },
+    {
       "version": "0.70.0",
       "points": [
         "Le jeu se charge beaucoup plus vite et tourne mieux, surtout sur les appareils lents.",

@@ -144,7 +144,8 @@
     "concours": "Une enveloppe dorée au courrier : les Mesures d’or. Je sors ma cravate.",
     "vise": "Bien vu. Je glisse le mot {metier} dans toutes mes conversations.",
     "marcheOuvert": "Le marché est ouvert : bouton des vues, en haut à droite. Les prix de nos métiers bougent. Regarde avant de signer.",
-    "creditBas": "On ne nous croit plus. Les hôpitaux et les mairies appellent ailleurs. Il va falloir tenir bon sur quelques rapports."
+    "creditBas": "On ne nous croit plus. Les hôpitaux et les mairies appellent ailleurs. Il va falloir tenir bon sur quelques rapports.",
+    "colisComplet": "Collection complète ! On ne peut plus bouger dans le bureau, mais elle est complète."
   },
   "aide": {
     "appel": "Réponds à l'appel : touche la bulle au-dessus du client.",
@@ -1351,6 +1352,13 @@
         "petite_entreprise": "veut l’essentiel, et vite.",
         "hopital": "lit tout, même les annexes.",
         "collectivite": "le présente au conseil : il doit être impeccable."
+      },
+      "tampons": {
+        "reference": "Exemplaire",
+        "remarque": "Remarqué",
+        "solide": "Validé",
+        "moyen": "Passable",
+        "rate": "À revoir"
       }
     },
     "concours": {
@@ -1447,6 +1455,26 @@
         "risque": "Risque de contrôle",
         "hasard": "Coup de poker"
       }
+    },
+    "colis": {
+      "bulle": "Un colis !",
+      "titre": "Un colis pour l’agence",
+      "sous": "Expéditeur illisible. Gérard jure qu’il n’a rien commandé.",
+      "ouvrir": "Ouvrir",
+      "touche": "Touche le carton pour l’ouvrir.",
+      "encore": [
+        "Il y a du scotch. Beaucoup de scotch.",
+        "Encore un coup, ça vient !"
+      ],
+      "merci": "Bien reçu",
+      "gains": {
+        "argent": "+{n} €, glissés dans une enveloppe",
+        "supports": "+{n} filtres de prélèvement en stock",
+        "moral": "+{n} de moral pour l’équipe"
+      },
+      "collection": "Objet {n} sur {t} de la collection",
+      "double": "Déjà vu, mais ça fait toujours plaisir.",
+      "album": "Trouvés dans les colis"
     }
   },
   "auditeurs": [

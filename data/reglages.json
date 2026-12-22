@@ -1494,6 +1494,104 @@
       "premier": 10
     }
   },
+  "colis": {
+    "_note": "Colis : une petite surprise à ouvrir devant l'agence, toutes les 'heures' heures réelles, après N missions. Chaque colis contient un objet de la collection (jamais vu en premier) et un petit gain. Rien ne se perd : un colis attend toujours. modele : meuble de assets/models/furniture.",
+    "actif": true,
+    "apresMissions": 2,
+    "heures": 10,
+    "gains": [
+      {
+        "type": "argent",
+        "n": 250
+      },
+      {
+        "type": "argent",
+        "n": 400
+      },
+      {
+        "type": "supports",
+        "n": 5
+      },
+      {
+        "type": "moral",
+        "n": 6
+      }
+    ],
+    "objets": [
+      {
+        "id": "cafetiere",
+        "nom": "La cafetière de secours",
+        "modele": "kitchenCoffeeMachine",
+        "texte": "Gérard l’a baptisée Plan B."
+      },
+      {
+        "id": "radio",
+        "nom": "La radio du chantier",
+        "modele": "radio",
+        "texte": "Elle ne capte qu’une station. Personne ne sait laquelle."
+      },
+      {
+        "id": "cactus",
+        "nom": "La plante increvable",
+        "modele": "plantSmall1",
+        "texte": "Livrée sans notice. On l’arrose le vendredi, dans le doute."
+      },
+      {
+        "id": "aloes",
+        "nom": "L’aloès du siège",
+        "modele": "pottedPlant",
+        "texte": "Il a connu trois directeurs. Il n’en parle jamais."
+      },
+      {
+        "id": "lampe",
+        "nom": "La lampe de lecture",
+        "modele": "lampRoundFloor",
+        "texte": "Pour relire les annexes jusqu’au bout."
+      },
+      {
+        "id": "livres",
+        "nom": "Les normes, tomes 1 à 3",
+        "modele": "books",
+        "texte": "Le tome 4 est sorti pendant la livraison."
+      },
+      {
+        "id": "enceinte",
+        "nom": "L’enceinte de réunion",
+        "modele": "speakerSmall",
+        "texte": "Fournie avec un seul câble, celui d’un autre modèle."
+      },
+      {
+        "id": "fauteuil",
+        "nom": "Le fauteuil du patron",
+        "modele": "chairDesk",
+        "texte": "Il descend tout seul de deux centimètres par heure."
+      },
+      {
+        "id": "ecran",
+        "nom": "L’écran de réunion",
+        "modele": "televisionModern",
+        "texte": "Trois télécommandes fournies. Aucune n’est la bonne."
+      },
+      {
+        "id": "corbeille",
+        "nom": "La corbeille à brouillons",
+        "modele": "trashcan",
+        "texte": "Déjà pleine à la livraison."
+      },
+      {
+        "id": "ordi",
+        "nom": "L’ordinateur portable",
+        "modele": "laptop",
+        "texte": "Il a redémarré pour une mise à jour. C’était mardi."
+      },
+      {
+        "id": "banc",
+        "nom": "Le fauteuil du mentor",
+        "modele": "loungeChair",
+        "texte": "Gérard dit que c’est pour l’équipe. Il est dedans."
+      }
+    ]
+  },
   "marche": {
     "_note": "Cours de chaque métier : il monte et descend sur 2 à 3 jours (amplitude) et multiplie le prix des devis. viseChance : chance qu'un appel vienne du métier visé. apresMissions : le marché s'ouvre après N missions. supports : filtres et tubes ; part = part de la facture du labo évitée, un support par prélèvement.",
     "apresMissions": 6,

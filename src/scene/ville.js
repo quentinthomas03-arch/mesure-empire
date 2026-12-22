@@ -790,14 +790,21 @@ export class Ville {
       this.groupe.remove(e.g); e.g.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); return false;
     });
   }
+  // Rebond d'un bâtiment : touché, ou client qui paie. Fête : rebond, onde et étincelles.
+  rebondir(id, force = 1) {
+    const b = this.batiments.get(id); if (!b || !b.objet.visible || this.chantiers.has(id) || b.objet.userData.rebond != null) return;
+    this.rebonds = (this.rebonds || []).filter((r) => r.b !== b.objet || r.o); if (this.rebonds.some((r) => r.b === b.objet)) return;
+    this.rebonds.push({ b: b.objet, o: null, t: 0, force });
+  }
+  feter(id, or = true) { const b = this.batiments.get(id); if (!b || !b.objet.visible) return; this.rebondir(id, 1.3); this.eclat(b.objet.position, Math.max(b.taille.x, b.taille.z), or); }
   animerRebonds(dt) {
     this.animerEclats(dt);
     if (!this.rebonds || !this.rebonds.length) return;
     for (const r of this.rebonds) {
-      r.t += dt; const k = Math.min(1, r.t / 0.9), s = 1 + Math.sin(k * Math.PI * 3) * 0.08 * (1 - k);
-      r.b.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); r.o.scale.setScalar(1.8 * (1 + (1 - k) * 0.4 * Math.sin(k * Math.PI)));
+      r.t += dt; const k = Math.min(1, r.t / 0.9), s = 1 + Math.sin(k * Math.PI * 3) * 0.08 * (r.force || 1) * (1 - k);
+      r.b.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); if (r.o) r.o.scale.setScalar(1.8 * (1 + (1 - k) * 0.4 * Math.sin(k * Math.PI)));
     }
-    this.rebonds = this.rebonds.filter((r) => { if (r.t < 0.9) return true; r.b.scale.set(1, 1, 1); r.o.scale.setScalar(1.8); return false; });
+    this.rebonds = this.rebonds.filter((r) => { if (r.t < 0.9) return true; r.b.scale.set(1, 1, 1); if (r.o) r.o.scale.setScalar(1.8); return false; });
   }
   animer(dt, t) {
     if (this.fanions) for (const { o } of this.fanions.values()) {

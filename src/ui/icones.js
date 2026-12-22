@@ -203,8 +203,7 @@ function portrait(nom) {
   return g;
 }
 
-export function genererIcones(personnages = {}) {
-  const taille = 160;
+function atelier(taille = 160) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(taille, taille); r.setPixelRatio(1);
   r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05; r.outputColorSpace = THREE.SRGBColorSpace;
@@ -214,6 +213,31 @@ export function genererIcones(personnages = {}) {
   scene.add(new THREE.HemisphereLight('#ffffff', '#b6c4dd', 1.2));
   const sol = new THREE.DirectionalLight('#fff4e0', 2.2); sol.position.set(2, 4, 5); scene.add(sol);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0, 0, 7.2); cam.lookAt(0, 0, 0);
+  const rendre = (fabriques) => {
+    const res = {};
+    for (const [nom, f] of Object.entries(fabriques)) {
+      try {
+        const o = f(); scene.add(o);
+        r.render(scene, cam);
+        const w = r.domElement.toDataURL('image/webp', 0.9);
+        res[nom] = w.startsWith('data:image/webp') ? w : r.domElement.toDataURL('image/png');
+        scene.remove(o);
+      } catch (e) { console.warn('Icône', nom, e); }
+    }
+    pm.dispose(); r.dispose(); r.forceContextLoss();
+    return res;
+  };
+  return rendre;
+}
+
+// Objets trouvés dans les colis : modèles chargés et dessinés au premier besoin.
+export async function rendreObjets(objets) {
+  await A.chargerTout([...new Set(objets.map((o) => A.chemin('furniture', o.modele)))].filter((u) => !A.estCharge(u)));
+  return atelier(220)(Object.fromEntries(objets.map((o) => [o.id, () => { const g = modele('furniture', o.modele); g.rotation.set(0.3, -0.6, 0); g.scale.multiplyScalar(1.3); return g; }])));
+}
+
+export function genererIcones(personnages = {}) {
+  const rendre = atelier();
   const bleu = A.hex('#2F7DF6');
   const teinteBleue = (R, G, B) => { const m = (R + G + B) / 3; if ((Math.abs(R - G) < 14 && Math.abs(G - B) < 22 && m > 70 && m < 175) || (R > G + 60 && R > B + 60)) { const k = Math.max(m, R * 0.55) / 140; return [bleu[0] * k, bleu[1] * k, bleu[2] * k]; } return null; };
   const fabriques = {
@@ -225,16 +249,5 @@ export function genererIcones(personnages = {}) {
     client: () => portrait('character-male-c')
   };
   for (const [id, P] of Object.entries(personnages)) if (P.modele) fabriques['p-' + id] = () => portrait(P.modele); // campagne (1.2)
-  const res = {};
-  for (const [nom, f] of Object.entries(fabriques)) {
-    try {
-      const o = f(); scene.add(o);
-      r.render(scene, cam);
-      const w = r.domElement.toDataURL('image/webp', 0.9);
-      res[nom] = w.startsWith('data:image/webp') ? w : r.domElement.toDataURL('image/png');
-      scene.remove(o);
-    } catch (e) { console.warn('Icône', nom, e); }
-  }
-  pm.dispose(); r.dispose(); r.forceContextLoss();
-  return res;
+  return rendre(fabriques);
 }

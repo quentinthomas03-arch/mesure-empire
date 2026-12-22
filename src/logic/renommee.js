@@ -146,3 +146,25 @@ export const Credit = {
   // Un rapport adouci ressort parfois. Sinon, le dossier se referme sans bruit.
   dossierControle() { const L = this.e.dossiers || [], i = L.findIndex((x) => this.e.t >= x.t); if (i < 0) return null; const [x] = L.splice(i, 1); return this.hasard() < this.R.credit.controle.chance ? x : null; }
 };
+
+// ---------- Le colis : une petite surprise à ouvrir, et un objet à collectionner (reglages.colis) ----------
+export const Colis = {
+  objetsColis() { return ((this.e.colis || {}).vus || []).filter((id) => this.R.colis.objets.some((o) => o.id === id)); },
+  colisPret() {
+    const K = this.R.colis, h = this.horloge(); if (!K || !K.actif || this.tutoriel || this.absence || h == null || this.e.stats.missions < K.apresMissions) return false;
+    const p = (this.e.colis || {}).prochain || 0; return h >= p || p - h > K.heures * 3600000; // horloge reculée : le colis n'est pas bloqué
+  },
+  // Objet jamais vu en premier ; ensuite, au hasard. Renvoie { objet, gain, nouveau, complet }.
+  ouvrirColis() {
+    if (!this.colisPret()) return null;
+    const K = this.R.colis, C = this.e.colis || (this.e.colis = { prochain: 0, vus: [] }), tirer = (L) => L[Math.min(L.length - 1, Math.floor(this.hasard() * L.length))];
+    const restants = K.objets.filter((o) => !C.vus.includes(o.id)), objet = tirer(restants.length ? restants : K.objets), nouveau = restants.length > 0;
+    if (nouveau) C.vus.push(objet.id); C.prochain = this.horloge() + K.heures * 3600000;
+    const S = (this.R.marche || {}).supports, G = K.gains.filter((g) => g.type !== 'supports' || (this.marcheActif() && (this.e.supports || 0) + g.n <= S.max)), gain = tirer(G);
+    if (gain.type === 'argent') { this.e.argent += gain.n; this.emettre('argent', { delta: gain.n, motif: 'Colis' }); }
+    else if (gain.type === 'supports') this.e.supports = (this.e.supports || 0) + gain.n;
+    else this.e.moral = Math.min(100, (this.e.moral ?? 50) + gain.n);
+    const complet = nouveau && restants.length === 1; this.emettre('colis', { objet, gain, nouveau });
+    return { objet, gain, nouveau, complet };
+  }
+};
