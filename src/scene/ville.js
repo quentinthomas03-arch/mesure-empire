@@ -1,11 +1,12 @@
 // Construction de la ville à partir de data/ville.json.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as A from './assets.js';
 import { creerEau } from './eau.js';
 import { construireRepere } from './reperes.js';
 import { construireTerrasse } from './terrasse.js';
-import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto } from './habillage.js';
+import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto, cibles, tirer } from './habillage.js';
 import { dessinerLogo } from '../ui/logo.js';
 import { matiere, SAISON } from './matiere.js';
 import { Plantation, creerFlocons } from './vegetation.js';
@@ -162,14 +163,14 @@ export class Ville {
       const brume = new THREE.Group(); this.groupe.add(brume);
       const matN = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#cfdcf0', emissiveIntensity: 0.45, roughness: 0.95, transparent: true, opacity: 0.96 }); // 1.3 : nuages doux et lumineux, plus des rochers à facettes
       const alea2 = alea(q.id.length * 977);
-      const n = Math.round((x1 - x0) * (z1 - z0) / 70);
+      const n = Math.round((x1 - x0) * (z1 - z0) / 70), boules = [], mN = new THREE.Matrix4(), bN = new THREE.Matrix4(), droit = new THREE.Quaternion();
       for (let k = 0; k < n; k++) {
-        const nu = new THREE.Group(), R0 = 3.2 + alea2() * 3;
+        const R0 = 3.2 + alea2() * 3;
+        mN.compose(new THREE.Vector3(x0 + 3 + alea2() * (x1 - x0 - 6), 1.2 + alea2() * 2.2, z0 + 3 + alea2() * (z1 - z0 - 6)), droit, new THREE.Vector3(1.3, 0.62, 1.1)); alea2();
         // Un nuage = trois boules qui se chevauchent : silhouette gonflée de dessin animé.
-        for (const [dx, dy, dz, k] of [[0, 0, 0, 1], [R0 * 0.8, -R0 * 0.15, R0 * 0.2, 0.7], [-R0 * 0.75, -R0 * 0.2, -R0 * 0.15, 0.65]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(R0 * k, 20, 14), matN); b.position.set(dx, dy, dz); nu.add(b); }
-        nu.position.set(x0 + 3 + alea2() * (x1 - x0 - 6), 1.2 + alea2() * 2.2, z0 + 3 + alea2() * (z1 - z0 - 6));
-        nu.scale.set(1.3, 0.62, 1.1); nu.userData.base = nu.position.y; nu.userData.ph = alea2() * 6; brume.add(nu);
+        for (const [dx, dy, dz, g] of [[0, 0, 0, 1], [R0 * 0.8, -R0 * 0.15, R0 * 0.2, 0.7], [-R0 * 0.75, -R0 * 0.2, -R0 * 0.15, 0.65]]) boules.push(bN.compose(new THREE.Vector3(dx, dy, dz), droit, new THREE.Vector3(R0 * g, R0 * g, R0 * g)).premultiply(mN).clone());
       }
+      const nuees = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 18, 12), matN, boules.length); boules.forEach((b, i) => nuees.setMatrixAt(i, b)); nuees.raycast = () => {}; brume.add(nuees); brume.userData.mat = matN; brume.userData.ph = alea2() * 6;
       const [px, pz] = q.panneauPos;
       const panneau = new THREE.Group(); panneau.position.set(px, 0.2, pz);
       const e = enseigne(q.panneau, '#2F7DF6', new THREE.Vector3(12, 3.2, 1)); panneau.add(e);
@@ -253,10 +254,9 @@ export class Ville {
     }
     // Ouverture d'un quartier : la brume se lève, l'herbe reprend ses couleurs.
     for (const Q of this.quartiers.values()) {
-      if (Q.ouverture == null) { if (Q.brume.visible) Q.brume.children.forEach((n) => { n.position.y = n.userData.base + Math.sin(t * 0.6 + n.userData.ph) * 0.3; }); continue; }
+      if (Q.ouverture == null) { if (Q.brume.visible) Q.brume.position.y = Math.sin(t * 0.6 + Q.brume.userData.ph) * 0.3; continue; }
       Q.ouverture += dt / 1.8; const k = Math.min(1, Q.ouverture);
-      Q.brume.children.forEach((n) => { n.position.y = n.userData.base + k * 14; n.scale.setScalar(1 - k * 0.8); n.scale.y *= 0.62; });
-      Q.brume.children[0] && Q.brume.children[0].children[0] && (Q.brume.children[0].children[0].material.opacity = 0.96 * (1 - k));
+      Q.brume.position.y = k * 14; Q.brume.scale.y = 1 - k * 0.5; Q.brume.userData.mat.opacity = 0.96 * (1 - k);
       Q.herbe.color.set('#c3ccd4').lerp(new THREE.Color(this.teinteHerbe), k);
       Q.groupe.scale.y = Math.max(0.01, k);
       if (k >= 1) { Q.ouverture = null; Q.brume.visible = false; Q.groupe.scale.y = 1; }
@@ -679,9 +679,9 @@ export class Ville {
     const b = this.batiments.get('agence'); if (!b || !(this.v.terrasse || []).length) return;
     b.objet.updateMatrixWorld(true);
     // Le toit plat est mesuré au rayon : on cherche l'altitude la plus fréquente, puis son emprise.
-    const ray = new THREE.Raycaster(), bas = new THREE.Vector3(0, -1, 0), bb = new THREE.Box3().setFromObject(b.objet), pts = [];
+    const l = cibles(b), bb = new THREE.Box3().setFromObject(b.objet), pts = [];
     for (let x = bb.min.x; x <= bb.max.x; x += 0.5) for (let z = bb.min.z; z <= bb.max.z; z += 0.5) {
-      ray.set(new THREE.Vector3(x, 80, z), bas); const h = ray.intersectObject(b.objet, true).find((i) => !i.object.userData.id && !i.object.userData.enseigne); if (h) pts.push([x, z, Math.round(h.point.y * 10) / 10]);
+      const h = tirer(l, x, 80, z, 0, -1, 0); if (h) pts.push([x, z, Math.round(h.point.y * 10) / 10]);
     }
     const n = {}; for (const q of pts) n[q[2]] = (n[q[2]] || 0) + 1;
     const y = +Object.keys(n).sort((u, v) => n[v] - n[u])[0]; if (!Number.isFinite(y)) return;
@@ -885,7 +885,7 @@ function teinteEnseigne(id) { let h = 0; for (const c of String(id)) h = (h * 33
 function enseigne(texte, couleur, taille, ident) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128;
   const x = c.getContext('2d');
-  x.fillStyle = couleur; arrondi(x, 0, 0, 512, 128, 40); x.fill();
+  x.fillStyle = couleur; x.fillRect(0, 0, 512, 128);
   x.fillStyle = 'rgba(255,255,255,0.18)'; arrondi(x, 8, 8, 496, 56, 30); x.fill();
   x.fillStyle = '#fff'; x.font = '900 70px Nunito, Arial Rounded MT Bold, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   const g0 = ident ? 118 : 0; // place du logo à gauche
@@ -897,13 +897,11 @@ function enseigne(texte, couleur, taille, ident) {
   const geo = new RoundedBoxGeometry(larg, larg / 4, 0.4, 3, 0.18);
   const mats = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, emissiveMap: tex, emissive: '#c8c8c8', emissiveIntensity: Math.max(0, ENSEIGNES.nuit) }); // enseigne lumineuse la nuit
   ENSEIGNES.add(mats);
-  const cot = new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.5 });
-  // RoundedBox : groupes de faces dans l'ordre +x,-x,+y,-y,+z,-z
-  const m = new THREE.Mesh(geo, [cot, cot, cot, cot, mats, mats]);
-  m.position.set(0, taille.y + larg / 8 + 0.4, taille.z / 2 - 0.6);
-  m.castShadow = true;
+  // RoundedBox : groupes de faces dans l'ordre +x,-x,+y,-y,+z,-z. Les quatre premiers et les pieds : couleur unie.
+  const uni = (a, i0, i1) => { for (let i = i0; i < i1; i++) a.setXY(i, 0.5, 0.03); }, b = geo.index ? geo.toNonIndexed() : geo, f = geo.groups[4]; uni(b.attributes.uv, 0, f.start); b.clearGroups(); b.translate(0, taille.y + larg / 8 + 0.4, taille.z / 2 - 0.6);
+  const pieds = [-1, 1].map((s) => { const p = new THREE.CylinderGeometry(0.1, 0.1, 0.8, 6).toNonIndexed(); uni(p.attributes.uv, 0, p.attributes.uv.count); p.clearGroups(); return p.translate(s * larg * 0.3, taille.y + 0.2, taille.z / 2 - 0.6); });
+  const m = new THREE.Mesh(mergeGeometries([b, ...pieds]), mats); m.castShadow = true;
   const g = new THREE.Group(); g.add(m);
-  for (const s of [-1, 1]) { const pied = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.8, 6), cot); pied.position.set(s * larg * 0.3, taille.y + 0.2, taille.z / 2 - 0.6); g.add(pied); }
   return g;
 }
 function arrondi(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }

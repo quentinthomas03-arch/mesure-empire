@@ -1294,22 +1294,17 @@ export class Interface {
     this.conseil('rapport');
     const j = this.jeu, c = j.client(a.client); const R = this.D.reglages, U = this.U.redaction;
     let choix = 'standard';
-    const juge = j.juryActif(), type = juge && j.typeClient(c); let angle = juge ? j.meilleurAngle(type) : null;
+    const juge = j.juryActif(), type = juge && j.typeClient(c), UJ = this.U.jury;
     const libres = j.redacteursLibres();
     let redacteur = (libres.find((t) => t.id === a.tech) || libres[0] || {}).id || null, relecteur = null;
     const corps = h('div', 'choix-liste');
     if (j.creditActif()) corps.insertAdjacentHTML('beforeend', this.vueMesure(a));
     const zoneQui = h('div', 'qui-redige'); corps.appendChild(zoneQui);
+    if (juge) corps.insertAdjacentHTML('beforeend', `<p class="gout"><b>${esc(UJ.types[type])}</b> ${esc(UJ.gouts[type])}</p>`);
     const cartes = R.rapport.styles.map((s) => {
-      const x = h('button', 'carte-ligne', `<div><b>${esc(s.nom)}</b><span>${esc(s.texte)}</span></div><em></em>`);
+      const k = juge ? j.accordStyle(type, s.id) : 1, x = h('button', 'carte-ligne', `<div><b>${esc(s.nom)}</b>${k === 1 ? '' : `<i class="tag ac${k}">${esc(UJ.accords[k])}</i>`}<span>${esc(s.texte)}</span></div><em></em>`);
       x.dataset.id = s.id; x.onclick = () => { choix = s.id; maj(); }; corps.appendChild(x); return x;
     });
-    // Angle du rapport : l'accord avec le type de client se découvre en essayant.
-    if (juge) {
-      const UJ = this.U.jury, z = h('div', 'angles'); zoneQui.after(z);
-      const peindre = () => { z.innerHTML = `<h4>${esc(UJ.angle)} · ${esc(UJ.types[type])}</h4><div class="an-grille">${R.jury.angles.map((x) => { const k = j.accordConnu(type, x.id); return `<button data-angle="${x.id}" class="${x.id === angle ? 'choisi' : ''}"><b>${esc(x.nom)}</b><em class="ac${k == null ? 'x' : k}">${esc(k == null ? UJ.inconnu : UJ.accords[k])}</em></button>`; }).join('')}</div><p class="petit">${esc(R.jury.angles.find((x) => x.id === angle).texte)} ${esc(UJ.angleAide)}</p>`; z.querySelectorAll('[data-angle]').forEach((b) => { b.onclick = () => { angle = b.dataset.angle; peindre(); }; }); };
-      peindre();
-    }
     const risqueDe = () => {
       const t = j.e.equipe.find((x) => x.id === redacteur); if (!t) return 0;
       const s = R.rapport.styles.find((x) => x.id === choix), K = R.rapport.contestation;
@@ -1330,7 +1325,7 @@ export class Interface {
       cartes.forEach((x) => { x.classList.toggle('choisi', x.dataset.id === choix); x.querySelector('em').textContent = `${Math.round(j.dureeRedaction(x.dataset.id, redacteur, relecteur))} ${this.U.rapport.duree}`; });
       pied.disabled = !redacteur;
     };
-    const pied = this.boutonJaune(this.T.boutons.rediger, () => { if (redacteur) { j.rediger(a.id, choix, redacteur, relecteur, angle); this.fermerFeuille(); } });
+    const pied = this.boutonJaune(this.T.boutons.rediger, () => { if (redacteur) { j.rediger(a.id, choix, redacteur, relecteur); this.fermerFeuille(); } });
     maj();
     this.ouvrirFeuille({ icone: 'rapport', titre: this.U.rapport.titre, sousTitre: esc(c.nom), corps, pied });
   }
@@ -1832,7 +1827,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
     });
     corps.querySelectorAll('.s-qual button').forEach((b) => b.onclick = () => { this.options.qualite = b.dataset.v; this.options.changerQualite(b.dataset.v); this.ouvrirReglages(); });
     corps.querySelector('.b-bug').onclick = async () => {
-      const rapport = JSON.stringify({ version: this.version, appareil: navigator.userAgent, ecran: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, qualite: this.options.qualite, fps: this.moteur.fps, sauvegarde: e }, null, 1);
+      const rapport = JSON.stringify({ version: this.version, appareil: navigator.userAgent, ecran: `${innerWidth}x${innerHeight}@${devicePixelRatio}`, qualite: this.options.qualite + ' / ' + this.moteur.qualiteNom, fps: this.moteur.fps, sauvegarde: e }, null, 1);
       try { await navigator.clipboard.writeText(rapport); this.montrerToast(U.bugCopie); }
       catch { const t = h('textarea', 'copie'); t.value = rapport; corps.appendChild(t); t.select(); }
     };
@@ -1914,9 +1909,9 @@ if (!j.tutoriel && j.attentions('clients').length) {
     const J = a.jury, j = this.jeu; if (!J || j.absence || document.hidden || this.modale.classList.contains('vu') || this.feuille.classList.contains('ouverte') || this.racine.classList.contains('en-recit')) return;
     const U = this.U.jury, ordre = ['labo', 'inspection', 'client', 'gerard'], c = j.client(a.client);
     if (this.carteJury) this.carteJury.remove(); clearTimeout(this._jury);
-    const el = this.carteJury = h('button', 'jury', `<div class="ju-tete"><small>${esc(U.titre)}</small><b>${esc(c.nom)}</b></div><div class="ju-notes">${ordre.map((k, i) => `<div style="--i:${i}" class="${J.notes[k] >= 9 ? 'top' : J.notes[k] <= 4 ? 'bas' : ''}"><b>${J.notes[k]}</b><small>${esc(U.juges[k])}</small></div>`).join('')}</div>
+    const el = this.carteJury = h('button', 'jury', `<div class="ju-tete"><small>${esc(U.titre)}</small><b>${esc(c.nom)}</b></div><div class="ju-notes">${ordre.map((k, i) => `<div style="--i:${i}" class="${J.notes[k] >= 9 ? 'top' : J.notes[k] <= 4 ? 'faible' : ''}"><b>${J.notes[k]}</b><small>${esc(U.juges[k])}</small></div>`).join('')}</div>
       <div class="ju-total m-${J.mention}"><b>${J.total}<small> / 40</small></b><div><strong>${esc(U.mentions[J.mention])}</strong><span>${esc(U.avis[J.mention])}</span></div></div>
-      ${J.nouveau ? `<p class="ju-plus"><em class="ac${J.accord}">${esc(U.accords[J.accord])}</em> ${esc(U.nouveau)} : ${esc(U.types[J.type])} × ${esc(this.D.reglages.jury.angles.find((x) => x.id === J.angle).nom)}</p>` : ''}${J.record ? `<p class="ju-plus">★ ${esc(U.record)}</p>` : ''}${J.prime ? `<p class="ju-plus vert">${esc(U.prime)} : +${formatArgent(J.prime)} €</p>` : ''}`);
+      ${J.accord === 1 ? '' : `<p class="ju-plus"><em class="ac${J.accord}">${esc(U.accords[J.accord])}</em></p>`}${J.record ? `<p class="ju-plus">★ ${esc(U.record)}</p>` : ''}${J.prime ? `<p class="ju-plus vert">${esc(U.prime)} : +${formatArgent(J.prime)} €</p>` : ''}`);
     el.onclick = () => { el.classList.remove('vu'); setTimeout(() => el.remove(), 300); };
     this.racine.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('vu')));
     if (J.mention === 'reference') setTimeout(() => this.confettis(el), 1500);
@@ -1925,12 +1920,10 @@ if (!j.tutoriel && j.attentions('clients').length) {
 
   vueJury() {
     const j = this.jeu; if (!j.juryActif()) return '';
-    const U = this.U.jury, R = this.D.reglages.jury, E = j.juryE(), types = Object.keys(R.accords), nT = E.trophees.length, connus = Object.keys(j.e.accords || {}).length;
+    const U = this.U.jury, R = this.D.reglages.jury, E = j.juryE(), nT = E.trophees.length;
     const nomM = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m;
     return `<h4>${esc(this.U.concours.titre)}</h4><p class="petit">${esc(((n) => remplir(n > 1 ? U.prochain : U.prochainUn, { e: E.edition, n }))(Math.max(1, j.tailleEdition() - E.enCours.nb)))}${nT ? ' · <b>' + esc(nT > 1 ? remplir(U.trophees, { n: nT }) : U.trophee) + '</b>' : ''}</p>
-      <h4>${esc(U.mur)}</h4>${E.mur.length ? `<div class="mur">${E.mur.map((x) => `<div class="${x.total >= R.mentions[0].min ? 'or' : ''}"><b>${x.total}</b><span>${esc((j.client(x.client) || {}).nom || '')}</span><small>${esc(nomM(x.metier))}</small></div>`).join('')}</div>` : `<p class="petit">${esc(remplir(U.murVide, { n: (R.mentions.filter((x) => x.mur).pop() || {}).min }))}</p>`}
-      <h4>${esc(U.carnet)}</h4><p class="petit">${esc(remplir(U.carnetAide, { n: connus, t: types.length * R.angles.length }))}</p>
-      <div class="carnet"><span></span>${R.angles.map((x) => `<b>${esc(x.nom)}</b>`).join('')}${types.map((t) => `<b>${esc(U.types[t])}</b>` + R.angles.map((x) => { const k = j.accordConnu(t, x.id); return `<i class="ac${k == null ? 'x' : k}" title="${esc(k == null ? U.inconnu : U.accords[k])}">${k == null ? '?' : ['–', '✓', '★'][k]}</i>`; }).join('')).join('')}</div>`;
+      <h4>${esc(U.mur)}</h4>${E.mur.length ? `<div class="mur">${E.mur.map((x) => `<div class="${x.total >= R.mentions[0].min ? 'or' : ''}"><b>${x.total}</b><span>${esc((j.client(x.client) || {}).nom || '')}</span><small>${esc(nomM(x.metier))}</small></div>`).join('')}</div>` : `<p class="petit">${esc(remplir(U.murVide, { n: (R.mentions.filter((x) => x.mur).pop() || {}).min }))}</p>`}`;
   }
 
   montrerConcours() {

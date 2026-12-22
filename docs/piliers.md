@@ -7,7 +7,7 @@
 Toute nouveauté doit rendre une de ces cinq étapes plus intéressante. Sinon, elle n'entre pas.
 
 ## Les piliers
-1. **Des choix courts qui comptent.** Une visite dure 5 à 10 minutes. Un prix, un technicien, un angle de rapport, un investissement.
+1. **Des choix courts qui comptent.** Une visite dure 5 à 10 minutes. Un prix, un technicien, un style de rapport, un investissement.
 2. **On comprend tout de suite.** Pourquoi l'argent monte ou baisse se lit en 5 secondes (toucher le compteur d'argent).
 3. **Une ville et des gens attachants.** Humour, saisons, équipe, rivaux.
 

@@ -310,7 +310,7 @@
   },
   "affichage": {
     "qualiteParDefautMobile": "moyenne",
-    "qualiteParDefautOrdinateur": "haute"
+    "qualiteParDefautOrdinateur": "moyenne"
   },
   "rythme": {
     "_note": "Fiche : « Jamais d’attente sans rien à faire ». Plus l’équipe est grande, plus l’agence est connue : chaque technicien en plus rend les appels 35 % plus fréquents et permet une affaire en attente de plus. Tableau des demandes (1.0) : une demande sans devis au bout de appelExpireSecondes (secondes de jeu : 300 = 5 h réelles) part chez les Jaunes.",
@@ -1372,53 +1372,27 @@
     ]
   },
   "jury": {
-    "_note": "Le jury note chaque rapport sur 40 : le labo (technicien), l'inspection (style, relecture), le client (angle du rapport), Gérard (expérience du métier). accords : 0 à côté, 1 bon, 2 parfait, à découvrir. mentions : prime en part du prix. concours : une remise de prix tous les N rapports (premier : la toute première) ; notes de base des rivaux sur 40, + hausse à chaque édition.",
-    "angles": [
-      {
-        "id": "clair",
-        "nom": "Pédagogique",
-        "texte": "Des mots simples, une synthèse en première page."
-      },
-      {
-        "id": "chiffre",
-        "nom": "Chiffré",
-        "texte": "Tableaux, incertitudes, tout est détaillé."
-      },
-      {
-        "id": "conseil",
-        "nom": "Conseil",
-        "texte": "Des solutions pour réduire les expositions et les rejets."
-      },
-      {
-        "id": "terrain",
-        "nom": "Terrain",
-        "texte": "Photos, plan des postes, déroulé de la journée."
-      }
-    ],
+    "_note": "Le jury note chaque rapport sur 40 : le labo (technicien), l'inspection (style, relecture), le client (style de rapport préféré), Gérard (expérience du métier). accords : style préféré par type de client, 2 préféré, 1 accepté, 0 mal vu ; toujours affiché. mentions : prime en part du prix. concours : une remise de prix tous les N rapports (premier : la toute première) ; notes de base des rivaux sur 40, + hausse à chaque édition.",
     "accords": {
       "industrie": {
-        "clair": 0,
-        "chiffre": 1,
-        "conseil": 2,
-        "terrain": 1
+        "express": 0,
+        "standard": 2,
+        "soigne": 1
       },
       "petite_entreprise": {
-        "clair": 2,
-        "chiffre": 0,
-        "conseil": 1,
-        "terrain": 1
+        "express": 2,
+        "standard": 1,
+        "soigne": 1
       },
       "hopital": {
-        "clair": 1,
-        "chiffre": 2,
-        "conseil": 1,
-        "terrain": 0
+        "express": 0,
+        "standard": 1,
+        "soigne": 2
       },
       "collectivite": {
-        "clair": 1,
-        "chiffre": 0,
-        "conseil": 1,
-        "terrain": 2
+        "express": 0,
+        "standard": 1,
+        "soigne": 2
       }
     },
     "points": {

@@ -1158,15 +1158,13 @@ test('recettes : chaque encaissement est compté chez le bon client', () => {
 
 const partie68 = () => { const jeu = partie65(); jeu.e.affaires = []; jeu.e.stats.missions = 20; return jeu; };
 const affaire68 = (jeu, c, style, plus = {}) => { const a = { id: 'J' + Math.random(), client: c.id, etape: 'redaction', prix: 2000, style, tech: jeu.e.equipe[0].id, redacteur: jeu.e.equipe[0].id, ...plus }; jeu.e.affaires.push(a); return a; };
-test('jury : quatre notes, accord découvert puis retenu, prime sur les meilleurs rapports', () => {
+test('jury : quatre notes, style préféré du client, prime sur les meilleurs rapports', () => {
   const jeu = partie68(), c = D.clients.clients.find((x) => x.type === 'industrie' && x.metier === 'vlep'), t = jeu.e.equipe[0];
-  egal(jeu.accordConnu('industrie', 'conseil'), null);
-  const a = affaire68(jeu, c, 'soigne', { angle: 'conseil', diplome: true }); t.etoiles = 5; jeu.hasard = () => 0.5; const J = jeu.juger(a, t, true);
-  egal(J.accord, 2); vrai(J.nouveau); egal(J.total, Object.values(J.notes).reduce((s, x) => s + x, 0)); for (const x of Object.values(J.notes)) vrai(x >= 1 && x <= 10);
-  egal(jeu.accordConnu('industrie', 'conseil'), 2); egal(jeu.meilleurAngle('industrie'), 'conseil');
-  const b = affaire68(jeu, c, 'express', { angle: 'clair', incomplet: true, conteste: true }); t.etoiles = 1; const K = jeu.juger(b, t, false);
+  const a = affaire68(jeu, c, 'standard', { diplome: true }); t.etoiles = 5; jeu.hasard = () => 0.5; const J = jeu.juger(a, t, true);
+  egal(J.accord, 2); egal(J.total, Object.values(J.notes).reduce((s, x) => s + x, 0)); for (const x of Object.values(J.notes)) vrai(x >= 1 && x <= 10);
+  const b = affaire68(jeu, c, 'express', { incomplet: true, conteste: true }); t.etoiles = 1; const K = jeu.juger(b, t, false);
   vrai(K.total < J.total && b.prix === 2000, 'pas de prime pour un rapport raté'); vrai(a.prix >= 2000);
-  for (const type of Object.keys(D.reglages.jury.accords)) { const v = Object.values(D.reglages.jury.accords[type]); egal(v.length, D.reglages.jury.angles.length); egal(v.filter((x) => x === 2).length, 1, type); vrai(D.textes.ui.jury.types[type]); }
+  for (const type of Object.keys(D.reglages.jury.accords)) { const v = Object.values(D.reglages.jury.accords[type]); egal(Object.keys(D.reglages.jury.accords[type]).join(), D.reglages.rapport.styles.map((x) => x.id).join()); vrai(D.textes.ui.jury.gouts[type]); egal(v.filter((x) => x === 2).length, 1, type); vrai(D.textes.ui.jury.types[type]); }
   for (const m of D.reglages.jury.mentions) vrai(D.textes.ui.jury.mentions[m.id] && D.textes.ui.jury.avis[m.id], m.id);
 });
 test('Mesures d’or : la première édition arrive vite, le gain n’est versé qu’une fois', () => {

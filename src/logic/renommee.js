@@ -8,16 +8,13 @@ export const Jury = {
   juryE() { return this.e.jury || (this.e.jury = { n: 0, edition: 1, enCours: { nb: 0, somme: 0, public: 0, meilleur: null }, records: {}, mur: [], trophees: [], remise: null }); },
   juryActif() { return !!this.R.jury && !this.tutoriel; },
   typeClient(c) { return (c && this.R.jury.accords[c.type]) ? c.type : 'petite_entreprise'; },
-  // Accord déjà découvert entre un type de client et un angle : 0 à côté, 1 bon, 2 parfait ; null si jamais essayé.
-  accordConnu(type, angle) { const v = (this.e.accords || {})[type + ':' + angle]; return v == null ? null : v; },
-  meilleurAngle(type) { const L = this.R.jury.angles; let m = L[0].id, s = -1; for (const x of L) { const k = this.accordConnu(type, x.id); if (k != null && k > s) { s = k; m = x.id; } } return s >= 1 ? m : (L.find((x) => this.accordConnu(type, x.id) == null) || L[0]).id; },
+  // Style de rapport préféré d'un client : 2 préféré, 1 accepté, 0 mal vu. Toujours affiché au joueur.
+  accordStyle(type, style) { return (this.R.jury.accords[type] || {})[style] ?? 1; },
 
   juger(a, tech, relu) {
     if (!this.juryActif()) return null;
     const J = this.R.jury, P = J.points, c = this.client(a.client), type = this.typeClient(c), E = this.juryE();
-    if (!J.angles.some((x) => x.id === a.angle)) a.angle = this.meilleurAngle(type);
-    const accord = J.accords[type][a.angle], nouveau = this.accordConnu(type, a.angle) == null;
-    (this.e.accords || (this.e.accords = {}))[type + ':' + a.angle] = accord;
+    const accord = this.accordStyle(type, a.style);
     const m = this.metierDe(a).id, metier = this.niveauJalon(m), note = (x) => borne(Math.round(x + (this.hasard() * 2 - 1) * P.alea), 1, 10);
     const notes = {
       labo: note(P.mesure.base + P.mesure.parEtoile * tech.etoiles + (a.diplome ? P.mesure.diplome : 0) - (a.incomplet ? P.mesure.incomplet : 0) - (a.fatigue ? P.mesure.fatigue : 0)),
@@ -31,10 +28,10 @@ export const Jury = {
     const avant = E.records[m] || 0, record = avant > 0 && total > avant; if (total > avant) E.records[m] = total;
     this.crediterRapport(!a.conteste);
     E.n++; const X = E.enCours; X.nb++; X.somme += total; X.public += notes.client;
-    const fiche = { client: a.client, metier: m, angle: a.angle, total, le: this.horloge() || 0 };
+    const fiche = { client: a.client, metier: m, total, le: this.horloge() || 0 };
     if (!X.meilleur || total > X.meilleur.total) X.meilleur = fiche;
     if (mention.mur) { E.mur.push(fiche); E.mur.sort((p, q) => q.total - p.total); E.mur.length = Math.min(E.mur.length, J.murMax); }
-    a.jury = { notes, total, mention: mention.id, prime, accord, nouveau, record, type, angle: a.angle };
+    a.jury = { notes, total, mention: mention.id, prime, accord, record, type };
     if (!E.remise && X.nb >= this.tailleEdition()) this.tenirConcours();
     return a.jury;
   },

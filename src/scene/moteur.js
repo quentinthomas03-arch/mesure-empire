@@ -10,9 +10,10 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { setEnvMap } from './assets.js';
 
 export const QUALITES = {
-  haute: { pixelRatio: 2, ombre: 2048, ao: true, flou: true, halo: true, ombresChaqueImage: 1 },
-  moyenne: { pixelRatio: 1.6, ombre: 1536, ao: false, flou: true, halo: true, ombresChaqueImage: 1 },
-  economie: { pixelRatio: 1.1, ombre: 1024, ao: false, flou: false, ombresChaqueImage: 3 }
+  haute: { pixelRatio: 2, ombre: 2048, ao: true, flou: true, halo: true, ombresChaqueImage: 2 },
+  moyenne: { pixelRatio: 1.6, ombre: 1536, ao: false, flou: true, halo: true, ombresChaqueImage: 3 },
+  economie: { pixelRatio: 1.1, ombre: 1024, ao: false, flou: false, ombresChaqueImage: 6 },
+  legere: { pixelRatio: 0.85, ombre: 1024, ao: false, flou: false, ombresChaqueImage: 12 } // seulement choisie par le réglage automatique
 };
 
 // Flou de profondeur façon maquette (tilt-shift) + léger vignettage.
@@ -208,13 +209,25 @@ export class Moteur {
     this.tempsEcoule = (this.tempsEcoule || 0) + dt;
     for (const f of this.miseAJour) f(dt, this.tempsEcoule);
     this.compteurImages++;
-    this.renderer.shadowMap.autoUpdate = (this.compteurImages % this.q.ombresChaqueImage) === 0;
-    this.composer.render(dt);
-    this.mesurerFps(dt);
+    // Sans carte d'ombres, la carte graphique refuse de dessiner la ville : elle est toujours calculée d'abord.
+    this.renderer.shadowMap.autoUpdate = !this.soleil.shadow.map || (this.compteurImages % this.q.ombresChaqueImage) === 0;
+    // Un écran de menu cache presque toute la ville : une image sur trois suffit, le menu défile mieux.
+    const couvert = this.couvert && this.couvert();
+    if (!couvert || this.compteurImages % 3 === 0) this.composer.render(dt);
+    if (!couvert) this.mesurerFps(dt);
+  }
+
+  // Qualité automatique : si l'appareil peine trois secondes de suite, on allège d'un cran ; s'il est très à l'aise, le cran
+  // au-dessus est proposé au prochain lancement. (30 images/s = mode économie d'énergie d'iOS : on n'y touche pas.)
+  ajuster() {
+    if (!this.auto) return; const L = ['haute', 'moyenne', 'economie', 'legere'], i = L.indexOf(this.qualiteNom); this._s = (this._s || 0) + 1; if (this._s < 4) return;
+    this._lent = this.fps < 26 ? (this._lent || 0) + 1 : 0; this._vif = this.fps >= 57 ? (this._vif || 0) + 1 : 0;
+    if (this._lent >= 3 && i < 3) { this._lent = 0; this._s = 0; this.appliquerQualite(L[i + 1]); this.auto(L[i + 1]); }
+    else if (this._vif === 40 && i > (this.auto.max || 0)) this.auto(L[i - 1]);
   }
 
   mesurerFps(dt) {
     this._acc = (this._acc || 0) + dt; this._n = (this._n || 0) + 1;
-    if (this._acc > 1) { this.fps = Math.round(this._n / this._acc); this._acc = 0; this._n = 0; }
+    if (this._acc > 1) { this.fps = Math.round(this._n / this._acc); this._acc = 0; this._n = 0; this.ajuster(); }
   }
 }

@@ -23,7 +23,7 @@ addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); offre = e
 addEventListener('appinstalled', () => { offre = null; });
 
 const $ = (id) => document.getElementById(id);
-const progres = (k, t) => { $('chargement-progres').style.width = Math.round(k * 100) + '%'; if (t) $('chargement-texte').textContent = t; };
+const progres = (k, t) => { performance.mark('etape ' + (t || k)); $('chargement-progres').style.width = Math.round(k * 100) + '%'; if (t) $('chargement-texte').textContent = t; };
 const params = new URLSearchParams(location.search);
 
 async function demarrer() {
@@ -32,7 +32,7 @@ async function demarrer() {
   progres(0.05, 'Gérard sort les plans de la ville…');
   const mobile = matchMedia('(pointer: coarse)').matches;
   const options = {
-    qualite: localStorage.getItem('me-qualite') || (mobile ? D.reglages.affichage.qualiteParDefautMobile : D.reglages.affichage.qualiteParDefautOrdinateur),
+    qualite: localStorage.getItem('me-qualite') || 'auto',
     rapide: false
   };
   // Lisibilité (Réglages) : texte agrandi dans les menus, palette pour daltoniens.
@@ -42,7 +42,10 @@ async function demarrer() {
     Object.assign(D.reglages.parts.couleurs, daltonien ? D.reglages.parts.couleursDaltonien : D.reglages.parts.couleursNormales);
   };
   options.lisibilite(localStorage.getItem('me-texte-grand') === '1', localStorage.getItem('me-daltonien') === '1');
-  const moteur = new Moteur($('scene3d'), options.qualite);
+  // Qualité automatique (par défaut) : on repart du niveau trouvé à la dernière visite.
+  const parDefaut = mobile ? D.reglages.affichage.qualiteParDefautMobile : D.reglages.affichage.qualiteParDefautOrdinateur, enAuto = () => { const f = (q) => localStorage.setItem('me-qualite-auto', q); f.max = mobile ? 1 : 0; return f; };
+  const niveau = options.qualite === 'auto' ? localStorage.getItem('me-qualite-auto') || parDefaut : options.qualite;
+  const moteur = new Moteur($('scene3d'), niveau); if (options.qualite === 'auto') moteur.auto = enAuto();
   // iPhone, app lancée depuis l'écran d'accueil : iOS donne parfois une hauteur trop courte (bande vide en bas).
   // On cale alors la scène et l'interface sur la hauteur réelle de l'écran.
   const pleinEcran = () => {
@@ -64,12 +67,12 @@ async function demarrer() {
   await A.chargerTout(modelesVille, (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
   progres(0.88, 'On range les pompes…');
   const ville = new Ville(moteur, v);
-  ville.construire();
-  const foule = new Foule(moteur, ville, v, v.pietons.nombre[options.qualite] || 20);
+ ville.construire();
+ const foule = new Foule(moteur, ville, v, v.pietons.nombre[niveau] || 12);
   const trafic = new Trafic(moteur, ville, v);
-  const ambiance = new Ambiance(moteur, v.ambiance, v.taille, options.qualite);
-  const fumee = new Fumee(moteur, ville.fumees, options.qualite === 'economie' ? 14 : 26);
-  for (let k = 0; k < 120; k++) trafic.animer(0.25); // la ville est déjà animée à l'ouverture
+  const ambiance = new Ambiance(moteur, v.ambiance, v.taille, niveau);
+  const fumee = new Fumee(moteur, ville.fumees, /economie|legere/.test(niveau) ? 12 : 22);
+ for (let k = 0; k < 120; k++) trafic.animer(0.25); // la ville est déjà animée à l'ouverture
 
   // ---------- Jeu et sauvegarde ----------
   const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
@@ -86,7 +89,7 @@ async function demarrer() {
   const persos = { ...((D.histoire || {}).personnages || {}) };
   for (const g of (D.reglages.gerants || {}).liste || []) if (g.modele) persos['g-' + g.id] = { modele: g.modele };
   if ((D.reglages.direction || {}).modele) persos.direction = { modele: D.reglages.direction.modele };
-  const icones = (() => {
+ const icones = (() => {
     const cle = 'me-icones-' + version;
     try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece && c.cadenas && c.livre && c.trophee && Object.keys(persos).every((k) => c['p-' + k])) return c; } catch { /* à refaire */ }
     const res = genererIcones(persos);
@@ -96,10 +99,10 @@ async function demarrer() {
     } catch { /* stockage plein : on les redessinera */ }
     return res;
   })();
-  const ui = new Interface({
+ const ui = new Interface({
     jeu, D, moteur, ville, icones, version,
     options: Object.assign(options, {
-      changerQualite: (q) => { localStorage.setItem('me-qualite', q); moteur.appliquerQualite(q); },
+      changerQualite: (q) => { const a = q === 'auto'; if (a) { localStorage.removeItem('me-qualite'); localStorage.removeItem('me-qualite-auto'); } else localStorage.setItem('me-qualite', q); moteur.auto = a ? enAuto() : null; moteur.appliquerQualite(a ? parDefaut : q); },
       recommencer: () => { Sauvegarde.effacer(); enregistrerBloque = true; location.reload(); },
       demenager: (etat) => { Sauvegarde.enregistrer(etat); enregistrerBloque = true; location.reload(); },
       basculerRapide: () => (options.rapide = !options.rapide)
@@ -174,10 +177,11 @@ async function demarrer() {
   });
   addEventListener('pagehide', enregistrer);
 
+  moteur.couvert = () => ui.feuille.classList.contains('ouverte') || ui.modale.classList.contains('vu');
   moteur.majCamera();
   progres(0.95, 'On allume la lumière…');
   try { await moteur.renderer.compileAsync(moteur.scene, moteur.camera); } catch { /* compilé au premier rendu */ }
-  moteur.demarrer();
+ moteur.demarrer();
   ui.majBulles();
   progres(1); performance.mark('jeu-pret');
   $('chargement').classList.add('fini');

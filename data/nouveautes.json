@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "0.70.0",
+      "points": [
+        "Le jeu se charge beaucoup plus vite et tourne mieux, surtout sur les appareils lents.",
+        "Un seul choix pour le rapport : le style préféré du client est affiché.",
+        "Qualité graphique « Auto » : le jeu s’adapte à ton appareil."
+      ]
+    },
+    {
       "version": "0.69.0",
       "points": [
         "Vert, orange, rouge : chaque mesure se lit d’un coup d’œil.",

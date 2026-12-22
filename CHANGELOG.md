@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 0.70.0 — 1.5 : chargement et fluidité
+
+- Chargement : la construction de la ville pouvait bloquer plusieurs minutes sur un navigateur qui exécute le code lentement (105 s mesurées sur un PC). Rayons rangés en grille (src/scene/rayons.js), volumes écrits directement, textures recoloriées par plages de couleur : 5 s sur le même PC.
+- Fluidité : nuages, enseignes et ombres des piétons regroupés (552 objets affichés avant, moins de 350 dessins maintenant), piétons hors écran mis en pause, ombres recalculées une image sur trois, une image sur trois quand un menu couvre la ville.
+- Qualité graphique « Auto » par défaut : le jeu s'allège tout seul si l'appareil peine.
+- Rapport : un seul choix, le style. Le style préféré du client est affiché. Les quatre angles à deviner et leur carnet sont supprimés.
+- Corrigé : une note basse débordait sur la carte du jury.
+- outils/mesure-shaders.js : mesure des matériaux au premier lancement (jamais chargé par le jeu).
+
 ## 0.69.0 — 1.5 : tenir bon sur un résultat
 
 - Résultat de la mesure lisible par tous : une barre verte, orange ou rouge avec la limite, dans l'écriture du rapport et les dilemmes.

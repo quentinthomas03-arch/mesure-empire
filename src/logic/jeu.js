@@ -543,14 +543,14 @@ export class Jeu {
     const t = this.e.equipe.find((x) => x.id === redacteurId), v = t ? ((this.R.etoiles[t.etoiles] || {}).vitesse || 1) : 1;
     return s.dureeSecondes * (1 - this.bonus('redaction')) / v * (t ? this.effetTalent('redaction', t, 1) : 1) * (relecteurId ? 1 + ((this.R.equipe || {}).relecture || {}).dureeFacteur : 1);
   }
-  rediger(id, style, redacteurId, relecteurId, angle) {
+  rediger(id, style, redacteurId, relecteurId) {
     const a = this.affaire(id); if (!a || a.etape !== 'rapport') return false;
     const s = this.R.rapport.styles.find((x) => x.id === style); if (!s) return false;
     const libres = this.redacteursLibres();
     if (!redacteurId) redacteurId = (libres.find((t) => t.id === a.tech) || libres[0] || this.e.equipe.find((t) => t.id === a.tech) || this.e.equipe[0]).id;
     const red = this.e.equipe.find((t) => t.id === redacteurId), rel = relecteurId && this.e.equipe.find((t) => t.id === relecteurId);
     a.redacteur = redacteurId; a.relecteur = rel && rel.id !== redacteurId ? rel.id : null;
-    a.style = style; if (angle) a.angle = angle; a.etape = 'redaction'; a.duree = this.dureeRedaction(style, redacteurId, a.relecteur); a.fin = this.e.t + a.duree;
+    a.style = style; a.etape = 'redaction'; a.duree = this.dureeRedaction(style, redacteurId, a.relecteur); a.fin = this.e.t + a.duree;
     void red;
     this.emettre('redaction', a);
     return true;

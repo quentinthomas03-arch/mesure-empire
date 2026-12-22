@@ -109,6 +109,25 @@ export function morceaux(url) {
 
 const texCache = new Map();
 
+// Une palette compte peu de couleurs, en larges aplats : on retient une fois ses plages, puis on ne recalcule que les couleurs.
+const plages = new WeakMap(), PETIT = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+function lirePlages(img) {
+  if (plages.has(img)) return plages.get(img);
+  const c = document.createElement('canvas'), l = c.width = img.width, h = c.height = img.height, x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  const p = new Uint32Array(x.getImageData(0, 0, l, h).data.buffer), fin = [], coul = [], n = p.length; let v = p[0];
+  for (let i = 1; i < n; i++) if (p[i] !== v) { fin.push(i); coul.push(v); v = p[i]; }
+  fin.push(n); coul.push(v); const L = { l, h, fin, coul }; plages.set(img, L); return L;
+}
+function recolorier(img, fn) {
+  const { l, h, fin, coul } = lirePlages(img), S = new Uint32Array(l * h), vu = new Map();
+  for (let k = 0, i = 0; k < fin.length; i = fin[k++]) {
+    const v = coul[k]; let r = vu.get(v);
+    if (r === undefined) { const a = PETIT ? [v & 255, (v >> 8) & 255, (v >> 16) & 255] : [v >>> 24, (v >> 16) & 255, (v >> 8) & 255], q = fn(...a); r = !q ? v : PETIT ? (((v >>> 24) << 24) | (q[2] << 16) | (q[1] << 8) | q[0]) >>> 0 : ((q[0] << 24) | (q[1] << 16) | (q[2] << 8) | (v & 255)) >>> 0; vu.set(v, r); }
+    S.fill(r, i, fin[k]);
+  }
+  const c = document.createElement('canvas'); c.width = l; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(S.buffer), l, h), 0, 0); return c;
+}
+
 // Retexture une copie avec une fonction pixel (r,g,b) -> [r,g,b]. Les textures produites sont partagées par clé.
 export function retexturer(objet, cle, fn) {
   objet.traverse((o) => {
@@ -121,17 +140,7 @@ export function retexturer(objet, cle, fn) {
         const kt = cle + '|' + m.map.uuid;
         if (texCache.has(kt)) { const m2 = m.clone(); m2.map = texCache.get(kt); m2.userData.adouci = true; matiere(m2, m.userData.matiere); if (m2.emissiveMap) materiauxFenetres.add(m2); texCache.set(k, m2); return m2; }
         const img = m.map.image;
-        const c = document.createElement('canvas');
-        c.width = img.width; c.height = img.height;
-        const ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        const d = ctx.getImageData(0, 0, c.width, c.height);
-        const p = d.data;
-        for (let i = 0; i < p.length; i += 4) {
-          const r = fn(p[i], p[i + 1], p[i + 2]);
-          if (r) { p[i] = r[0]; p[i + 1] = r[1]; p[i + 2] = r[2]; }
-        }
-        ctx.putImageData(d, 0, 0);
+        const c = recolorier(img, fn);
         const t = new THREE.CanvasTexture(c);
         t.colorSpace = THREE.SRGBColorSpace; t.flipY = m.map.flipY; t.anisotropy = 4;
         t.magFilter = m.map.magFilter; t.minFilter = m.map.minFilter; t.wrapS = m.map.wrapS; t.wrapT = m.map.wrapT;

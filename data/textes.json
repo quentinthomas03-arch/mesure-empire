@@ -536,9 +536,10 @@
       "difficulte": "Difficulté",
       "qualite": "Qualité graphique",
       "qualites": {
+        "auto": "Auto",
         "haute": "Haute",
         "moyenne": "Moyenne",
-        "economie": "Économie de batterie"
+        "economie": "Économie"
       },
       "bug": "Signaler un bug",
       "bugCopie": "Rapport copié. Colle-le dans un message.",
@@ -1306,13 +1307,10 @@
     },
     "jury": {
       "titre": "Le jury du rapport",
-      "angle": "Angle du rapport",
-      "angleAide": "Chaque type de client préfère un angle. Essaie, le jeu retient tes découvertes.",
-      "inconnu": "À découvrir",
       "accords": [
-        "À côté",
-        "Bon accord",
-        "Accord parfait"
+        "Mal vu par ce client",
+        "Accepté",
+        "Préféré par ce client"
       ],
       "juges": {
         "labo": "Le labo",
@@ -1340,17 +1338,20 @@
         "moyen": "Les chiffres y sont. Le plaisir de lecture, moins.",
         "rate": "Le client a cru que c’était le brouillon."
       },
-      "nouveau": "Découverte",
       "record": "Nouveau record du métier",
       "prime": "Prime du client",
       "mur": "Mur des rapports",
       "murVide": "À partir de {n} / 40, un rapport est accroché ici.",
-      "carnet": "Carnet des angles",
-      "carnetAide": "{n} accords découverts sur {t}.",
       "prochain": "Mesures d’or : édition {e} dans {n} rapports",
       "trophees": "{n} trophées",
       "trophee": "1 trophée",
-      "prochainUn": "Mesures d’or : édition {e} au prochain rapport"
+      "prochainUn": "Mesures d’or : édition {e} au prochain rapport",
+      "gouts": {
+        "industrie": "veut un rapport complet, sans attendre trois jours.",
+        "petite_entreprise": "veut l’essentiel, et vite.",
+        "hopital": "lit tout, même les annexes.",
+        "collectivite": "le présente au conseil : il doit être impeccable."
+      }
     },
     "concours": {
       "titre": "Les Mesures d’or",

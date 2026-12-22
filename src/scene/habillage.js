@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as A from './assets.js';
+import { Rayons } from './rayons.js';
 import { matiere } from './matiere.js';
 
 const MAT = matiere(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0, envMapIntensity: 0.45 }), 'objet');
@@ -19,25 +20,43 @@ const LOGO = new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.4,
 export function logoAuto(canvas) { const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (LOGO.map) LOGO.map.dispose(); const neuf = !LOGO.map; LOGO.map = t; if (neuf) LOGO.needsUpdate = true; }
 
 // Accumule des volumes colorés, puis les rend en un seul maillage par matière.
+// Chaque forme n'est calculée qu'une fois (cube de côté 1, cylindres…), puis recopiée à sa place.
+const formes = new Map(), teintes = new Map();
+const patron = (g) => ({ p: g.attributes.position.array, n: g.attributes.normal.array, i: g.index ? g.index.array : Uint32Array.from({ length: g.attributes.position.count }, (_, k) => k) });
+const forme = (cle, f) => { let g = formes.get(cle); if (!g) formes.set(cle, (g = patron(f()))); return g; };
+const teinte = (c) => { let k = teintes.get(c); if (!k) { const x = new THREE.Color(c); teintes.set(c, (k = [x.r, x.g, x.b])); } return k; };
+const NUL = [0, 0, 0], M1 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler(), P1 = new THREE.Vector3(), UN = new THREE.Vector3(1, 1, 1), HAUT = new THREE.Vector3(0, 1, 0);
 export class Volume {
-  constructor() { this.opaques = []; this.vitres = []; this.base = new THREE.Matrix4(); }
-  place(x, y, z, ry = 0) { this.base.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(1, 1, 1)); return this; }
-  ajoute(geo, c, x, y, z, r = [0, 0, 0], vitre = false) {
-    const g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute('uv');
-    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(1, 1, 1));
-    g.applyMatrix4(m.premultiply(this.base));
-    if (!vitre) { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
-    (vitre ? this.vitres : this.opaques).push(g); return this;
+  constructor() { this.opaques = { p: [], n: [], c: [], i: [] }; this.vitres = { p: [], n: [], c: null, i: [] }; this.base = new THREE.Matrix4(); }
+  get vide() { return !this.opaques.i.length && !this.vitres.i.length; }
+  place(x, y, z, ry = 0) { this.base.compose(P1.set(x, y, z), Q1.setFromAxisAngle(HAUT, ry), UN); return this; }
+  met(g, c, x, y, z, r, vitre, l = 1, h = 1, p = 1) {
+    let e = this.base.elements;
+    if (r === NUL) { x = [x * e[0] + z * e[8] + e[12], y + e[13], x * e[2] + z * e[10] + e[14]]; } else { M1.compose(P1.set(x, y, z), Q1.setFromEuler(E1.set(...r)), UN).premultiply(this.base); e = M1.elements; x = [e[12], e[13], e[14]]; }
+    const L = vitre ? this.vitres : this.opaques, P = g.p, N = g.n, I = g.i, d = L.p.length / 3, k = vitre ? null : teinte(c);
+    for (let i = 0; i < P.length; i += 3) {
+      const a = P[i] * l, b = P[i + 1] * h, q = P[i + 2] * p, u = N[i], v = N[i + 1], w = N[i + 2];
+      L.p.push(a * e[0] + b * e[4] + q * e[8] + x[0], a * e[1] + b * e[5] + q * e[9] + x[1], a * e[2] + b * e[6] + q * e[10] + x[2]);
+      L.n.push(u * e[0] + v * e[4] + w * e[8], u * e[1] + v * e[5] + w * e[9], u * e[2] + v * e[6] + w * e[10]);
+      if (k) L.c.push(k[0], k[1], k[2]);
+    }
+    for (let i = 0; i < I.length; i++) L.i.push(I[i] + d);
+    return this;
   }
-  boite(l, h, p, c, x = 0, y = 0, z = 0, r) { return this.ajoute(new THREE.BoxGeometry(l, h, p), c, x, y + h / 2, z, r); }
-  vitre(l, h, p, x, y, z, r) { return this.ajoute(new THREE.BoxGeometry(l, h, p), null, x, y + h / 2, z, r, true); }
-  cyl(r1, r2, h, c, x = 0, y = 0, z = 0, s = 12) { return this.ajoute(new THREE.CylinderGeometry(r1, r2, h, s), c, x, y + h / 2, z); }
-  couche(r, L, c, x, y, z, axe = 'x', s = 10) { return this.ajoute(new THREE.CylinderGeometry(r, r, L, s), c, x, y, z, axe === 'x' ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0]); }
-  boule(r, c, x, y, z, s = 8) { return this.ajoute(new THREE.SphereGeometry(r, s, Math.max(5, s - 2)), c, x, y, z); }
-  cone(r, h, c, x, y, z, s = 10) { return this.ajoute(new THREE.ConeGeometry(r, h, s), c, x, y + h / 2, z); }
+  ajoute(geo, c, x, y, z, r = NUL, vitre = false) { return this.met(patron(geo), c, x, y, z, r, vitre); }
+  boite(l, h, p, c, x = 0, y = 0, z = 0, r = NUL) { return this.met(forme('cube', () => new THREE.BoxGeometry(1, 1, 1)), c, x, y + h / 2, z, r, false, l, h, p); }
+  vitre(l, h, p, x, y, z, r = NUL) { return this.met(forme('cube', () => new THREE.BoxGeometry(1, 1, 1)), null, x, y + h / 2, z, r, true, l, h, p); }
+  cyl(r1, r2, h, c, x = 0, y = 0, z = 0, s = 12) { return this.met(forme(['y', r1, r2, h, s].join(), () => new THREE.CylinderGeometry(r1, r2, h, s)), c, x, y + h / 2, z, NUL, false); }
+  couche(r, L, c, x, y, z, axe = 'x', s = 10) { return this.met(forme(['y', r, r, L, s].join(), () => new THREE.CylinderGeometry(r, r, L, s)), c, x, y, z, axe === 'x' ? [0, 0, Math.PI / 2] : [Math.PI / 2, 0, 0], false); }
+  boule(r, c, x, y, z, s = 8) { return this.met(forme(['b', r, s].join(), () => new THREE.SphereGeometry(r, s, Math.max(5, s - 2))), c, x, y, z, NUL, false); }
+  cone(r, h, c, x, y, z, s = 10) { return this.met(forme(['c', r, h, s].join(), () => new THREE.ConeGeometry(r, h, s)), c, x, y + h / 2, z, NUL, false); }
   fin() {
     const g = new THREE.Group();
-    for (const [l, mat] of [[this.opaques, MAT], [this.vitres, VITRE]]) if (l.length) { const m = new THREE.Mesh(mergeGeometries(l), mat); m.castShadow = mat === MAT; m.receiveShadow = true; m.raycast = () => {}; g.add(m); }
+    for (const [L, mat] of [[this.opaques, MAT], [this.vitres, VITRE]]) if (L.i.length) {
+      const b = new THREE.BufferGeometry(), at = (t) => new THREE.BufferAttribute(new Float32Array(t), 3); b.setAttribute('position', at(L.p)); b.setAttribute('normal', at(L.n)); if (L.c) b.setAttribute('color', at(L.c));
+      b.setIndex(new THREE.BufferAttribute(L.p.length / 3 > 65535 ? new Uint32Array(L.i) : new Uint16Array(L.i), 1));
+      const m = new THREE.Mesh(b, mat); m.castShadow = mat === MAT; m.receiveShadow = true; m.raycast = () => {}; g.add(m);
+    }
     return g;
   }
 }
@@ -88,9 +107,9 @@ const SOL = {
 export const TYPES_HABILLAGE = { toit: Object.keys(TOIT), sol: Object.keys(SOL), facade: ['auvent', 'croix', 'horloge', 'drapeauFr', 'bandes'] };
 
 // ---------- Outils de mesure (rayons lancés sur le bâtiment) ----------
-const ray = new THREE.Raycaster();
-const cibles = (b) => { const l = []; b.objet.traverse((o) => { if (o.isMesh && !o.userData.id) { let p = o, ok = true; while (p && p !== b.objet) { if (p === b.objet.userData.enseigne) ok = false; p = p.parent; } if (ok && o.material && !o.material.transparent) l.push(o); } }); return l; };
-const tirer = (l, x, y, z, dx, dy, dz) => { ray.set(new THREE.Vector3(x, y, z), new THREE.Vector3(dx, dy, dz)); return ray.intersectObjects(l, false)[0] || null; };
+const grilles = new WeakMap();
+export const cibles = (b) => { const l = []; b.objet.traverse((o) => { if (o.isMesh && !o.userData.id) { let p = o, ok = true; while (p && p !== b.objet) { if (p === b.objet.userData.enseigne) ok = false; p = p.parent; } if (ok && o.material && !o.material.transparent) l.push(o); } }); return l; };
+export const tirer = (l, x, y, z, dx, dy, dz) => { let g = grilles.get(l); if (!g) grilles.set(l, (g = new Rayons(l))); return g.tirer(x, y, z, dx, dy, dz); };
 
 // Toit plat : altitude la plus fréquente et cases libres.
 function lireToit(b, l, bb) {
@@ -190,7 +209,7 @@ export function habiller(ville) {
   // Mobilier de rue : posé seulement là où il y a la place.
   const V = new Volume();
   for (const [type, x, z, rot] of ville.v.mobilier || []) { const D = SOL[type]; if (!D) continue; const t = Math.abs(rot || 0) % 180 === 90, w = t ? D.p : D.l, d = t ? D.l : D.p; if (obstacles.some((o) => x + w / 2 > o.x0 && x - w / 2 < o.x1 && z + d / 2 > o.z0 && z - d / 2 < o.z1)) continue; V.place(x, 0.12, z, ((rot || 0) * Math.PI) / 180); D.f(V); pris(x, z, w, d); }
-  if (V.opaques.length) ville.groupe.add(V.fin());
+  if (!V.vide) ville.groupe.add(V.fin());
 }
 
 // Passages piétons aux carrefours, en une seule pièce.

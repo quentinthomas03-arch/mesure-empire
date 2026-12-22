@@ -17,7 +17,7 @@ export class Foule {
       if (!A.estCharge(url)) continue;
       const { scene, animations } = A.copieAnimee(url);
       scene.scale.setScalar(donnees.echelles.characters * (0.92 + r() * 0.16));
-      scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false; } });
+      scene.traverse((o) => { if (o.isMesh) { o.castShadow = /torso|body/i.test(o.name); o.receiveShadow = false; o.frustumCulled = false; } });
       const mixer = new THREE.AnimationMixer(scene);
       const clip = animations.find((a) => a.name === 'walk');
       const action = mixer.clipAction(clip); action.play(); action.time = r() * clip.duration;
@@ -60,8 +60,10 @@ export class Foule {
 
   animer(dt) {
     if (!this.obstacles) this.calculerObstacles();
+    const V = this.m.camera.projectionMatrix.clone().multiply(this.m.camera.matrixWorldInverse);
     for (const w of this.marcheurs) {
-      if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.action.paused = false; w.mixer.update(0); continue; }
+      this.tmp.copy(w.objet.position).applyMatrix4(V); const vu = w.objet.visible = Math.abs(this.tmp.x) < 1.15 && Math.abs(this.tmp.y) < 1.15;
+      if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.action.paused = false; continue; }
       w.d += w.vitesse * dt * w.sens;
       if (w.d > w.L || w.d < 0) { w.sens *= -1; w.d = THREE.MathUtils.clamp(w.d, 0, w.L); if (Math.random() < 0.3) { w.pause = 1 + Math.random() * 3; w.action.paused = true; } }
       this.point(w.chemin, w.d, this.tmp, this.dir);
@@ -72,7 +74,7 @@ export class Foule {
       const cibleRot = Math.atan2(this.dir.x, this.dir.z);
       let dr = cibleRot - w.objet.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr));
       w.objet.rotation.y += dr * Math.min(1, dt * 8);
-      w.mixer.update(dt * w.vitesse * 0.85);
+      if (vu) w.mixer.update(dt * w.vitesse * 0.85);
     }
   }
 }
