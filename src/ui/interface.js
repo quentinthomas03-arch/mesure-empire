@@ -1,5 +1,6 @@
 // Interface : pastilles du haut, colonne de droite, gros bouton, bulles 3D, feuilles du bas, fenêtres.
 import { picto } from './pictos.js';
+import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
 import { exporterCode, importerCode } from '../logic/sauvegarde.js';
@@ -897,10 +898,10 @@ export class Interface {
   }
 
   // ---------- Feuille du bas ----------
-  ouvrirFeuille({ icone, titre, sousTitre, corps, pied, maj, garderInterieur }) {
+  ouvrirFeuille({ icone, embleme, titre, sousTitre, corps, pied, maj, garderInterieur }) {
     if (!garderInterieur && this.interieur && this.interieur.id) this.fermerInterieur();
     this.feuille.innerHTML = `<div class="poignee"></div>
-      <div class="f-tete">${icone ? this.img(icone, 'f-ico') : ''}<div class="f-titres"><div class="f-titre">${esc(titre)}</div>${sousTitre ? `<div class="f-sous">${sousTitre}</div>` : ''}</div><button class="f-fermer" aria-label="${this.U.fermer}">✕</button></div>
+      <div class="f-tete">${embleme || (icone ? this.img(icone, 'f-ico') : '')}<div class="f-titres"><div class="f-titre">${esc(titre)}</div>${sousTitre ? `<div class="f-sous">${sousTitre}</div>` : ''}</div><button class="f-fermer" aria-label="${this.U.fermer}">✕</button></div>
       <div class="f-corps"></div><div class="f-pied"></div>`;
     const c = this.feuille.querySelector('.f-corps');
     if (typeof corps === 'string') c.innerHTML = corps; else if (corps) c.appendChild(corps);
@@ -1356,7 +1357,7 @@ if (!j.tutoriel && j.attentions('equipe').length) {
         const ST = R.style;
         if (ST) {
           const cur = j.styleAgence();
-          html += `<div class="style-ag"><b>${UD.style}</b><small>${UD.styleAide}</small>`;
+          html += `<div class="style-ag"><b>${UD.style}</b><small>${UD.styleAide}</small><button class="b-ligne" data-logo>${this.logoSociete('in')} ${this.U.logo.modifier}</button>`;
           for (const [genre, lib, c] of [['facades', UD.facade, cur.facade], ['sols', UD.sol, cur.sol], ['murs', UD.murs, cur.murs]].filter((x) => ST[x[0]])) {
             html += `<div class="nuancier"><span>${lib}</span>`;
             for (const x of ST[genre]) { const a = j.styleAcquis(genre, x.id), on = c && c.id === x.id; html += `<button class="nuance ${on ? 'on' : ''}" data-style="${genre}:${x.id}" ${!a && e.argent < x.prix ? 'disabled' : ''} title="${esc(x.nom)}"><i style="background:${x.couleur}${x.plinthe ? ';box-shadow:inset 0 -5px 0 ' + x.plinthe : ''}"></i><small>${esc(x.nom)}</small><em>${a ? (on ? '✓' : '') : nb(x.prix) + ' €'}</em></button>`; }
@@ -1557,6 +1558,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       on('[data-deco]', (b) => { confirme = 'deco-' + b.dataset.deco; });
       on('[data-attention]', (b) => { j.offrirAttention(b.dataset.attention); });
       on('[data-flotte]', (b) => { j.monterFlotte(b.dataset.flotte); });
+      on('[data-logo]', () => this.changerIdentite());
       on('[data-style]', (b) => { const [g, id] = b.dataset.style.split(':'); j.choisirStyle(g, id); });
       on('[data-oui-deco]', (b) => { j.acheterDeco(b.dataset.ouiDeco); confirme = null; });
       { const dd = corps.querySelector('details.deco'); if (dd) dd.ontoggle = () => { this._decoOuvert = dd.open; }; }
@@ -1585,7 +1587,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
     };
     maj();
     const nom = e.nomEntreprise ? `${e.nomEntreprise}` : L.nom;
-    this.ouvrirFeuille({ icone: 'batiment', titre: nom, sousTitre: `${esc(j.localDef().nom)}${e.ville ? ' · ' + esc(e.ville) : ''}`, corps, maj, garderInterieur: interieur });
+    this.ouvrirFeuille({ icone: 'batiment', embleme: this.logoSociete('f-ico'), titre: nom, sousTitre: `${esc(j.localDef().nom)}${e.ville ? ' · ' + esc(e.ville) : ''}`, corps, maj, garderInterieur: interieur });
   }
 
   // ---------- Missions ----------
@@ -1796,6 +1798,8 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <h4>${U.sauvegardeTitre}</h4><p class="petit">${esc(U.sauvegardeAide)}</p>
       <button class="b-ligne b-export">💾 ${U.exporter}</button>
       <button class="b-ligne b-import">📥 ${U.importer}</button><div class="zone-import"></div>
+      <button class="b-ligne b-logo">${this.logoSociete('in')} ${this.U.logo.modifier}</button>
+      <button class="b-ligne b-installer">${this.U.installer.reglages}</button>
       <button class="b-ligne b-lexique">${U.lexique}</button>
       <button class="b-ligne b-conseils">💡 ${U.revoirConseils}</button>
       <button class="b-ligne b-bug">🐞 ${U.bug}</button>
@@ -1827,6 +1831,8 @@ if (!j.tutoriel && j.attentions('clients').length) {
         if (confirm(U.importerConfirme)) this.options.demenager(etat);
       };
     };
+    corps.querySelector('.b-logo').onclick = () => this.changerIdentite();
+    corps.querySelector('.b-installer').onclick = () => this.montrerInstallation();
     corps.querySelector('.b-lexique').onclick = () => { this.fermerFeuille(); setTimeout(() => this.ouvrirLexique(), 300); };
     corps.querySelector('.b-conseils').onclick = () => { e.drapeaux.conseils = {}; this.montrerToast(U.conseilsRemis); };
     corps.querySelector('.b-reco').onclick = () => { if (confirm(U.recommencerConfirme)) this.options.recommencer(); };
@@ -1836,15 +1842,74 @@ if (!j.tutoriel && j.attentions('clients').length) {
     this.ouvrirFeuille({ icone: 'reglages', titre: U.titre, corps });
   }
 
+  // ---------- 1.4 : logo de la société ----------
+  logoSociete(cls) { return svgLogo(this.D.reglages.logo, this.jeu.logo(), this.jeu.nomSociete(), cls); }
+  // Fenêtre posée au-dessus de tout (même de l'écran de départ).
+  surModale(html, cls) { const f = h('div', 'modale-fond vu sur-modale'); f.innerHTML = `<div class="modale ${cls}">${html}</div>`; this.racine.appendChild(f); return { f, m: f.firstElementChild, fermer: () => f.remove() }; }
+  // depart = { nom, logo } : réglage avant la partie ; sinon, modification en cours de partie.
+  editerLogo(fini, depart) {
+    const U = this.U.logo, L = this.D.reglages.logo, j = this.jeu;
+    let nom = depart ? depart.nom : j.nomSociete(), l = { ...j.logo(depart ? depart.logo : undefined) };
+    const { m, fermer } = this.surModale(`<div class="m-titre">${esc(U.titre)}</div><p class="m-sous">${esc(U.sous)}</p>
+      <div class="logo-apercu"></div>
+      <div class="logo-corps"><label class="champ"><small>${esc(U.nom)}</small><input class="l-nom" maxlength="24" value="${esc(nom)}" autocomplete="off"></label><div class="logo-choix"></div></div>
+      <button class="b-ligne l-hasard">${esc(U.hasard)}</button>
+      <div class="l-pied"><button class="b-gris l-non">${esc(U.annuler)}</button><button class="b-jaune l-ok">${esc(U.valider)}</button></div>`, 'logo-atelier');
+    const dessin = (x) => svgLogo(L, { ...l, ...x }, nom);
+    const apercu = () => { m.querySelector('.logo-apercu').innerHTML = `${dessin({})}<b>${esc(nom || this.U.depart.nomDefaut)}</b>`; };
+    const choix = () => {
+      const z = m.querySelector('.logo-choix'), pos = [...z.querySelectorAll('.l-rang')].map((x) => x.scrollLeft);
+      const rang = (cle, liste, rendu) => `<small class="champ-titre">${esc(U[cle])}</small><div class="l-rang" data-cle="${cle}">${liste.map((x) => rendu(x)).join('')}</div>`;
+      const forme = (cle) => (x) => `<button data-v="${x.id}" class="l-dessin ${l[cle] === x.id ? 'choisi' : ''}" aria-label="${esc(x.nom)}">${dessin({ [cle]: x.id })}</button>`;
+      const couleur = (cle) => (x) => `<button data-v="${x}" class="l-couleur ${l[cle] === x ? 'choisi' : ''}" style="--c:${x}" aria-label="${x}" ${x === l[cle === 'fond' ? 'encre' : 'fond'] ? 'disabled' : ''}></button>`;
+      z.innerHTML = rang('forme', L.formes, forme('forme')) + rang('motif', L.motifs, forme('motif')) + rang('fond', L.fonds, couleur('fond')) + rang('encre', L.encres, couleur('encre'));
+      z.querySelectorAll('.l-rang').forEach((x, i) => { x.scrollLeft = pos[i] || 0; });
+      z.querySelectorAll('button').forEach((b) => b.onclick = () => { l = { ...l, [b.parentNode.dataset.cle]: b.dataset.v }; apercu(); choix(); });
+    };
+    apercu(); choix();
+    m.querySelector('.l-nom').oninput = (ev) => { nom = ev.target.value.trim(); apercu(); choix(); };
+    m.querySelector('.l-hasard').onclick = () => {
+      const un = (t) => t[Math.floor(Math.random() * t.length)], lum = (c) => { const n = parseInt(c.slice(1), 16); return ((n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11); };
+      const fond = un(L.fonds), lisibles = L.encres.filter((c) => Math.abs(lum(c) - lum(fond)) > 85);
+      l = { forme: un(L.formes).id, motif: un(L.motifs).id, fond, encre: un(lisibles.length ? lisibles : L.encres) }; apercu(); choix();
+    };
+    m.querySelector('.l-non').onclick = fermer;
+    m.querySelector('.l-ok').onclick = () => { fermer(); fini({ nom: nom || this.U.depart.nomDefaut, logo: l }); };
+  }
+  changerIdentite() { this.editerLogo((x) => { this.jeu.choisirIdentite(x); this.montrerToast(this.U.logo.fait); if (this._majFeuille) this._majFeuille(true); this.fermerFeuille(); }); }
+
+  // ---------- 1.4 : mettre le jeu sur l'écran d'accueil (iPhone et Android) ----------
+  montrerInstallation(fini) {
+    const U = this.U.installer, ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    let sys = ios ? 'iphone' : 'android';
+    const trait = (d, plus = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/>${plus}</svg>`;
+    const I = { partager: trait('M12 15V3M8 6.5 12 2.8l4 3.7M8 10H6v11h12V10h-2'), plus: trait('M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM12 8v8M8 12h8'), points: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>', appli: '<img src="icons/icon-192.png" alt="">' };
+    const { m, fermer } = this.surModale('', 'installation');
+    const finir = () => { fermer(); fini && fini(); };
+    const rendre = () => {
+      const offre = sys === 'android' && this.options.offreInstallation && this.options.offreInstallation(), E = sys === 'iphone' ? U.etapesIphone : U.etapesAndroid;
+      m.innerHTML = `<img class="i-icone" src="icons/icon-192.png" alt=""><div class="m-titre">${esc(U.titre)}</div><p class="m-sous">${esc(U.sous)}</p>
+        <div class="segment i-sys">${['iphone', 'android'].map((k) => `<button data-v="${k}" class="${sys === k ? 'choisi' : ''}">${esc(U[k])}</button>`).join('')}</div>
+        ${offre ? `<button class="b-jaune i-direct">${esc(U.bouton)}</button>` : `<ol class="i-etapes">${E.map((x) => `<li><span class="i-picto ${x.icone}">${I[x.icone]}</span><div><b>${esc(x.titre)}</b><small>${esc(x.texte)}</small></div></li>`).join('')}</ol>`}
+        <p class="i-note">${esc(sys === 'iphone' ? U.noteIphone : U.noteAndroid)}</p>
+        <button class="b-ligne i-suite">${esc(fini ? U.plusTard : this.U.fermer)}</button>`;
+      m.querySelectorAll('.i-sys button').forEach((b) => b.onclick = () => { sys = b.dataset.v; rendre(); });
+      m.querySelector('.i-suite').onclick = finir;
+      const d = m.querySelector('.i-direct'); if (d) d.onclick = async () => { offre.prompt(); const r = await offre.userChoice.catch(() => null); this.options.oublierOffre(); if (r && r.outcome === 'accepted') finir(); else rendre(); };
+    };
+    rendre();
+  }
+
   // ---------- Départ : région, ville, nom de l'entreprise ----------
   montrerDepart(fini) {
     const G = this.D.regions, U = this.U.depart, R = this.D.reglages, e = this.jeu.e;
     let region = G.regions.find((r) => r.id === G.regionDepart) || G.regions[0];
     let diff = e.difficulte;
     this.modale.innerHTML = `<div class="modale depart">
-      <img class="m-logo" src="${this.I.batiment}" alt="">
       <div class="m-titre">${esc(U.titre)}</div>
       <p class="m-sous">${esc(U.sous)}</p>
+      <button class="depart-logo"><span></span><b></b><small>${esc(this.U.logo.creer)}</small></button>
       <small class="champ-titre">${esc(U.region)}</small><div class="puces defile s-region">${G.regions.map((r) => `<button data-r="${r.id}" class="${r.id === region.id ? 'choisi' : ''}">${esc(r.nom)}</button>`).join('')}</div>
       <small class="champ-titre">${esc(U.ville)}</small><div class="puces s-ville"></div>
       <label class="champ"><small>${esc(U.nom)}</small><input class="s-nom" maxlength="24" value="${esc(U.nomDefaut)}"></label>
@@ -1855,6 +1920,10 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <p class="petit diff-texte"></p>
       <button class="b-jaune">${esc(U.bouton)}</button></div>`;
     const m = this.modale;
+    let logo = this.jeu.logo();
+    const champNom = m.querySelector('.s-nom'), majLogo = () => { const n = champNom.value.trim() || U.nomDefaut; m.querySelector('.depart-logo span').innerHTML = svgLogo(R.logo, logo, n); m.querySelector('.depart-logo b').textContent = n; };
+    majLogo(); champNom.oninput = majLogo;
+    m.querySelector('.depart-logo').onclick = () => this.editerLogo((x) => { logo = x.logo; champNom.value = x.nom; majLogo(); }, { nom: champNom.value.trim() || U.nomDefaut, logo });
     let ville = region.villes[0];
     const villes = () => {
       const z = m.querySelector('.s-ville'); z.innerHTML = region.villes.map((v) => `<button class="${v === ville ? 'choisi' : ''}">${esc(v)}</button>`).join('');
@@ -1870,7 +1939,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
     m.classList.add('vu');
     m.querySelector('.b-jaune').onclick = () => {
       const nom = m.querySelector('.s-nom').value.trim() || U.nomDefaut;
-      this.jeu.choisirDepart({ region: region.id, ville, nomEntreprise: nom, difficulte: diff, metier });
+      this.jeu.choisirDepart({ region: region.id, ville, nomEntreprise: nom, difficulte: diff, metier, logo });
       m.classList.remove('vu');
       fini && fini();
     };

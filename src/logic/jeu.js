@@ -37,6 +37,7 @@ export function nouvelEtat(D, options = {}) {
     region: D.regions.regionDepart,
     ville: null,
     nomEntreprise: null,
+    logo: null,                   // { forme, motif, fond, encre } (reglages.logo) ; null = logo de départ
     pompes: dep.pompesPretes,
     vehicules: dep.vehicules || 1,
     equipe: [{ id: j.id, prenom: j.prenom, etoiles: j.etoiles, traits: j.traits, modele: j.modele, joueur: true }],
@@ -126,9 +127,24 @@ export class Jeu {
     this.emettre('argent', { delta: -montant, motif });
   }
 
+  // ---------- Identité : nom et logo de la société (gratuit, purement visuel) ----------
+  nomSociete() { return this.e.nomEntreprise || this.D.textes.ui.depart.nomDefaut; }
+  logo(l = this.e.logo) {
+    const L = this.R.logo || {}, x = l || {}, dans = (t, v) => ((t || []).includes(v) ? v : (t || [])[0]), id = (t, v) => ((t || []).some((y) => y.id === v) ? v : ((t || [])[0] || {}).id);
+    const o = { forme: id(L.formes, x.forme), motif: id(L.motifs, x.motif), fond: dans(L.fonds, x.fond), encre: dans(L.encres, x.encre) };
+    if (o.fond === o.encre) o.encre = (L.encres || []).find((c) => c !== o.fond); // toujours lisible
+    return o;
+  }
+  choisirIdentite({ nom, logo }) {
+    const n = String(nom || '').trim().replace(/\s+/g, ' ').slice(0, 24); if (n) this.e.nomEntreprise = n;
+    if (logo) this.e.logo = this.logo(logo);
+    this.emettre('identite', { nom: this.nomSociete(), logo: this.logo() });
+  }
+
   // ---------- Départ ----------
-  choisirDepart({ region, ville, nomEntreprise, difficulte, metier }) {
+  choisirDepart({ region, ville, nomEntreprise, difficulte, metier, logo }) {
     Object.assign(this.e, { region, ville, nomEntreprise, difficulte: difficulte || this.e.difficulte });
+    this.choisirIdentite({ nom: nomEntreprise, logo });
     this.appliquerPrenoms(); this.emettre('clientsLocaux');
     if (metier) { this.e.metier = metier; this.e.metiers = [metier]; }
     if (this.e.metier === 'rejets') {
@@ -1576,7 +1592,7 @@ export class Jeu {
     const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
-    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
+    Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
     n.argent += n.reseau.length * P.argentParAgence;
     n.drapeaux = { departChoisi: true, tutorielFini: true, introVue: true, conseils: { ...(e.drapeaux.conseils || {}) }, prestigeArrivee: true };
     // Histoire déjà vue : elle ne se rejoue pas, et les choix faits restent.

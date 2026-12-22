@@ -48,13 +48,13 @@
       }
     ],
     "routes": [
-      {
+      { "de": "#bdc6ee", "vers": "#efeadf" }, { "de": "#adb5d9", "vers": "#dcd5c7" }, {
         "de": "#515566",
-        "vers": "#5d5f6b"
+        "vers": "#464a54"
       },
       {
         "de": "#666b80",
-        "vers": "#70727e"
+        "vers": "#545862"
       },
       {
         "de": "#8e95b3",
@@ -795,6 +795,48 @@
       "quartier": "ouest"
     }
   ],
+  "habillage": {
+    "_note": "1.4 : habillage de chaque bâtiment. toit, facade, sol : éléments dessinés dans src/scene/habillage.js. Un élément sans place libre n'est simplement pas posé.",
+    "agence": {"sol":["velos","massif"]},
+    "hopital": {"toit":["helico","clim"],"facade":["croix"],"sol":["banc","massif"]},
+    "mairie": {"toit":["trappe","solaire"],"facade":["horloge","drapeauFr"],"sol":["banc","massif"]},
+    "immeuble1": {"toit":["clim","verriere","cheminees"],"sol":["pneus","palettes"]},
+    "immeuble2": {"toit":["gaine","cheminees","clim"],"facade":["bandes"],"sol":["barils","palettes"]},
+    "commerce1": {"toit":["clim","cheminees"],"facade":["auvent"],"sol":["cafe"]},
+    "jaunes": {"toit":[],"sol":["massif"]},
+    "ferme1": {"sol":["planches","grumes"]},
+    "fonderie": {"sol":["lingots","charbon"]},
+    "fonderie_hall": {"sol":["palettes"]},
+    "incinerateur": {"toit":["clim","gaine"],"sol":["bennes","sable"]},
+    "maison1": {"sol":["potager"]},
+    "maison2": {"sol":["linge","potager"]},
+    "maison3": {"sol":["piscine"]},
+    "maison4": {"sol":["piscine","linge"]},
+    "ferme2": {"sol":["potager"]},
+    "ferme3": {"sol":["linge"]},
+    "plasturgie": {"toit":["clim","gaine"],"sol":["silo","palettes","barils"]},
+    "imprimerie": {"toit":["clim","verriere"],"sol":["rouleaux","palettes"]},
+    "chaufferie_bois": {"toit":["cheminees"],"sol":["grumes","silo","grumes"]},
+    "atelier_weiss": {"toit":["gaine"],"sol":["lingots","palettes"]},
+    "labo_arnaud": {"toit":["cheminees","clim"],"sol":["citerne","barils"]},
+    "clinique": {"toit":["clim","antenne"],"facade":["croix"],"sol":["banc","massif"]},
+    "garage_moreau": {"toit":["clim"],"sol":["pneus","bornes"]},
+    "lycee": {"toit":["solaire","clim","antenne"],"sol":["panier","velos"]},
+    "ecole": {"toit":["solaire","trappe"],"sol":["jeux","banc"]}
+  },
+  "mobilier": [
+    ["abribus",-19.5,12.6,0],
+    ["banc",-9,12.2,0],
+    ["velos",-6,12.4,0],
+    ["banc",2.2,-10,90],
+    ["banc",2.2,-20,90],
+    ["massif",9.5,-1.5,0],
+    ["bornes",12,12.3,0],
+    ["abribus",35.5,12.8,0],
+    ["banc",-30,12.4,0],
+    ["massif",-34,12.3,0],
+    ["banc",26,12.4,0]
+  ],
   "parcelles": [],
   "vehiculesGares": [
     {
@@ -1470,7 +1512,7 @@
       {
         "h": 0,
         "soleil": 0.22,
-        "ciel": 0.5,
+        "ciel": 0.85,
         "couleur": "#9fb4ff",
         "fond": "#30466f",
         "cielCouleur": "#7d93d6"
@@ -1478,7 +1520,7 @@
       {
         "h": 5.5,
         "soleil": 0.22,
-        "ciel": 0.5,
+        "ciel": 0.85,
         "couleur": "#9fb4ff",
         "fond": "#30466f",
         "cielCouleur": "#7d93d6"
@@ -1518,7 +1560,7 @@
       {
         "h": 21,
         "soleil": 0.22,
-        "ciel": 0.5,
+        "ciel": 0.85,
         "couleur": "#9fb4ff",
         "fond": "#30466f",
         "cielCouleur": "#7d93d6"
@@ -1526,7 +1568,7 @@
       {
         "h": 24,
         "soleil": 0.22,
-        "ciel": 0.5,
+        "ciel": 0.85,
         "couleur": "#9fb4ff",
         "fond": "#30466f",
         "cielCouleur": "#7d93d6"

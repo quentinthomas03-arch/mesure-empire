@@ -5,7 +5,7 @@ import * as THREE from 'three';
 
 // Prépare une copie de ville.json habillée pour la région (sans toucher l'original).
 export function decorRegion(v, region) {
-  const d = region && region.decor; if (!d) return region && region.terrasse ? { ...v, terrasse: region.terrasse } : v;
+  const d = region && region.decor; if (!d) return region && region.terrasse ? { ...v, terrasse: region.terrasse, toits: region.toits } : v;
   const w = JSON.parse(JSON.stringify(v));
   if (d.batiments) w.palettes.batiments = w.palettes.batiments.map((p, i) => ({ de: p.de, vers: d.batiments[i] || p.vers }));
   const petit = (t) => /flower|grass|rock|bush|plant/.test(t);
@@ -26,7 +26,7 @@ export function decorRegion(v, region) {
     for (let i = 0; i < (r.rangs || 5); i++) w.decor.alignements.push({ de: [r.x - (r.l || 12) / 2, r.z - (r.rangs || 5) * ecart / 2 + i * ecart], a: [r.x + (r.l || 12) / 2, r.z - (r.rangs || 5) * ecart / 2 + i * ecart], pas, types: [type] });
   }
   w.reperes = reperes.filter((r) => r.type !== 'vignes' && r.type !== 'lavande');
-  w.terrasse = region.terrasse || null;
+  w.terrasse = region.terrasse || null; w.toits = region.toits || null;
   w.teintes = { herbe: d.herbe, feuilles: d.feuilles, automne: d.automne, sombre: d.feuillesSombres };
   return w;
 }

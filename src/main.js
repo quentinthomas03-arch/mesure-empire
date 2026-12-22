@@ -17,6 +17,11 @@ import { genererIcones } from './ui/icones.js';
 import { Recit } from './ui/recit.js';
 import { Interface } from './ui/interface.js';
 
+// Android : le navigateur propose l'installation ; on garde l'offre pour notre propre bouton.
+let offre = null;
+addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); offre = ev; });
+addEventListener('appinstalled', () => { offre = null; });
+
 const $ = (id) => document.getElementById(id);
 const progres = (k, t) => { $('chargement-progres').style.width = Math.round(k * 100) + '%'; if (t) $('chargement-texte').textContent = t; };
 const params = new URLSearchParams(location.search);
@@ -75,6 +80,8 @@ async function demarrer() {
   enseignesLocales(); jeu.on('clientsLocaux', enseignesLocales);
   const facade = () => { const f = jeu.styleAgence && jeu.styleAgence().facade; if (f) ville.teinterAgence(f.couleur); };
   facade(); jeu.on('style', (x) => { if (x.genre === 'facades') facade(); });
+  const identite = () => ville.identite(D.reglages.logo, jeu.logo(), jeu.nomSociete());
+  identite(); jeu.on('identite', identite);
   // Portraits : personnages de l'histoire + gérants (1.3 : des visages plutôt que des pictos).
   const persos = { ...((D.histoire || {}).personnages || {}) };
   for (const g of (D.reglages.gerants || {}).liste || []) if (g.modele) persos['g-' + g.id] = { modele: g.modele };
@@ -124,8 +131,8 @@ async function demarrer() {
   majChantiers();
   let depuisChantiers = 0;
   // Agence des Jaunes rachetée : elle passe aux couleurs des Bleus.
-  const repeindre = () => { if (jeu.e.drapeaux.jaunes_absorbes) ville.repeindre('jaunes', 'bleus', D.textes.ui.parts.enseigneRachat); };
-  repeindre(); jeu.on('absorbe', repeindre);
+  const repeindre = () => { if (jeu.e.drapeaux.jaunes_absorbes) ville.repeindre('jaunes', 'bleus', D.textes.ui.parts.enseigneRachat.replace('{nom}', jeu.nomSociete().toUpperCase())); };
+  repeindre(); jeu.on('absorbe', repeindre); jeu.on('identite', repeindre);
   if (jeu.effacerDetteBug()) setTimeout(() => ui.direGerard(D.textes.gerard.detteEffacee, 8, true), 4000);
   // La ville bleuit avec nos clients : fanions sur les toits (voir ville.majFanions).
   const majFanions = () => {
@@ -177,7 +184,11 @@ async function demarrer() {
   const villeSet = new Set(modelesVille);
   A.chargerTout(listeModelesInterieurs(D.interieurs, D.techniciens).filter((u) => !villeSet.has(u))).then(() => { if (interieur.id) interieur.reconstruire(); });
   const intro = () => { if (!jeu.e.drapeaux.introVue) { ui.direGerard(D.textes.intro.gerard + ' ' + (jeu.e.metier === 'rejets' ? D.textes.intro.choixRejets : D.textes.intro.choixVlep), 9); jeu.e.drapeaux.introVue = true; } };
-  if (!jeu.e.drapeaux.departChoisi) ui.montrerDepart(() => { intro(); enregistrer(); });
+  const depart = () => ui.montrerDepart(() => { intro(); enregistrer(); });
+  // Tout début : proposer l'écran d'accueil avant le premier choix (téléphone, pas déjà installé).
+  options.offreInstallation = () => offre; options.oublierOffre = () => { offre = null; };
+  const installee = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (!jeu.e.drapeaux.departChoisi) { if (mobile && !installee) ui.montrerInstallation(depart); else depart(); }
   else if (absence > 60) revenir(absence);
   else intro();
   // Après une mise à jour : les nouveautés, une seule fois (pas pour une toute nouvelle partie).

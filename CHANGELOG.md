@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 0.66.0 — 1.4 : la ville habillée, ton logo, le jeu en appli
+
+- Bâtiments (src/scene/habillage.js, choix dans data/ville.json) : toits équipés, fenêtres sur les murs aveugles, façades et abords propres à chaque métier. Pièces fusionnées : 1 262 appels de dessin contre 2 004 dans la même ville.
+- Maisons : tuiles ou ardoises selon la région (regions.json, toits). Enseignes de couleur, lisibles des deux côtés, éclairées la nuit.
+- Rues : chaussée plus sombre, passages piétons, bancs, abribus, vélos. Halos bleus au sol retirés, repères de mission plus discrets.
+- Véhicules : peinture brillante, phares, feux et ombre ; coffre de toit, mât et logo sur ceux du joueur.
+- Nuit : reflets et lampadaires calmés, sol plus lisible.
+- Logo de la société (reglages.logo) : 7 formes, 12 symboles, couleurs et nom ; au départ, puis dans Agence ou Réglages.
+- Guide d'installation iPhone et Android avant le premier choix, et dans les Réglages.
+
 ## 0.65.0 — 1.4 : le rythme et les vrais choix
 
 - Temps rapide (reglages.elan) : à chaque visite (au plus toutes les 2 h 30), 6 minutes où une mission de 2 h 30 dure environ 4 minutes, y compris le soir. Mesuré : 5 à 18 décisions par visite réparties jusqu'au bout, contre 1 à 5 dans les 10 premières secondes.

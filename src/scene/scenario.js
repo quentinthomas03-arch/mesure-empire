@@ -124,12 +124,12 @@ export class Scenario {
     E.anneau.rotation.x = -Math.PI / 2; E.anneau.position.set(fx, 0.05, fz);
     // Colonne de lumière bleue : on repère d'un coup d'œil où travaillent les Bleus.
     const gc = new THREE.CylinderGeometry(1.4, 2, 12, 24, 1, true); E.geos.push(gc);
-    E.colonne = new THREE.Mesh(gc, new THREE.MeshBasicMaterial({ color: '#3D8BFF', transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
+    E.colonne = new THREE.Mesh(gc, new THREE.MeshBasicMaterial({ color: '#3D8BFF', transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
     E.colonne.position.set(fx, 6, fz);
     // Losange bleu flottant au sommet, comme un repère de tâche.
     const gl = new THREE.OctahedronGeometry(0.9); E.geos.push(gl);
     E.losange = new THREE.Mesh(gl, new THREE.MeshStandardMaterial({ color: '#2F7DF6', emissive: '#2F7DF6', emissiveIntensity: 0.6, roughness: 0.4 }));
-    E.losange.scale.set(2, 3, 2); E.losange.position.set(fx, 14, fz); this.m.scene.add(E.losange);
+    E.losange.scale.set(1.1, 1.5, 1.1); E.losange.position.set(fx, 14, fz); this.m.scene.add(E.losange);
     this.m.scene.add(E.appareil, E.anneau, E.colonne);
     const url = A.chemin('characters', 'character-worker');
     if (!A.estCharge(url)) return;

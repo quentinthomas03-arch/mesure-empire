@@ -1149,6 +1149,34 @@
       { "id": "labo", "nom": "Camion-labo aménagé", "marque": "Ostral Mesura", "texte": "Rangements calés pour le matériel, prise 230 V, frigo à échantillons, auvent. Le rêve des techniciens.", "prix": 30000, "moral": 8, "panne": 0.35, "mensuel": 1.4, "modele": "cars/truck" }
     ]
   },
+  "logo": {
+    "_note": "1.4 : logo de la société (forme, symbole, couleur du fond, couleur du symbole). Gratuit et modifiable à tout moment. trace, plein, trait : dessins SVG dans un carré de 100 × 100 ; motif = taille du symbole dans la forme ; dy = décalage vers le bas. Le premier de chaque liste est le choix de départ.",
+    "formes": [
+      { "id": "rond", "nom": "Rond", "trace": "M50 3A47 47 0 1 1 49.9 3Z" },
+      { "id": "carre", "nom": "Carré", "trace": "M26 4H74Q96 4 96 26V74Q96 96 74 96H26Q4 96 4 74V26Q4 4 26 4Z", "motif": 1.05 },
+      { "id": "hexagone", "nom": "Hexagone", "trace": "M50 2 92 26V74L50 98 8 74V26Z" },
+      { "id": "bouclier", "nom": "Bouclier", "trace": "M50 3Q70 14 92 15V48Q92 80 50 98 8 80 8 48V15Q30 14 50 3Z", "motif": 0.95, "dy": -2 },
+      { "id": "losange", "nom": "Losange", "trace": "M50 1 99 50 50 99 1 50Z", "motif": 0.78 },
+      { "id": "goutte", "nom": "Goutte", "trace": "M50 2C62 22 88 40 88 63A38 35 0 0 1 12 63C12 40 38 22 50 2Z", "motif": 0.85, "dy": 10 },
+      { "id": "triangle", "nom": "Triangle", "trace": "M50 5Q55 5 58 11L96 82Q99 93 88 94H12Q1 93 4 82L42 11Q45 5 50 5Z", "motif": 0.66, "dy": 15 }
+    ],
+    "motifs": [
+      { "id": "initiales", "nom": "Initiales", "initiales": true },
+      { "id": "courbe", "nom": "Courbe de mesure", "trait": "M23 58H35L43 33 54 69 62 47 67 58H77", "ep": 7 },
+      { "id": "cible", "nom": "Cible", "plein": "M50 24A26 26 0 1 1 49.9 24ZM50 33A17 17 0 1 0 50.1 33ZM50 41A9 9 0 1 1 49.9 41Z" },
+      { "id": "vagues", "nom": "Vagues", "trait": "M24 38Q32.7 28 41.3 38T58.7 38 76 38M24 52Q32.7 42 41.3 52T58.7 52 76 52M24 66Q32.7 56 41.3 66T58.7 66 76 66", "ep": 6 },
+      { "id": "barres", "nom": "Barres", "plein": "M26 54H36V72H26ZM41 42H51V72H41ZM56 48H66V72H56ZM71 30H81V72H71Z" },
+      { "id": "sommets", "nom": "Sommets", "plein": "M20 70 42 32 53 51 61 41 80 70Z" },
+      { "id": "eclair", "nom": "Éclair", "plein": "M58 20 30 54H47L41 80 70 44H53Z" },
+      { "id": "feuille", "nom": "Feuille", "plein": "M27 73C20 42 42 26 76 26 78 60 60 80 36 69L58 46 31 66Z" },
+      { "id": "etoile", "nom": "Étoile", "plein": "M50 22 58.2 40.7 78.5 42.7 63.3 56.3 67.6 76.3 50 66 32.4 76.3 36.7 56.3 21.5 42.7 41.8 40.7Z" },
+      { "id": "molecule", "nom": "Molécule", "plein": "M50 39A10 10 0 1 1 49.9 39ZM30 23A8 8 0 1 1 29.9 23ZM73 29A7 7 0 1 1 72.9 29ZM60 66A8 8 0 1 1 59.9 66Z", "trait": "M50 49 30 31M50 49 73 36M50 49 60 74", "ep": 5 },
+      { "id": "cubes", "nom": "Losanges", "plein": "M50 22 62 36 50 50 38 36ZM34 44 46 58 34 72 22 58ZM66 44 78 58 66 72 54 58Z" },
+      { "id": "croix", "nom": "Plus", "plein": "M42 24H58V42H76V58H58V76H42V58H24V42H42Z" }
+    ],
+    "fonds": ["#2F7DF6", "#1B2F5B", "#0E9AA7", "#2E9E5B", "#F3B61F", "#F07F2E", "#D8432F", "#E85D93", "#7B53C9", "#2B3038", "#F6F3EA"],
+    "encres": ["#FFFFFF", "#FFD84D", "#1B2F5B", "#2B3038", "#BFE3FF", "#D8432F", "#2F7DF6", "#2E9E5B"]
+  },
   "style": {
     "_note": "1.3 : l'agence à ton goût (demande de Quentin : esthétique, satisfaction perso). Purement visuel : sol et murs de la vue intérieure, couleur de la façade et de l'enseigne en ville. Le premier de chaque liste est offert. Une couleur achetée reste acquise.",
     "sols": [

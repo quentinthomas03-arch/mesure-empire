@@ -647,7 +647,7 @@
       "absorbes": "absorbés",
       "court": "Ville",
       "gain": "+{n} % de la ville",
-      "enseigneRachat": "LES BLEUS · NORD"
+      "enseigneRachat": "{nom} · NORD"
     },
     "tuto": {
       "_note": "Consignes courtes du doigt du tutoriel.",
@@ -1201,6 +1201,67 @@
           "texte": "Personne n’attend. C’est le moment d’investir ou de viser plus gros."
         }
       }
+    },
+    "logo": {
+      "titre": "Ton logo",
+      "sous": "Il s’affiche sur l’enseigne, le drapeau et les voitures.",
+      "nom": "Nom de la société",
+      "forme": "Forme",
+      "motif": "Symbole",
+      "fond": "Couleur du fond",
+      "encre": "Couleur du symbole",
+      "hasard": "Surprends-moi",
+      "valider": "Garder ce logo",
+      "annuler": "Annuler",
+      "creer": "Créer mon logo",
+      "modifier": "Modifier le logo et le nom",
+      "fait": "Nouveau logo en place : regarde ton enseigne !"
+    },
+    "installer": {
+      "titre": "Installe le jeu sur ton téléphone",
+      "sous": "Plein écran, une icône à toi, et ta partie reste bien au chaud.",
+      "iphone": "iPhone",
+      "android": "Android",
+      "plusTard": "Plus tard",
+      "compris": "C’est fait, je continue ici",
+      "bouton": "Installer maintenant",
+      "reglages": "📲 Mettre le jeu sur l’écran d’accueil",
+      "noteIphone": "Fais-le avant de commencer : sur iPhone, l’appli garde sa propre partie. Ensuite, ferme Safari et ouvre le jeu depuis son icône.",
+      "noteAndroid": "Ensuite, ouvre le jeu depuis son icône. Ta partie est la même que dans le navigateur.",
+      "etapesIphone": [
+        {
+          "icone": "partager",
+          "titre": "Touche Partager",
+          "texte": "Le carré avec une flèche, en bas de Safari. Tu ne le vois pas ? Il est dans le menu •••."
+        },
+        {
+          "icone": "plus",
+          "titre": "« Sur l’écran d’accueil »",
+          "texte": "Fais défiler la liste vers le bas pour le trouver."
+        },
+        {
+          "icone": "appli",
+          "titre": "Touche « Ajouter »",
+          "texte": "En haut à droite. L’icône arrive sur ton écran."
+        }
+      ],
+      "etapesAndroid": [
+        {
+          "icone": "points",
+          "titre": "Ouvre le menu ⋮",
+          "texte": "Les trois points, en haut à droite de Chrome."
+        },
+        {
+          "icone": "plus",
+          "titre": "« Ajouter à l’écran d’accueil »",
+          "texte": "Selon le téléphone, c’est écrit « Installer l’application »."
+        },
+        {
+          "icone": "appli",
+          "titre": "Touche « Installer »",
+          "texte": "L’icône arrive avec tes autres applis."
+        }
+      ]
     }
   },
   "auditeurs": [

@@ -1130,5 +1130,20 @@ test('diagnostic : chaque cas a son texte et son bouton', () => {
   for (const k of Object.keys(T)) vrai(T[k].titre && T[k].texte && (k === 'fluide' || T[k].bouton), k);
 });
 
+test('logo : choix valides, contraste, nom nettoyé, gardé en changeant de région', () => {
+  const jeu = partie65(), L = D.reglages.logo; let recu = null; jeu.on('identite', (x) => { recu = x; });
+  egal(jeu.logo().forme, L.formes[0].id);
+  jeu.choisirIdentite({ nom: '  Air   &  Compagnie très très très longue ', logo: { forme: 'hexagone', motif: 'courbe', fond: L.fonds[1], encre: L.encres[1] } });
+  egal(jeu.logo().forme, 'hexagone'); vrai(recu && recu.nom.startsWith('Air & Compagnie') && recu.nom.length <= 24);
+  jeu.choisirIdentite({ logo: { forme: 'inconnue', motif: 'x', fond: '#1B2F5B', encre: '#1B2F5B' } });
+  vrai(jeu.logo().fond !== jeu.logo().encre, 'symbole lisible'); egal(jeu.logo().forme, L.formes[0].id);
+  for (const f of L.formes) vrai(f.id && f.nom && f.trace); for (const m of L.motifs) vrai(m.id && m.nom && (m.initiales || m.plein || m.trait));
+});
+test('habillage : la ville ne cite que des éléments qui existent', () => {
+  const src = readFileSync(new URL('../src/scene/habillage.js', import.meta.url), 'utf8'), ids = new Set(D.ville.batiments.map((b) => b.id));
+  for (const [id, x] of Object.entries(D.ville.habillage)) if (id !== '_note') { vrai(ids.has(id), id); for (const t of [...(x.toit || []), ...(x.sol || [])]) vrai(new RegExp('\\b' + t + ': \\{').test(src), t); }
+  for (const m of D.ville.mobilier) vrai(new RegExp('\\b' + m[0] + ': \\{').test(src), m[0]);
+});
+
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

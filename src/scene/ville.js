@@ -5,6 +5,8 @@ import * as A from './assets.js';
 import { creerEau } from './eau.js';
 import { construireRepere } from './reperes.js';
 import { construireTerrasse } from './terrasse.js';
+import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto } from './habillage.js';
+import { dessinerLogo } from '../ui/logo.js';
 let TEINTES = {}; // couleurs de la région (herbe, feuillages), voir reperes.js
 
 const RAD = Math.PI / 180;
@@ -56,6 +58,7 @@ export class Ville {
     this.vehiculesGares();
     this.reperes();
     this.terrasse();
+    habiller(this);
     this.decor();
     this.lampadaires();
     this.drapeaux = [];
@@ -318,6 +321,7 @@ export class Ville {
       this.groupeRoutes.add(o);
       this.occupe.push({ x0: i * T - T / 2 - 0.5, x1: i * T + T / 2 + 0.5, z0: j * T - T / 2 - 0.5, z1: j * T + T / 2 + 0.5 });
     }
+    this.groupeRoutes.add(passages(cellules, T, 0.17));
   }
 
   // ---------- Dalles, parkings, places ----------
@@ -332,7 +336,7 @@ export class Ville {
       mesh.receiveShadow = true;
       this.groupe.add(mesh);
       this.lotsParId.set(l.id, l);
-      this.occupe.push({ x0: l.x - l.l / 2 - 0.6, x1: l.x + l.l / 2 + 0.6, z0: l.z - l.p / 2 - 0.6, z1: l.z + l.p / 2 + 0.6 });
+      this.occupe.push({ x0: l.x - l.l / 2 - 0.6, x1: l.x + l.l / 2 + 0.6, z0: l.z - l.p / 2 - 0.6, z1: l.z + l.p / 2 + 0.6, lot: l.type });
     }
   }
 
@@ -353,9 +357,17 @@ export class Ville {
   // 1.3 : enseigne d'un client typique de la région.
   renommerEnseigne(id, texte) {
     const b = this.batiments.get(id); if (!b) return; const ancienne = b.objet.userData.enseigne; if (!ancienne || ancienne.userData.texte === texte) return;
-    const e = enseigne(texte, b.def.equipe ? COULEURS_EQUIPES[b.def.equipe] : '#33415c', b.taille); e.userData.texte = texte;
+    const e = enseigne(texte, b.def.equipe ? COULEURS_EQUIPES[b.def.equipe] : teinteEnseigne(id), b.taille); e.userData.texte = texte;
     e.position.copy(ancienne.position); e.rotation.copy(ancienne.rotation); e.scale.copy(ancienne.scale);
     ancienne.parent.add(e); ancienne.parent.remove(ancienne); b.objet.userData.enseigne = e;
+  }
+  // 1.4 : nom et logo de la société : enseigne, drapeau et voitures.
+  identite(L, logo, nom) {
+    this.ident = { L, logo, nom };
+    const c = document.createElement('canvas'); c.width = c.height = 128; dessinerLogo(c.getContext('2d'), L, logo, nom, 8, 8, 112, '#ffffff'); logoAuto(c);
+    const b = this.batiments.get('agence'), a = b && b.objet.userData.enseigne;
+    if (a) { const e = enseigne(nom.toUpperCase(), this._teinteAgence || COULEURS_EQUIPES.bleus, b.taille, this.ident); e.position.copy(a.position); e.rotation.copy(a.rotation); e.scale.copy(a.scale); a.parent.add(e); a.parent.remove(a); b.objet.userData.enseigne = e; }
+    if (this.matDrapeau) { this.matDrapeau.map.dispose(); this.matDrapeau.map = texDrapeau(logo.fond === '#F6F3EA' ? COULEURS_EQUIPES.bleus : logo.fond, this.ident); }
   }
   // 1.3 : couleur de façade de l'agence (reglages.style.facades) : murs et enseigne.
   teinterAgence(couleur) {
@@ -364,8 +376,8 @@ export class Ville {
     for (const id of ['agence', 'annexe_agence', 'garage_agence']) {
       const b = this.batiments.get(id); if (!b) continue;
       b.objet.traverse((o) => { if (o.isMesh && o.userData.matAvantEquipe && !o.userData.enseigne) { o.material = o.userData.matAvantEquipe; A.retexturer(o, 'agence-' + couleur, teinte); } });
-      const ancienne = b.objet.userData.enseigne, texte = b.def.enseigne;
-      if (ancienne && texte) { const e = enseigne(texte, couleur, b.taille); e.position.copy(ancienne.position); e.rotation.copy(ancienne.rotation); e.scale.copy(ancienne.scale); ancienne.parent.add(e); ancienne.parent.remove(ancienne); b.objet.userData.enseigne = e; }
+      const ancienne = b.objet.userData.enseigne, texte = this.ident ? this.ident.nom.toUpperCase() : b.def.enseigne;
+      if (ancienne && b.def.enseigne) { const e = enseigne(texte, couleur, b.taille, this.ident); e.position.copy(ancienne.position); e.rotation.copy(ancienne.rotation); e.scale.copy(ancienne.scale); ancienne.parent.add(e); ancienne.parent.remove(ancienne); b.objet.userData.enseigne = e; }
     }
   }
   // Un concurrent racheté passe aux couleurs des Bleus : murs, enseigne et voitures de son parking.
@@ -396,6 +408,8 @@ export class Ville {
       let h = 0; for (const ch of String(cle)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       const k = p === 'cars' || !F || F.length < 2 ? 0 : h % F.length;
       A.retexturer(o, 'bat' + (k ? '-f' + k : ''), k ? F[k] : this.paletteBat);
+      if (p === 'suburban' && /building/.test(n)) { const T = this.v.toits || TOITS, c = T[h % T.length]; A.retexturer(o, 'toit-' + c, toitFn(A.hex(c))); }
+      if (p === 'cars') o.traverse((m) => { if (m.isMesh) m.material = laque(m.material); });
     }
     o.scale.setScalar(echelle);
     // Centrer l'empreinte sur (x,z) et poser au sol.
@@ -407,6 +421,7 @@ export class Ville {
     pivot.position.set(def.x, def.y || 0, def.z);
     pivot.rotation.y = (def.rot || 0) * RAD;
     pivot.userData.taille = boite.getSize(new THREE.Vector3());
+    if (p === 'cars' && !/box|cone/.test(n)) { const t = pivot.userData.taille; detaillerVehicule(pivot, ombreContact(t.x * 1.5, t.z * 1.2, 0.65, false, -0.1), def.equipe); }
     return pivot;
   }
 
@@ -423,7 +438,7 @@ export class Ville {
     this.groupe.add(pivot);
     if (b.quartier) pivot.visible = false;
     if (b.enseigne) {
-      const e = enseigne(b.enseigne, b.equipe ? COULEURS_EQUIPES[b.equipe] : '#33415c', taille);
+      const e = enseigne(b.enseigne, b.equipe ? COULEURS_EQUIPES[b.equipe] : teinteEnseigne(b.id), taille);
       // enseigneRot : direction (en degrés, repère du monde) vers laquelle l'enseigne regarde.
       if (b.enseigneRot != null) e.rotation.y = (b.enseigneRot - (b.rot || 0)) * RAD;
       pivot.add(e); pivot.userData.enseigne = e;
@@ -487,7 +502,7 @@ export class Ville {
   // ---------- Véhicules garés ----------
   // Véhicule de mission supplémentaire, aux couleurs d'une équipe (pas garé : la mise en scène le pose et l'enlève).
   voitureEquipe(modele, equipe) {
-    const v = this.poser({ x: 0, z: 0, rot: 0 }, modele, this.v.echelles.cars);
+    const v = this.poser({ x: 0, z: 0, rot: 0, equipe }, modele, this.v.echelles.cars);
     v.position.y = 0.24;
     const coul = A.hex(COULEURS_EQUIPES[equipe]);
     v.traverse((o) => { if (o.isMesh) A.retexturer(o, 'carro-' + equipe, carrosserieFn(coul)); });
@@ -497,7 +512,7 @@ export class Ville {
   vehiculesGares() {
     for (const g of this.v.vehiculesGares) {
       const p = this.placeParking(g.lot, g.place);
-      const v = this.poser({ x: p.x, z: p.z, rot: p.rot + (this.rand() - 0.5) * 6 }, g.modele, this.v.echelles.cars);
+      const v = this.poser({ x: p.x, z: p.z, rot: p.rot + (this.rand() - 0.5) * 6, equipe: g.equipe }, g.modele, this.v.echelles.cars);
       v.position.y = 0.24;
       (this.garees || (this.garees = [])).push({ g, v });
       if (g.equipe) { const coul = A.hex(COULEURS_EQUIPES[g.equipe]); v.traverse((o) => { if (o.isMesh) o.userData.matAvantEquipe = o.material; if (o.isMesh) A.retexturer(o, 'carro-' + g.equipe, carrosserieFn(coul)); }); }
@@ -623,7 +638,12 @@ export class Ville {
     if (this._nuit !== undefined && Math.abs(this._nuit - k) < 0.01) return;
     this._nuit = k;
     A.allumerFenetres(k);
-    if (this.matHalos) this.matHalos.opacity = k * 0.85;
+    if (this.matHalos) this.matHalos.opacity = k * 0.42;
+    allumerPhares(k);
+    ENSEIGNES.nuit = k * 0.75; for (const m of ENSEIGNES) m.emissiveIntensity = ENSEIGNES.nuit;
+    // Les reflets du ciel baissent avec le jour : sinon murs et carrosseries restent blancs la nuit.
+    const vus = new Set();
+    this.m.scene.traverse((o) => { if (o.isMesh) for (const m of Array.isArray(o.material) ? o.material : [o.material]) if (m && m.envMapIntensity != null && !vus.has(m)) { vus.add(m); if (m.userData.reflet == null) m.userData.reflet = m.envMapIntensity; m.envMapIntensity = m.userData.reflet * (1 - 0.55 * k); } });
   }
 
   drapeau(b) {
@@ -636,6 +656,7 @@ export class Ville {
     piv.add(poteau);
     const geo = new THREE.PlaneGeometry(3.6, 2.2, 12, 4);
     geo.translate(1.8, 0, 0);
+    if (b.drapeau === 'bleus') this.matDrapeau = matDrapeau;
     const toile = new THREE.Mesh(geo, matDrapeau);
     toile.position.set(t.x / 2 + 2.2, 7.8, t.z / 2 + 0.6);
     toile.castShadow = true;
@@ -673,7 +694,7 @@ export class Ville {
     this.fanions = this.fanions || new Map(); this.rebonds = this.rebonds || [];
     if (!this._fanionGeo) {
       this._fanionGeo = { mat: new THREE.CylinderGeometry(0.07, 0.07, 3, 6), toile: new THREE.PlaneGeometry(1.7, 1, 4, 1), boule: new THREE.SphereGeometry(0.22, 10, 8),
-        halo: new THREE.RingGeometry(0.56, 0.74, 48), boite: new THREE.BoxGeometry(1.2, 0.8, 1.2), bande: new THREE.BoxGeometry(1.22, 0.18, 1.22),
+        halo: new THREE.RingGeometry(0.66, 0.7, 64), boite: new THREE.BoxGeometry(1.2, 0.8, 1.2), bande: new THREE.BoxGeometry(1.22, 0.18, 1.22),
         axe: new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), bras: new THREE.BoxGeometry(1.1, 0.05, 0.05), coupe: new THREE.SphereGeometry(0.13, 8, 6), phare: new THREE.SphereGeometry(0.2, 12, 8) };
       this._fanionMat = { mat: new THREE.MeshStandardMaterial({ color: '#d9dde3', roughness: 0.4 }), toile: new THREE.MeshStandardMaterial({ color: '#2F7DF6', roughness: 0.6, side: THREE.DoubleSide }),
         or: new THREE.MeshStandardMaterial({ color: '#F5B700', roughness: 0.3, emissive: '#7a5a00', emissiveIntensity: 0.4 }),
@@ -711,7 +732,7 @@ export class Ville {
       o.position.set(p.x, p.y + h, p.z); o.scale.setScalar(1.8); o.userData.toile = toile;
       this.groupe.add(o);
       let halo = null;
-      if (n >= 1) {
+      if (n >= 3) {
         const r = Math.max(b.taille.x, b.taille.z) * 0.85 + 2;
         halo = new THREE.Mesh(G.halo, n >= 3 ? M.haloOr : M.haloBleu); halo.rotation.x = -Math.PI / 2; halo.scale.setScalar(r);
         halo.position.set(p.x, 0.32, p.z); halo.renderOrder = 2; this.groupe.add(halo);
@@ -726,15 +747,9 @@ export class Ville {
   // ★3 : une seconde rangée de fleurs. Toujours au pied du mur, pour ne pas mordre sur la route.
   jardin(b, n) {
     if (n < 1 || !b.taille) return null;
-    const ok = (m) => A.estCharge(A.chemin('nature', m));
-    const g = new THREE.Group(), r = ((b.def.rot || 0) * Math.PI) / 180, sx = Math.sin(r), cz = Math.cos(r);
-    const L = b.taille.x * 0.8, d = b.taille.z / 2 + 0.55, p = b.objet.position;
-    const poserLocal = (u, w, m, e) => { if (!ok(m)) return; const x = p.x + sx * (d + w) + cz * u, z = p.z + cz * (d + w) - sx * u; const o = this.poser({ x, z, rot: (u * 37) % 360 }, 'nature/' + m, e); g.add(o); };
-    const fleurs = ['flower_redA', 'flower_yellowA', 'flower_purpleA'];
-    const nf = Math.max(3, Math.round(L / 1.3));
-    for (let i = 0; i < nf; i++) poserLocal(-L / 2 + (i + 0.5) * (L / nf), 0, fleurs[i % 3], this.v.echelles.nature * 1.9);
-    if (n >= 2) for (const u of [-L / 2 - 0.6, L / 2 + 0.6]) poserLocal(u, 0.1, 'plant_bush', this.v.echelles.nature * 1.6);
-    if (n >= 3) for (let i = 0; i < nf; i++) poserLocal(-L / 2 + (i + 1) * (L / (nf + 1)), 0.9, fleurs[(i + 1) % 3], this.v.echelles.nature * 1.7);
+    const r = ((b.def.rot || 0) * Math.PI) / 180, d = b.taille.z / 2 + 0.6, p = b.objet.position, g = new THREE.Group();
+    const cote = b.taille.x * 0.3; // deux massifs, la porte reste libre
+    for (const s of [-1, 1]) { const m = massif(cote, n); m.position.set(p.x + Math.sin(r) * d + Math.cos(r) * s * b.taille.x * 0.32, 0.2, p.z + Math.cos(r) * d - Math.sin(r) * s * b.taille.x * 0.32); m.rotation.y = r; g.add(m); }
     this.groupe.add(g); return g;
   }
   // 1.3 : palier de fidélité franchi : onde de choc au sol, colonne de lumière et étincelles qui jaillissent du toit.
@@ -810,6 +825,12 @@ function equipeFn(coul) {
     return null;
   };
 }
+// Toits des maisons : tuiles, ardoises… selon la région (regions.json, toits), au lieu du vert d'origine.
+const TOITS = ['#b5573f', '#8f4a3c', '#6b6f7d'];
+function toitFn(c) { const l0 = 118; return (r, g, b) => { if (g < r + 35 || g < b + 8 || g < 90) return null; const k = 0.35 + 0.65 * ((r + g + b) / 3) / l0; return c.map((v) => Math.min(255, v * k)); }; }
+// Peinture des voitures : laquée, avec les reflets du ciel.
+const laques = new Map();
+function laque(m) { if (Array.isArray(m)) return m.map(laque); if (!laques.has(m)) { const c = m.clone(); c.roughness = 0.3; c.envMapIntensity = 1.15; c.userData.adouci = true; laques.set(m, c); } return laques.get(m); }
 function carrosserieFn(coul) {
   // Les couleurs vives (carrosserie) prennent la couleur d'équipe.
   return (r, g, b) => {
@@ -879,21 +900,28 @@ function pointilles(l, p, couleur) {
 }
 
 // ---------- Enseigne ----------
-function enseigne(texte, couleur, taille) {
+// Chaque commerce a sa couleur d'enseigne, toujours la même pour un même bâtiment.
+const ENSEIGNES = new Set(); ENSEIGNES.nuit = 0;
+const TEINTES_ENSEIGNES = ['#2d5f8f', '#2f7d5b', '#a8483a', '#7a4f8f', '#b07a22', '#2c7f86'];
+function teinteEnseigne(id) { let h = 0; for (const c of String(id)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return TEINTES_ENSEIGNES[h % TEINTES_ENSEIGNES.length]; }
+function enseigne(texte, couleur, taille, ident) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128;
   const x = c.getContext('2d');
   x.fillStyle = couleur; arrondi(x, 0, 0, 512, 128, 40); x.fill();
   x.fillStyle = 'rgba(255,255,255,0.18)'; arrondi(x, 8, 8, 496, 56, 30); x.fill();
   x.fillStyle = '#fff'; x.font = '900 70px Nunito, Arial Rounded MT Bold, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
-  let fs = 70; while (x.measureText(texte).width > 460 && fs > 30) { fs -= 4; x.font = `900 ${fs}px Nunito, sans-serif`; }
-  x.fillText(texte, 256, 68);
+  const g0 = ident ? 118 : 0; // place du logo à gauche
+  let fs = 70; while (x.measureText(texte).width > 460 - g0 && fs > 30) { fs -= 4; x.font = `900 ${fs}px Nunito, sans-serif`; }
+  x.fillText(texte, 256 + g0 / 2 - (ident ? 6 : 0), 68);
+  if (ident) dessinerLogo(x, ident.L, ident.logo, ident.nom, 20, 14, 100, '#ffffff');
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
   const larg = Math.min(taille.x * 0.9, Math.max(6, texte.length * 0.62));
   const geo = new RoundedBoxGeometry(larg, larg / 4, 0.4, 3, 0.18);
-  const mats = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 });
+  const mats = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, emissiveMap: tex, emissive: '#c8c8c8', emissiveIntensity: Math.max(0, ENSEIGNES.nuit) }); // enseigne lumineuse la nuit
+  ENSEIGNES.add(mats);
   const cot = new THREE.MeshStandardMaterial({ color: couleur, roughness: 0.5 });
   // RoundedBox : groupes de faces dans l'ordre +x,-x,+y,-y,+z,-z
-  const m = new THREE.Mesh(geo, [cot, cot, cot, cot, mats, cot]);
+  const m = new THREE.Mesh(geo, [cot, cot, cot, cot, mats, mats]);
   m.position.set(0, taille.y + larg / 8 + 0.4, taille.z / 2 - 0.6);
   m.castShadow = true;
   const g = new THREE.Group(); g.add(m);
@@ -958,9 +986,10 @@ function texParking(l) {
     }
   }, false);
 }
-function texDrapeau(couleur) {
+function texDrapeau(couleur, ident) {
   return canvasTex(256, 160, (x, w, h) => {
     x.fillStyle = couleur; x.fillRect(0, 0, w, h);
+    if (ident) { dessinerLogo(x, ident.L, ident.logo, ident.nom, w / 2 - 58, h / 2 - 58, 116, '#ffffff'); return; }
     x.fillStyle = 'rgba(255,255,255,0.95)'; x.beginPath(); x.arc(w * 0.42, h / 2, 46, 0, 7); x.fill();
     x.fillStyle = couleur; x.font = '900 64px Nunito, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('B', w * 0.42, h / 2 + 4);
   }, false);
