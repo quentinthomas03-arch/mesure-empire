@@ -30,6 +30,7 @@ export const EcransVie = {
   ouvrirInvitation(x = this.jeu.invitation()) {
     if (!x) return this.majBulles(); if (this.ouvrirMonde(x) || this.ouvrirBureau(x)) return; const j = this.jeu, V = this.D.vie, U = this.U.vie;
     if (x.type === 'enquete') { if (j.e.enquete && j.e.enquete.etat === 'ouverte') return this.lancerEnquete(); j.ouvrirEnquete(); const c = j.casEnquete(); return this.carteVie({ sur: U.enquete.sur, titre: c.titre, portrait: 'p-fabre', texte: `« ${c.plainte} »`, choix: [{ texte: U.enquete.ouvrir, f: () => { setTimeout(() => this.lancerEnquete(), 60); } }] }); }
+    if (x.type === 'drone') return this.inviterDrone(); if (x.type === 'medaille') return this.montrerMedaille();
     if (x.type === 'vie') return this.montrerVie(x);
     if (x.type === 'chantier') return this.montrerChantier(x);
     if (x.type === 'duel') return this.montrerDuel();

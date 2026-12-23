@@ -17,14 +17,16 @@ export const Vie = {
   vieActive() { return !!(this.R.vie && this.D.vie) && !this.tutoriel; },
   invitation() {
     if (!this.vieActive() || this.absence) return null; const e = this.e, K = this.R.vie;
+    if (e.pari && e.pari.aPrendre) return { type: 'medaille', lieu: 'agence' };
     if (e.duel && e.duel.etat === 'fini') return { type: 'duel', lieu: 'jaunes' };
     if (e.enquete && e.enquete.etat === 'ouverte') return { type: 'enquete', lieu: 'mairie' };
     { const f = this.invit_finale(); if (f) return { type: 'finale', ...f }; }
-    const h = this.horloge(), d = h - ((e.invit || {}).le || 0); if (e.invit && d >= 0 && d < K.ecartMinutes * 60000) return null;
+    const h = this.horloge(), d = h - ((e.invit || {}).le || 0); if (e.invit && d >= 0 && d < K.ecartMinutes * 60000) return e.invit.type === 'drone' && e.drone && e.drone.etat === 'ouvert' ? { type: 'drone', lieu: 'agence' } : null;
+    const vol = this.invit_drone(); if (vol && (e.invit || {}).type !== 'drone') return { type: 'drone', ...vol };
     if (this.R.bureau) for (const t of ['gazette', 'defi']) { const x = this['invit_' + t](); if (x) return { type: t, ...x }; }
     const i = ORDRE.indexOf((e.invit || {}).type) + 1;
     for (let k = 0; k < ORDRE.length; k++) { const t = ORDRE[(i + k) % ORDRE.length], x = this['invit_' + t](); if (x) return { type: t, ...x }; }
-    return null;
+    return vol ? { type: 'drone', ...vol } : null;
   },
   noterInvit(type) { this.e.invit = { type, le: this.horloge() }; },
   suivreVie(nom, d) {

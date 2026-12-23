@@ -1,0 +1,44 @@
+{
+  "_note": "Ouvrir une région : un pari (règle spéciale, trois tirés au sort) puis une valise (ce qu'on emmène avec l'argent qui reste). effet : mêmes clés que les règles des régions (prix, chance en plus ou en moins, duree, charges, appels, paiement) ; equipeMax limite l'équipe. valise.objets.part : prix, en part du prix de la région. medailles : jours réels entre l'arrivée et le rachat des Jaunes ; part = prime, en part du prix de la prochaine région.",
+  "tirage": 3,
+  "paris": [
+    { "id": "petite", "icone": "perso", "nom": "Petite équipe", "atout": "Chaque devis se paie 60 % de plus.", "contrainte": "Six personnes au maximum.", "effet": { "prix": 1.6 }, "equipeMax": 6 },
+    { "id": "luxe", "icone": "etoile", "nom": "Cabinet de luxe", "atout": "Tes devis valent 40 % de plus.", "contrainte": "Les clients disent non plus souvent.", "effet": { "prix": 1.4, "chance": -0.08 } },
+    { "id": "eclair", "icone": "voiture", "nom": "Mesures éclair", "atout": "Missions 25 % plus courtes, clients qui paient deux fois plus vite.", "contrainte": "Devis 20 % moins chers.", "effet": { "duree": 0.75, "paiement": 0.5, "prix": 0.8 } },
+    { "id": "foule", "icone": "telephone", "nom": "Portes ouvertes", "atout": "Bien plus d’appels, et les clients signent facilement.", "contrainte": "Devis 20 % moins chers.", "effet": { "appels": 1.6, "chance": 0.12, "prix": 0.8 } },
+    { "id": "econome", "icone": "coffre", "nom": "Zéro gaspillage", "atout": "Loyer et factures divisés par deux.", "contrainte": "Moins d’appels : on n’a pas payé la pub.", "effet": { "charges": 0.5, "appels": 0.8 } },
+    { "id": "palace", "icone": "batiment", "nom": "Bureaux de rêve", "atout": "Devis 25 % plus chers : les clients adorent le hall.", "contrainte": "Le loyer et les factures doublent.", "effet": { "prix": 1.25, "charges": 2 } }
+  ],
+  "medailles": [
+    { "id": "or", "nom": "Médaille d’or", "jours": 8, "part": 0.35 },
+    { "id": "argent", "nom": "Médaille d’argent", "jours": 14, "part": 0.2 },
+    { "id": "bronze", "nom": "Médaille de bronze", "jours": null, "part": 0.1 }
+  ],
+  "valise": {
+    "places": 3,
+    "objets": [
+      { "id": "technicien", "icone": "perso", "nom": "{p}, ton bras droit", "texte": "Garde ses {n} étoiles.", "part": 0.2 },
+      { "id": "materiel", "icone": "voiture", "nom": "Le camion plein", "texte": "2 voitures et 4 pompes.", "part": 0.12, "vehicules": 2, "pompes": 4 },
+      { "id": "reputation", "icone": "etoile", "nom": "Ta réputation", "texte": "Tu arrives avec 2,5 étoiles.", "part": 0.18, "reputation": 2.5 },
+      { "id": "pieces", "icone": "batiment", "nom": "Tes meubles", "texte": "Chaque pièce démarre à 3 étoiles.", "part": 0.16, "etoiles": 3 },
+      { "id": "pub", "icone": "stats", "nom": "Une grosse pub", "texte": "8 % de la ville dès l’arrivée.", "part": 0.14, "parts": 8 }
+    ]
+  },
+  "ui": {
+    "titre": "Cap sur {r}",
+    "etapes": ["Le pari", "La valise"],
+    "pariTexte": "Une règle pour toute la région. Médaille d’or si tu rachètes les Jaunes en {j} jours.",
+    "sans": "Pas de pari cette fois",
+    "valiseTexte": "La caisse reste ici. Emmène {n} choses au plus.",
+    "reste": "Il reste {a} €",
+    "partir": "Partir pour {v}",
+    "partirVide": "Partir les mains vides",
+    "enCours": "Ton pari",
+    "equipeMax": "Ton pari : six personnes au maximum.",
+    "sur": "Pari gagné",
+    "jours": "{n} jours pour racheter les Jaunes avec « {p} ».",
+    "prime": "+{g} €",
+    "conseil": "Garde cette prime pour ta prochaine valise.",
+    "voir": "Voir ma médaille"
+  }
+}

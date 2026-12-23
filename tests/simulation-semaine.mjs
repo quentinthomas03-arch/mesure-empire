@@ -40,8 +40,9 @@ function visite(minutes) {
     if (e.argent > 15000 && jeu.vehiculesLibres() < 1) jeu.acheter('voiture', 1);
     if (!jeu.etalonne() && jeu.etalonner) jeu.etalonner();
     if (jeu.renfortDispo()) jeu.appelerRenfort();
+    if (jeu.invit_drone() && !process.env.SANS_DRONE) { jeu.ouvrirDrone(); for (;;) { const c = jeu.etatDrone().couts.filter((x) => x.ok).sort((x, y) => x.cout - y.cout)[0]; if (!c) break; jeu.ajouterToit(c.i); } const x = jeu.finirDrone(); if (x) { cpt.drone = (cpt.drone || 0) + x.gain; cpt.vols = (cpt.vols || 0) + 1; cpt.parfaits = (cpt.parfaits || 0) + (x.note === 2); } } jeu.prendreMedaille();
     const r = D.regions.regions.find((x) => jeu.etatRegion(x.id) === 'possible');
-    if (r) { const n = jeu.ouvrirRegion(r.id); if (n) { journal.push(`   → J${jour} : nouvelle agence en ${r.id}`); jeu = new Jeu(D, n); brancher(jeu); ecoute(jeu); jeu.e.drapeaux.tutorielFini = true; } }
+    if (r) { const valise = (process.env.VALISE || '').split(',').filter(Boolean), pris = []; for (const v of valise) if (jeu.valiseValide(r, [...pris, v])) pris.push(v); const med = (jeu.e.pari || {}).jours; const n = jeu.ouvrirRegion(r.id, { pari: process.env.PARI || null, valise: pris }); if (n) { journal.push(`   valise : ${pris.join(', ') || 'vide'} · région précédente en ${med || '?'} j`); journal.push(`   → J${jour} : nouvelle agence en ${r.id}`); jeu = new Jeu(D, n); brancher(jeu); ecoute(jeu); jeu.e.drapeaux.tutorielFini = true; } }
   }
 }
 let jour = 0;

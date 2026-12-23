@@ -12,6 +12,8 @@ import { EcransAteliers } from './ateliers.js';
 import { EcransSurPlace } from './surplace.js';
 import { EcransVoisins } from './voisins.js';
 import { EcransGuide } from './guide.js';
+import { EcransParis } from './paris.js';
+import { EcransDrone } from './drone.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -572,7 +574,7 @@ export class Interface {
     let html = '', cls = 'bulle';
     let enCours = false;
     if (b.type === 'rachat') { html = `${this.img('batiment')}<span>${U.rachat.bulle}</span>`; cls += ' or secoue'; }
-    else if (b.type === 'invit') { html = `${this.img({ enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible', defi: 'trophee', gazette: 'livre', impossible: 'evenement' }[b.iv.type])}<span>${esc(U.vie.bulles[b.iv.type])}</span>`; cls += ' invit secoue'; }
+    else if (b.type === 'invit') { html = `${this.img({ drone: 'cible', medaille: 'trophee', enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible', defi: 'trophee', gazette: 'livre', impossible: 'evenement' }[b.iv.type])}<span>${esc(U.vie.bulles[b.iv.type])}</span>`; cls += ' invit secoue'; }
     else if (b.type === 'atelier') { html = `${this.img('client')}<span>${esc(this.D.ateliers.ui.bulle)}</span>`; cls += ' decisif secoue'; }
     else if (b.type === 'coup') { html = `${this.img('cible')}<span>${esc(U.coup.bulle)}</span>`; cls += ' decisif secoue'; }
     else if (b.type === 'quartier') { html = `${this.img('carte')}<span>${U.quartier.bulle}</span>`; cls += ' action'; }
@@ -1433,7 +1435,7 @@ export class Interface {
       }
       const plein = j.placesLibres() <= 0;
       html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${j.places()} ${U.places}</small></h4>`;
-      if (plein) html += `<p class="alerte">${U.plein}</p>`;
+      if (plein) html += `<p class="alerte">${j.equipePleine() ? esc(this.D.paris.ui.equipeMax) : U.plein}</p>`;
       const cands = j.candidats();
       if (!cands.length) html += `<p class="texte">${U.aucunCandidat}</p>`;
       const traits = this.D.traits.traits;
@@ -1690,7 +1692,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
     const nomR = (id) => (G.regions.find((x) => x.id === id) || {}).nom || id;
     // Étoiles de ville gagnées dans chaque région du réseau.
     const nEt = ((this.D.reglages.etoilesVille || {}).liste || []).length, etR = (id) => { const k = ((e.etoilesGagnees || {})[id] || []).length; return nEt ? `<span class="et-reseau">${'★'.repeat(k)}<i>${'★'.repeat(nEt - k)}</i></span>` : '★'; };
-    corps.innerHTML = `<div class="carte-regions"></div><div class="info-region"></div>
+    corps.innerHTML = `<div class="carte-regions"></div><div class="info-region"></div>${this.lignePari()}
       <h4>${U.reseau}</h4>
       <p class="petit">${reseau.length ? reseau.map((a) => `${etR(a.region)} ${esc(nomR(a.region))}${a.ville ? ' · ' + esc(a.ville) : ''}`).join('<br>') + `<br>${etR(e.region)} <b>${esc(nomR(e.region))}${e.ville ? ' · ' + esc(e.ville) : ''}</b>` : esc(U.reseauVide)}</p>
       ${reseau.length ? `<p class="petit"><b>${remplir(U.bonusActuel, { p: Math.round((j.bonusReseau('prix') - 1) * 100), r: formatArgent(Math.round(j.revenuReseau())) })}</b></p>` : ''}
@@ -1704,27 +1706,23 @@ if (!j.tutoriel && j.attentions('clients').length) {
       const trace = (pts, p) => 'M' + pts.map(([lon, lat]) => `${(p.x0 + (lon - p.lon0) * p.kx).toFixed(1)},${(p.y0 + (p.lat0 - lat) * p.ky).toFixed(1)}`).join('L') + 'Z';
       z.insertAdjacentHTML('afterbegin', `<svg class="fond-france" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="ombre" d="${trace(C.france, P)}" transform="translate(0.6 1.2)"/><path class="ombre" d="${trace(C.corseContour, K)}" transform="translate(0.6 1.2)"/><path class="terre" d="${trace(C.france, P)}"/><path class="terre" d="${trace(C.corseContour, K)}"/></svg>`);
     }
-    let confirme = false;
     const montrer = (r) => {
       const et = j.etatRegion(r.id);
       let bas = '';
       if (et === 'ouverte') bas = `<p class="petit">★ ${r.id === e.region ? U.depart : U.ouverte}</p>`;
-      else if (et === 'possible' && confirme) bas = `<p class="petit">${esc(remplir(U.confirme, { region: r.nom, ville: r.villes[0] }))}</p><div class="confirmer"><button class="b-petit b-oui-region">${U.confirmer}</button><button class="b-gris b-non-region">${U.annuler}</button></div>`;
       else if (et === 'possible') bas = `<button class="b-acheter b-ouvrir-region">${U.ouvrir}<small>${formatArgent(j.prixRegion(r))} €</small></button>`;
       else bas = `<p class="petit">${this.img('cadenas', 'in')} ${et === 'avantRachat' ? U.avantRachat : remplir(U.pasAssez, { prix: formatArgent(j.prixRegion(r)) })}</p>`;
       const M = (r.regles || {}).mecanique || {};
       const rg = `<div class="regles-region">${M.texte ? `<p><b class="mecanique">${esc(U.mecanique)}</b> ${esc(M.texte)}</p>` : ''}${r.regles && r.regles.atout ? `<p><b class="atout">${U.atout}</b> ${esc(r.regles.atout.texte)}</p><p><b class="contrainte">${U.contrainte}</b> ${esc(r.regles.contrainte.texte)}</p>` : ''}</div>`;
-      info.innerHTML = `<div class="rangee"><div class="large"><b>${esc(r.nom)}</b><br><small>${esc(r.clients || '')}${r.difficulte ? ' · ' + esc(remplir(U.difficulte, { d: r.difficulte.toLowerCase() })) : ''}</small></div></div>${rg}${bas}`;
-      const b1 = info.querySelector('.b-ouvrir-region'); if (b1) b1.onclick = () => { confirme = true; montrer(r); };
-      const b2 = info.querySelector('.b-non-region'); if (b2) b2.onclick = () => { confirme = false; montrer(r); };
-      const b3 = info.querySelector('.b-oui-region'); if (b3) b3.onclick = () => { const n = j.ouvrirRegion(r.id); if (n && this.options.demenager) this.options.demenager(n); };
+      info.innerHTML = `<div class="rangee"><div class="large"><b>${esc(r.nom)}</b><br><small>${esc(r.clients || '')}${r.difficulte ? ' · ' + esc(remplir(U.difficulte, { d: r.difficulte.toLowerCase() })) : ''}</small>${et === 'possible' ? '' : bas}</div>${et === 'possible' ? bas : ''}</div>${rg}`;
+      const b1 = info.querySelector('.b-ouvrir-region'); if (b1) b1.onclick = () => this.preparerDepart(r);
       for (const x of z.children) x.classList.toggle('choisie', x.dataset.r === r.id);
     };
     for (const r of G.regions) {
       const et = j.etatRegion(r.id);
       const b = h('button', 'region' + (et === 'ouverte' ? ' a-moi' : et === 'possible' ? ' possible' : ''), `${et === 'ouverte' ? '★' : et === 'possible' ? '＋' : this.img('cadenas', 'in')}<span>${esc(r.nom)}</span>`);
       b.dataset.r = r.id; b.style.left = r.x + '%'; b.style.top = r.y + '%';
-      b.onclick = () => { confirme = false; montrer(r); };
+      b.onclick = () => { montrer(r); requestAnimationFrame(() => { const v = corps.closest('.pg-vue'); if (v && this.pages && info.getBoundingClientRect().top > v.getBoundingClientRect().bottom - 20) this.pages.aller(1); }); };
       z.appendChild(b);
     }
     this.ouvrirFeuille({ icone: 'carte', titre: U.titre, corps });
@@ -2194,4 +2192,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide, EcransParis, EcransDrone);

@@ -222,6 +222,8 @@
     }
   },
   "invitations": {
+    "drone": "Des capteurs attendent sur les toits. Trace la route du drone.",
+    "medaille": "Pari gagné ! Viens chercher ta médaille.",
     "enquete": "Quelqu’un pollue en ville. On a besoin d’un nez, et de trois capteurs.",
     "vie": "Quelqu’un de l’équipe veut te parler. Deux minutes, pas plus.",
     "chantier": "Un grand chantier cherche son bureau de mesure. Ce serait bien que ce soit nous.",

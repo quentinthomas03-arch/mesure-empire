@@ -85,6 +85,8 @@
   <link rel="modulepreload" href="src/logic/terrains.js">
   <link rel="modulepreload" href="src/logic/ateliers.js">
   <link rel="modulepreload" href="src/logic/voisins.js">
+  <link rel="modulepreload" href="src/logic/paris.js">
+  <link rel="modulepreload" href="src/logic/drone.js">
   <link rel="modulepreload" href="src/logic/renommee.js">
   <link rel="modulepreload" href="src/ui/pages.js">
   <link rel="modulepreload" href="src/ui/pictos.js">
@@ -99,6 +101,8 @@
   <link rel="modulepreload" href="src/ui/surplace.js">
   <link rel="modulepreload" href="src/ui/voisins.js">
   <link rel="modulepreload" href="src/ui/guide.js">
+  <link rel="modulepreload" href="src/ui/paris.js">
+  <link rel="modulepreload" href="src/ui/drone.js">
   <link rel="modulepreload" href="vendor/three/three.core.min.js">
   <link rel="modulepreload" href="vendor/three/addons/shaders/CopyShader.js">
   <link rel="modulepreload" href="vendor/three/addons/postprocessing/MaskPass.js">
@@ -110,7 +114,7 @@
   <link rel="modulepreload" href="vendor/three/addons/shaders/LuminosityHighPassShader.js">
   <link rel="modulepreload" href="src/scene/rayons.js">
   <script>
-    window.__donnees = {}; for (const f of ["reglages","textes","clients","techniciens","traits","regions","metiers","concurrents","chapitres","histoire","vie","monde","bureau","scenes","evenements","anecdotes","ville","terrains","ateliers","visites","taches","interieurs","objectifs","pieces","nouveautes","appelsOffres","defis","talents","guide"]) { const p = fetch('data/' + f + '.json', { cache: 'no-cache' }); p.catch(() => {}); __donnees[f] = p; }
+    window.__donnees = {}; for (const f of ["reglages","textes","clients","techniciens","traits","regions","metiers","concurrents","chapitres","histoire","vie","monde","bureau","scenes","evenements","anecdotes","ville","terrains","ateliers","visites","taches","interieurs","objectifs","pieces","nouveautes","appelsOffres","defis","talents","guide","paris","drone"]) { const p = fetch('data/' + f + '.json', { cache: 'no-cache' }); p.catch(() => {}); __donnees[f] = p; }
     __donnees.VERSION = fetch('VERSION', { cache: 'no-cache' }); __donnees.VERSION.catch(() => {});
   </script>
   <!-- fin précharge -->

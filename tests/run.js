@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { FICHIERS } from '../src/data.js';
 import { Jeu, nouvelEtat, VERSION_SAUVEGARDE } from '../src/logic/jeu.js';
 import * as R from '../src/logic/regles.js';
+import { meilleureRoute } from '../src/logic/drone.js';
 import { empreinte, placeLibre, chercherPlace, meilleurePlace } from '../src/logic/style.js';
 import { serialiser, deserialiser, MIGRATIONS, exporterCode, importerCode } from '../src/logic/sauvegarde.js';
 globalThis.__moisReel = 10; // les tests ne dépendent pas du vrai mois (sapin de Noël)
@@ -1421,12 +1422,31 @@ test('boutons : chacun est relié à une action (« Nom et look » ne l’était
   const T = readdirSync(new URL('../src/ui/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => readFileSync(new URL('../src/ui/' + f, import.meta.url), 'utf8')).join('\n');
   const morts = [...new Set([...T.matchAll(/<button[^>]*?\sdata-([a-z-]+)/g)].map((m) => m[1]))].filter((d) => !T.includes('[data-' + d) && !T.includes('dataset.' + d.replace(/-(.)/g, (_, x) => x.toUpperCase()))); egal(morts.join(', '), '');
 });
+test('Le pari : trois propositions fixes, des règles vraiment appliquées, une médaille au rachat', () => {
+  const { jeu } = partieVie(); for (const r of D.regions.regions) { const L = jeu.parisProposes(r.id).map((p) => p.id); egal(new Set(L).size, 3); egal(JSON.stringify(L), JSON.stringify(jeu.parisProposes(r.id).map((p) => p.id))); }
+  for (const p of D.paris.paris) { jeu.e.pari = null; const avant = Object.fromEntries(Object.keys(p.effet).map((k) => [k, jeu.regle(k, k === 'chance' ? 0 : 1)])); jeu.e.pari = { id: p.id, debut: jeu.horloge() }; for (const k of Object.keys(p.effet)) vrai(jeu.regle(k, k === 'chance' ? 0 : 1) !== avant[k], p.id + ' ' + k); if (p.equipeMax) vrai(jeu.places() <= p.equipeMax, 'équipe'); }
+  jeu.avancerHeure(24 * 3); jeu.majPari(); egal(jeu.invitation()?.type === 'medaille', false); jeu.e.drapeaux.jaunes_absorbes = true; jeu.majPari(); jeu.majPari(); egal(jeu.e.medailles.length, 1); egal(jeu.e.pari.medaille, 'or'); egal(jeu.invitation().type, 'medaille');
+  const a = jeu.e.argent, m = jeu.prendreMedaille(); vrai(m.gain > 0 && jeu.e.argent === a + m.gain); egal(jeu.prendreMedaille(), null);
+});
+test('La valise : trois objets au plus, payés avec ce qui reste, et l’ancienne agence ne bouge pas', () => {
+  const { jeu } = partieVie(); jeu.e.drapeaux.jaunes_absorbes = true; jeu.e.argent = 1e6; jeu.e.equipe.push({ id: 'essai', prenom: 'Nora', etoiles: 4, traits: [] }); const r = D.regions.regions.find((x) => jeu.etatRegion(x.id) === 'possible'), avant = JSON.stringify(jeu.e);
+  for (const o of jeu.objetsValise(r)) { const vide = jeu.ouvrirRegion(r.id), n = jeu.ouvrirRegion(r.id, { pari: 'petite', valise: [o.id] }); egal(n.pari.id, 'petite'); vrai(JSON.stringify({ ...n, pari: 0 }) !== JSON.stringify({ ...vide, pari: 0 }), o.id); const s = (P) => Object.values(P).reduce((x, y) => x + y, 0); vrai(Math.abs(s(n.parts) - s(vide.parts)) < 0.01, 'parts'); }
+  const tous = jeu.objetsValise(r).map((o) => o.id); egal(jeu.valiseValide(r, tous), false); egal(jeu.valiseValide(r, ['materiel', 'materiel']), false); vrai(jeu.valiseValide(r, tous.slice(0, 3))); egal(JSON.stringify(jeu.e), avant); jeu.e.argent = jeu.prixRegion(r); egal(jeu.valiseValide(r, ['materiel']), false);
+});
+test('Le drone : il rentre toujours, le meilleur score est possible, une fois par jour', () => {
+  const { jeu } = partieVie(); for (let k = 0; k < 25; k++) {
+    vrai(jeu.invit_drone(), 'pas de vol'); const A = jeu.ouvrirDrone(), base = jeu.toit('agence'), P = A.arrets.map((a) => ({ ...a, xy: jeu.toit(a.id) })); vrai(P.every((p) => p.xy), 'toit inconnu'); egal(new Set(A.arrets.map((a) => a.id)).size, A.arrets.length);
+    const b = meilleureRoute(base, P, A.budget); egal(b.n, A.best); vrai(b.route.length < P.length, 'trop facile'); for (const i of b.route) vrai(jeu.ajouterToit(i), 'route refusée'); egal(jeu.ajouterToit(b.route[0]), false); const E = jeu.etatDrone(); vrai(E.fait + E.retour <= 1.0001, 'batterie');
+    if (k % 2) { while (jeu.effacerToit()); egal(jeu.finirDrone(), null); jeu.ajouterToit(jeu.etatDrone().couts.find((c) => c.ok).i); } const a = jeu.e.argent, r = jeu.finirDrone(); vrai(r.gain > 0 && jeu.e.argent === a + r.gain); if (!(k % 2)) egal(r.note, 2); egal(jeu.invit_drone(), null); jeu.avancerHeure(D.drone.heures + 0.1);
+  } egal(jeu.ouvrirDrone().arrets.length, D.drone.arrets.max);
+  egal(jeu.invitation().type, 'drone'); jeu.avancerHeure(1); const autre = jeu.invitation(); vrai(autre && autre.type !== 'drone', 'le drone laissé de côté bloque le reste');
+});
 test('bandeau de Gérard : toujours une suite, dans l’ordre, textes complets', () => {
   const G = D.guide, { jeu } = partieBureau(), vus = new Set(); egal(new Jeu(D).guide().length, 0);
   const voir = () => { const L = jeu.guide(); vrai(L.length && L[L.length - 1].id === 'attendre'); for (const x of L) { vus.add(x.id); const P = G.pas[x.id]; vrai(P && P.texte && P.court, x.id); const v = { ...x.v }; if (v.but) v.nom = 'but'; for (const k of ['texte', 'court']) vrai(!/\{\w+\}|undefined/.test(P[k].replace(/\{(\w+)\}/g, (m, c) => v[c] ?? m)), x.id + ' ' + k); if (x.id === 'invit') vrai(G.invitations[x.invit.type], x.invit.type); } egal(new Set(L.map((x) => x.cle)).size, L.length); return L; };
   voir(); jeu.e.argent = 5e5; voir(); jeu.e.affaires = []; jeu.nouvelAppel(); const a = jeu.affairesActives()[0]; vrai(voir().some((x) => x.id === 'appel'));
   a.etape = 'aEncaisser'; a.prix = 2000; const L = voir().filter((x) => !['scene', 'coup'].includes(x.id)); egal(L[0].id, 'encaisser'); vrai(jeu.guidePlusTard(L[0])); vrai(!voir().some((x) => x.id === 'encaisser'), 'repoussé');
-  for (const f of ['enquete', 'vie', 'mascotte', 'chantier', 'alerte', 'duel', 'saynete', 'impossible', 'fete', 'gazette', 'defi', 'finale', 'poussiere']) vrai(G.invitations[f], f);
+  for (const f of ['drone', 'medaille', 'enquete', 'vie', 'mascotte', 'chantier', 'alerte', 'duel', 'saynete', 'impossible', 'fete', 'gazette', 'defi', 'finale', 'poussiere']) vrai(G.invitations[f], f);
   for (const [k, P] of Object.entries(G.pas)) { vrai(P.texte.length <= 92, k + ' trop long'); vrai(!P.menu || D.textes.ui.rail[P.menu], k + ' menu inconnu'); }
 });
 test('calques plein écran : le doigt passe à travers, vers la ville', () => {

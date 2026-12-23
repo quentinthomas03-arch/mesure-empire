@@ -132,6 +132,7 @@ Relu sur **toute** la conversation le 21/12/2026 : les 2 sessions, 126 messages,
 | « un bandeau de Gérard… il serait peut-être temps de faire ça… un guide au quotidien » (23/12) | Bandeau permanent, ordre des tâches, « Plus tard », ligne à toucher qui brille | ✅ 1.5.0, enregistrée en local, pas en ligne (à essayer sur le vrai iPhone) |
 | « t’es pas assez autonome sur les idées, faut que t’ailles plus fort » (23/12) | Étapes visibles, choix conseillé au début, décisions sur la première page, départ réservé le soir, robot débutant pour tester | ✅ 1.5.0, enregistrée en local, pas en ligne (à essayer sur le vrai iPhone) |
 | « le gros bouton, je suis moyen fan… il faut qu’ils prennent en main les menus » (23/12) | Bouton retiré ; le guide allume le menu et le joueur l’ouvre | ✅ 1.5.0, enregistrée en local, pas en ligne (à essayer sur le vrai iPhone) |
+| « des autres idées ? au niveau du temps de jeu… j’ai l’impression que tu fais que ce que je te dis » (23/12) | Rythme mesuré sur un mois simulé : durée bonne, mais régions répétitives et argent perdu. Décidé et construit : le pari, la valise, le drone | ✅ 1.6.0, enregistrée en local, pas en ligne (à essayer sur le vrai iPhone) |
 
 ## Ordre de travail (mis à jour à chaque version)
 

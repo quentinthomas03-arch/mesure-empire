@@ -521,7 +521,7 @@
       "reseauVide": "Une seule agence pour l’instant.",
       "bonus": "Chaque agence : devis +{p} %, {a} € au départ et au moins {r} € par heure, pour toujours.",
       "bonusActuel": "Bonus du réseau : devis +{p} % · {r} € par heure",
-      "ouvrir": "Ouvrir une agence ici",
+      "ouvrir": "Ouvrir",
       "prix": "{prix} €",
       "avantRachat": "D’abord, rachète les Jaunes dans ta ville.",
       "pasAssez": "Il te faut {prix} € en caisse.",
@@ -1769,7 +1769,9 @@
         "finale": "Finale",
         "defi": "Défi",
         "gazette": "Journal",
-        "impossible": "Euh…"
+        "impossible": "Euh…",
+        "drone": "Drone",
+        "medaille": "Médaille !"
       },
       "plusTard": "Plus tard",
       "continuer": "Continuer",

@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.6.0",
+      "points": [
+        "Le drone : chaque jour, trace sa route de toit en toit avant la fin de la batterie.",
+        "Une nouvelle région, un nouveau pari : trois règles au choix et une médaille à gagner.",
+        "Prépare ta valise : ton argent te suit enfin, sous forme de trois objets."
+      ]
+    },
+    {
       "version": "1.5.0",
       "points": [
         "Gérard te dit quoi faire maintenant, en haut de l’écran, et le bon menu s’allume.",

@@ -41,7 +41,7 @@ export const Guide = {
     const c = this.prochainCoffre(); if (c && e.argent >= c.prix && e.derniereAbsencePerdu > 0) plus('coffre');
     const P = this.menuOuvert('ameliorer', 'agence') && !frein ? (this.D.pieces.pieces || []).filter((p) => this.niveauPiece(p.id) < 5 && this.prixPiece(p.id) * 1.5 <= e.argent).sort((a, b) => this.prixPiece(a.id) - this.prixPiece(b.id))[0] : null; if (P) plus('piece', { poste: P.id, sur: P.id, v: { nom: P.nom } });
     const r = (this.D.regions.regions || []).find((x) => this.etatRegion(x.id) === 'possible'); if (r) plus('region', { sur: r.id, v: { nom: r.nom } });
-    plus('attendre'); return L;
+    plus('attendre'); return this.equipePleine() ? L.filter((x) => !['local', 'pasEquipe', 'technicien', 'economiser'].includes(x.id)) : L;
   },
   // Les prochaines choses à faire, sans celles que le joueur a repoussées.
   guide() {

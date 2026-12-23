@@ -11,6 +11,8 @@ import { Bureau } from './bureau.js';
 import { Terrains } from './terrains.js';
 import { Ateliers } from './ateliers.js';
 import { Voisins } from './voisins.js';
+import { Paris } from './paris.js';
+import { Drone } from './drone.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -197,7 +199,7 @@ export class Jeu {
     e.t += dt;
     // Une scène à choix est ouverte : la mission concernée attend la réponse.
     if (e.scene) { const a = this.affaire(e.scene.affaire); if (a && a.fin != null) a.fin += dt; }
-    this.majAtelier(dt); this.majCoup(dt); this.majDuel();
+    this.majAtelier(dt); this.majCoup(dt); this.majDuel(); this.majPari();
     for (const p of e.plusTard.filter((x) => e.t >= x.t)) { e.plusTard.splice(e.plusTard.indexOf(p), 1); if (this.appliquer(p.effets, null) !== null) this.emettre('plusTard', p); }
     this.majParts(dt);
     if (!this.absence || this.tempsReel()) this.majOffensive(dt);
@@ -280,7 +282,7 @@ export class Jeu {
   localDef(id = this.e.local) { return this.R.locaux[id] || this.R.locaux.bureau_12; }
   localSuivant() { const o = this.R.locaux.ordre; const i = o.indexOf(this.e.local); return i >= 0 && i < o.length - 1 ? o[i + 1] : null; }
   // Postes de travail : ceux du local, plus ceux qu'ajoute la pièce Bureaux (paliers).
-  places() { return this.localDef().places + (this.palierPiece('bureaux').postes || 0); }
+  places() { return Math.min(this.equipeMax(), this.localDef().places + (this.palierPiece('bureaux').postes || 0)); }
   placesLibres() { return this.places() - this.e.equipe.length; }
   // Ce que débloque une pièce à son niveau : le dernier palier atteint (pieces.json → paliers).
   palierPiece(id) {
@@ -869,7 +871,7 @@ export class Jeu {
         for (const x of cand) { x.tires = { ...(x.tires || {}), [s.id]: true }; if (this.hasard() < d.chance + (e.parts.bleus || 0) * (d.chanceParPart || 0)) { a = x; break; } }
         if (!a) continue;
       }
-      else if (d.type === 'localPlein') { if (e.local !== d.local || this.placesLibres() > 0 || this.tutoriel) continue; }
+      else if (d.type === 'localPlein') { if (e.local !== d.local || this.equipePleine() || this.placesLibres() > 0 || this.tutoriel) continue; }
       else if (d.type === 'drapeau') { if (!e.drapeaux[d.drapeau]) continue; }
       else if (d.type === 'equipe') { if (e.equipe.length < d.n || this.enMission().length) continue; }
       else if (d.type === 'argent') { if (e.argent < d.min) continue; }
@@ -1587,7 +1589,7 @@ export class Jeu {
   regle(cle, defaut) {
     const g = this.reglesRegion(), ev = this.semaine();
     let v = defaut;
-    for (const part of [g && g.atout, g && g.contrainte, ev && ev.effet, (this.cap() || {}).effet]) if (part && part[cle] != null) v = typeof defaut === 'number' && cle === 'chance' ? v + part[cle] : (typeof part[cle] === 'object' ? { ...(v || {}), ...part[cle] } : v * part[cle]);
+    for (const part of [g && g.atout, g && g.contrainte, ev && ev.effet, (this.cap() || {}).effet, this.effetPari()]) if (part && part[cle] != null) v = typeof defaut === 'number' && cle === 'chance' ? v + part[cle] : (typeof part[cle] === 'object' ? { ...(v || {}), ...part[cle] } : v * part[cle]);
     return v;
   }
   // ---------- Prestige : réseau d'agences ----------
@@ -1619,7 +1621,7 @@ export class Jeu {
   // Renvoie l'état de la nouvelle partie (le jeu courant n'est pas modifié).
   // Le prix d'une région grandit avec le réseau (reglages.prestige.prixRegionFacteur).
   prixRegion(r) { const f = (this.R.prestige || {}).prixRegionFacteur || 1; return Math.round(r.prix * Math.pow(f, (this.e.reseau || []).length) / 1000) * 1000; }
-  ouvrirRegion(id) {
+  ouvrirRegion(id, { pari = null, valise = [] } = {}) {
     if (this.etatRegion(id) !== 'possible') return null;
     const e = this.e, D = this.D, r = D.regions.regions.find((x) => x.id === id), P = this.R.prestige;
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
@@ -1637,6 +1639,8 @@ export class Jeu {
     n.scenesVues = [...gardees];
     for (const s of D.scenes.scenes.filter((x) => gardees.includes(x.id))) for (const m of JSON.stringify(s).matchAll(/"drapeau":"([^"]+)"/g)) if (e.drapeaux[m[1]] != null) n.drapeaux[m[1]] = e.drapeaux[m[1]];
     this.appliquerMecanique(n);
+    n.medailles = e.medailles; if (e.drone) n.drone = { etat: 'fini', prochain: 0, reussies: e.drone.reussies, vols: e.drone.vols };
+    if (this.pariDef(pari)) n.pari = { id: pari, debut: this.horloge() }; if (this.valiseValide(r, valise)) this.remplirValise(n, r, valise);
     n.prochainAppel = 25;
     return n;
   }
@@ -2079,4 +2083,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide, Paris, Drone);
