@@ -154,3 +154,4 @@ b, strong, .rangee b, .b-acheter, .b-petit, .b-ligne, .b-choix, .bulle, .segment
 @media (prefers-reduced-motion: reduce) { .suivi.neuf, .gu-ici, .rail .carre.gu-menu .picto { animation: none; } .rail .carre.gu-menu .picto, .gu-ici { box-shadow: 0 0 0 4px #ffd84d; } }
 .expire .picto { width: 14px; height: 14px; vertical-align: -2px; }
 .choix3 + .remarque { margin-bottom: 12px; }
+.vi-choix.seul button { background: linear-gradient(#2fb35a, #178a43); box-shadow: 0 4px 0 #0f6a32; }
