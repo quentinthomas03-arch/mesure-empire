@@ -1,6 +1,6 @@
 # Journal des versions
 
-## 1.6.0 — Des régions qui ne se ressemblent plus (en local, pas en ligne)
+## 1.6.0 — Des régions qui ne se ressemblent plus
 
 Constat, sur un mois simulé (4 visites par jour) : 12 à 20 gestes par visite, la durée est bonne ; mais l'agence était au maximum dès le troisième ou quatrième jour, l'argent restant était perdu au départ et chaque région rejouait la même semaine.
 
@@ -9,7 +9,7 @@ Constat, sur un mois simulé (4 visites par jour) : 12 à 20 gestes par visite, 
 - **Le drone** : un casse-tête par jour dans la ville, dès la troisième mission. On touche les toits dans l'ordre ; le drone doit pouvoir rentrer. Le meilleur score est toujours atteignable. `src/logic/drone.js`, `src/ui/drone.js`, `data/drone.json`.
 - **Écran Régions** : la région touchée et le bouton « Ouvrir » sont visibles sous la carte (avant : sur la page suivante).
 
-## 1.5.0 — Savoir quoi faire (en local, pas en ligne)
+## 1.5.0 — Savoir quoi faire
 
 - **Le bandeau de Gérard** : une seule chose à faire à la fois, dans l'ordre, avec la suivante annoncée et « Plus tard » pour la repousser. Le menu concerné s'allume, la bonne ligne brille. `src/logic/guide.js`, `src/ui/guide.js`, `data/guide.json`.
 - **Plus de gros bouton** : il jouait à la place du joueur. On passe par les menus, et la ville a plus de place. « Répondre » ouvre directement le devis ; la liste des missions montre aussi l'appel d'offres et les contrats réguliers.
