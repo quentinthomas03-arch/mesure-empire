@@ -118,6 +118,7 @@ export const EcransVie = {
     const ranger = () => { const pris = pts.map((p) => { const q = M.versEcran(p.v, {}); return [q.x - 17, q.x + 17, q.y - 17, q.y + 17]; }); Q.dy = {}; for (const s of sus) { const q = M.versEcran(s.v, {}), l = s.e.offsetWidth / 2, x = Math.max(l + 6, Math.min(innerWidth - l - 6, q.x)); let best = 0, bo = 1e9; for (const d of [0, -14, -28, 14, -42, -56, 28, -70, -84]) { const y = q.y + d, r = [x - l, x + l, y - 17, y + 17], o = pris.reduce((a, b) => a + Math.max(0, Math.min(r[1], b[1]) - Math.max(r[0], b[0])) * Math.max(0, Math.min(r[3], b[3]) - Math.max(r[2], b[2])), 0) + Math.abs(d) * 0.5; if (o < bo) { bo = o; best = d; } } Q.dy[s.id] = best; pris.push([x - l, x + l, q.y + best - 17, q.y + best + 17]); } };
     setTimeout(() => { if (this._enquete === Q) ranger(); }, 900);
     const fin = () => { this._enquete = null; j._defiActif = false; this.racine.classList.remove('en-enquete'); this.ancres.classList.remove('cachees'); Q.els.forEach((e) => e.remove()); Q.g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); Q.g.removeFromParent(); this.ctrl.viser(avant.cible, avant.zoom); this.majBulles(); };
+    Q.fermer = fin; Q.toucher = (x, y) => { const q = this.plusProche([...pts, ...sus].filter((k) => k.e.style.display !== 'none'), x, y, 46); if (q) q.e.click(); };
     maj(); Q.placer();
   },
   resultatEnquete(r, cas) {

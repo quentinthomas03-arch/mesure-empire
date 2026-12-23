@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.5.0 — Savoir quoi faire (en local, pas en ligne)
+
+- **Le bandeau de Gérard** : une seule chose à faire à la fois, dans l'ordre, avec la suivante annoncée et « Plus tard » pour la repousser. Le menu concerné s'allume, la bonne ligne brille. `src/logic/guide.js`, `src/ui/guide.js`, `data/guide.json`.
+- **Plus de gros bouton** : il jouait à la place du joueur. On passe par les menus, et la ville a plus de place. « Répondre » ouvre directement le devis ; la liste des missions montre aussi l'appel d'offres et les contrats réguliers.
+- **Écrans de décision** : les étapes Devis, Mission, Rapport, Paiement en haut ; le prix et le style du rapport toujours sur la première page ; « Conseillé » pendant les huit premières missions. Le soir, on réserve le départ du lendemain au lieu d'un bouton gris.
+- **Corrigé** : « Nom et look » n'était relié à rien depuis la 1.1.0. Un test repère désormais les boutons sans action.
+- **Corrigé** : boutons coupés en bas de l'iPhone, écrans qui restaient les uns sur les autres, bulles de la ville visibles derrière une feuille, vieilles répliques qui couvraient l'écran suivant.
+- **Décoration** : pièce entière à l'écran ; un meuble lâché sur un autre glisse à la place libre la plus proche ; tourner cherche le premier angle qui tient.
+- **Image** : contours lissés, finesse adaptée à l'iPhone, soirées moins mauves. **Couleurs** : une teinte par menu. `src/ui/theme-jeu.css`.
+- **Outils** : `outils/iphone.html` (faux iPhone : encoche, barre d'accueil, fenêtre courte), `outils/suivre-guide.js` (un débutant qui ne suit que Gérard).
+
 ## 1.4.1 — Le premier écran d'abord
 
 - **Première ouverture** : le choix du nom et du métier s'affiche dès que le code est là ; la ville se télécharge et se construit derrière. En connexion lente simulée (1,6 Mbit/s, 150 ms) : 7,4 s au lieu de 16,1 s ; la ville est prête en 17 s dans les deux cas.

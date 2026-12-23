@@ -69,7 +69,8 @@ export const Bureau = {
   // ---------- Classement : aucun serveur, les scores voyagent dans le message envoyé ----------
   joueurId() { return this.e.joueurId || (this.e.joueurId = Array.from({ length: 8 }, () => Math.floor(Math.random() * 36).toString(36)).join('')); },
   pseudo() { return this.e.pseudo || ''; },
-  nommer(n) { return (this.e.pseudo = nomPropre(n)); },
+  // Le nom choisi sert partout : dans l'équipe comme dans les scores.
+  nommer(n) { const p = (this.e.pseudo = nomPropre(n)), t = (this.e.equipe || []).find((x) => x.joueur); if (p && t) t.prenom = p; return p; },
   codeScore() { const n = this.numeroDefi(), S = this.e.scores || {}, c = enCode([1, this.joueurId(), this.pseudo(), n, Array.from({ length: 7 }, (_, i) => S[n - i] ?? -1)]); return c + sceau(c); },
   lireScore(texte) {
     const m = /[#&?]s=([A-Za-z0-9_-]{20,400})/.exec(String(texte || '')) || /^\s*([A-Za-z0-9_-]{20,400})\s*$/.exec(String(texte || '')); if (!m) return null; const c = m[1].slice(0, -4); if (sceau(c) !== m[1].slice(-4)) return null;

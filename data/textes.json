@@ -100,7 +100,7 @@
     "diplomeToi": "Te voilà habilité en {metier} ! Tu peux diriger ces missions.",
     "offensive": "Les {camp} attaquent ! {m} missions en {min} et on les renvoie chez eux.",
     "offensiveGagnee": "Repoussés ! Les {camp} rentrent bredouilles, et on touche {p} €.",
-    "offensivePerdue": "Trop tard : les {camp} ont pris {g} points de ville. On se rattrapera.",
+    "offensivePerdue": "Trop tard, les {camp} ont été plus rapides. On se rattrapera.",
     "detteEffacee": "Un bug creusait une dette quand le jeu était fermé. C’est réparé, et j’ai effacé l’ardoise : on repart de zéro.",
     "renfortArrive": "{prenom} arrive de {ville} pour te donner un coup de main. Ramène-le en bon état.",
     "metierOffert": "Ici, tout le monde fait du {metier}. On t’a ouvert le métier, matériel compris. Profites-en.",
@@ -671,7 +671,7 @@
     "tuto": {
       "_note": "Consignes courtes du doigt du tutoriel.",
       "passer": "Passer le tutoriel",
-      "passe": "Très bien, je te laisse faire. Si tu bloques, le gros bouton en bas sait toujours quoi faire.",
+      "passe": "Très bien, je te laisse faire. Si tu bloques, regarde en haut : je te dis toujours quoi faire.",
       "appel": "Un client appelle : touche-le",
       "devis": "Choisis un prix, puis envoie",
       "aPlanifier": "Signé ! Touche pour planifier",
@@ -2061,7 +2061,7 @@
         "cadeau": "Un cadeau t’attend dans la déco de l’agence !",
         "suite": "Bravo ! Encore un petit pas ?",
         "fini": "Tu sais tout. Enfin, presque tout.",
-        "aide": "Continue tes missions : le gros bouton en bas t’aide."
+        "aide": "Continue tes missions : je te guide, en haut de l’écran."
       },
       "caisse": "Ta caisse sera pleine dans {h} : repasse avant, le surplus est perdu."
     },
@@ -2154,7 +2154,7 @@
         "manie": "Sa manie",
         "garder": "C’est tout à fait ça",
         "fait": "{p} est plus vrai que nature",
-        "texteToi": "Ton nom part seulement avec les scores que tu envoies."
+        "texteToi": "Ton nom s’affiche dans l’équipe et dans les scores que tu envoies."
       },
       "gazette": {
         "tourner": "Tourner la page",

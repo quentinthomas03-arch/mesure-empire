@@ -1,0 +1,240 @@
+{
+  "_note": "Le bandeau de Gérard (1.5) : une seule idée à la fois, dans l'ordre où il faut faire les choses. texte : ce qu'il dit (deux lignes au plus), court : la même chose après « Ensuite : », menu : le menu du bas qui s'allume (sans menu : ça se passe dans la ville, on y va directement), pause : minutes de silence si le joueur touche « Plus tard ». conseilsJusqua : nombre de missions pendant lesquelles les choix portent l'étiquette « Conseillé » ; après, le joueur sait choisir.",
+  "ui": {
+    "ensuite": "Ensuite : {t}",
+    "tard": "Plus tard",
+    "note": "C’est noté. Je t’en reparle.",
+    "seul": "Rien d’autre ne presse : reviens quand tu veux.",
+    "chaine": [
+      "Devis",
+      "Mission",
+      "Rapport",
+      "Paiement"
+    ],
+    "ici": "C’est ici !",
+    "menu": "Menu {m}",
+    "ville": "En ville",
+    "conseille": "Conseillé",
+    "ao": {
+      "titre": "Appel d’offres",
+      "ouvert": "Ouvert en ce moment",
+      "resultat": "Les résultats sont là",
+      "voir": "Voir"
+    },
+    "cadres": {
+      "titre": "Contrat régulier",
+      "texte": "{n} à étudier",
+      "voir": "Voir"
+    },
+    "depart": "Réserver le départ de {h}",
+    "departNote": "C’est réservé : départ à {h}, même sans toi."
+  },
+  "pas": {
+    "scene": {
+      "texte": "On attend ta décision. Personne ne la prendra à ta place.",
+      "court": "une décision",
+      "pause": 10
+    },
+    "coup": {
+      "texte": "Moment décisif chez un client. Va voir, c’est maintenant.",
+      "court": "un moment décisif",
+      "pause": 5
+    },
+    "aoResultat": {
+      "texte": "Les plis sont ouverts. Viens voir si on a gagné.",
+      "court": "le résultat de l’appel d’offres",
+      "pause": 10,
+      "menu": "missions"
+    },
+    "ao": {
+      "texte": "Un appel d’offres est ouvert. Un gros contrat, si on répond bien.",
+      "court": "un appel d’offres",
+      "pause": 30,
+      "menu": "missions"
+    },
+    "encaisser": {
+      "texte": "{nom} a payé. Va chercher l’argent, c’est le meilleur moment du métier.",
+      "court": "encaisser {nom}",
+      "pause": 5,
+      "menu": "missions"
+    },
+    "rapport": {
+      "texte": "Les mesures de {nom} sont prêtes. Il serait temps d’écrire le rapport.",
+      "court": "le rapport de {nom}",
+      "pause": 10,
+      "menu": "missions"
+    },
+    "pose": {
+      "texte": "Il y a une pompe à poser chez {nom}. Ça va plus vite avec toi.",
+      "court": "poser une pompe",
+      "pause": 5,
+      "menu": "missions"
+    },
+    "atelier": {
+      "texte": "Chez le client, il faut choisir qui porte la pompe. Un coup d’œil ?",
+      "court": "choisir qui équiper",
+      "pause": 15
+    },
+    "appel": {
+      "texte": "{nom} a besoin de toi. Réponds avec un prix.",
+      "court": "répondre à {nom}",
+      "pause": 10,
+      "menu": "missions"
+    },
+    "demandes": {
+      "texte": "{n} clients attendent un prix. Le premier à répondre a souvent raison.",
+      "court": "répondre à {n} clients",
+      "pause": 10,
+      "menu": "missions"
+    },
+    "planifier": {
+      "texte": "{nom} a dit oui. Il serait peut-être temps d’envoyer quelqu’un.",
+      "court": "envoyer quelqu’un chez {nom}",
+      "pause": 10,
+      "menu": "missions"
+    },
+    "cadres": {
+      "texte": "Un client propose un contrat régulier. Du travail assuré, ça se regarde.",
+      "court": "un contrat régulier",
+      "pause": 30,
+      "menu": "missions"
+    },
+    "prime": {
+      "texte": "Objectif atteint : « {nom} ». Ta prime t’attend.",
+      "court": "une prime à prendre",
+      "pause": 10,
+      "menu": "objectifs"
+    },
+    "technicien": {
+      "texte": "Une mission attend et tout le monde est pris. Et si on embauchait ?",
+      "court": "embaucher quelqu’un",
+      "pause": 30,
+      "menu": "perso"
+    },
+    "local": {
+      "texte": "On n’a plus une chaise de libre. Il faut pousser les murs avant d’embaucher.",
+      "court": "agrandir le local",
+      "pause": 30,
+      "menu": "batiment"
+    },
+    "vehicule": {
+      "texte": "Une mission attend et toutes les voitures sont sorties. Il en faudrait une de plus.",
+      "court": "acheter une voiture",
+      "pause": 30,
+      "menu": "batiment"
+    },
+    "pompes": {
+      "texte": "Une mission attend et toutes les pompes sont dehors. Il en faudrait d’autres.",
+      "court": "acheter des pompes",
+      "pause": 30,
+      "menu": "batiment"
+    },
+    "kit": {
+      "texte": "Une mission attend du matériel. Il faudrait s’équiper un peu mieux.",
+      "court": "acheter du matériel",
+      "pause": 30,
+      "menu": "batiment"
+    },
+    "habilitation": {
+      "texte": "Une mission attend, mais personne n’est formé pour ça. Une formation ?",
+      "court": "former quelqu’un",
+      "pause": 30,
+      "menu": "perso"
+    },
+    "economiser": {
+      "texte": "Une mission attend du matériel, mais il manque {p} €. On y est presque.",
+      "court": "mettre {p} € de côté",
+      "pause": 30,
+      "menu": "missions"
+    },
+    "caisse": {
+      "texte": "La caisse de l’agence se remplit toute seule. Passe la vider.",
+      "court": "vider la caisse",
+      "pause": 10
+    },
+    "moral": {
+      "texte": "L’équipe tire la langue. Un petit geste leur ferait du bien.",
+      "court": "remonter le moral",
+      "pause": 60,
+      "menu": "perso"
+    },
+    "pasPoussiere": {
+      "texte": "Une poussière traîne en ville. Attrape-la, tu verras bien.",
+      "court": "attraper une poussière",
+      "pause": 30
+    },
+    "pasEquipe": {
+      "texte": "Tout seul, on ne va pas loin. Il serait peut-être temps d’embaucher.",
+      "court": "embaucher quelqu’un",
+      "pause": 60,
+      "menu": "perso"
+    },
+    "pasDeco": {
+      "texte": "Ton bureau est un peu vide. Pose un meuble, ça fera plaisir à tout le monde.",
+      "court": "poser un meuble",
+      "pause": 60,
+      "menu": "batiment"
+    },
+    "gerant": {
+      "texte": "{prenom} peut nous rejoindre et s’occuper de l’agence quand tu n’es pas là.",
+      "court": "embaucher {prenom}",
+      "pause": 120,
+      "menu": "perso"
+    },
+    "quartier": {
+      "texte": "{nom} : un nouveau quartier, de nouveaux clients. On est prêts.",
+      "court": "ouvrir un quartier",
+      "pause": 120
+    },
+    "region": {
+      "texte": "On pourrait ouvrir une agence en {nom}. Réfléchis-y tranquillement.",
+      "court": "ouvrir une région",
+      "pause": 240,
+      "menu": "carte"
+    },
+    "coffre": {
+      "texte": "Le coffre a débordé pendant ton absence. Un plus grand ne serait pas du luxe.",
+      "court": "agrandir le coffre",
+      "pause": 120,
+      "menu": "batiment"
+    },
+    "piece": {
+      "texte": "Tu as de quoi améliorer l’agence. Moi, je commencerais par « {nom} ».",
+      "court": "améliorer « {nom} »",
+      "pause": 60,
+      "menu": "batiment"
+    },
+    "invit": {
+      "texte": "Il se passe quelque chose en ville. Tu devrais aller voir.",
+      "court": "aller voir en ville",
+      "pause": 20
+    },
+    "clients": {
+      "texte": "Personne n’a de mission. Il serait temps d’aller chercher des clients.",
+      "court": "trouver des clients",
+      "pause": 30,
+      "menu": "batiment"
+    },
+    "attendre": {
+      "texte": "Rien ne presse. Tu peux souffler, ou avancer ceci :",
+      "court": "souffler un peu",
+      "menu": "objectifs"
+    }
+  },
+  "invitations": {
+    "enquete": "Quelqu’un pollue en ville. On a besoin d’un nez, et de trois capteurs.",
+    "vie": "Quelqu’un de l’équipe veut te parler. Deux minutes, pas plus.",
+    "chantier": "Un grand chantier cherche son bureau de mesure. Ce serait bien que ce soit nous.",
+    "duel": "Sylvie, des Jaunes, te lance un défi. Tu ne vas pas laisser passer ça.",
+    "fete": "C’est la fête à l’agence. Passe faire un tour.",
+    "mascotte": "Un visiteur à quatre pattes attend devant la porte.",
+    "alerte": "Un nuage approche de la ville. Il faut protéger les bâtiments.",
+    "saynete": "Il s’est passé un truc à l’agence. Je te laisse découvrir.",
+    "finale": "C’est la finale nationale. Mets une chemise propre.",
+    "poussiere": "Une poussière rare traîne en ville. Attrape-la avant les Jaunes.",
+    "defi": "Le défi du jour est prêt. Deux minutes, et tu peux narguer un collègue.",
+    "gazette": "La Gazette est arrivée. On parle peut-être de nous.",
+    "impossible": "Un client un peu… spécial demande à te voir."
+  },
+  "conseilsJusqua": 8
+}

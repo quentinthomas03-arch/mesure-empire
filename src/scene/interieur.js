@@ -50,7 +50,7 @@ export class Interieur {
     this.cache = [];
     for (const c of b.objet.children) if (c.visible && !c.userData.id) { c.visible = false; this.cache.push(c); }
     // Bâtiments voisins qui cacheraient la vue.
-    for (const v of def.masquer || []) { const o = this.ville.batiments.get(v); if (o && o.objet.visible) { o.objet.visible = false; this.cache.push(o.objet); } }
+    for (const v of [...(def.masquer || []), ...(this.enPlus || [])]) { const o = this.ville.batiments.get(v); if (o && o.objet.visible) { o.objet.visible = false; this.cache.push(o.objet); } }
     { const t = this.ville.objetTerrasse; if (id === 'agence' && t && t.visible) { t.visible = false; this.cache.push(t); } }
     const g = new THREE.Group(); g.position.set(d.x, 0.22, d.z);
     this.groupe = g; this.geos = [];
@@ -186,7 +186,8 @@ export class Interieur {
   }
 
   personne(modele, x, z, rotDeg, anim, y = 0, nom = null, phrase = null) {
-    const url = A.chemin('characters', modele); if (!A.estCharge(url)) return null;
+    const url = A.chemin('characters', modele);
+    if (!A.estCharge(url)) { const L = (this.enCharge ||= new Set()); if (!L.has(url)) { L.add(url); A.chargerTout([url]).then(() => { if (A.estCharge(url) && this.groupe) this.peupler(); }); } return null; } // look choisi à l'instant : il arrive dès qu'il est chargé
     const { scene, animations } = A.copieAnimee(url);
     scene.scale.setScalar(this.ech.characters);
     scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
@@ -251,6 +252,7 @@ export class Interieur {
 
   animer(dt, t) {
     if (!this.groupe) return;
+    for (const o of this.cache) if (o.visible) o.visible = false; // la ville réaffiche ses bâtiments : pas pendant la visite
     for (const p of this.gens) {
       p.mixer.update(dt);
       if (p.de) {

@@ -17,6 +17,13 @@ export function chercherPlace(hx, hz, r, obstacles, salle, pas = 0.35) {
   return best;
 }
 
+// La place libre la plus proche de l'endroit visé (dans un rayon donné) ; null s'il n'y en a pas.
+export function placeProche(x0, z0, hx, hz, r, obstacles, salle, max = 2.4, pas = 0.1) {
+  let best = null, d0 = max * max + 1e-9; const n = Math.round(max / pas), v = (a, i) => Math.round((a + i * pas) * 100) / 100;
+  for (let i = -n; i <= n; i++) for (let k = -n; k <= n; k++) { const d = (i * i + k * k) * pas * pas; if (d < d0 && placeLibre(empreinte(v(x0, i), v(z0, k), hx, hz, r), obstacles, salle)) { d0 = d; best = { x: v(x0, i), z: v(z0, k) }; } }
+  return best;
+}
+
 // De préférence contre un des deux murs du fond, tourné vers la pièce ; sinon n'importe où, tourné ou non.
 export function meilleurePlace(hx, hz, obstacles, salle) {
   let best = null, d0 = Infinity;

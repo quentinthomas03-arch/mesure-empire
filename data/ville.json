@@ -1526,19 +1526,19 @@
     "heures": [
       {
         "h": 0,
-        "soleil": 0.22,
-        "ciel": 0.85,
-        "couleur": "#9fb4ff",
-        "fond": "#30466f",
-        "cielCouleur": "#7d93d6"
+        "soleil": 0.26,
+        "ciel": 1.15,
+        "couleur": "#b4c4ff",
+        "fond": "#33508f",
+        "cielCouleur": "#90a8f0"
       },
       {
         "h": 5.5,
-        "soleil": 0.22,
-        "ciel": 0.85,
-        "couleur": "#9fb4ff",
-        "fond": "#30466f",
-        "cielCouleur": "#7d93d6"
+        "soleil": 0.26,
+        "ciel": 1.15,
+        "couleur": "#b4c4ff",
+        "fond": "#33508f",
+        "cielCouleur": "#90a8f0"
       },
       {
         "h": 7,
@@ -1566,27 +1566,27 @@
       },
       {
         "h": 19,
-        "soleil": 0.7,
-        "ciel": 0.85,
-        "couleur": "#ffad7a",
-        "fond": "#f4bf9c",
-        "cielCouleur": "#ffd9c2"
+        "soleil": 0.82,
+        "ciel": 1,
+        "couleur": "#ffc890",
+        "fond": "#ffd3ae",
+        "cielCouleur": "#f3ebff"
       },
       {
         "h": 21,
-        "soleil": 0.22,
-        "ciel": 0.85,
-        "couleur": "#9fb4ff",
-        "fond": "#30466f",
-        "cielCouleur": "#7d93d6"
+        "soleil": 0.26,
+        "ciel": 1.15,
+        "couleur": "#b4c4ff",
+        "fond": "#33508f",
+        "cielCouleur": "#90a8f0"
       },
       {
         "h": 24,
-        "soleil": 0.22,
-        "ciel": 0.85,
-        "couleur": "#9fb4ff",
-        "fond": "#30466f",
-        "cielCouleur": "#7d93d6"
+        "soleil": 0.26,
+        "ciel": 1.15,
+        "couleur": "#b4c4ff",
+        "fond": "#33508f",
+        "cielCouleur": "#90a8f0"
       }
     ],
     "saisons": {

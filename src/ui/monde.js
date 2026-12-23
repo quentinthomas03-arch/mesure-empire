@@ -137,7 +137,7 @@ export const EcransMonde = {
         fini = true; const n = L.filter((l) => l.etat === 'sauve').length; setTimeout(() => { quitter(); if (puis) return puis(L.map((l) => l.etat === 'sauve')); const r = j.finirAlerte(n, L.length); this.resultatVie({ sur: U.sur, titre: th.nom, portrait: 'p-fabre' }, { titre: U.fins[r.k === 1 ? 2 : r.k >= 0.5 ? 1 : 0], rate: r.k < 0.5, fete: r.k >= 0.5, texte: `${remplir(U.bilan, { n, t: L.length })} ${th.fin}`, gains: [r.argent && `+${formatArgent(r.argent)} €`, r.coeurs && `+${r.coeurs} ♥`] }); }, 900); }
       const s = `${L.filter((l) => l.etat === 'sauve').length} / ${L.length}`, st = haut.querySelector('strong'); if (st.textContent !== s) st.textContent = s;
     };
-    this._enquete = { placer }; this.cadrerLieux(L.map((l) => l.v), 170, innerHeight - 190); dessiner(); placer();
+    this._enquete = { placer, fermer: () => { quitter(); if (puis) puis(L.map((l) => l.etat === 'sauve')); }, toucher: (x, y) => { const q = this.plusProche(L, x, y, 60); if (q) envoyer(q); } }; this.cadrerLieux(L.map((l) => l.v), 170, innerHeight - 190); dessiner(); placer();
   },
 
   // ---------- Finale nationale ----------

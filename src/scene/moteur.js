@@ -10,10 +10,10 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { setEnvMap } from './assets.js';
 
 export const QUALITES = {
-  haute: { pixelRatio: 2, ombre: 2048, ao: true, flou: true, halo: true, ombresChaqueImage: 2 },
-  moyenne: { pixelRatio: 1.6, ombre: 1536, ao: false, flou: true, halo: true, ombresChaqueImage: 3 },
-  economie: { pixelRatio: 1.1, ombre: 1024, ao: false, flou: false, ombresChaqueImage: 6 },
-  legere: { pixelRatio: 0.85, ombre: 1024, ao: false, flou: false, ombresChaqueImage: 12 } // seulement choisie par le réglage automatique
+  haute: { pixelRatio: 2.5, lisse: 4, ombre: 2048, ao: true, flou: true, halo: true, ombresChaqueImage: 2 },
+  moyenne: { pixelRatio: 2, lisse: 4, ombre: 1536, ao: false, flou: true, halo: true, ombresChaqueImage: 3 },
+  economie: { pixelRatio: 1.75, lisse: 2, ombre: 1024, ao: false, flou: false, ombresChaqueImage: 6 },
+  legere: { pixelRatio: 1.35, lisse: 2, ombre: 1024, ao: false, flou: false, ombresChaqueImage: 12 } // seulement choisie par le réglage automatique
 };
 
 // Flou de profondeur façon maquette (tilt-shift) + léger vignettage.
@@ -122,6 +122,8 @@ export class Moteur {
   construireComposeur() {
     const r = this.renderer;
     this.composer = new EffectComposer(r);
+    // Bords lissés : sans cela, la ville est dessinée en escaliers (l'antialias du moteur ne vaut que pour l'écran, pas pour les effets).
+    this.composer.renderTarget2.samples = this.q.lisse || 0; if (this.q.ao) this.composer.renderTarget1.samples = this.q.lisse || 0;
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.passeAO = null;
     if (this.q.ao) {
@@ -236,7 +238,8 @@ export class Moteur {
   // Qualité automatique : si l'appareil peine trois secondes de suite, on allège d'un cran ; s'il est très à l'aise, le cran
   // au-dessus est proposé au prochain lancement. (30 images/s = mode économie d'énergie d'iOS : on n'y touche pas.)
   ajuster() {
-    if (!this.auto) return; const L = ['haute', 'moyenne', 'economie', 'legere'], i = L.indexOf(this.qualiteNom); this._s = (this._s || 0) + 1; if (this._s < 4) return;
+    if (!this.auto) return; const L = ['haute', 'moyenne', 'economie', 'legere'], i = L.indexOf(this.qualiteNom); this._s = (this._s || 0) + 1; if (this._s < 4 || (this.tempsEcoule || 0) < 15) return; // les à-coups du démarrage ne comptent pas
+   
     const ordi = this.auto.max === 0, ratio = this.renderer.getPixelRatio(); this._lent = this.fps < (ordi ? 48 : 26) ? (this._lent || 0) + 1 : 0; this._vif = this.fps >= 57 ? (this._vif || 0) + 1 : 0;
     // Ordinateur : on affine d'abord la finesse de l'image, invisible à l'œil, avant de toucher aux effets.
     if (this._lent >= 3 && ordi && ratio > 1) { this._lent = this._s = 0; this.finesse(Math.max(1, ratio - 0.25)); }

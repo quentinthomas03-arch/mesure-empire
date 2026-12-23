@@ -4,6 +4,7 @@
 import * as R from './regles.js';
 import { Style } from './style.js';
 import { Visite } from './visite.js';
+import { Guide } from './guide.js';
 import { Vie } from './vie.js';
 import { Monde } from './monde.js';
 import { Bureau } from './bureau.js';
@@ -79,6 +80,7 @@ export class Jeu {
     this.ecouteurs = new Map();
     this.absence = false;
     this.appliquerPrenoms();
+    if (this.e.pseudo) { const t = (this.e.equipe || []).find((x) => x.joueur); if (t) t.prenom = this.e.pseudo; } // nom choisi avant la 1.5
   }
   // 1.3 : les recrues de l'histoire changent de prénom d'une agence à l'autre (techniciens.prenomsParAgence).
   appliquerPrenoms() {
@@ -2077,4 +2079,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide);

@@ -32,7 +32,7 @@ export class Controles {
     m.majCamera();
   }
 
-  zoomer(f) { const m = this.m; m.zoom = THREE.MathUtils.clamp(m.zoom * f, this.zoomMin, this.zoomMax); m.majCamera(); }
+  zoomer(f) { if (this.verrou && this.verrou()) return; const m = this.m; m.zoom = THREE.MathUtils.clamp(m.zoom * f, this.zoomMin, this.zoomMax); m.majCamera(); }
 
   bas(e) {
     this.m.renderer.domElement.setPointerCapture(e.pointerId);
@@ -49,7 +49,7 @@ export class Controles {
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
     if (this.saisi === e.pointerId) { if (this.prise) this.prise.bouge(e); return; }
-    if (this.saisi != null) return;
+    if (this.saisi != null || (this.verrou && this.verrou())) return; // vue cadrée exprès (améliorer, décorer…) : elle ne glisse pas
     if (this.pointeurs.size === 1) { this.deplacer(dx, dy); this.inertie.set(dx, dy); }
     else if (this.pointeurs.size === 2) {
       const d = this.ecart(); if (this.distance) this.zoomer(d / this.distance); this.distance = d;
@@ -62,7 +62,7 @@ export class Controles {
     this.pointeurs.delete(e.pointerId);
     if (this.saisi === e.pointerId) { this.saisi = null; if (this.prise) this.prise.haut(e); return; }
     const bouge = Math.hypot(e.clientX - p.x0, e.clientY - p.y0);
-    if (bouge < 9 && performance.now() - p.t0 < 450 && this.pointeurs.size === 0) { this.inertie.set(0, 0); if (this.prise) this.prise.vide(); else this.toucher(e.clientX, e.clientY); }
+    if (bouge < 9 && performance.now() - p.t0 < 450 && this.pointeurs.size === 0) { this.inertie.set(0, 0); if (this.prise) this.prise.vide(e); else this.toucher(e.clientX, e.clientY); }
     if (this.pointeurs.size < 2) this.distance = null;
   }
 
@@ -71,11 +71,12 @@ export class Controles {
     const v = new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
     this.ray.setFromCamera(v, m.camera);
     const res = this.ray.intersectObjects(this.cibles || [], false);
-    if (this.auToucher) this.auToucher(res.length ? res[0].object.userData.id : null, res[0]);
+    if (this.auToucher) this.auToucher(res.length ? res[0].object.userData.id : null, res[0], x, y);
   }
 
   // Glissé qui continue un peu (inertie douce).
   animer() {
+    if (this.verrou && this.verrou()) this.inertie.set(0, 0);
     if (this.pointeurs.size === 0 && this.inertie.lengthSq() > 0.05) { this.deplacer(this.inertie.x, this.inertie.y); this.inertie.multiplyScalar(0.9); }
   }
 

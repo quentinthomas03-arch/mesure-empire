@@ -1,5 +1,5 @@
 // Chargement des fichiers de contenu (/data). Le code ne contient aucune règle ni aucun texte de jeu.
-export const FICHIERS = ['reglages', 'textes', 'clients', 'techniciens', 'traits', 'regions', 'metiers', 'concurrents', 'chapitres', 'histoire', 'vie', 'monde', 'bureau', 'scenes', 'evenements', 'anecdotes', 'ville', 'terrains', 'ateliers', 'visites', 'taches', 'interieurs', 'objectifs', 'pieces', 'nouveautes', 'appelsOffres', 'defis', 'talents'];
+export const FICHIERS = ['reglages', 'textes', 'clients', 'techniciens', 'traits', 'regions', 'metiers', 'concurrents', 'chapitres', 'histoire', 'vie', 'monde', 'bureau', 'scenes', 'evenements', 'anecdotes', 'ville', 'terrains', 'ateliers', 'visites', 'taches', 'interieurs', 'objectifs', 'pieces', 'nouveautes', 'appelsOffres', 'defis', 'talents', 'guide'];
 
 export async function chargerDonnees(base = 'data/') {
   const D = {};

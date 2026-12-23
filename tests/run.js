@@ -1,6 +1,6 @@
 // Tests automatiques : node tests/run.js
 // Argent, planning (enchaînement des étapes) et sauvegarde.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { FICHIERS } from '../src/data.js';
 import { Jeu, nouvelEtat, VERSION_SAUVEGARDE } from '../src/logic/jeu.js';
 import * as R from '../src/logic/regles.js';
@@ -1407,7 +1407,7 @@ test('clients impossibles : tous jouables, une fois, un cadeau au cinquième', (
 test('collègues : nom, look et manie, le rêve ne change pas', () => {
   const { jeu } = partieBureau(); const t = jeu.e.equipe.find((x) => !x.joueur) || (jeu.e.equipe.push({ id: 'zz', prenom: 'Léa', etoiles: 2, traits: [], modele: 'character-female-a' }), jeu.e.equipe[jeu.e.equipe.length - 1]); const r = jeu.reve(t).id;
   vrai(jeu.personnaliser(t.id, { prenom: 'Martine', modele: D.bureau.looks[2], manie: 'cafe' })); egal(t.prenom, 'Martine'); egal(jeu.reve(t).id, r); egal(t.phrase, jeu.manie(t).dit); jeu.personnaliser(t.id, { prenom: '   ', modele: 'inconnu' }); egal(t.prenom, 'Martine'); egal(t.modele, D.bureau.looks[2]);
-  const moi = jeu.e.equipe.find((x) => x.joueur), avant = moi.prenom; jeu.personnaliser(moi.id, { prenom: 'Bob', modele: D.bureau.looks[5] }); egal(moi.prenom, avant); egal(jeu.pseudo(), 'Bob');
+  const moi = jeu.e.equipe.find((x) => x.joueur), avant = moi.prenom; jeu.personnaliser(moi.id, { prenom: '', modele: D.bureau.looks[4] }); egal(moi.prenom, avant); egal(moi.modele, D.bureau.looks[4]); jeu.personnaliser(moi.id, { prenom: 'Bob', modele: D.bureau.looks[5] }); egal(moi.prenom, 'Bob'); egal(jeu.pseudo(), 'Bob');
 });
 test('Gazette : une vraie une, trois brèves, tous les cinq jours', () => {
   const { jeu } = partieBureau(); jeu.e.gazette = undefined; jeu.noterFait('contestation', {}); jeu.noterFait('impossibleOui', { t: 'Le fantôme du manoir' }); vrai(jeu.invit_gazette()); const N = jeu.composerGazette(); vrai(/fantôme/.test(N.une.titre), N.une.titre); vrai(N.breves.length >= 3); vrai(!/\{\w+\}|undefined/.test(JSON.stringify([N.une, N.breves])), 'texte complet'); egal(jeu.invit_gazette(), null); jeu.avancerHeure(24 * 5 + 1); vrai(jeu.invit_gazette());
@@ -1417,8 +1417,20 @@ test('nouvelle région : classement, défi et Gazette suivent', () => {
   const { jeu } = partieBureau(); jeu.nommer('Bob'); jeu.e.scores = { 3: 50 }; jeu.e.collegues = { abcd: { nom: 'Zoé', scores: {} } }; jeu.composerGazette(); jeu.etatRegion = () => 'possible'; const n = deserialiser(serialiser(jeu.ouvrirRegion('corse'), 1), D); egal(n.pseudo, 'Bob'); egal(n.scores[3], 50); egal(n.collegues.abcd.nom, 'Zoé'); egal(n.gazette.n, 1);
 });
 
+test('boutons : chacun est relié à une action (« Nom et look » ne l’était pas)', () => {
+  const T = readdirSync(new URL('../src/ui/', import.meta.url)).filter((f) => f.endsWith('.js')).map((f) => readFileSync(new URL('../src/ui/' + f, import.meta.url), 'utf8')).join('\n');
+  const morts = [...new Set([...T.matchAll(/<button[^>]*?\sdata-([a-z-]+)/g)].map((m) => m[1]))].filter((d) => !T.includes('[data-' + d) && !T.includes('dataset.' + d.replace(/-(.)/g, (_, x) => x.toUpperCase()))); egal(morts.join(', '), '');
+});
+test('bandeau de Gérard : toujours une suite, dans l’ordre, textes complets', () => {
+  const G = D.guide, { jeu } = partieBureau(), vus = new Set(); egal(new Jeu(D).guide().length, 0);
+  const voir = () => { const L = jeu.guide(); vrai(L.length && L[L.length - 1].id === 'attendre'); for (const x of L) { vus.add(x.id); const P = G.pas[x.id]; vrai(P && P.texte && P.court, x.id); const v = { ...x.v }; if (v.but) v.nom = 'but'; for (const k of ['texte', 'court']) vrai(!/\{\w+\}|undefined/.test(P[k].replace(/\{(\w+)\}/g, (m, c) => v[c] ?? m)), x.id + ' ' + k); if (x.id === 'invit') vrai(G.invitations[x.invit.type], x.invit.type); } egal(new Set(L.map((x) => x.cle)).size, L.length); return L; };
+  voir(); jeu.e.argent = 5e5; voir(); jeu.e.affaires = []; jeu.nouvelAppel(); const a = jeu.affairesActives()[0]; vrai(voir().some((x) => x.id === 'appel'));
+  a.etape = 'aEncaisser'; a.prix = 2000; const L = voir().filter((x) => !['scene', 'coup'].includes(x.id)); egal(L[0].id, 'encaisser'); vrai(jeu.guidePlusTard(L[0])); vrai(!voir().some((x) => x.id === 'encaisser'), 'repoussé');
+  for (const f of ['enquete', 'vie', 'mascotte', 'chantier', 'alerte', 'duel', 'saynete', 'impossible', 'fete', 'gazette', 'defi', 'finale', 'poussiere']) vrai(G.invitations[f], f);
+  for (const [k, P] of Object.entries(G.pas)) { vrai(P.texte.length <= 92, k + ' trop long'); vrai(!P.menu || D.textes.ui.rail[P.menu], k + ' menu inconnu'); }
+});
 test('calques plein écran : le doigt passe à travers, vers la ville', () => {
-  const css = ['style', 'theme-pro'].map((f) => readFileSync(new URL('../src/ui/' + f + '.css', import.meta.url), 'utf8')).join('\n');
+  const css = ['style', 'theme-pro', 'theme-jeu'].map((f) => readFileSync(new URL('../src/ui/' + f + '.css', import.meta.url), 'utf8')).join('\n');
   vrai(css.includes(':where(#ui > *) { pointer-events: auto; }') && !/^#ui > \* \{/m.test(css), 'la règle générale ne doit pas écraser celles des calques');
   vrai(css.includes(':where(#ancres button'), 'tout bouton posé sur la ville se touche d’office');
   for (const c of ['bulle', 'pous-cible']) vrai(new RegExp('^\\.' + c + '[^{]*\\{[^}]*pointer-events: auto', 'm').test(css), c + ' se touche (le calque #ancres laisse tout passer)');

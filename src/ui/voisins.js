@@ -42,7 +42,7 @@ export const EcransVoisins = {
     const versE = (e, w, dy) => { const q = M.versEcran(w, {}), l = e.offsetWidth / 2; e.style.transform = `translate(${Math.max(l + 6, Math.min(innerWidth - l - 6, q.x))}px, ${q.y + dy}px) translate(-50%, -100%)`; };
     const placer = () => { for (const g of G) versE(g.e, I.tete(g.p), 2); if (dit) { if (performance.now() - t0 > 3600) { dit = null; bulle.hidden = true; } else versE(bulle, I.tete(dit), -30); } };
     const sortir = () => { this._enquete = null; els.forEach((e) => e.remove()); this.racine.classList.remove('en-enquete', 'en-visite'); this.ancres.classList.remove('cachees'); this.ctrl.zoomMax = zMax; I.poserSurprise(null); this.fermerInterieur(); I.jeu = vrai; const m = j.noterVisite(v); if (m) this.montrerToast(remplir(U.visite, { n: m })); this.majBulles(); };
-    haut.querySelector('.fermer').onclick = sortir; maj(); this._enquete = { placer };
+    haut.querySelector('.fermer').onclick = sortir; maj(); this._enquete = { placer, interieur: true, fermer: sortir, toucher: (x, y) => { const q = this.plusProche(G, x, y, 100); if (q) parler(q.p); } };
     const h0 = haut.getBoundingClientRect().bottom + 20, h1 = bas.getBoundingClientRect().top - 12, z = Math.min(innerWidth / 12.8, (h1 - h0) / 11) * M.vueHauteur / innerHeight; this.ctrl.zoomMax = Math.max(zMax, z);
     this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.x, 1.6, b.z), innerWidth / 2, (h0 + h1) / 2, z), z); placer(); setTimeout(() => { if (this._enquete && I.gens[0]) parler(I.gens[0]); }, 1300);
   },

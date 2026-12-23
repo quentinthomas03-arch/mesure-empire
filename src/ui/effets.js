@@ -34,7 +34,7 @@ export const Effets = {
   paiementVisible(lieu, montant) {
     const b = this.ville.batiments.get(lieu), libre = !this.feuille.classList.contains('ouverte') && !this.modale.classList.contains('vu') && !(this.interieur && this.interieur.id);
     const p = libre && b && b.objet.visible ? this.moteur.versEcran(this.positionLieu(lieu)) : null;
-    if (!p || p.x < 20 || p.x > innerWidth - 20 || p.y < 130 || p.y > innerHeight - 170) { this.pluieDePieces(this.bouton, 6); return false; }
+    if (!p || p.x < 20 || p.x > innerWidth - 20 || p.y < 130 || p.y > innerHeight - 170) { this.pluieDePieces(this.suivi, 6); return false; }
     this.ville.rebondir(lieu); this.pluieDePieces(p, 9);
     const t = creer('div', 'gain-lieu', `+${formatArgent(montant)} €`); t.style.left = Math.max(60, Math.min(innerWidth - 60, p.x)) + 'px'; t.style.top = p.y + 'px';
     this.volants.appendChild(t); setTimeout(() => t.remove(), 1700); return true;

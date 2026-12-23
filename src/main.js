@@ -52,15 +52,19 @@ async function demarrer() {
   const parDefaut = mobile ? D.reglages.affichage.qualiteParDefautMobile : D.reglages.affichage.qualiteParDefautOrdinateur, enAuto = () => { const f = (q) => localStorage.setItem('me-qualite-auto', q); f.max = mobile ? 1 : 0; return f; };
   const niveau = options.qualite === 'auto' ? localStorage.getItem('me-qualite-auto') || parDefaut : options.qualite;
   const moteur = new Moteur($('scene3d'), niveau); if (options.qualite === 'auto') moteur.auto = enAuto();
-  // iPhone, app lancée depuis l'écran d'accueil : iOS donne parfois une hauteur trop courte (bande vide en bas).
-  // On cale alors la scène et l'interface sur la hauteur réelle de l'écran.
+  // iPhone, app lancée depuis l'écran d'accueil : iOS donne parfois une fenêtre plus courte que l'écran (bande vide en bas) et
+  // coupe tout ce qui dépasse. On ne dessine donc jamais plus loin que ce qui est vraiment visible ; la bande prend la couleur du menu.
+  // iOS floute aussi le haut de la page sous l'heure : l'interface commence un peu plus bas.
   const pleinEcran = () => {
-    const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    const app = navigator.standalone || matchMedia('(display-mode: standalone)').matches, V = window.visualViewport, R = document.documentElement;
+    if (/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; // clavier ouvert : on ne bouge rien
     const portrait = innerHeight >= innerWidth, H = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-    const court = app && H - innerHeight > 2;
-    for (const id of ['scene3d', 'ancres', 'ui']) { const el = $(id); el.style.bottom = court ? 'auto' : ''; el.style.height = court ? H + 'px' : ''; }
+    const vu = V && Math.abs(V.scale - 1) < 0.01 ? Math.min(innerHeight, Math.round(V.height + V.offsetTop)) : innerHeight, manque = app ? Math.max(0, H - vu) : 0, court = manque > 2 && manque < 140;
+    R.classList.toggle('court', court); R.style.setProperty('--manque', (court ? manque : 0) + 'px'); R.style.setProperty('--flou-ios', navigator.standalone && portrait && H > 800 ? '20px' : '0px');
+    for (const id of ['scene3d', 'ancres', 'ui']) { const el = $(id); el.style.bottom = vu < innerHeight ? 'auto' : ''; el.style.height = vu < innerHeight ? vu + 'px' : ''; }
     if (moteur.redimensionner && (moteur.hauteur || 0) !== $('scene3d').clientHeight) moteur.redimensionner();
   };
+  addEventListener('focusout', () => setTimeout(() => { scrollTo(0, 0); pleinEcran(); }, 120));
   pleinEcran(); addEventListener('resize', pleinEcran); addEventListener('orientationchange', () => setTimeout(pleinEcran, 300)); setInterval(pleinEcran, 2000);
   // La sauvegarde est lue tôt : la ville s'habille aux couleurs de sa région.
   let etat = params.has('nouvelle') ? null : Sauvegarde.charger(D);
@@ -145,8 +149,8 @@ async function demarrer() {
   let enregistrerBloque = false;
   const enregistrer = () => { if (!enregistrerBloque) Sauvegarde.enregistrer(jeu.e); };
 
-  const ctrl = new Controles(moteur, { zoomMin: v.camera.zoomMin, zoomMax: v.camera.zoomMax, limite: (() => { const e = ville.emprise(); return { x0: e.x0 + 8, x1: e.x1 - 8, z0: e.z0 + 8, z1: e.z1 - 8 }; })(), auToucher: (id) => ui.toucherBatiment(id) });
-  ctrl.cibles = ville.cliquables;
+  const ctrl = new Controles(moteur, { zoomMin: v.camera.zoomMin, zoomMax: v.camera.zoomMax, limite: (() => { const e = ville.emprise(); return { x0: e.x0 + 8, x1: e.x1 - 8, z0: e.z0 + 8, z1: e.z1 - 8 }; })(), auToucher: (id, h, x, y) => ui.toucherVille(id, x, y) });
+  ctrl.cibles = ville.cliquables; ctrl.verrou = () => ui.modeOuvert() && !(ui._enquete && ui._enquete.libre);
   ui.ctrl = ctrl;
 
   ville.appliquerLocal(jeu.e.local, D.reglages.locaux.ordre);
@@ -185,7 +189,7 @@ async function demarrer() {
     const vitesse = options.rapide ? D.reglages.temps.vitesseModeRapide : 1;
     if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse / jeu.echelle()); // temps réel : 1 s de jeu = echelle s réelles
     ctrl.animer(); ctrl.animerVisee(dt); moteur.animerVue(dt);
-    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); ville.terrains.animer(t); ambiance.animer(dt);
+    ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); scenario.cacherPres(interieur.id ? interieur.bat.def : null); ville.terrains.animer(t); ambiance.animer(dt);
     if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.voulu = ui.majMeteo(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.saison(d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
     ui.animer(dt);
     if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }

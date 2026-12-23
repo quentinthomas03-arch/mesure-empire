@@ -5,7 +5,8 @@
 :root {
   --nuit: #1d3a6e; --nuit2: #142b55; --bleu: #2f7df6; --bleu-clair: #5aa0ff; --jaune: #ffc93c; --jaune-fonce: #e8a800;
   --vert: #3fcf6a; --rouge: #ff5a4f; --orange: #ff9b3d; --blanc: #ffffff; --creme: #fbf8f2; --texte: #1d2b45; --gris: #7b8499;
-  --haut: env(safe-area-inset-top, 0px); --bas: env(safe-area-inset-bottom, 0px);
+  --encoche: env(safe-area-inset-top, 0px); --accueil: env(safe-area-inset-bottom, 0px); --manque: 0px; --flou-ios: 0px;
+  --haut: calc(var(--encoche) + var(--flou-ios)); --bas: max(0px, calc(var(--accueil) - var(--manque)));
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #bfe0f2; font-family: 'Nunito', 'Arial Rounded MT Bold', system-ui, sans-serif; font-weight: 800; color: var(--texte); user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
@@ -47,7 +48,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .rail { position: absolute; right: 8px; top: calc(var(--haut) + 66px); display: flex; flex-direction: column; gap: 8px; }
 .carre { position: relative; width: 58px; height: 62px; border-radius: 18px; background: #fff; display: flex; flex-direction: column; align-items: center; padding: 4px 2px 3px;
   box-shadow: 0 4px 0 #c9d4e8, 0 8px 16px rgba(20,43,85,.16); transition: transform .12s; }
-.carre:active, .rond:active, .gros-bouton:active, .b-jaune:active, .bulle:active { transform: translateY(3px) scale(.97); }
+.carre:active, .rond:active, .b-jaune:active, .bulle:active { transform: translateY(3px) scale(.97); }
 .carre .ico { width: 40px; height: 40px; }
 .carre span { font-size: 10px; color: var(--nuit); font-weight: 900; margin-top: -1px; }
 .badge:empty { display: none; }
@@ -55,10 +56,6 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 
 .bas { position: absolute; left: 0; right: 0; bottom: calc(var(--bas) + 16px); display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none; }
 .bas > * { pointer-events: auto; }
-.gros-bouton { min-width: 230px; max-width: 86vw; height: 64px; border-radius: 32px; background: linear-gradient(#5aa0ff, var(--bleu) 55%, #2468d8); color: #fff; font-size: 19px; font-weight: 900;
-  display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 26px 0 10px; box-shadow: 0 6px 0 #1a52b0, 0 12px 24px rgba(31,95,196,.35); border: 3px solid rgba(255,255,255,.55); text-shadow: 0 2px 0 rgba(0,0,0,.15); }
-.gros-bouton .ico { width: 48px; height: 48px; }
-.gros-bouton.pulse { animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 0%,100% { box-shadow: 0 6px 0 #1a52b0, 0 12px 24px rgba(31,95,196,.35), 0 0 0 0 rgba(47,125,246,.5); } 50% { box-shadow: 0 6px 0 #1a52b0, 0 12px 24px rgba(31,95,196,.35), 0 0 0 12px rgba(47,125,246,0); } }
 
 .gerard { width: min(92vw, 380px); display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 22px; padding: 8px 14px 8px 8px; box-shadow: 0 4px 0 #d5ddeb, 0 10px 22px rgba(20,43,85,.18);

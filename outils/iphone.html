@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Faux iPhone</title>
+<!-- Le jeu comme dans l'appli installée sur iPhone : 393 × 852, encoche de 59, barre d'accueil de 34, et une fenêtre plus courte
+     que l'écran de 59 points (?plein : fenêtre complète). Ce qui dépasse est coupé, comme sur le vrai. Paramètres : ?nouvelle, ?plein, ?petit (375 × 667), ?heure=19.5, ?anime (tourne même si le volet est caché). -->
+<style>html, body { margin: 0; height: 100%; overflow: hidden; background: #333; } #tel { position: relative; overflow: hidden; background: #bfe0f2; } iframe { border: 0; display: block; } #barre { position: absolute; z-index: 2; top: 0; left: 0; right: 0; pointer-events: none; font: 600 17px system-ui; padding: 20px 48px; display: flex; justify-content: space-between; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); mask: linear-gradient(#000 70%, transparent); }</style>
+<div id="tel"><iframe id="jeu"></iframe><div id="barre"><span>19:35</span><span>▮▮▮</span></div></div>
+<script type="module">
+const P = new URLSearchParams(location.search), petit = P.has('petit'), L = petit ? 375 : 393, H = petit ? 667 : 852, haut = petit ? 20 : 59, bas = petit ? 0 : 34, h = P.has('plein') || petit ? H : H - 59;
+const T = document.getElementById('tel'), F = document.getElementById('jeu'), B = document.getElementById('barre'); T.style.cssText = `width:${L}px;height:${H}px`; F.width = L; F.height = h; B.style.height = (petit ? 0 : 50) + 'px'; if (petit) B.hidden = true;
+let html = await (await fetch('/index.html', { cache: 'reload' })).text();
+await Promise.all([...new Set(html.match(/(?:src|data)\/[\w./-]+\.(?:js|css|json)/g))].map((u) => fetch('/' + u, { cache: 'reload' }))); // toujours la dernière version des fichiers
+html = html.replace(/<head>/i, () => `<head><base href="/"><script>
+  Object.defineProperty(navigator, 'standalone', { get: () => true }); Object.defineProperty(screen, 'height', { get: () => ${H} }); Object.defineProperty(screen, 'width', { get: () => ${L} });
+  Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)' }); window.__insets = [${haut}, ${bas}];
+  const DD = Date, dec = ${P.has('heure') ? `(() => { const d = new DD(), v = new DD(d); v.setHours(0, ${Math.round(+P.get('heure') * 60)}, 0, 0); return v - d; })()` : 0}; if (dec) { window.Date = class extends DD { constructor(...a) { a.length ? super(...a) : super(DD.now() + dec); } static now() { return DD.now() + dec; } }; }
+  ${P.has('anime') ? 'window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 30); window.cancelAnimationFrame = clearTimeout;' : ''}
+  const mm = window.matchMedia.bind(window); window.matchMedia = (q) => /standalone|coarse/.test(q) ? { matches: true, addEventListener() {}, addListener() {} } : mm(q);
+<\/script>`).replace('</head>', () => `<style>:root { --encoche: ${haut}px !important; --accueil: ${bas}px !important; } ${P.has('anime') ? '* { transition: none !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; }' : ''}</style></head>`);
+window.pret = async (o) => { const w = (ms) => new Promise((r) => setTimeout(r, ms)); for (let i = 0; i < 80 && !(J.__ui && J.__interieur); i++) await w(250); const s = J.document.createElement('script'); s.type = 'module'; s.textContent = "import * as E from '/outils/essai.js'; import * as S from '/outils/singe.js'; window.E = E; window.S = S;"; J.document.body.appendChild(s); while (!J.E) await w(100); if (o) await J.E.partie(o); };
+const d = F.contentDocument; d.open(); d.write(html); d.close(); window.J = F.contentWindow;
+setInterval(() => { const c = F.contentDocument.body && getComputedStyle(F.contentDocument.body).backgroundColor; if (c) T.style.background = c; }, 200);
+</script>

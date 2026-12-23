@@ -17,7 +17,7 @@ export async function jouer(secondes = 50, graine = 7, rapide = true) {
     const s = [document.querySelector('.modale-fond.vu')?.textContent.slice(0, 80), document.querySelector('.feuille.ouverte')?.textContent.slice(0, 60), libres.length, __jeu.e.stats.missions, Math.round(__jeu.e.argent)].join('|');
     if (s !== sig) { sig = s; depuis = performance.now(); } else if (performance.now() - depuis > 7000) { blocages.push(s); depuis = performance.now() + 5000; }
     const titre = document.querySelector('.modale-fond.vu .m-titre, .modale-fond.vu b, .feuille.ouverte .f-tete b, .feuille.ouverte h3')?.textContent; if (titre) ecrans[titre.slice(0, 40)] = (ecrans[titre.slice(0, 40)] || 0) + 1;
-    const jaunes = libres.filter(([b]) => /b-jaune|gros-bouton/.test(b.className)), choix = jaunes.length && h() < 0.7 ? jaunes : libres;
+    const jaunes = libres.filter(([b]) => /b-jaune|gu-aller|gu-ici|gu-menu/.test(b.className)), choix = jaunes.length && h() < 0.7 ? jaunes : libres;
     if (choix.length && h() < 0.92) { const [, [x, y]] = choix[Math.floor(h() * choix.length)]; tap(x, y); } else tap(20 + h() * (innerWidth - 40), 120 + h() * (innerHeight - 240));
     taps++; await w(110);
   }

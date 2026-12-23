@@ -166,6 +166,12 @@ export class Scenario {
     const E = this.equipes.get(id) || {}, D = this.devant.get(id);
     for (const o of [E.appareil, E.anneau, E.colonne, E.losange, E.tech && E.tech.objet, D && D.o]) if (o) o.visible = oui;
   }
+  // Une pièce est ouverte : les repères de mission alentour (losange, colonne, technicien) s'effacent, ils gêneraient la vue.
+  cacherPres(def) {
+    const suivre = (o) => { if (!o) return; const pres = !!def && Math.hypot(o.position.x - def.x, o.position.z - def.z) < 22; if (pres && o.visible) { o.visible = false; o.userData.efface = true; } else if (!pres && o.userData.efface) { o.visible = true; o.userData.efface = false; } };
+    for (const E of this.equipes.values()) for (const o of [E.appareil, E.anneau, E.colonne, E.losange, E.tech && E.tech.objet]) suivre(o);
+    for (const D of this.devant.values()) suivre(D.o);
+  }
   enleverDevant(id) { const x = this.devant.get(id); if (!x) return; this.m.scene.remove(x.o); for (const g of x.geos) g.dispose(); this.devant.delete(id); }
 
   animer(dt) {

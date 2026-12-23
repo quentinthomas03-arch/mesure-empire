@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.5.0",
+      "points": [
+        "Gérard te dit quoi faire maintenant, en haut de l’écran, et le bon menu s’allume.",
+        "Ton nom, ton look et les meubles se règlent enfin comme il faut.",
+        "Des menus en couleur, et plus rien de coupé en bas de l’iPhone."
+      ]
+    },
+    {
       "version": "1.4.1",
       "points": [
         "Construis ton quartier : six terrains, et chaque bâtiment amène ses clients.",

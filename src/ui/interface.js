@@ -11,6 +11,7 @@ import { EcransTerrains } from './terrains.js';
 import { EcransAteliers } from './ateliers.js';
 import { EcransSurPlace } from './surplace.js';
 import { EcransVoisins } from './voisins.js';
+import { EcransGuide } from './guide.js';
 import { svgLogo } from './logo.js';
 import * as THREE from 'three';
 import { formatArgent, NOMS_SAISONS, prixDevis, chanceDevis, coutsMission, dureeTexte } from '../logic/regles.js';
@@ -105,8 +106,7 @@ export class Interface {
     this.haut.querySelector('[data-charges]').onclick = () => this.ouvrirCharges();
     R.appendChild(this.jauge);
     // Suivi d'objectif permanent (1.2) : le prochain but toujours visible, la récompense se récupère d'un toucher.
-    this.suivi = h('button', 'suivi cache'); R.appendChild(this.suivi);
-    this.suivi.onclick = () => this.toucherSuivi();
+    this.suivi = h('div', 'suivi cache'); R.appendChild(this.suivi);
 
     this.rail = h('div', 'rail');
     for (const k of ['missions', 'objectifs', 'perso', 'batiment', 'carte']) {
@@ -119,7 +119,7 @@ export class Interface {
 
     this.bas = h('div', 'bas');
     this.gerard = h('div', 'gerard cache', `${this.img('gerard', 'portrait')}<div class="g-texte"><b>Gérard</b><span></span></div>`);
-    this.bouton = h('button', 'gros-bouton', '');
+    this.bouton = h('button', 'avance cache', esc(this.U.action.accelerer)); // apprentissage seulement : faire avancer la montre
     this.bas.append(this.gerard, this.bouton);
     R.appendChild(this.bas);
 
@@ -146,9 +146,9 @@ export class Interface {
       if (ev.target.closest('.boost')) return this.toucherBoost();
       const b = ev.target.closest('.carre'); if (!b) return;
       b.classList.remove('nouveau'); setTimeout(() => this.marquerOnglet(b.dataset.k), 0);
-      ({ missions: () => this.ouvrirMissions(), objectifs: () => this.ouvrirObjectifs(), perso: () => this.toucherBatiment('agence', 'equipe'), batiment: () => this.toucherBatiment('agence'), carte: () => this.ouvrirRegions() })[b.dataset.k]();
+      this.ouvrirMenu(b.dataset.k);
     };
-    this.bouton.onclick = () => this.actionPrincipale();
+    this.bouton.onclick = () => { if (this.jeu.accelererTutoriel()) { this.direGerard(this.U.tuto.accelere, 5); this.majBulles(); } };
     this.voile.onclick = () => this.fermerFeuille();
     this.gerard.onclick = () => this.pageGerard();
     const j = this.jeu, G = new Proxy(this.T.gerard, { get: (o, k) => (j.e.metier === 'rejets' && o[k + 'Rejets']) || o[k] }); // réplique propre aux rejets si elle existe
@@ -299,35 +299,14 @@ export class Interface {
     this.recit.jouer(ch);
   }
 
-  suiviCourant() {
-    const j = this.jeu; if (j.tutoriel) return null;
-    { const p = this.suiviPas(); if (p) return p; }
-    const b = j.butVisite(); if (b && !b.clos && !b.pris) return { t: 'but', texte: this.texteBut(b), pret: b.fait, k: b.valeur / b.n };
-    const defis = j.defisDuJour(), objs = j.objectifsVisibles();
-    const d = defis.find((x) => x.fait && !x.recupere); if (d) return { t: 'defi', id: d.id, texte: d.texte, pret: true };
-    const o = objs.find((x) => x.fini); if (o) return { t: 'obj', id: o.id, texte: o.texte, pret: true };
-    const c = [...defis.filter((x) => !x.fait).map((x) => ({ t: 'defi', id: x.id, texte: x.texte, k: Math.min(1, x.valeur / x.n) })),
-      ...objs.map((x) => ({ t: 'obj', id: x.id, texte: x.texte, k: Math.min(1, x.valeur / x.cible) }))];
-    c.sort((a, b) => b.k - a.k); return c[0] || null;
+  // Le but le plus avancé (premiers pas, but de visite, défi ou objectif) : Gérard le rappelle quand rien ne presse.
+  suiviObjectif() {
+    const j = this.jeu; { const p = this.suiviPas(); if (p) return p; }
+    const b = j.butVisite(); if (b && !b.clos && !b.pris) return { texte: this.texteBut(b), k: b.valeur / b.n };
+    const c = [...j.defisDuJour().filter((x) => !x.fait).map((x) => ({ texte: x.texte, k: Math.min(1, x.valeur / x.n) })), ...j.objectifsVisibles().map((x) => ({ texte: x.texte, k: Math.min(1, x.valeur / x.cible) }))];
+    c.sort((p, q) => q.k - p.k); return c[0] || null;
   }
-  majSuivi() {
-    const x = this.suiviCourant(), s = this.suivi, U = this.U.suivi;
-    if (!x || this.feuille.classList.contains('ouverte') || this.modale.classList.contains('vu')) { s.classList.add('cache'); return; }
-    const html = x.pret
-      ? `<i class="s-ico">${this.img('cadeau', 's')}</i><span class="s-col"><b>${esc(U.pret)}</b><small>${esc(x.texte)}</small></span>`
-      : `<i class="s-ico">${this.img('cible', 's')}</i><span class="s-col"><b>${esc(x.texte)}</b><span class="s-barre"><i style="width:${Math.round(x.k * 100)}%"></i></span></span>`;
-    if (html !== this._suivi) { s.innerHTML = html; this._suivi = html; }
-    s.classList.toggle('pret', !!x.pret); s.classList.remove('cache');
-  }
-  toucherSuivi() {
-    const x = this.suiviCourant(); if (!x) return;
-    if (x.t === 'pas') return this.toucherPas(x);
-    if (!x.pret) return this.ouvrirObjectifs();
-    if (x.t === 'but') { this.prendreBut(this.suivi); this.majBulles(); this.majSuivi(); return; }
-    const g = x.t === 'defi' ? this.jeu.recupererDefi(x.id) : this.jeu.recupererObjectif(x.id);
-    if (g) { this.confettis(this.suivi); this.pluieDePieces(this.suivi, 8); this.flotter(`+${formatArgent(g)}`, 'gainvol'); this.montrerToast(this.U.suivi.bravo); }
-    this.majBulles(); this.majSuivi();
-  }
+  majSuivi() { this.majGuide(); }
 
   majJauge() {
     const p = this.jeu.e.parts; if (!p) return;
@@ -399,31 +378,8 @@ export class Interface {
 
   // ---------- Gros bouton et aide ----------
   majBouton() {
-    const p = this.jeu.prochaineAction();
-    let libelle = (p.etape === 'tache' && p.tache && this.jeu.etatTache(p.tache.id).etat === 'dispo') ? `${this.U.action.tache}` : (this.U.action[p.etape] || this.U.action.rien);
-    // Temps réel : rien à décider pour l'instant, le bouton dit à quelle heure revenir.
-    if (p.etape === 'appel' && this.jeu.tempsReel() && this.jeu.demandes().length > 1) libelle = remplir(this.U.action.demandes, { n: this.jeu.demandes().length });
-    if (p.etape === 'cadres') libelle = remplir(this.U.action.cadres, { n: this.jeu.offresCadre().length });
-    // Rien d'urgent : le bouton propose de lever ce qui freine l'agence, sinon il dit quand revenir.
-    const diag = this.jeu.tempsReel() && !ACTIONS.includes(p.etape) ? this.jeu.diagnostic() : null;
-    this._diag = diag && diag.ecran ? diag : null;
-    if (this._diag) libelle = this.U.pilotage.diag[diag.id].bouton;
-    else if (diag) { const d = this.jeu.prochaineDecision(); if (d != null) libelle = remplir(this.jeu.enReel(d) < 3600 ? this.U.action.suite : this.U.action.prochaine, { h: this.quandCourt(d) }); }
-    // Moment décisif en attente : le bouton y mène, même si le client est hors de l'écran.
-    this._coup = !ACTIONS.includes(p.etape) && !!this.jeu.coup(); if (this._coup) { libelle = this.U.coup.titre; this._diag = null; }
-    this._atelier = !this._coup && !ACTIONS.includes(p.etape) && !(this._atelierTard > Date.now()) && !!this.jeu.atelier(); if (this._atelier) { libelle = this.D.ateliers.ui.bouton; this._diag = null; }
-    this._invit = !this._coup && !this._atelier && !ACTIONS.includes(p.etape) && !(this._invitTard > Date.now()) ? (this.jeu.invitation() || this.poussiereLibre()) : null; if (this._invit) { libelle = this.U.vie.boutons[this._invit.type]; this._diag = null; }
-    const attente = this.jeu.attenteTutoriel();
-    if (attente) libelle = this.U.action.accelerer;
-    const actif = ACTIONS.includes(p.etape) || !!attente || this._coup || this._atelier || !!this._invit;
-    const icone = this._invit ? { enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible', defi: 'trophee', gazette: 'livre', impossible: 'evenement' }[this._invit.type] : this._coup ? 'cible' : attente ? 'evenement' : this._diag ? ({ technicien: 'perso', local: 'batiment', vehicule: 'voiture', pompes: 'labo', kit: 'labo', habilitation: 'diplome', clients: 'telephone', moral: 'perso' }[this._diag.id] || 'cible') : { cadres: 'client', ao: 'missions', scene: 'evenement', objectif: 'etoile', appel: 'telephone', aPlanifier: 'voiture', rapport: 'rapport', aEncaisser: 'piece', pose: 'labo', caisse: 'piece', tache: 'batiment', bloque: 'perso' }[p.etape] || 'gerard';
-    const cle = libelle + actif + icone;
-    if (cle !== this._bouton) {
-      this.bouton.innerHTML = `${this.img(icone)}<span>${esc(libelle)}</span>`;
-      this.bouton.classList.toggle('pulse', actif && p.etape !== 'tache');
-      this._bouton = cle;
-    }
-    const n = this.jeu.affairesActives().filter((a) => a.etape === 'rapport' || a.etape === 'aEncaisser').length;
+    this.bouton.classList.toggle('cache', !this.jeu.attenteTutoriel());
+    const n = this.jeu.affairesActives().filter((a) => ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape)).length;
     const badge = this.rail.querySelector('[data-k="missions"] .badge');
     badge.textContent = n || '';
     const bO = this.rail.querySelector('[data-k="objectifs"] .badge');
@@ -438,33 +394,8 @@ export class Interface {
   poussiereLibre() { const L = !this.jeu.tutoriel && this.jeu.mondeActif() ? this.jeu.poussieresE().libres : []; return L.length ? { type: 'poussiere', id: L[0].id } : null; }
   caissePleine() { const s = this.jeu.seuilBulleAgence(); return s > 0 && this.jeu.e.caisseAgence >= s; }
 
-  actionPrincipale() {
-    if (this._coup && this.jeu.coup()) return this.montrerCoup();
-    if (this._atelier && this.jeu.atelier()) return this.entrerAtelier();
-    if (this._invit) return this.ouvrirInvitation(this._invit);
-    if (this._diag) return this.ouvrirEcran(this._diag.ecran);
-    const p = this.jeu.prochaineAction();
-    if (p.etape === 'pose') return this.poser(p.affaire);
-    if (p.etape === 'objectif') return this.ouvrirObjectifs();
-    if (p.etape === 'cadres') return this.ouvrirDemandes();
-    if (p.etape === 'ao') return this.ouvrirAO();
-    if (p.etape === 'caisse') return this.recolterAgence();
-    if (this.jeu.attenteTutoriel()) { if (this.jeu.accelererTutoriel()) { this.direGerard(this.U.tuto.accelere, 5); this.majBulles(); } return; }
-    if (p.etape === 'tache') {
-      if (this.jeu.etatTache(p.tache.id).etat === 'finie') return this.recolterTache(p.tache.id);
-      return this.toucherBatiment('agence', 'taches');
-    }
-    if (p.etape === 'scene') return this.montrerScene();
-    if (p.etape === 'bloque') this._posteVoulu = 'materiel';
-    if (p.etape === 'bloque') return this.toucherBatiment('agence', ['technicien', 'techniciens2', 'habilitation'].includes(this.jeu.manque(p.affaire)) ? 'equipe' : 'ameliorer');
-    if (p.affaire && ACTIONS.includes(p.etape)) return this.agirSur(p.affaire);
-    const aide = { reponse: 'attenteReponse', mission: 'enMission', labo: 'labo', redaction: 'redaction', attentePaiement: 'attentePaiement', rien: 'rien' }[p.etape] || 'rien';
-    this.direGerard(this.T.aide[aide], 5);
-  }
-
   agirSur(a) {
-    if (a.etape === 'appel' && this.jeu.tempsReel() && this.jeu.demandes().length > 1) this.ouvrirDemandes();
-    else if (a.etape === 'appel') this.ouvrirDevis(a);
+    if (a.etape === 'appel') this.ouvrirDevis(a);
     else if (a.etape === 'aPlanifier') this.ouvrirPlanning(a);
     else if (a.etape === 'rapport') this.ouvrirRapport(a);
     else if (a.etape === 'aEncaisser') this.encaisser(a);
@@ -481,8 +412,8 @@ export class Interface {
   // Feuille ouverte : la bulle de Gérard passe juste au-dessus de la feuille (sinon elle serait cachée dessous).
   placerGerard() {
     const g = this.gerard, sur = !g.classList.contains('cache') && this.feuille.classList.contains('ouverte') && !this.modale.classList.contains('vu');
-    g.classList.toggle('sur-feuille', sur);
-    if (sur) { const haut = this.feuille.getBoundingClientRect().top; g.style.top = Math.max(8, Math.round(haut - g.offsetHeight - 16)) + 'px'; } else if (g.style.top) g.style.top = '';
+    g.classList.toggle('sur-feuille', sur); g.classList.toggle('mot', !sur && !this.jeu.tutoriel);
+    if (sur) { const haut = this.feuille.getBoundingClientRect().top; g.style.top = Math.max(this.haut.offsetTop - 6, Math.round(haut - g.offsetHeight - 16)) + 'px'; } else if (g.style.top) g.style.top = '';
   }
   // important : annonce qui reste au moins quelques secondes ; les phrases ordinaires arrivées pendant ce temps attendent leur tour.
   direGerard(texte, secondes = 6, important = false) {
@@ -499,6 +430,7 @@ export class Interface {
     // 1.2 : une longue réplique est découpée en pages courtes, qui s'enchaînent seules ou au toucher.
     const tout = remplir(texte, { nom: this.jeu.e.nomEntreprise || this.U.depart.nomDefaut });
     const pages = decouperReplique(tout);
+    this._gDit = performance.now();
     this._pagesG = pages.map((t) => [t, Math.max(3.5, secondes * t.length / tout.length)]);
     this.pageGerard();
   }
@@ -714,14 +646,14 @@ export class Interface {
     this.majDoigt();
     this.majLoupe();
     const fige = this.doigtSurEcran();
-    if ((this.depuisMaj += dt) > 0.4 && !fige) { this.depuisMaj = 0; this.majBulles(); }
+    if ((this.depuisMaj += dt) > 0.4 && !fige) { this.depuisMaj = 0; this.majBulles(); this._hautBulles = this.suivi.classList.contains('cache') ? 156 : Math.round(this.suivi.getBoundingClientRect().bottom + 62); }
     const t = this.jeu.e.t;
     for (const b of this.bulles.values()) {
       const p = this.moteur.versEcran(b.pos);
       const demi = (b.largeur ||= b.el.offsetWidth || 60) / 2;
       // Plusieurs bulles au même endroit : elles s'empilent vers le haut.
       const x = Math.max(demi + 6, Math.min(innerWidth - demi - 76, p.x));
-      const y = Math.max(156 + b.decal * 54, p.y - b.decal * 54); // sous la jauge des parts
+      const y = Math.max((this._hautBulles || 156) + b.decal * 54, p.y - b.decal * 54); // sous la jauge des parts
       b.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
       b.el.style.visibility = p.visible ? 'visible' : 'hidden';
       if (b.enCours && b.type === 'ao' && b.ao.etat === 'depose') { const k = Math.max(0, Math.min(1, 1 - (b.ao.fin - t) / this.D.appelsOffres.ouvertureSecondes)); const an = b.el.querySelector('.anneau'); if (an) an.style.setProperty('--k', (k * 360).toFixed(0) + 'deg'); }
@@ -958,7 +890,10 @@ export class Interface {
   }
 
   // ---------- Feuille du bas ----------
-  ouvrirFeuille({ icone, embleme, titre, sousTitre, corps, pied, maj, garderInterieur }) {
+  ouvrirFeuille({ icone, embleme, titre, sousTitre, corps, pied, maj, garderInterieur }) { this.feuille.dataset.ico = icone || '';
+    if (this.modeOuvert()) this.quitterMode();
+    // Une réplique plus ancienne ne reste pas posée sur l'écran qu'on vient d'ouvrir (le conseil de cet écran, lui, vient d'être dit).
+    if (!this.jeu.tutoriel && performance.now() - (this._gDit || 0) > 400) { this._pagesG = []; this._fileG = []; this.pageGerard(); }
     this.quitterFeuille();
     if (!garderInterieur && this.interieur && this.interieur.id) this.fermerInterieur();
     if (this.enLoupe) { this.ctrl.zoomMax = this.enLoupe.zoomMax; this.enLoupe = null; this.racine.classList.remove('en-loupe'); } // une feuille rouverte met fin à la vue rapprochée
@@ -1025,6 +960,7 @@ export class Interface {
   }
 
   fermerInterieur() {
+    if (this._enquete && this._enquete.interieur) return this.quitterMode(); // la pièce ne se ferme jamais sous un mode encore ouvert
     if (this.enLoupe) { this.ctrl.zoomMax = this.enLoupe.zoomMax; this.enLoupe = null; this.racine.classList.remove('en-loupe'); }
     if (!this.interieur || !this.interieur.id) return;
     this.fermerDeco(); this.interieur.fermer();
@@ -1035,6 +971,7 @@ export class Interface {
 
   // Ouvre la vue en coupe d'un bâtiment et cadre la caméra dessus (au-dessus de la feuille).
   ouvrirInterieur(id) {
+    if (this.modeOuvert()) this.quitterMode();
     if (!this.interieur || !this.interieur.existe(id)) return false;
     const deja = this.interieur.id === id;
     if (!this.interieur.ouvrir(id)) return false;
@@ -1069,8 +1006,16 @@ export class Interface {
   }
 
   // ---------- Toucher un bâtiment ----------
+  // Un seul écran à la fois. Un mode plein écran (améliorer, décorer, chez le client, enquête…) se ferme avant tout autre écran.
+  modeOuvert() { return !!(this._enquete || this._deco); }
+  quitterMode() { const m = this._enquete; if (m) { if (m.fermer) m.fermer(); this._enquete = null; } if (this._deco) this.fermerDeco(); }
+  toucherVille(id, x, y) { if (this.modeOuvert()) { const m = this._enquete; if (m && m.toucher) m.toucher(x, y); return; } this.toucherBatiment(id); }
+  // L'étiquette la plus proche du doigt : toucher l'objet dans la pièce vaut toucher son bouton.
+  plusProche(L, x, y, max = 90) { let b = null, d0 = max; for (const q of L) { const r = q.e.getBoundingClientRect(), d = Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 - y); if (d < d0) { d0 = d; b = q; } } return b; }
+  // Bâtiments devant une pièce ouverte : ils cacheraient la vue.
+  devantDe(id) { const b = this.ville.batiments.get(id); return [...this.ville.batiments].filter(([k, x]) => { const dx = x.def.x - b.def.x, dz = x.def.z - b.def.z, t = x.taille || {}; return k !== id && x.objet.visible && dx + dz > 2 && dx + dz < 24 + (t.y || 10) * 2 && Math.abs(dx - dz) < 24; }).map(([k]) => k); }
   toucherBatiment(id, onglet) {
-    if (this._photo) return;
+    if (this._photo) return; if (this.modeOuvert()) this.quitterMode();
     if (!id) return;
     this.ville.selectionner(id); this.ville.rebondir(id, 0.6);
     if (id === 'garage') return this.jeu.tutoriel ? this.ouvrirAgence() : this.ouvrirGarage();
@@ -1125,13 +1070,12 @@ export class Interface {
     let choix = 'normal';
     const corps = h('div');
     if (this.jeu.tutoriel) corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div><p class="devis-simple">${esc({ rejets: U.simpleRejets, ssp: U.simpleSsp }[c.metier] || U.simple)}</p><h4>${esc(U.simplePrix)}</h4><div class="choix3"></div><p class="remarque"></p>`;
-    else corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div>${this.ligneMeteo(c.metier)}
+    else corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div><div class="choix3"></div><p class="remarque"></p>${this.ligneMeteo(c.metier)}
       <div class="infos"><div><small>${U.besoin}</small><b>${esc(c.besoin && c.besoin !== c.demande ? c.besoin : ((this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nomLong || (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom || c.besoin))}</b></div><div><small>${U.delaiVoulu}</small><b>${esc(c.delaiVoulu)}</b></div></div>
       ${c.ref ? `<p class="ref-client">${this.img('livre', 'in')}<span>${c.local ? `<b>${esc(U.local)}</b> · ` : ''}${esc(c.ref)}</span></p>` : ''}
       ${(() => { const m = this.D.metiers.metiers.find((x) => x.id === c.metier); return m && m.simple ? `<details class="cestquoi"><summary>${esc(U.cestQuoi)}</summary><p>${esc(m.simple)}</p>${m.ref ? `<p class="ref">${this.img('livre', 'in')} ${esc(m.ref)}</p>` : ""}</details>` : ""; })()}
       ${this.jeu.humeurDe(c.id) ? `<p class="humeur h${this.jeu.humeurDe(c.id) > 0 ? 'plus' : 'moins'}">${esc(this.U.humeurs[Math.round(this.jeu.humeurDe(c.id)) + 3])}</p>` : ''}
-      ${this.jeu.marcheActif() ? `<button class="cours-devis" data-marche>${this.fleche(c.metier)}<span>${esc(remplir(this.U.marche.devis, { m: (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom, v: this.pourCent(this.jeu.cours(c.metier)) }))}</span></button>` : ''}
-      <div class="choix3"></div><p class="remarque"></p>`;
+      ${this.jeu.marcheActif() ? `<button class="cours-devis" data-marche>${this.fleche(c.metier)}<span>${esc(remplir(this.U.marche.devis, { m: (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom, v: this.pourCent(this.jeu.cours(c.metier)) }))}</span></button>` : ''}`; // le prix d'abord : c'est la décision, elle reste sur la première page
     { const b = corps.querySelector('[data-marche]'); if (b) b.onclick = () => this.ouvrirMarche(); }
     const zone = corps.querySelector('.choix3');
     const cartes = R.devis.niveaux.map((n) => {
@@ -1143,12 +1087,14 @@ export class Interface {
       carte.onclick = () => { choix = n.id; maj(); };
       carte.dataset.id = n.id; zone.appendChild(carte); return carte;
     });
+    if (this.conseille()) { const val = (n) => this.jeu.chanceSigner(c, n.id) * this.jeu.margeMission(c, this.jeu.prixDevis(c, n.id)), m = R.devis.niveaux.reduce((x, y) => (val(y) > val(x) ? y : x)); this.marquerConseil(cartes.find((x) => x.dataset.id === m.id)); }
     const maj = () => {
       cartes.forEach((x) => x.classList.toggle('choisi', x.dataset.id === choix));
       corps.querySelector('.remarque').textContent = R.devis.niveaux.find((n) => n.id === choix).remarque || this.T.gerard.devis;
     };
     maj();
-    const pied = this.boutonJaune(this.T.boutons.envoyerDevis, () => { this.jeu.envoyerDevis(a.id, choix); this.fermerFeuille(); this.majBulles(); if (this.jeu.tempsReel() && this.jeu.demandes().length) setTimeout(() => this.ouvrirDemandes(), 380); });
+    const pied = this.boutonJaune(this.T.boutons.envoyerDevis, () => { this.jeu.envoyerDevis(a.id, choix); this.fermerFeuille(); this.majBulles(); if (this.jeu.tempsReel() && this.jeu.demandes().length) setTimeout(() => this.ouvrirMenu('missions'), 380); });
+    this.chaineMission(corps, 0);
     this.ouvrirFeuille({ icone: 'telephone', titre: c.nom, sousTitre: esc(c.contact) + (this.jeu.etoilesClient(c.id) ? ' · <span class="fid">' + this.etoilesTexte(c.id) + '</span>' : ''), corps, pied });
   }
 
@@ -1331,8 +1277,9 @@ export class Interface {
     if (!j.tutoriel) libres.sort((x, y) => { const p = j.apercuMission(a, x), q = j.apercuMission(a, y); return q.habilite - p.habilite || p.duree - q.duree; });
     let choix = libres[0] && libres[0].id;
     const corps = h('div');
-    const carteTech = (t) => { const p = j.apercuMission(a, t); return `<button class="tech-carte ${t.id === choix ? 'choisi' : ''}" data-t="${t.id}" ${p.habilite ? '' : 'disabled'}><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><span class="tc-d">${this.duree(p.duree)}</span><small>${p.habilite ? esc(remplir(U.erreur, { p: Math.round(p.risque * 100) })) : esc(U.pasHabilite)}${p.fatigue >= 20 ? ` · <em class="${p.fatigueHaute ? 'moins' : ''}">${esc(remplir(U.fatigue, { p: p.fatigue }))}</em>` : ''}${p.prime ? ` · <em class="plus">+${formatArgent(p.prime)} €</em>` : ''}</small></button>`; };
-    const pied = this.boutonJaune(this.T.boutons.lancer, () => { j.lancerMission(a.id, choix); this.fermerFeuille(); });
+    const carteTech = (t) => { const p = j.apercuMission(a, t); return `<button class="tech-carte ${t.id === choix ? 'choisi' : ''} ${libres.length > 1 && t === libres[0] && this.conseille() ? 'conseil' : ''}" data-conseil="${esc(this.D.guide.ui.conseille)}" data-t="${t.id}" ${p.habilite ? '' : 'disabled'}><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><span class="tc-d">${this.duree(p.duree)}</span><small>${p.habilite ? esc(remplir(U.erreur, { p: Math.round(p.risque * 100) })) : esc(U.pasHabilite)}${p.fatigue >= 20 ? ` · <em class="${p.fatigueHaute ? 'moins' : ''}">${esc(remplir(U.fatigue, { p: p.fatigue }))}</em>` : ''}${p.prime ? ` · <em class="plus">+${formatArgent(p.prime)} €</em>` : ''}</small></button>`; };
+    const UG = this.D.guide.ui, ouvre = () => this.quandCourt(j.enJeu((j.prochaineOuverture() - j.horloge()) / 1000));
+    const pied = this.boutonJaune(this.T.boutons.lancer, () => { if (j.manque(a) === 'horaires') { const t = remplir(UG.departNote, { h: ouvre() }); if (j.mettreEnFile(a.id, choix)) this.montrerToast(t); } else j.lancerMission(a.id, choix); this.fermerFeuille(); this.majBulles(); });
     const maj = () => {
       const voitures = j.vehiculesLibres(), pompes = j.pompesLibres(), m = j.metierDe(a), rejets = !!(m.materielMission || {}).kitsRejets, inclus = m.kitInclus, kits = j.kitsLibres(), nT = m.techniciensParMission || 1;
       const matOk = inclus || (rejets ? kits >= 1 : pompes >= 2);
@@ -1344,10 +1291,12 @@ export class Interface {
         <div class="rangee">${this.img('piece', 'mini')}<div><small>${U.couts}</small><b>${U.repas} ${formatArgent(couts.deplacement)} €${couts.labo ? ` · ${U.labo} ${formatArgent(couts.labo)} €` : ''}</b></div></div>${j.tutoriel ? '' : `<div class="rangee">${this.img('stats', 'mini')}<div><small>${U.reste}</small><b class="vert">${formatArgent(j.margeMission(c, a.prix))} €</b></div></div>`}
       </div>${nT > 1 ? `<p class="petit">${U.deuxTechs}</p>` : ''}${libres.length < nT ? `<p class="alerte">${U.occupe}</p>` : ''}${voitures < 1 ? `<p class="alerte">${U.manqueVehicule}</p>` : ''}${!matOk ? `<p class="alerte">${rejets ? U.manqueKit : U.manquePompes}</p>` : ''}`);
       corps.querySelectorAll('.tech, .tech-carte:not(:disabled)').forEach((b) => b.onclick = () => { choix = b.dataset.t; maj(); });
-      pied.disabled = !!j.manque(a);
+      const mq = j.manque(a), soir = mq === 'horaires'; pied.textContent = soir ? remplir(UG.depart, { h: ouvre() }) : this.T.boutons.lancer;
+      pied.disabled = soir ? !choix || !matOk && !inclus : !!mq;
     };
     maj();
-    this.ouvrirFeuille({ icone: 'missions', titre: U.titre, sousTitre: `${esc(c.nom)} · ${formatArgent(a.prix)} €`, corps, pied });
+    const tout = h('div'); this.chaineMission(tout, 1); tout.appendChild(corps);
+    this.ouvrirFeuille({ icone: 'missions', titre: U.titre, sousTitre: `${esc(c.nom)} · ${formatArgent(a.prix)} €`, corps: tout, pied });
   }
 
   // ---------- Rapport ----------
@@ -1360,12 +1309,15 @@ export class Interface {
     let redacteur = (libres.find((t) => t.id === a.tech) || libres[0] || {}).id || null, relecteur = null;
     const corps = h('div', 'choix-liste');
     if (j.creditActif()) corps.insertAdjacentHTML('beforeend', this.vueMesure(a));
-    const zoneQui = h('div', 'qui-redige'); corps.appendChild(zoneQui);
+    const zoneQui = h('div', 'qui-redige');
     if (juge) corps.insertAdjacentHTML('beforeend', `<p class="gout"><b>${esc(UJ.types[type])}</b> ${esc(UJ.gouts[type])}</p>`);
+    // Le style du rapport est le vrai choix : trois cartes côte à côte, visibles tout de suite.
+    const styles = h('div', 'choix3 styles'), dit = h('p', 'remarque'); corps.append(styles, dit, zoneQui);
     const cartes = R.rapport.styles.map((s) => {
-      const k = juge ? j.accordStyle(type, s.id) : 1, x = h('button', 'carte-ligne', `<div><b>${esc(s.nom)}</b>${k === 1 ? '' : `<i class="tag ac${k}">${esc(UJ.accords[k])}</i>`}<span>${esc(s.texte)}</span></div><em></em>`);
-      x.dataset.id = s.id; x.onclick = () => { choix = s.id; maj(); }; corps.appendChild(x); return x;
+      const k = juge ? j.accordStyle(type, s.id) : 1, x = h('button', 'carte-choix', `<b>${esc(s.nom)}</b><em></em>${k === 1 ? '' : `<i class="tag ac${k}">${esc(UJ.accords[k])}</i>`}`);
+      x.dataset.id = s.id; x.onclick = () => { choix = s.id; maj(); }; styles.appendChild(x); return x;
     });
+    if (this.conseille()) this.marquerConseil(cartes.reduce((x, y) => { const v = (k) => (juge ? j.accordStyle(type, k.dataset.id) : 1) + (k.dataset.id === 'standard' ? 0.5 : 0); return v(y) > v(x) ? y : x; }));
     const risqueDe = () => {
       const t = j.e.equipe.find((x) => x.id === redacteur); if (!t) return 0;
       const s = R.rapport.styles.find((x) => x.id === choix), K = R.rapport.contestation;
@@ -1378,16 +1330,17 @@ export class Interface {
       if (relecteur && !relecteurs.some((x) => x.id === relecteur)) relecteur = null;
       const btn = (x, sel, attr) => `<button class="tech ${sel ? 'choisi' : ''}" ${attr}="${x.id}">${esc(x.prenom)} <span class="etoiles">${'★'.repeat(x.etoiles)}</span></button>`;
       const p = risqueDe(), niv = p < 0.08 ? 0 : p < 0.18 ? 1 : p < 0.3 ? 2 : 3;
-      remplacerDoux(zoneQui, libres.length ? `<div class="liste"><div class="rangee"><div class="large"><small>${U.qui}</small><div class="techs">${libres.map((x) => btn(x, x.id === redacteur, 'data-red')).join('')}</div></div></div>
+      remplacerDoux(zoneQui, libres.length ? `<div class="liste">${libres.length < 2 ? '' : `<div class="rangee"><div class="large"><small>${U.qui}</small><div class="techs">${libres.map((x) => btn(x, x.id === redacteur, 'data-red')).join('')}</div></div></div>`}
         ${relecteurs.length ? `<div class="rangee"><div class="large"><small>${U.relire}</small><div class="techs"><button class="tech ${relecteur ? '' : 'choisi'}" data-rel="">${U.personne}</button>${relecteurs.map((x) => btn(x, x.id === relecteur, 'data-rel')).join('')}</div><small class="phrase">${esc(U.relireAide)}</small></div></div>` : ''}
         <div class="rangee cond"><div class="large"><b>${U.risque}</b></div><b class="risque r${niv}">${U.risques[niv]}</b></div></div>` : `<p class="alerte">${U.occupe}</p>`);
       zoneQui.querySelectorAll('[data-red]').forEach((b) => b.onclick = () => { redacteur = b.dataset.red; maj(); });
       zoneQui.querySelectorAll('[data-rel]').forEach((b) => b.onclick = () => { relecteur = b.dataset.rel || null; maj(); });
-      cartes.forEach((x) => { x.classList.toggle('choisi', x.dataset.id === choix); x.querySelector('em').textContent = `${Math.round(j.dureeRedaction(x.dataset.id, redacteur, relecteur))} ${this.U.rapport.duree}`; });
+      cartes.forEach((x) => { x.classList.toggle('choisi', x.dataset.id === choix); x.querySelector('em').textContent = `${Math.round(j.dureeRedaction(x.dataset.id, redacteur, relecteur))} ${this.U.rapport.duree}`; }); dit.textContent = R.rapport.styles.find((s) => s.id === choix).texte;
       pied.disabled = !redacteur;
     };
     const pied = this.boutonJaune(this.T.boutons.rediger, () => { if (redacteur) { j.rediger(a.id, choix, redacteur, relecteur); this.fermerFeuille(); } });
     maj();
+    this.chaineMission(corps, 2);
     this.ouvrirFeuille({ icone: 'rapport', titre: this.U.rapport.titre, sousTitre: esc(c.nom), corps, pied });
   }
 
@@ -1595,7 +1548,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       const html = `${tab === 'style' || (tab === 'taches' && j.tutoriel) ? '' : '<i class="f-haute"></i>'}${ong.length < 2 ? '' : '<div class="segment onglets">'}${ong.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}${ong.length < 2 ? '' : '</div>'}<div class="liste">${contenu}</div>`;
       if (html === derniere && !force) return;
       derniere = html; remplacerDoux(corps, html);
-      corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'ameliorer' && tab !== 'ameliorer' && this.ameliorerSurPlace()) return; tab = b.dataset.tab; confirme = null; maj(); });
+      corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'ameliorer' && tab !== 'ameliorer') { const p = this._posteVoulu; this._posteVoulu = null; if (this.ameliorerSurPlace(p)) return; } tab = b.dataset.tab; confirme = null; maj(); });
       const on = (sel, f) => corps.querySelectorAll(sel).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); f(b); maj(true); });
       on('[data-recolter]', (b) => this.recolterAgence(b));
       on('[data-lancer]', (b) => j.lancerTache(b.dataset.lancer));
@@ -1614,6 +1567,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       on('[data-logo]', () => this.changerIdentite());
       on('[data-garage]', () => setTimeout(() => this.ouvrirGarage()));
       on('[data-souvenirs]', () => setTimeout(() => this.ouvrirSouvenirs()));
+      on('[data-perso]', (b) => setTimeout(() => this.personnaliser(b.dataset.perso, () => { if (this.feuilleMaj) this.feuilleMaj(true); })));
       on('[data-meubler]', () => setTimeout(() => this.ouvrirDeco()));
       on('[data-style]', (b) => { const [g, id] = b.dataset.style.split(':'); j.choisirStyle(g, id); });
       on('[data-oui-deco]', (b) => { j.acheterDeco(b.dataset.ouiDeco); confirme = null; });
@@ -1642,7 +1596,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
     };
     maj();
     const nom = e.nomEntreprise ? `${e.nomEntreprise}` : L.nom;
-    this.ouvrirFeuille({ icone: 'batiment', embleme: this.logoSociete('f-ico'), titre: onglet === 'equipe' ? U.equipeTitre : nom, sousTitre: `${esc(j.localDef().nom)}${e.ville ? ' · ' + esc(e.ville) : ''}`, corps, maj, garderInterieur: interieur });
+    this.ouvrirFeuille({ icone: onglet === 'equipe' ? 'perso' : 'batiment', embleme: this.logoSociete('f-ico'), titre: onglet === 'equipe' ? U.equipeTitre : nom, sousTitre: `${esc(j.localDef().nom)}${e.ville ? ' · ' + esc(e.ville) : ''}`, corps, maj, garderInterieur: interieur });
   }
 
   // ---------- Missions ----------
@@ -1655,20 +1609,20 @@ if (!j.tutoriel && j.attentions('clients').length) {
     const maj = () => {
       const rang = (a) => { const k = ORDRE.indexOf(a.etape); return k < 0 ? 9 : k; };
       const A = this.jeu.affairesActives().slice().sort((x, y) => rang(x) - rang(y) || (x.fin || 0) - (y.fin || 0));
-      const cle = A.map((a) => a.id + a.etape + (this.jeu.posePossible(a) ? 'p' : '')).join();
+      const cle = A.map((a) => a.id + a.etape + (this.jeu.posePossible(a) ? 'p' : '')).join() + '§' + this.cleAussi();
       if (cle === corps.dataset.cle) {
         corps.querySelectorAll('[data-a]').forEach((el) => { const a = this.jeu.affaire(el.dataset.a); const i = el.querySelector('.barre i'); if (i && a.fin != null) i.style.width = Math.round(Math.max(0, Math.min(1, 1 - (a.fin - this.jeu.e.t) / (a.duree || 1))) * 100) + '%'; const rs = el.querySelector('.reste'); if (rs && a.fin != null) { const t = this.quand(a.fin - this.jeu.e.t); if (rs.textContent !== t) rs.textContent = t; } });
         return;
       }
       corps.dataset.cle = cle;
-      corps.innerHTML = A.length ? '' : `<p class="texte">${this.U.missions.vide}</p>`;
+      const extra = this.missionsAussi(corps); if (!A.length && !extra) corps.innerHTML = `<p class="texte">${this.U.missions.vide}</p>`;
       for (const a of A) {
         const c = this.jeu.client(a.client);
         const pose = this.jeu.posePossible(a);
         const action = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) || pose;
         const B = this.U.missions.boutons || {}; const lib = pose ? (B.pose || this.U.action.pose) : (B[a.etape] || this.U.action[a.etape]);
-        const r = h('div', 'rangee', `${this.img(PICTO[a.etape] || 'client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.quand(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
-        r.dataset.a = a.id;
+        const r = h('div', 'rangee', `${this.img(PICTO[a.etape] || 'client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.quand(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.etape === 'appel' && this.jeu.tempsReel() && this.jeu.expireDans(a) < Infinity ? `<small class="expire ${this.jeu.enReel(this.jeu.expireDans(a)) < 3600 ? 'urgent' : ''}">${this.img('chrono', 'in')} ${esc(this.U.demandes.expire).replace('{d}', this.duree(this.jeu.expireDans(a)))}</small>` : ''}${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
+        r.dataset.a = a.id; r.dataset.e = a.etape;
         if (action) r.querySelector('button').onclick = () => (pose ? this.poser(a) : this.agirSur(a));
         corps.appendChild(r);
       }
@@ -2011,7 +1965,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
     m.querySelector('.sig-non').onclick = fermer;
     m.querySelector('.b-jaune').onclick = async () => {
       const t = m.querySelector('.sig-texte').value.trim() || U.vide, ap = (navigator.userAgent.match(/iPhone OS [\d_]+|iPad|Android [\d.]+(?:; [^;)]+)?|Windows NT|Macintosh/) || ['?'])[0].replace(/_/g, '.');
-      const msg = [`${U.entete} : ${t}`, '', `v${this.version} · ${ap} · ${app ? 'app' : 'navigateur'} · ${innerWidth}×${innerHeight} · ${this.moteur.qualiteNom} · ${Math.round(this.moteur.fps || 0)} i/s`, `${j.e.metier} · ${j.e.ville || j.e.region} · ${j.e.stats.missions} missions`, ...E.slice(-3).map((x) => '⚠ ' + x)].join('\n');
+      const msg = [`${U.entete} : ${t}`, '', `v${this.version} · ${ap} · ${app ? 'app' : 'navigateur'} · ${innerWidth}×${innerHeight} (écran ${screen.width}×${screen.height}, vu ${Math.round((window.visualViewport || {}).height || 0)}) · ${this.moteur.qualiteNom} · ${Math.round(this.moteur.fps || 0)} i/s`, `${j.e.metier} · ${j.e.ville || j.e.region} · ${j.e.stats.missions} missions`, ...E.slice(-3).map((x) => '⚠ ' + x)].join('\n');
       try { if (navigator.share) await navigator.share({ text: msg }); else { await navigator.clipboard.writeText(msg); this.montrerToast(U.copie); } fermer(); }
       catch (x) { if (x && x.name === 'AbortError') return; const z = m.querySelector('.sig-texte'); z.value = msg; z.select(); this.montrerToast(U.aMain); }
     };
@@ -2240,4 +2194,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace, EcransVoisins);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide);

@@ -7,7 +7,7 @@ export async function jouer(secondes = 55) {
   while (performance.now() < fin && __jeu.tutoriel) {
     const F = document.querySelector('.feuille.ouverte'), M = document.querySelector('.modale-fond.vu'), P = __ui.pages; etapes.add((__jeu.prochaineAction() || {}).etape);
     if (F && !M) { const t = F.querySelector('.f-titre').textContent; vus[t] = Math.max(vus[t] || 1, P.coupes.length); }
-    const b = M ? [...M.querySelectorAll('.b-jaune'), ...M.querySelectorAll('button')].find((x) => !x.disabled && x.offsetParent) : F ? [...F.querySelectorAll('.b-jaune')].find((x) => !x.disabled && x.offsetParent) : document.querySelector('.bulle.action') || document.querySelector('.gros-bouton:not(.cache)');
+    const b = M ? [...M.querySelectorAll('.b-jaune'), ...M.querySelectorAll('button')].find((x) => !x.disabled && x.offsetParent) : F ? [...F.querySelectorAll('.b-jaune')].find((x) => !x.disabled && x.offsetParent) : document.querySelector('.bulle.action, .bulle.or') || document.querySelector('.avance:not(.cache)');
     if (b) { if (F && !M && P.ailleurs(b)) tap(P.ap); else if (!tap(b)) coince++; } await w(300);
   }
   __options.rapide = false; return { finTuto: !__jeu.tutoriel, missions: __jeu.e.stats.missions, vus, etapes: [...etapes], coince, err };

@@ -41,6 +41,6 @@ export const EcransAteliers = {
       const h0 = haut.getBoundingClientRect().bottom + 44, h1 = bas.getBoundingClientRect().top - 12, z = Math.min(innerWidth / 13.7, (h1 - h0) / 12) * M.vueHauteur / innerHeight; this.ctrl.zoomMax = Math.max(zMax, z);
       this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.def.x, 1.6, b.def.z), innerWidth / 2, (h0 + h1) / 2, z), z);
     };
-    this._enquete = { placer }; cadrer(); placer();
+    this._enquete = { placer, interieur: true, fermer: () => { if (!fini) j.quitterAtelier(); sortir(); }, toucher: (x, y) => { const q = !fini && this.plusProche(P, x, y, 100); if (q) q.e.click(); } }; cadrer(); placer();
   }
 };

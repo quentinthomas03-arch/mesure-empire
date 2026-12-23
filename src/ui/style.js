@@ -1,7 +1,7 @@
 // 1.5 : les écrans du style : le garage (essai libre sur plateau tournant) et la déco à placer au doigt.
 import * as THREE from 'three';
 import { formatArgent } from '../logic/regles.js';
-import { empreinte, placeLibre, chercherPlace, meilleurePlace } from '../logic/style.js';
+import { empreinte, placeLibre, placeProche, meilleurePlace } from '../logic/style.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const remplir = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
@@ -50,9 +50,13 @@ export const EcransStyle = {
   ouvrirDeco() {
     const j = this.jeu, U = this.U.mobilier, K = this.D.reglages.mobilier; if (!K || j.tutoriel || this._deco || !this.interieur) return;
     this.feuille.classList.remove('ouverte'); this.voile.classList.remove('vu', 'transparent'); this.feuilleMaj = null; this.marquerOnglet(null); this.ville.selectionner(null);
-    if (!this.ouvrirInterieur('agence')) return;
-    const I = this.interieur, D = this._deco = { sel: null, theme: null, images: {} }, bas = creer('div', 'deco-bas'); this.racine.appendChild(bas); this.racine.classList.add('en-deco'); this.ancres.classList.add('cachees');
-    const b = this.ville.batiments.get('agence').def, zoom = Math.min(this.ctrl.zoomMax, 38 / Math.max(I.lx, I.lz)); this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.x, 1, b.z), innerWidth / 2, (100 + innerHeight - 270) / 2, zoom), zoom);
+    if (this.modeOuvert()) this.quitterMode(); const I0 = this.interieur; if (I0.id) I0.fermer(); I0.enPlus = this.devantDe('agence'); if (!this.ouvrirInterieur('agence')) { I0.enPlus = null; return; }
+    const I = this.interieur, zMax = this.ctrl.zoomMax, D = this._deco = { sel: null, theme: null, images: {} }, bas = creer('div', 'deco-bas'); this.racine.appendChild(bas); this.racine.classList.add('en-deco'); this.ancres.classList.add('cachees');
+    // La pièce entière, centrée entre le bandeau et le panneau du bas ; elle se recadre quand le panneau change de hauteur.
+    let bord = 0; const cadrer = () => {
+      const h1 = bas.getBoundingClientRect().top - 10; if (Math.abs(h1 - bord) < 24) return; bord = h1; const M = this.moteur, b = this.ville.batiments.get('agence').def, h0 = this.racine.getBoundingClientRect().top + 96, L = Math.min(innerWidth, 620), z = Math.min(L / (Math.max(I.lx, I.lz) * 1.52), (h1 - h0) / (Math.max(I.lx, I.lz) * 1.22)) * M.vueHauteur / innerHeight;
+      this.ctrl.zoomMax = Math.max(zMax, z); this.ctrl.viser(this.cibleQuiMontre(new THREE.Vector3(b.x, 1.3, b.z), innerWidth / 2, (h0 + h1) / 2, z), z);
+    };
     // Socle coloré sous le meuble choisi : bleu si la place est bonne, rouge sinon.
     const socle = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#2F7DF6', transparent: true, opacity: 0.5, depthWrite: false })); socle.rotation.x = -Math.PI / 2; socle.visible = false; socle.renderOrder = 3;
     const libre = (m) => m.plat ? placeLibre(empreinte(m.x, m.z, m.hx, m.hz, m.r), [], I.salle) : placeLibre(empreinte(m.x, m.z, m.hx, m.hz, m.r), I.obstaclesSauf(m), I.salle);
@@ -62,6 +66,12 @@ export const EcransStyle = {
     const aller = (m, x, z, r = m.r) => { Object.assign(m, { x, z, r }); I.placer(m); marquer(); };
     const rayon = new THREE.Raycaster(), sol = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), viser = (e) => { const R = this.moteur.renderer.domElement.getBoundingClientRect(); rayon.setFromCamera(new THREE.Vector2(((e.clientX - R.left) / R.width) * 2 - 1, -((e.clientY - R.top) / R.height) * 2 + 1), this.moteur.camera); };
     const auSol = () => { sol.constant = -(0.22 + I.solY); const p = rayon.ray.intersectPlane(sol, new THREE.Vector3()); return p && I.groupe.worldToLocal(p); };
+    const dedans = (m, x, z) => { const E = empreinte(0, 0, m.hx, m.hz, m.r), S = I.salle, k = (v, l, h) => Math.max(-l + h, Math.min(l - h, Math.round(v * 10) / 10)); return [k(x, S.x, E.hx), k(z, S.z, E.hz)]; };
+    // Lâché sur un autre meuble : il glisse à la place libre la plus proche ; s'il n'y en a pas, il revient d'où il vient.
+    const deposer = (m) => {
+      if (!libre(m)) { const p = placeProche(m.x, m.z, m.hx, m.hz, m.r, m.plat ? [] : I.obstaclesSauf(m), I.salle); if (p) aller(m, p.x, p.z); else { if (m.bon) aller(m, m.bon[0], m.bon[1], m.bon[2]); this.montrerToast(U.occupe); } }
+      if (libre(m)) enregistrer(m); m.saut = 0; maj();
+    };
     let prise = null;
     this.ctrl.prise = {
       bas: (e) => {
@@ -69,9 +79,10 @@ export const EcransStyle = {
         const dessus = D.sel && p && Math.abs(p.x - D.sel.x) < D.sel.hx + 0.4 && Math.abs(p.z - D.sel.z) < D.sel.hz + 0.4 ? D.sel : null, m = dessus || (t && t.m); if (!m || !p) return false;
         if (m !== D.sel) choisir(m); prise = { m, dx: m.x - p.x, dz: m.z - p.z }; return true;
       },
-      bouge: (e) => { if (!prise) return; viser(e); const p = auSol(); if (!p) return; const m = prise.m, E = empreinte(0, 0, m.hx, m.hz, m.r), S = I.salle, k = (v, l, h) => Math.max(-l + h, Math.min(l - h, Math.round(v * 10) / 10)); aller(m, k(p.x + prise.dx, S.x, E.hx), k(p.z + prise.dz, S.z, E.hz)); },
-      haut: () => { if (!prise) return; const m = prise.m; prise = null; if (libre(m)) enregistrer(m); else { if (m.bon) aller(m, m.bon[0], m.bon[1], m.bon[2]); this.montrerToast(U.occupe); } maj(); },
-      vide: () => { if (!(D.sel && D.sel.essai)) choisir(null); }
+      bouge: (e) => { if (!prise) return; viser(e); const p = auSol(); if (!p) return; const m = prise.m; aller(m, ...dedans(m, p.x + prise.dx, p.z + prise.dz)); },
+      haut: () => { if (!prise) return; const m = prise.m; prise = null; deposer(m); },
+      // Toucher le sol : le meuble choisi y va.
+      vide: (e) => { const m = D.sel; if (!m) return; viser(e); const p = auSol(), S = I.salle; if (!p || Math.abs(p.x) > S.x + 0.5 || Math.abs(p.z) > S.z + 0.5) { if (!m.essai) choisir(null); return; } aller(m, ...dedans(m, p.x, p.z)); deposer(m); }
     };
     const proposer = async (M, objet) => {
       if (D.sel && D.sel.essai) I.retirer(D.sel); D.sel = null;
@@ -87,7 +98,9 @@ export const EcransStyle = {
       if (m) {
         const p = m.essai && m.essai.prix, cher = p > j.e.argent;
         bas.innerHTML = haut + `<div class="de-choix"><div class="de-nom"><b>${esc(M ? M.nom : U.origine)}</b><small>${esc(M && M.texte || U.glisser)}</small></div><div class="de-actions"><button data-tourner>${this.tourneSvg()}<span>${esc(U.tourner)}</span></button>${m.essai ? `<button data-annuler><span>${esc(U.annuler)}</span></button>` : m.objet ? `<button data-ranger><span>${esc(U.ranger)}</span></button>` : ''}<button class="de-ok" data-ok ${cher ? 'disabled' : ''}><span>${m.essai ? (cher ? esc(remplir(U.manque, { p: formatArgent(p - j.e.argent) })) : esc(remplir(U.acheter, { p: formatArgent(p) }))) : esc(U.poser)}</span></button></div></div>`;
-        bas.querySelector('[data-tourner]').onclick = () => { const r0 = m.r; aller(m, m.x, m.z, (m.r + 45) % 360); if (libre(m)) enregistrer(m); else { let p = chercherPlace(m.hx, m.hz, m.r, I.obstaclesSauf(m), I.salle, 0.2); const pres = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6].flatMap((d) => [[d, 0], [-d, 0], [0, d], [0, -d], [d, d], [-d, -d], [d, -d], [-d, d]]).find(([a, b]) => placeLibre(empreinte(m.x + a, m.z + b, m.hx, m.hz, m.r), m.plat ? [] : I.obstaclesSauf(m), I.salle)); if (pres) { aller(m, m.x + pres[0], m.z + pres[1]); enregistrer(m); } else if (p) { aller(m, p.x, p.z); enregistrer(m); } else aller(m, m.x, m.z, r0); } };
+        bas.querySelector('[data-tourner]').onclick = () => { const r0 = m.r, x0 = m.x, z0 = m.z; // le premier angle qui tient, quitte à se décaler un peu
+          for (let k = 1; k < 8; k++) { const r = (r0 + 45 * k) % 360; aller(m, ...dedans({ ...m, r }, x0, z0), r); if (libre(m) || placeProche(m.x, m.z, m.hx, m.hz, m.r, m.plat ? [] : I.obstaclesSauf(m), I.salle)) return deposer(m); }
+          aller(m, x0, z0, r0); this.montrerToast(U.occupe); };
         const an = bas.querySelector('[data-annuler]'); if (an) an.onclick = () => choisir(null);
         const ra = bas.querySelector('[data-ranger]'); if (ra) ra.onclick = () => { j.rangerMeuble(m.objet); I.retirer(m); D.sel = null; choisir(null); };
         bas.querySelector('[data-ok]').onclick = (ev) => { if (!m.essai) return choisir(null); const o = j.acheterMeuble(m.essai.id, m.x, m.z, m.r); if (!o) return this.montrerToast(U.trop); m.objet = o; m.essai = null; this.confettis(ev.currentTarget); feterTheme(); choisir(null); };
@@ -98,9 +111,9 @@ export const EcransStyle = {
         D.liste = bas.querySelector('.de-liste'); D.liste.scrollLeft = D.defile || 0;
         bas.querySelectorAll('[data-m]').forEach((x) => { x.onclick = () => proposer(j.meuble(x.dataset.m), L.find((o) => o.id === x.dataset.m && !o.p)); });
       }
-      bas.querySelector('[data-fin]').onclick = () => { this.fermerDeco(); this.ouvrirAgence('style'); };
+      bas.querySelector('[data-fin]').onclick = () => { this.fermerDeco(); this.ouvrirAgence('style'); }; cadrer();
     };
-    D.fin = () => { if (D.sel && D.sel.essai) I.retirer(D.sel); socle.removeFromParent(); socle.geometry.dispose(); socle.material.dispose(); bas.remove(); this.racine.classList.remove('en-deco'); this.ancres.classList.remove('cachees'); this.ctrl.prise = null; this._surMobilier = null; };
+    D.fin = () => { if (D.sel && D.sel.essai) I.retirer(D.sel); socle.removeFromParent(); socle.geometry.dispose(); socle.material.dispose(); bas.remove(); this.racine.classList.remove('en-deco'); this.ancres.classList.remove('cachees'); this.ctrl.prise = null; this._surMobilier = null; this.ctrl.zoomMax = zMax; I.enPlus = null; if (I.id) { I.fermer(); I.ouvrir('agence'); } };
     maj(); this.imagesMeubles().then((R) => { D.images = R; this._imAgence = R.canape; if (this._deco === D && !D.sel) maj(); });
   },
   fermerDeco() { const D = this._deco; if (!D) return; this._deco = null; D.fin(); },
