@@ -393,6 +393,12 @@ export class Jeu {
     if (!this.tutoriel) this.planifierAppel();
   }
 
+  // Un nouvel appel peut-il arriver ? (sinon, payer pour en faire venir ne servirait à rien)
+  appelPossible() {
+    const enAttente = this.affairesActives().filter((a) => ['appel', 'reponse', 'aPlanifier'].includes(a.etape)).length;
+    return enAttente < this.R.rythme.appelsSimultanesMax + Math.max(0, this.e.equipe.length - 1) && !!this.prochainClient();
+  }
+
   planifierAppel(delai) {
     if (this.tutoriel && delai == null) { this.e.prochainAppel = -1; return; }
     const [a, b] = this.R.rythme.appelApresTutorielSecondes;
@@ -1131,6 +1137,8 @@ export class Jeu {
   files() { return this.e.files || (this.e.files = {}); }
   fileDe(techId) { const F = this.files(); return (F[techId] || (F[techId] = [])).filter((id) => { const a = this.affaire(id); return a && a.etape === 'aPlanifier'; }); }
   techDeFile(affaireId) { for (const [k, l] of Object.entries(this.files())) if (l.includes(affaireId)) return k; return null; }
+  // Mission déjà confiée à quelqu'un, qui partira toute seule : le technicien, sinon null.
+  reservee(a) { return a && a.etape === 'aPlanifier' ? this.techDeFile(a.id) : null; }
   retirerDeFile(affaireId) { for (const l of Object.values(this.files())) { const i = l.indexOf(affaireId); if (i >= 0) l.splice(i, 1); } }
   mettreEnFile(affaireId, techId, position = null) {
     const a = this.affaire(affaireId); if (!a || a.etape !== 'aPlanifier' || !this.e.equipe.some((t) => t.id === techId)) return false;
@@ -1149,6 +1157,12 @@ export class Jeu {
     const t = this.e.equipe.filter((x) => !(x.formationFin > this.e.t)).sort((x, y) => charge(x) - charge(y) || (x.fatigue || 0) - (y.fatigue || 0))[0];
     if (!t) return false;
     this.mettreEnFile(a.id, t.id); return true;
+  }
+  // À qui confier la suite quand la mission ne peut pas partir tout de suite.
+  techPourSuite(a) {
+    const m = this.metierDe(a); if ((m.techniciensParMission || 1) > 1) return null;
+    const charge = (t) => this.fileDe(t.id).length + (this.enMission().some((x) => this.techsDe(x).includes(t.id)) ? 1 : 0);
+    return this.e.equipe.filter((t) => !(t.formationFin > this.e.t) && this.habilite(t, m.id)).sort((x, y) => charge(x) - charge(y) || (x.fatigue || 0) - (y.fatigue || 0))[0] || null;
   }
   lancerFiles() {
     const libres = new Set(this.techniciensLibres().map((t) => t.id));
@@ -1512,14 +1526,14 @@ export class Jeu {
   diagnostic() {
     if (this.tutoriel) return null;
     const A = this.affairesActives(), W = A.filter((a) => a.etape === 'aPlanifier');
-    const n = {}; for (const a of W) { const m = this.manque(a); if (m && m !== 'horaires') n[m] = (n[m] || 0) + 1; }
+    const n = {}; for (const a of W) { if (this.reservee(a)) continue; const m = this.manque(a); if (m && m !== 'horaires') n[m] = (n[m] || 0) + 1; }
     const pire = Object.keys(n).sort((x, y) => n[y] - n[x])[0], v = { n: W.length };
     if (pire === 'technicien' || pire === 'techniciens2') return this.placesLibres() > 0 ? { id: 'technicien', ecran: 'agence:equipe', v } : { id: 'local', ecran: 'agence:ameliorer', v };
     if (pire) return { id: pire, ecran: pire === 'habilitation' ? 'agence:equipe' : 'agence:ameliorer', v };
     const rap = A.filter((a) => a.etape === 'rapport').length; if (rap) return { id: 'rapports', ecran: 'missions', v: { n: rap } };
     const dem = this.demandes().length; if (dem) return { id: 'demandes', ecran: 'demandes', v: { n: dem } };
     if (this.e.moral < this.R.moral.bas) return { id: 'moral', ecran: 'agence:equipe', v };
-    if (!W.length && this.techniciensLibres().length && this.horairesOuverts()) return { id: 'clients', ecran: 'agence:demarcher', v: { n: this.techniciensLibres().length } };
+    if (!W.length && this.techniciensLibres().length && this.horairesOuverts()) return { id: 'clients', ecran: null, v: { n: this.techniciensLibres().length } };
     return { id: 'fluide', ecran: null, v };
   }
   prioritesDuJour() {
@@ -1914,7 +1928,7 @@ export class Jeu {
   prospectionActive(id) { const p = (this.e.prospection || {})[id]; return p && p.fin > this.e.t ? p : null; }
   prospecter(id, secteur) {
     const P = ((this.R.prospection || {}).actions || []).find((x) => x.id === id);
-    if (!P || this.e.argent < P.prix || this.prospectionActive(id) || this.tutoriel) return false;
+    if (!P || this.e.argent < P.prix || this.prospectionActive(id) || this.tutoriel || !this.appelPossible()) return false;
     this.depenser(P.prix, P.nom);
     if (P.dureeSecondes) (this.e.prospection || (this.e.prospection = {}))[id] = { fin: this.e.t + P.dureeSecondes, secteur: secteur || null };
     if (id === 'dejeuner') this.nouvelAppel();

@@ -678,7 +678,7 @@
         "prix": 900,
         "dureeSecondes": 600,
         "secteur": true,
-        "texte": "Pendant 10 min, les clients du secteur choisi appellent en priorité.",
+        "texte": "Pendant plusieurs heures, les clients du secteur choisi appellent en priorité.",
         "drole": "3 % d’ouverture. C’est un très bon chiffre, paraît-il."
       },
       {
@@ -687,7 +687,7 @@
         "prix": 3000,
         "dureeSecondes": 900,
         "facteurAppels": 0.6,
-        "texte": "Pendant 15 min, les appels arrivent bien plus souvent.",
+        "texte": "Pendant plusieurs heures, les appels arrivent bien plus souvent.",
         "drole": "Gérard tient le stand. Il distribue des stylos."
       }
     ]

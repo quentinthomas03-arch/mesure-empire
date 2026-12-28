@@ -61,7 +61,7 @@
     {
       "id": "reunion",
       "nom": "Point d’équipe du lundi",
-      "icone": "objectifs",
+      "icone": "etoile",
       "duree": 10,
       "recharge": 240,
       "effet": {

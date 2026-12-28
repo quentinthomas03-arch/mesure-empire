@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.6.1",
+      "points": [
+        "Une mission réservée affiche « Départ prévu » et ne te relance plus.",
+        "Les tâches de l’agence affichent le vrai temps d’attente.",
+        "Moins de rappels : plus rien ne clignote."
+      ]
+    },
+    {
       "version": "1.6.0",
       "points": [
         "Le drone : chaque jour, trace sa route de toit en toit avant la fin de la batterie.",

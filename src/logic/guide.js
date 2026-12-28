@@ -31,7 +31,7 @@ export const Guide = {
       if (prix > e.argent) plus('economiser', { v: { p: formatArgent(Math.ceil(prix - e.argent)) }, k: Math.max(0, e.argent / prix) }); else plus(frein, objet ? { poste: 'materiel#' + objet } : frein === 'local' ? { poste: 'local' } : {});
     }
     if (this.seuilBulleAgence() > 0 && e.caisseAgence >= this.seuilBulleAgence()) plus('caisse');
-    if (d && d.id === 'moral') plus('moral'); if (d && d.id === 'clients' && this.menuOuvert('demarcher', 'agence')) plus('clients');
+    if (d && d.id === 'moral') plus('moral'); // 1.6.1 : plus de rappel « améliorer » ni « démarcher »
     // 5. Les premiers pas, puis ce qui se passe en ville.
     if (pas && !pas.fait) { if (pas.stat === 'poussieres' && this.poussieresE().libres[0]) plus('pasPoussiere', { sur: pas.id }); else if (pas.stat === 'equipe' && !frein) plus(this.placesLibres() > 0 ? 'pasEquipe' : 'local', this.placesLibres() > 0 ? {} : { poste: 'local' }); else if (pas.stat === 'meubles') plus('pasDeco'); }
     const inv = this.invitation() || (this.mondeActif() && this.poussieresE().libres[0] ? { type: 'poussiere', id: this.poussieresE().libres[0].id } : null); if (inv && !(inv.type === 'poussiere' && L.some((x) => x.id === 'pasPoussiere'))) plus('invit', { invit: inv, sur: inv.type });
@@ -39,7 +39,6 @@ export const Guide = {
     const G = this.menuOuvert('perso') && ((R.gerants || {}).liste || []).find((x) => !this.aGerant(x.id) && e.stats.missions >= this.missionsMinGerant(x) && e.argent >= 3 * (x.salaireMensuel || 0)); if (G) plus('gerant', { sur: G.id, v: { prenom: G.prenom } });
     const q = ((this.D.ville || {}).quartiers || []).find((x) => this.quartierOuvrable(x.id) && x.prix <= e.argent); if (q) plus('quartier', { sur: q.id, v: { nom: q.nom } });
     const c = this.prochainCoffre(); if (c && e.argent >= c.prix && e.derniereAbsencePerdu > 0) plus('coffre');
-    const P = this.menuOuvert('ameliorer', 'agence') && !frein ? (this.D.pieces.pieces || []).filter((p) => this.niveauPiece(p.id) < 5 && this.prixPiece(p.id) * 1.5 <= e.argent).sort((a, b) => this.prixPiece(a.id) - this.prixPiece(b.id))[0] : null; if (P) plus('piece', { poste: P.id, sur: P.id, v: { nom: P.nom } });
     const r = (this.D.regions.regions || []).find((x) => this.etatRegion(x.id) === 'possible'); if (r) plus('region', { sur: r.id, v: { nom: r.nom } });
     plus('attendre'); return this.equipePleine() ? L.filter((x) => !['local', 'pasEquipe', 'technicien', 'economiser'].includes(x.id)) : L;
   },

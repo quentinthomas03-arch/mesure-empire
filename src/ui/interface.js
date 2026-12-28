@@ -381,7 +381,7 @@ export class Interface {
   // ---------- Gros bouton et aide ----------
   majBouton() {
     this.bouton.classList.toggle('cache', !this.jeu.attenteTutoriel());
-    const n = this.jeu.affairesActives().filter((a) => ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape)).length;
+    const n = this.jeu.affairesActives().filter((a) => ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) && !this.jeu.reservee(a)).length;
     const badge = this.rail.querySelector('[data-k="missions"] .badge');
     badge.textContent = n || '';
     const bO = this.rail.querySelector('[data-k="objectifs"] .badge');
@@ -549,7 +549,7 @@ export class Interface {
     if (a.etape === 'mission' && this.jeu.posePossible(a)) return 3;
     if (a.etape === 'rapport') return 4;
     if (a.etape === 'mission' && this.jeu.missionGeste() === a) return 6;
-    if (a.etape === 'aPlanifier') return this.jeu.manque(a) ? 8 : 5;
+    if (a.etape === 'aPlanifier') return this.jeu.reservee(a) ? 55 : this.jeu.manque(a) ? 8 : 5; // déjà confiée : plus rien à faire
     return 50 + ['reponse', 'mission', 'labo', 'redaction'].indexOf(a.etape);
   }
 
@@ -585,7 +585,8 @@ export class Interface {
     else {
       const a = b.affaire;
       enCours = ['reponse', 'mission', 'labo', 'redaction'].includes(a.etape);
-      if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
+      if (this.jeu.reservee(a)) { html = `<i class="anneau"></i>${this.img('voiture')}<span>${esc(this.U.missions.reservee.bulle)}</span>`; cls += ' attente'; }
+      else if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
       else if (a.etape === 'aPlanifier') { const m = this.jeu.manque(a); html = `${this.img('voiture')}<span>${m ? remplir((U.bulles.manques || {})[m] || U.bulles.manque, { h: m === 'horaires' ? this.quandCourt(this.jeu.enJeu((this.jeu.prochaineOuverture() - Date.now()) / 1000)) : '' }) : U.bulles.aPlanifier}</span>`; cls += m ? ' grise' : ' action'; }
       else if (a.etape === 'rapport') { html = `${this.img('rapport')}<span>${U.bulles.rapport}</span>`; cls += ' action'; }
       else if (a.etape === 'aEncaisser') { html = `${this.img('piece')}<span>+${formatArgent(a.prix)}</span>`; cls += ' or'; }
@@ -1050,7 +1051,7 @@ export class Interface {
       let poses = '';
       if (a.etape === 'mission' && this.jeu.R.mission.pose.actif !== false) {
         const attente = Math.max(0, Math.ceil(a.prochainePose - this.jeu.e.t));
-        poses = `<div class="pompes">${Array.from({ length: a.posesMax }, (_, i) => `<i class="${i < a.poses ? 'posee' : ''}"></i>`).join('')}<span>${this.jeu.metierDe(a).unitePose || this.U.mission.poses} ${a.poses}/${a.posesMax}${a.poses < a.posesMax && attente > 0 ? ` · ${this.U.mission.attendre} ${attente} s` : ''}</span></div>`;
+        poses = `<div class="pompes">${Array.from({ length: a.posesMax }, (_, i) => `<i class="${i < a.poses ? 'posee' : ''}"></i>`).join('')}<span>${this.jeu.metierDe(a).unitePose || this.U.mission.poses} ${a.poses}/${a.posesMax}${a.poses < a.posesMax && attente > 0 ? ` · ${this.U.mission.attendre} ${this.duree(attente)}` : ''}</span></div>`;
         const b = pied && pied.querySelector('.b-jaune'); if (b) b.disabled = !this.jeu.posePossible(a);
       }
       const L = (this.D.reglages.combos || {}).liste || [];
@@ -1281,7 +1282,8 @@ export class Interface {
     const corps = h('div');
     const carteTech = (t) => { const p = j.apercuMission(a, t); return `<button class="tech-carte ${t.id === choix ? 'choisi' : ''} ${libres.length > 1 && t === libres[0] && this.conseille() ? 'conseil' : ''}" data-conseil="${esc(this.D.guide.ui.conseille)}" data-t="${t.id}" ${p.habilite ? '' : 'disabled'}><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><span class="tc-d">${this.duree(p.duree)}</span><small>${p.habilite ? esc(remplir(U.erreur, { p: Math.round(p.risque * 100) })) : esc(U.pasHabilite)}${p.fatigue >= 20 ? ` · <em class="${p.fatigueHaute ? 'moins' : ''}">${esc(remplir(U.fatigue, { p: p.fatigue }))}</em>` : ''}${p.prime ? ` · <em class="plus">+${formatArgent(p.prime)} €</em>` : ''}</small></button>`; };
     const UG = this.D.guide.ui, ouvre = () => this.quandCourt(j.enJeu((j.prochaineOuverture() - j.horloge()) / 1000));
-    const pied = this.boutonJaune(this.T.boutons.lancer, () => { if (j.manque(a) === 'horaires') { const t = remplir(UG.departNote, { h: ouvre() }); if (j.mettreEnFile(a.id, choix)) this.montrerToast(t); } else j.lancerMission(a.id, choix); this.fermerFeuille(); this.majBulles(); });
+    const attend = () => !j.tutoriel && ['technicien', 'vehicule', 'pompes', 'kit'].includes(j.manque(a)) && j.techPourSuite(a);
+    const pied = this.boutonJaune(this.T.boutons.lancer, () => { const s = attend(); if (s) { if (j.mettreEnFile(a.id, s.id)) this.montrerToast(remplir(UG.suiteNote, { prenom: s.prenom })); } else if (j.manque(a) === 'horaires') { const t = remplir(UG.departNote, { h: ouvre() }); if (j.mettreEnFile(a.id, choix)) this.montrerToast(t); } else j.lancerMission(a.id, choix); this.fermerFeuille(); this.majBulles(); });
     const maj = () => {
       const voitures = j.vehiculesLibres(), pompes = j.pompesLibres(), m = j.metierDe(a), rejets = !!(m.materielMission || {}).kitsRejets, inclus = m.kitInclus, kits = j.kitsLibres(), nT = m.techniciensParMission || 1;
       const matOk = inclus || (rejets ? kits >= 1 : pompes >= 2);
@@ -1295,6 +1297,7 @@ export class Interface {
       corps.querySelectorAll('.tech, .tech-carte:not(:disabled)').forEach((b) => b.onclick = () => { choix = b.dataset.t; maj(); });
       const mq = j.manque(a), soir = mq === 'horaires'; pied.textContent = soir ? remplir(UG.depart, { h: ouvre() }) : this.T.boutons.lancer;
       pied.disabled = soir ? !choix || !matOk && !inclus : !!mq;
+      const s = attend(); if (s) { pied.textContent = remplir(UG.suite, { prenom: s.prenom }); pied.disabled = false; }
     };
     maj();
     const tout = h('div'); this.chaineMission(tout, 1); tout.appendChild(corps);
@@ -1365,9 +1368,9 @@ export class Interface {
         if (s.etat === 'impossible') continue;
         let droite = '', barre = '';
         if (s.etat === 'dispo') droite = `<button class="b-petit" data-lancer="${T.id}">${U.lancer}</button>`;
-        else if (s.etat === 'enCours') { droite = `<em class="chrono">${Math.ceil(s.reste)} s</em>`; barre = `<div class="barre"><i style="width:${Math.round((1 - s.reste / s.duree) * 100)}%"></i></div>`; }
+        else if (s.etat === 'enCours') { droite = `<em class="chrono">${this.duree(s.reste)}</em>`; barre = `<div class="barre"><i style="width:${Math.round((1 - s.reste / s.duree) * 100)}%"></i></div>`; }
         else if (s.etat === 'finie') droite = `<button class="b-acheter vert-fond" data-recup="${T.id}">${U.recuperer}</button>`;
-        else droite = `<em class="chrono gris">${U.pret} ${Math.ceil(s.reste)} s</em>`;
+        else droite = `<em class="chrono gris">${U.pret} ${this.duree(s.reste)}</em>`;
         html += `<div class="rangee tuile-t">${this.img(T.icone, 'mini')}<div class="large"><b>${esc(T.nom)}</b><small>${esc(T.texte)}</small>${barre}</div>${droite}</div>`;
       }
       html += '</div>';
@@ -1511,14 +1514,14 @@ export class Interface {
     const vueDemarcher = () => {
       const S = R.saisons ? j.demandeSaison() : 1, niv = S < 0.95 ? 'bas' : S > 1.15 ? 'haut' : 'normal';
       let html = `<div class="rangee cond"><div class="large"><b>${U.saisonTitre} : ${esc(j.date().nomMois)}</b><small>${esc(U.saisonTextes[niv])}</small></div><b class="saison s-${niv}">×${S.toFixed(2).replace('.', ',')}</b></div>`;
-      html += `<h4>${U.prospectionTitre}</h4><p class="petit">${esc(U.prospectionAide)}</p>`;
+      html += `<h4>${U.prospectionTitre}</h4><p class="petit">${esc(j.appelPossible() ? U.prospectionAide : U.prospectionPlein)}</p>`;
       for (const P of (R.prospection || {}).actions || []) {
         const act = j.prospectionActive(P.id), conf = confirme === 'pro-' + P.id;
         let fin = '';
         if (act) fin = `<em class="chrono">${remplir(U.actif, { m: this.duree(act.fin - e.t) })}</em>`;
         else if (conf && P.secteur) fin = `<div class="confirmer secteurs">${Object.entries(R.planning.secteurs).filter(([k]) => k === 'centre' || k === 'ouest' || k === 'est' || j.quartiersE().includes(k)).map(([k, s]) => `<button class="b-petit" style="background:${s.couleur}" data-oui-pro="${P.id}" data-sect="${k}">${esc(s.nom)}</button>`).join('')}<button class="b-gris" data-non>✕</button></div>`;
         else if (conf) fin = `<div class="confirmer"><button class="b-petit" data-oui-pro="${P.id}">${U.confirmer} · ${nb(P.prix)} €</button><button class="b-gris" data-non>✕</button></div>`;
-        else fin = `<button class="b-acheter" data-pro="${P.id}" ${e.argent < P.prix ? 'disabled' : ''}>${nb(P.prix)} €</button>`;
+        else fin = `<button class="b-acheter" data-pro="${P.id}" ${e.argent < P.prix || !j.appelPossible() ? 'disabled' : ''}>${nb(P.prix)} €</button>`;
         html += `<div class="rangee ${conf && P.secteur ? 'colonne' : ''}">${this.img(P.id === 'salon' ? 'stats' : P.id === 'mailing' ? 'telephone' : 'client', 'mini')}<div class="large"><b>${esc(P.nom)}</b><small>${esc(P.texte)}</small><small class="phrase">${esc(P.drole)}</small>${conf && P.secteur ? `<small><b>${U.secteurQuestion}</b></small>` : ''}</div>${fin}</div>`;
       }
 if (!j.tutoriel && j.attentions('clients').length) {
@@ -1611,7 +1614,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
     const maj = () => {
       const rang = (a) => { const k = ORDRE.indexOf(a.etape); return k < 0 ? 9 : k; };
       const A = this.jeu.affairesActives().slice().sort((x, y) => rang(x) - rang(y) || (x.fin || 0) - (y.fin || 0));
-      const cle = A.map((a) => a.id + a.etape + (this.jeu.posePossible(a) ? 'p' : '')).join() + '§' + this.cleAussi();
+      const cle = A.map((a) => a.id + a.etape + (this.jeu.posePossible(a) ? 'p' : '') + (this.jeu.reservee(a) || '')).join() + '§' + this.cleAussi();
       if (cle === corps.dataset.cle) {
         corps.querySelectorAll('[data-a]').forEach((el) => { const a = this.jeu.affaire(el.dataset.a); const i = el.querySelector('.barre i'); if (i && a.fin != null) i.style.width = Math.round(Math.max(0, Math.min(1, 1 - (a.fin - this.jeu.e.t) / (a.duree || 1))) * 100) + '%'; const rs = el.querySelector('.reste'); if (rs && a.fin != null) { const t = this.quand(a.fin - this.jeu.e.t); if (rs.textContent !== t) rs.textContent = t; } });
         return;
@@ -1622,8 +1625,9 @@ if (!j.tutoriel && j.attentions('clients').length) {
         const c = this.jeu.client(a.client);
         const pose = this.jeu.posePossible(a);
         const action = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) || pose;
-        const B = this.U.missions.boutons || {}; const lib = pose ? (B.pose || this.U.action.pose) : (B[a.etape] || this.U.action[a.etape]);
-        const r = h('div', 'rangee', `${this.img(PICTO[a.etape] || 'client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.quand(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.etape === 'appel' && this.jeu.tempsReel() && this.jeu.expireDans(a) < Infinity ? `<small class="expire ${this.jeu.enReel(this.jeu.expireDans(a)) < 3600 ? 'urgent' : ''}">${this.img('chrono', 'in')} ${esc(this.U.demandes.expire).replace('{d}', this.duree(this.jeu.expireDans(a)))}</small>` : ''}${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
+        const B = this.U.missions.boutons || {}; const tech = this.jeu.reservee(a), qui = tech && (this.jeu.e.equipe.find((t) => t.id === tech) || {}).prenom;
+        const lib = tech ? this.U.missions.reservee.changer : pose ? (B.pose || this.U.action.pose) : (B[a.etape] || this.U.action[a.etape]);
+        const r = h('div', 'rangee', `${this.img(PICTO[a.etape] || 'client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(tech ? remplir(this.U.missions.reservee.texte, { prenom: qui }) : this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.quand(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.etape === 'appel' && this.jeu.tempsReel() && this.jeu.expireDans(a) < Infinity ? `<small class="expire ${this.jeu.enReel(this.jeu.expireDans(a)) < 3600 ? 'urgent' : ''}">${this.img('chrono', 'in')} ${esc(this.U.demandes.expire).replace('{d}', this.duree(this.jeu.expireDans(a)))}</small>` : ''}${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="${tech ? 'b-gris' : 'b-petit'}">${esc(lib)}</button>` : ''}`);
         r.dataset.a = a.id; r.dataset.e = a.etape;
         if (action) r.querySelector('button').onclick = () => (pose ? this.poser(a) : this.agirSur(a));
         corps.appendChild(r);

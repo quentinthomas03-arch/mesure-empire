@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.6.1 — Retours du réveillon
+
+- **Corrigé** : une mission réservée restait « À planifier » et comptée dans la pastille. Elle affiche « Départ prévu » avec le nom, et un bouton « Changer ».
+- **Corrigé** : les tâches de l'agence comptaient en secondes de jeu (« 4 s » duraient 4 minutes). Elles affichent le temps réel. Même chose pour l'attente entre deux pompes.
+- **Corrigé** : « Rapide à … » passait sous la jauge Ville ; icône vide du point d'équipe.
+- **Planifier** : quand tout le monde est pris ou qu’il manque une voiture, la mission se confie « pour la suite » au lieu d’un bouton grisé.
+- **Démarcher** : plus de paiement sans effet (déjeuner payé alors que les demandes étaient pleines), annoncé comme facultatif.
+- **Moins de rappels** : plus de clignotement, plus de bandeau pour « améliorer » ni « démarcher ».
+
 ## 1.6.0 — Des régions qui ne se ressemblent plus
 
 Constat, sur un mois simulé (4 visites par jour) : 12 à 20 gestes par visite, la durée est bonne ; mais l'agence était au maximum dès le troisième ou quatrième jour, l'argent restant était perdu au départ et chaque région rejouait la même semaine.

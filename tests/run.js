@@ -1441,6 +1441,16 @@ test('Le drone : il rentre toujours, le meilleur score est possible, une fois pa
   } egal(jeu.ouvrirDrone().arrets.length, D.drone.arrets.max);
   egal(jeu.invitation().type, 'drone'); jeu.avancerHeure(1); const autre = jeu.invitation(); vrai(autre && autre.type !== 'drone', 'le drone laissé de côté bloque le reste');
 });
+test('mission réservée : elle ne relance plus le joueur', () => {
+  const { jeu } = partieBureau(); jeu.e.affaires = []; jeu.nouvelAppel(); const a = jeu.affairesActives()[0]; a.etape = 'aPlanifier';
+  vrai(!jeu.reservee(a)); vrai(jeu.mettreEnFile(a.id, jeu.e.equipe[0].id)); egal(jeu.reservee(a), jeu.e.equipe[0].id);
+  vrai(!jeu.guideListe().some((x) => x.id === 'planifier' || x.id === 'piece' || x.id === 'clients'));
+});
+test('démarcher : jamais de paiement sans appel', () => {
+  const { jeu } = partieBureau(); jeu.e.argent = 9e4; const c = D.clients.clients; jeu.e.affaires = [];
+  for (let i = 0; i < 12; i++) jeu.e.affaires.push({ id: 'P' + i, client: c[i].id, etape: 'appel', debut: jeu.e.t, prix: 0 });
+  vrai(!jeu.appelPossible()); vrai(!jeu.prospecter('dejeuner')); egal(jeu.e.argent, 9e4);
+});
 test('bandeau de Gérard : toujours une suite, dans l’ordre, textes complets', () => {
   const G = D.guide, { jeu } = partieBureau(), vus = new Set(); egal(new Jeu(D).guide().length, 0);
   const voir = () => { const L = jeu.guide(); vrai(L.length && L[L.length - 1].id === 'attendre'); for (const x of L) { vus.add(x.id); const P = G.pas[x.id]; vrai(P && P.texte && P.court, x.id); const v = { ...x.v }; if (v.but) v.nom = 'but'; for (const k of ['texte', 'court']) vrai(!/\{\w+\}|undefined/.test(P[k].replace(/\{(\w+)\}/g, (m, c) => v[c] ?? m)), x.id + ' ' + k); if (x.id === 'invit') vrai(G.invitations[x.invit.type], x.invit.type); } egal(new Set(L.map((x) => x.cle)).size, L.length); return L; };

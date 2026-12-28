@@ -212,7 +212,7 @@ h4::before { display: none !important; }
 .lexique .rangee small { font-size: 13px; line-height: 1.4; white-space: normal; }
 
 /* 0.65 : coup d'accélérateur, pilotage, cap du jour, choix du technicien */
-.elan { position: absolute; top: calc(var(--haut) + 66px); right: 8px; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: var(--verre); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff; font: 600 11.5px/1 inherit; font-family: inherit; box-shadow: 0 4px 18px rgba(10,20,40,.16); white-space: nowrap; }
+.elan { position: absolute; top: calc(var(--haut) + 66px); right: 8px; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: var(--verre); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1; font-family: inherit; box-shadow: 0 4px 18px rgba(10,20,40,.16); white-space: nowrap; }
 .elan i { font-style: normal; font-size: 12px; } .elan b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .elan span { opacity: .8; } .elan.cache, .en-recit > .elan { opacity: 0; pointer-events: none; }
 .elan.actif { background: #2563eb; border-color: rgba(255,255,255,.3); } .elan.actif span { opacity: 1; }

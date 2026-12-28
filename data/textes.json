@@ -414,7 +414,8 @@
       "ameliorationsTitre": "Équipements spéciaux",
       "achete": "Acquis",
       "prospectionTitre": "Démarcher des clients",
-      "prospectionAide": "De l’argent pour faire venir du travail. Les effets ne se cumulent pas avec eux-mêmes.",
+      "prospectionAide": "Facultatif : les clients appellent tout seuls. Payer en fait juste venir plus vite.",
+      "prospectionPlein": "Des clients attendent déjà : réponds-leur avant de payer pour en avoir d’autres.",
       "actif": "En cours · {m}",
       "secteurQuestion": "Quel secteur viser ?",
       "saisonTitre": "Période",
@@ -495,6 +496,11 @@
     },
     "missions": {
       "titre": "Missions",
+      "reservee": {
+        "texte": "Départ prévu · {prenom}",
+        "changer": "Changer",
+        "bulle": "Prévu"
+      },
       "vide": "Aucune mission en cours. Le téléphone va sonner.",
       "boutons": {
         "appel": "Répondre",
@@ -1232,7 +1238,7 @@
         },
         "clients": {
           "titre": "Pas assez de clients",
-          "texte": "{n} technicien(s) sans mission. Va chercher du travail.",
+          "texte": "{n} technicien(s) sans mission. Les clients vont rappeler : rien à payer.",
           "bouton": "Trouver des clients"
         },
         "fluide": {
