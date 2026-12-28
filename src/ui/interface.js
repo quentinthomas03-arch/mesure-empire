@@ -236,7 +236,7 @@ export class Interface {
     j.on('objectif', () => {});
     this.brancherTerrains(); j.on('atelierPret', () => this.majBulles());
     j.on('quartierDispo', (q) => { this.direGerard(remplir(G.quartierDispo, { nom: q.nom }), 8); this.majBulles(); });
-    j.on('quartierOuvert', (q) => { this.ville.ouvrirQuartier(q.id, true); if (q.id !== this.D.terrains.quartier) this.direGerard(remplir(G.quartierOuvert, { nom: q.nom }), 7); this.confettis(); const c = this.ville.emprise && q.plaque; if (c) this.ctrl.viser(new THREE.Vector3((q.plaque.x0 + q.plaque.x1) / 2, 0, (q.plaque.z0 + q.plaque.z1) / 2 + 8), 0.7); this.majBulles(); });
+    j.on('quartierOuvert', (q) => { this.ville.ouvrirQuartier(q.id, true); if (q.id !== this.D.terrains.quartier) this.direGerard(remplir(G.quartierOuvert, { nom: q.nom }), 7); this.confettis(); if (this.ville.emprise && q.plaque) this.survolerQuartier(q.plaque); this.majBulles(); });
     j.on('chantierFini', (d) => { this.direGerard(d.client ? remplir(G.chantierFini, { client: d.client.nom }) : G.chantierLocal, 7); this.majBulles(); });
     j.on('aoNouveau', (ao) => { const lot = j.lotAO(ao.lot); this.direGerard(remplir(G.aoNouveau, { client: j.client(lot.client).nom }), 8); this.majBulles(); });
     j.on('aoRate', () => { this.direGerard(G.aoRate, 6); this.majBulles(); });
@@ -1352,6 +1352,13 @@ export class Interface {
   }
 
   // ---------- Agence : À faire, Équipe, Matériel ----------
+  // Un quartier s'ouvre : la caméra prend de la hauteur, le traverse, puis se pose.
+  survolerQuartier(P) {
+    this.fermerFeuille();
+    const v = (x, z) => new THREE.Vector3(x, 0, z), cx = (P.x0 + P.x1) / 2, cz = (P.z0 + P.z1) / 2 + 4, m = (P.x1 - P.x0) * 0.25;
+    this.ctrl.survol([[v(cx, cz), 0.5, 0.9], [v(P.x0 + m, cz), 1.15, 0.7], [v(P.x1 - m, cz), 1.15, 0.35], [v(cx, cz + 4), 0.75, 0.8]]);
+  }
+
   ouvrirAgence(onglet = 'taches', liste = false) {
     if (onglet === 'ameliorer' && !liste) { const p = this._posteVoulu; this._posteVoulu = null; if (this.ameliorerSurPlace(p)) return; }
     const j = this.jeu, e = j.e, U = this.U.agence, L = this.T.lieux.agence, R = this.D.reglages;

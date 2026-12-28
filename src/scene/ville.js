@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import * as A from './assets.js';
 import { Amenagements, embellirClient } from './amenagements.js';
 import { Alentours, PORTEE } from './alentours.js';
+import { Vie } from './vie.js';
 import { decorQuartier } from './quartiers.js';
 import { creerEau } from './eau.js';
 import { construireRepere } from './reperes.js';
@@ -234,6 +235,7 @@ export class Ville {
 
   animerChantiers(dt, t) {
     this.alentours.animer(dt);
+    if (this.vie) this.vie.animer(dt, t);
     if (this.amenagements) this.amenagements.animer(dt, t);
     for (const ch of this.chantiers.values()) {
       ch.fleche.rotation.y = Math.sin(t * 0.35) * 1.1;
@@ -582,6 +584,7 @@ export class Ville {
   decor() {
     for (const q of this.v.quartiers || []) decorQuartier(this, q.id, this.quartiers.get(q.id).groupe);
     for (const q of this.v.quartiers || []) this.foretsQuartier(q);
+    this.vie = new Vie(this);
     for (const o of this.v.decor.objets) { const p = this.poser(o, o.modele, o.echelle); p.position.y += 0.2 + (o.y || 0); this.groupe.add(p); }
     const parType = new Map();
     const ajoute = (type, x, z, s, r) => { if (!parType.has(type)) parType.set(type, []); parType.get(type).push({ x, z, s, r }); };

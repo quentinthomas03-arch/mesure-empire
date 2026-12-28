@@ -12,7 +12,14 @@ export class Foule {
     let s = 99; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     const chemins = donnees.pietons.chemins.map((c) => c.map(([x, z]) => new THREE.Vector3(x, 0.15, z)));
     const longueurs = chemins.map((c) => { let L = 0; for (let i = 1; i < c.length; i++) L += c[i].distanceTo(c[i - 1]); return L; });
-    for (let i = 0; i < nombre; i++) {
+    // 1.8 : en plus, quelques passants dans chaque nouveau quartier (visibles quand il est ouvert).
+    const extra = [];
+    for (const [q, liste] of Object.entries(donnees.pietons.quartiers || {})) for (let i = 0; i < Math.max(2, Math.round(nombre / 7)); i++) {
+      const pts = liste[i % liste.length].map(([x, z]) => new THREE.Vector3(x, 0.15, z)); let L = 0; for (let j = 1; j < pts.length; j++) L += pts[j].distanceTo(pts[j - 1]);
+      extra.push({ q, pts, L });
+    }
+    for (let i = 0; i < nombre + extra.length; i++) {
+      const E = extra[i - nombre];
       const nomModele = donnees.pietons.modeles[i % donnees.pietons.modeles.length];
       const url = A.chemin('characters', nomModele);
       if (!A.estCharge(url)) continue;
@@ -23,9 +30,9 @@ export class Foule {
       const mixer = new THREE.AnimationMixer(scene);
       const clip = animations.find((a) => a.name === 'walk');
       const action = mixer.clipAction(clip); action.play(); action.time = r() * clip.duration;
-      const k = Math.floor(r() * chemins.length);
+      const k = Math.floor(r() * chemins.length), ch = E ? E.pts : chemins[k], L = E ? E.L : longueurs[k];
       this.groupe.add(scene);
-      this.marcheurs.push({ objet: scene, mixer, action, chemin: chemins[k], L: longueurs[k], d: r() * longueurs[k], sens: r() < 0.5 ? 1 : -1,
+      this.marcheurs.push({ objet: scene, mixer, action, quartier: E && E.q, chemin: ch, L, d: r() * L, sens: r() < 0.5 ? 1 : -1,
         vitesse: 1.15 + r() * 0.45, decal: (r() - 0.5) * 1.4, pause: 0 });
     }
     this.tmp = new THREE.Vector3(); this.dir = new THREE.Vector3();
@@ -64,6 +71,7 @@ export class Foule {
     if (!this.obstacles) this.calculerObstacles();
     const V = this.m.camera.projectionMatrix.clone().multiply(this.m.camera.matrixWorldInverse);
     for (const w of this.marcheurs) {
+      if (w.quartier && !this.ville.quartiersOuverts.has(w.quartier)) { w.objet.visible = false; continue; }
       this.tmp.copy(w.objet.position).applyMatrix4(V); const vu = w.objet.visible = Math.abs(this.tmp.x) < 1.15 && Math.abs(this.tmp.y) < 1.15;
       if (w.pause > 0) { w.pause -= dt; if (w.pause <= 0) w.action.paused = false; continue; }
       w.d += w.vitesse * dt * w.sens;

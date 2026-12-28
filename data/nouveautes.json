@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.8.0",
+      "points": [
+        "La carte vit : passants et voitures dans les nouveaux quartiers, péniches, grues, oiseaux.",
+        "La nuit, le port et le technopôle s’allument.",
+        "Un quartier s’ouvre : la caméra le survole."
+      ]
+    },
+    {
       "version": "1.7.1",
       "points": [
         "Ton agence change d’aspect quand tu l’améliores : jardin, store, étage vitré, panneaux solaires, étoile."

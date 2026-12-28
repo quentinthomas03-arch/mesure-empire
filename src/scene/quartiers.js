@@ -25,23 +25,17 @@ const DECORS = {
     for (const x of [-25, -17.5]) for (const z of [58, 70]) P.cyl(0.08, 0.08, 5, '#7d5433', x, 0, z);
     occupe.push({ x0: -51, x1: -39, z0: 62, z1: 74 }, { x0: -35, x1: -24, z0: 60, z1: 72 });
   },
-  port(P, occupe, ville) {
+  port(P, occupe) {
     // Le quai, ses bittes, ses grues et ses conteneurs.
     P.boite(2.6, 0.45, 34, '#b9b2a4', 36.6, -0.2, 66);
     for (let z = 51; z <= 81; z += 4) P.cyl(0.28, 0.34, 0.7, '#e0a52e', 36, 0.2, z);
     for (const z of [68, 79]) {
       for (const dx of [0, 3.2]) for (const dz of [-1.4, 1.4]) P.boite(0.35, 8, 0.35, '#e08a1e', 39 + dx, 0, z + dz);
-      P.boite(4, 0.7, 3.4, '#e08a1e', 40.6, 8, z).boite(12, 0.45, 0.6, '#f2b417', 36, 8.7, z).boite(1.8, 1.3, 1.6, '#59606b', 41.5, 8.7, z).boite(0.08, 4, 0.08, '#3d4756', 31, 4.7, z).boite(2, 1, 1.1, '#2F7DF6', 31, 3.7, z);
+      P.boite(4, 0.7, 3.4, '#e08a1e', 40.6, 8, z).boite(12, 0.45, 0.6, '#f2b417', 36, 8.7, z).boite(1.8, 1.3, 1.6, '#59606b', 41.5, 8.7, z);
     }
     const C = ['#e0463c', '#2F7DF6', '#3d9b56', '#f0a52e', '#8f7be8'];
     for (let i = 0; i < 14; i++) { const col = i % 4, x = 74 + (col % 2) * 2.6, z = 69 + Math.floor((i % 8) / 2) * 3.6, y = i < 8 ? 0 : 1.35; P.boite(2.3, 1.3, 3.2, C[(i * 3) % 5], x, y, z); }
     P.boite(30, 0.06, 6, '#8d939c', 58, 0.02, 71.5);
-    // Deux péniches sur la rivière.
-    for (const [z, c] of [[58, '#b9483a'], [80, '#2d5f8a']]) {
-      const x = ville.berge(z); P.boite(3.6, 1, 10, c, x, -0.7, z).boite(3, 0.3, 8, '#d9c9a8', x, 0.25, z - 0.6).boite(2.4, 1.3, 2, '#f4f1ea', x, 0.5, z + 3.4).boite(2.6, 0.2, 2.2, c, x, 1.8, z + 3.4);
-      const g = new THREE.CylinderGeometry(1.8, 1.8, 1, 3); g.translate(x, -0.2, z - 5.6); P.met(g, c);
-      for (let i = 0; i < 3; i++) P.boule(0.9, '#e3c069', x, 0.5, z - 3 + i * 1.8, [1.3, 0.6, 1], 8);
-    }
     occupe.push({ x0: 35, x1: 44, z0: 61, z1: 84 }, { x0: 71, x1: 80, z0: 66, z1: 82 });
   },
   tech(P, occupe) {

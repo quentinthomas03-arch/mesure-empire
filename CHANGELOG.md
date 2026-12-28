@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.8.0 — La carte vit
+
+- Voitures sur les routes de campagne et des nouveaux quartiers, passants dans les quartiers, péniches qui naviguent, grues qui travaillent, vols d’oiseaux. `src/scene/vie.js`, `src/scene/foule.js`
+- La nuit, le port et le technopôle ont leurs réverbères.
+- Survol de la caméra à l’ouverture d’un quartier (un toucher l’arrête).
+
 ## 1.7.1 — Ton agence grandit
 
 - L’agence change d’aspect quand tu l’améliores : jardin, store et drapeaux, étage vitré, panneaux solaires et bornes, étoile sur le toit. `src/scene/agence.js`
