@@ -1,0 +1,62 @@
+{
+  "_note": "Le client dit quel rapport il veut, sans nommer le style : au joueur de comprendre. poids : chances de chaque style par type de client (somme 1). Tomber juste fait monter la série ; prime = part du prix pour une série de 1, 2, 3… (la dernière valeur sert ensuite). « sur » : ce style garde la série sans la faire monter. risqueJuste : facteur du risque de contestation quand on tombe juste.",
+  "poids": {
+    "industrie": { "express": 0.3, "standard": 0.45, "soigne": 0.25 },
+    "petite_entreprise": { "express": 0.5, "standard": 0.25, "soigne": 0.25 },
+    "hopital": { "express": 0.25, "standard": 0.25, "soigne": 0.5 },
+    "collectivite": { "express": 0.25, "standard": 0.25, "soigne": 0.5 }
+  },
+  "sur": "standard",
+  "prime": [0.03, 0.06, 0.1, 0.15, 0.2],
+  "risqueJuste": 0.3,
+  "phrases": {
+    "express": [
+      "J’ai un four qui attend. Dites-moi juste si c’est bon ou pas.",
+      "Une page. Deux, et je la perds.",
+      "Mon associé lit seulement la conclusion. Moi aussi, d’ailleurs.",
+      "Il me le faut avant la réunion. Elle commence bientôt.",
+      "Pas de blabla : le chiffre, la limite, au revoir.",
+      "Je lis ça debout, entre deux camions.",
+      "Le dernier rapport cale une table. Faites plus mince.",
+      "Si ça tient sur un post-it, je vous embrasse.",
+      "L’équipe reprend dans une heure. J’ai besoin d’une réponse.",
+      "Résumez. Encore. Voilà, comme ça."
+    ],
+    "standard": [
+      "Comme d’habitude. Ça allait très bien, d’habitude.",
+      "Ni un roman, ni un SMS.",
+      "Un rapport normal, pour un site normal. Enfin, presque.",
+      "Le même que l’an dernier, avec les bons chiffres.",
+      "Les résultats, deux explications, et on est bien.",
+      "Je veux comprendre, mais je veux aussi déjeuner.",
+      "Faites simple. Mais pas trop simple.",
+      "Le modèle classique. Celui avec le tableau.",
+      "Ne changez rien, le classeur est déjà étiqueté.",
+      "Je n’ai rien demandé de spécial. C’est reposant, non ?"
+    ],
+    "soigne": [
+      "L’inspecteur passe lundi. Il lit tout, même les notes de bas de page.",
+      "Je dois le présenter au conseil. Avec un pointeur.",
+      "Mettez toutes les annexes. J’aime les annexes.",
+      "Le siège va l’éplucher ligne par ligne.",
+      "Il sera archivé quarante ans. Pensez à nos successeurs.",
+      "Notre avocat voudrait le relire. Puis le relire encore.",
+      "Je veux pouvoir répondre à n’importe quelle question.",
+      "Prenez votre temps. La dernière fois, il manquait une virgule.",
+      "Il finira encadré dans le hall. Soignez la couverture.",
+      "Les salariés vont poser des questions. Beaucoup de questions."
+    ]
+  },
+  "ui": {
+    "question": "Quel rapport lui faut-il ?",
+    "serie": "Série",
+    "enjeu": "Tombe juste : +{p} %",
+    "sur": "Le choix sûr : garde ta série, sans la prime.",
+    "risque": "Si ce n’est pas ce qu’il veut, ta série repart à zéro.",
+    "risqueDebut": "Si c’est ce qu’il veut, ta série commence.",
+    "juste": "Dans le mille ! Série {n}",
+    "garde": "Série gardée : {n}",
+    "casse": "Raté : il voulait « {style} ». Série perdue",
+    "rate": "Raté : il voulait « {style} »"
+  }
+}

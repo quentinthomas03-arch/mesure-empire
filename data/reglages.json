@@ -791,7 +791,7 @@
         "prenom": "Hélène",
         "role": "Responsable qualité",
         "salaireMensuel": 1200,
-        "laisseSecondes": 20,
+        "laisseSecondes": 60,
         "texte": "Fait rédiger les rapports au format standard.",
         "drole": "Elle relit même les post-it.",
         "missionsMin": 3,
@@ -1415,7 +1415,8 @@
       },
       "relecture": 1,
       "conteste": 3,
-      "accord": [
+      "juste": [4, 6.5, 8.5],
+        "accord": [
         3.5,
         6.5,
         9

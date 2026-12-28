@@ -178,3 +178,11 @@ b, strong, .rangee b, .b-acheter, .b-petit, .b-ligne, .b-choix, .bulle, .segment
 .dr-note { display: flex; } .dr-note i { font-style: normal; font-size: 26px; color: #cfd6ea; } .dr-note .oui { color: #f0a800; }
 .carte-regions { height: min(350px, 41vh); } .info-region .rangee .b-ouvrir-region { width: auto; margin: 0; flex: none; } .info-region .rangee .petit { margin: 3px 0 0; }
 @media (max-height: 700px) { .cap-sur { gap: 7px; } .va-objets { gap: 5px; } .va-objet { padding: 3px 10px 4px; } .va-objet small { font-size: 12px; } .va-tete b { font-size: 17px; } .pa-carte { padding: 7px 10px; } .pa-ico { width: 42px; height: 42px; } .pa-oui, .pa-non { font-size: 13px; line-height: 1.2; } .pa-carte b { font-size: 16px; } .cap-sur .petit { font-size: 13px; } }
+
+/* ---------- 1.7 : ce que veut le client, et la série ---------- */
+.envie { position: relative; margin: 12px 0 14px; padding: 12px 14px 13px; border-radius: 18px; background: #fff; box-shadow: 0 3px 0 rgba(50, 60, 140, .1), 0 5px 14px rgba(50, 60, 140, .07); }
+.envie::after { content: ''; position: absolute; left: 28px; bottom: -8px; width: 18px; height: 18px; background: #fff; transform: rotate(45deg); border-radius: 0 0 5px 0; }
+.envie small { display: block; font: 800 12px/1.2 var(--rond); color: #6a4bd8; } .envie p { margin: 4px 0 0; font: 800 17px/1.3 var(--rond); color: #1c2350; text-wrap: balance; }
+.serie-r { display: flex; align-items: center; gap: 9px; margin: 0 2px; font: 800 13px/1.2 var(--rond); color: #3f4978; } .serie-r span { display: flex; gap: 5px; } .serie-r em { margin-left: auto; font-style: normal; color: #14703c; }
+.serie-r i { width: 15px; height: 15px; border-radius: 50%; background: #d9def2; } .serie-r i.ok { background: #ffb800; box-shadow: 0 2px 0 #d18f00; } .serie-r i.suit { background: #fff; box-shadow: inset 0 0 0 3px #ffb800; }
+.verdict-prime { color: #14703c; }

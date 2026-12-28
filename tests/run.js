@@ -1160,11 +1160,25 @@ test('recettes : chaque encaissement est compté chez le bon client', () => {
 
 const partie68 = () => { const jeu = partie65(); jeu.e.affaires = []; jeu.e.stats.missions = 20; return jeu; };
 const affaire68 = (jeu, c, style, plus = {}) => { const a = { id: 'J' + Math.random(), client: c.id, etape: 'redaction', prix: 2000, style, tech: jeu.e.equipe[0].id, redacteur: jeu.e.equipe[0].id, ...plus }; jeu.e.affaires.push(a); return a; };
+test('envies : la série monte quand on tombe juste, tient avec Standard, casse sinon', () => {
+  const E = D.envies, styles = D.reglages.rapport.styles.map((s) => s.id).join();
+  for (const [t, P] of Object.entries(E.poids)) { egal(Object.keys(P).join(), styles, t); vrai(Math.abs(Object.values(P).reduce((s, x) => s + x, 0) - 1) < 1e-9, t); }
+  egal(Object.keys(E.phrases).join(), styles); const T = Object.values(E.phrases).flat(); egal(new Set(T).size, T.length); for (const p of T) vrai(p.length <= 80, p);
+  const jeu = partie68(), c = D.clients.clients[7], rendre = (voulu, style, plus = {}) => { const a = affaire68(jeu, c, style, { envie: { style: voulu, i: 0 }, prix: 2000, ...plus }); return [jeu.jugerEnvie(a), a]; };
+  for (let i = 1; i <= 7; i++) { const [v, a] = rendre('soigne', 'soigne'); egal(v.serie, i); egal(a.prix, 2000 + Math.round(2000 * E.prime[Math.min(i, E.prime.length) - 1])); }
+  egal(rendre('soigne', 'standard')[0].serie, 7); egal(rendre('soigne', 'standard')[1].prix, 2000);
+  egal(rendre('soigne', 'express', { auto: true })[0], null); egal(jeu.serieRapports(), 7);
+  egal(rendre('soigne', 'express')[0].serie, 0); egal(jeu.e.serieRecord, 7);
+  // Hélène n'écrit pas le rapport pendant que tu lis la demande.
+  { const j2 = partie68(), a2 = affaire68(j2, c, null); a2.etape = 'rapport'; j2.e.affaires = [a2]; j2.e.gerants = { qualite: true }; j2.absence = false; a2.depuisRapport = j2.e.t - 999; j2.lecture = a2.id; j2.majGerants(); egal(a2.etape, 'rapport'); j2.lecture = null; a2.depuisRapport = j2.e.t - 999; j2.majGerants(); egal(a2.etape, 'redaction'); egal(a2.auto, true); }
+  const a = affaire68(jeu, c, null); delete a.envie; const v = jeu.envieDe(a); egal(jeu.envieDe(a), v); vrai(jeu.phraseEnvie(a).length > 5);
+});
+
 test('jury : quatre notes, style préféré du client, prime sur les meilleurs rapports', () => {
   const jeu = partie68(), c = D.clients.clients.find((x) => x.type === 'industrie' && x.metier === 'vlep'), t = jeu.e.equipe[0];
-  const a = affaire68(jeu, c, 'standard', { diplome: true }); t.etoiles = 5; jeu.hasard = () => 0.5; const J = jeu.juger(a, t, true);
+  const a = affaire68(jeu, c, 'standard', { diplome: true, envie: { style: 'standard', i: 0 } }); t.etoiles = 5; jeu.hasard = () => 0.5; const J = jeu.juger(a, t, true);
   egal(J.accord, 2); egal(J.total, Object.values(J.notes).reduce((s, x) => s + x, 0)); for (const x of Object.values(J.notes)) vrai(x >= 1 && x <= 10);
-  const b = affaire68(jeu, c, 'express', { incomplet: true, conteste: true }); t.etoiles = 1; const K = jeu.juger(b, t, false);
+  const b = affaire68(jeu, c, 'express', { incomplet: true, conteste: true, envie: { style: 'soigne', i: 0 } }); t.etoiles = 1; const K = jeu.juger(b, t, false);
   vrai(K.total < J.total && b.prix === 2000, 'pas de prime pour un rapport raté'); vrai(a.prix >= 2000);
   for (const type of Object.keys(D.reglages.jury.accords)) { const v = Object.values(D.reglages.jury.accords[type]); egal(Object.keys(D.reglages.jury.accords[type]).join(), D.reglages.rapport.styles.map((x) => x.id).join()); vrai(D.textes.ui.jury.gouts[type]); egal(v.filter((x) => x === 2).length, 1, type); vrai(D.textes.ui.jury.types[type]); }
   for (const m of D.reglages.jury.mentions) vrai(D.textes.ui.jury.mentions[m.id] && D.textes.ui.jury.avis[m.id], m.id);

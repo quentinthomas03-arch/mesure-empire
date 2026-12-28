@@ -925,7 +925,7 @@ export class Interface {
   }
 
   marquerOnglet(k) { this.rail.querySelectorAll('.carre').forEach((x) => x.classList.toggle('actif', x.dataset.k === k && this.feuille.classList.contains('ouverte'))); }
-  quitterFeuille() { const f = this.feuilleFermee; this.feuilleFermee = null; if (f) f(); }
+  quitterFeuille() { this.jeu.lecture = null; const f = this.feuilleFermee; this.feuilleFermee = null; if (f) f(); }
   fermerFeuille() {
     this.quitterFeuille();
     this.marquerOnglet(null);
@@ -1306,20 +1306,20 @@ export class Interface {
     this.conseil('rapport');
     const j = this.jeu, c = j.client(a.client); const R = this.D.reglages, U = this.U.redaction;
     let choix = 'standard';
-    const juge = j.juryActif(), type = juge && j.typeClient(c), UJ = this.U.jury;
+    const juge = j.juryActif();
     const libres = j.redacteursLibres();
     let redacteur = (libres.find((t) => t.id === a.tech) || libres[0] || {}).id || null, relecteur = null;
     const corps = h('div', 'choix-liste');
-    if (j.creditActif()) corps.insertAdjacentHTML('beforeend', this.vueMesure(a));
     const zoneQui = h('div', 'qui-redige');
-    if (juge) corps.insertAdjacentHTML('beforeend', `<p class="gout"><b>${esc(UJ.types[type])}</b> ${esc(UJ.gouts[type])}</p>`);
+    const EV = this.D.envies.ui, serie = j.serieRapports();
+    if (juge) corps.insertAdjacentHTML('beforeend', `<div class="envie"><small>${esc(c.nom)}</small><p>« ${esc(j.phraseEnvie(a))} »</p></div><div class="serie-r"><b>${esc(EV.serie)}</b><span>${this.D.envies.prime.map((_, i) => `<i class="${i < serie ? 'ok' : i === serie ? 'suit' : ''}"></i>`).join('')}</span><em>${esc(remplir(EV.enjeu, { p: Math.round(j.primeSerie() * 100) }))}</em></div>`);
     // Le style du rapport est le vrai choix : trois cartes côte à côte, visibles tout de suite.
-    const styles = h('div', 'choix3 styles'), dit = h('p', 'remarque'); corps.append(styles, dit, zoneQui);
+    const styles = h('div', 'choix3 styles'), dit = h('p', 'remarque'); corps.append(styles, dit); if (j.creditActif()) corps.insertAdjacentHTML('beforeend', this.vueMesure(a)); corps.append(zoneQui);
     const cartes = R.rapport.styles.map((s) => {
-      const k = juge ? j.accordStyle(type, s.id) : 1, x = h('button', 'carte-choix', `<b>${esc(s.nom)}</b><em></em>${k === 1 ? '' : `<i class="tag ac${k}">${esc(UJ.accords[k])}</i>`}`);
+      const x = h('button', 'carte-choix', `<b>${esc(s.nom)}</b><em></em>`);
       x.dataset.id = s.id; x.onclick = () => { choix = s.id; maj(); }; styles.appendChild(x); return x;
     });
-    if (this.conseille()) this.marquerConseil(cartes.reduce((x, y) => { const v = (k) => (juge ? j.accordStyle(type, k.dataset.id) : 1) + (k.dataset.id === 'standard' ? 0.5 : 0); return v(y) > v(x) ? y : x; }));
+    if (this.conseille()) this.marquerConseil(cartes.reduce((x, y) => { const v = (k) => (juge ? j.accordRapport(a, k.dataset.id) : 1) + (k.dataset.id === 'standard' ? 0.5 : 0); return v(y) > v(x) ? y : x; }));
     const risqueDe = () => {
       const t = j.e.equipe.find((x) => x.id === redacteur); if (!t) return 0;
       const s = R.rapport.styles.find((x) => x.id === choix), K = R.rapport.contestation;
@@ -1337,13 +1337,14 @@ export class Interface {
         <div class="rangee cond"><div class="large"><b>${U.risque}</b></div><b class="risque r${niv}">${U.risques[niv]}</b></div></div>` : `<p class="alerte">${U.occupe}</p>`);
       zoneQui.querySelectorAll('[data-red]').forEach((b) => b.onclick = () => { redacteur = b.dataset.red; maj(); });
       zoneQui.querySelectorAll('[data-rel]').forEach((b) => b.onclick = () => { relecteur = b.dataset.rel || null; maj(); });
-      cartes.forEach((x) => { x.classList.toggle('choisi', x.dataset.id === choix); x.querySelector('em').textContent = `${Math.round(j.dureeRedaction(x.dataset.id, redacteur, relecteur))} ${this.U.rapport.duree}`; }); dit.textContent = R.rapport.styles.find((s) => s.id === choix).texte;
+      cartes.forEach((x) => { x.classList.toggle('choisi', x.dataset.id === choix); x.querySelector('em').textContent = `${Math.round(j.dureeRedaction(x.dataset.id, redacteur, relecteur))} ${this.U.rapport.duree}`; }); dit.textContent = !juge ? R.rapport.styles.find((s) => s.id === choix).texte : choix === this.D.envies.sur ? EV.sur : serie ? EV.risque : EV.risqueDebut;
       pied.disabled = !redacteur;
     };
     const pied = this.boutonJaune(this.T.boutons.rediger, () => { if (redacteur) { j.rediger(a.id, choix, redacteur, relecteur); this.fermerFeuille(); } });
     maj();
     this.chaineMission(corps, 2);
     this.ouvrirFeuille({ icone: 'rapport', titre: this.U.rapport.titre, sousTitre: esc(c.nom), corps, pied });
+    j.lecture = a.id;
   }
 
   // ---------- Agence : À faire, Équipe, Matériel ----------
@@ -1897,13 +1898,19 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 
   // ---------- 1.5 : jury, Mesures d'or, marché ----------
+  // Ce que la série est devenue, avec ce que le client voulait vraiment si c'est raté.
+  ligneVerdict(a) {
+    const V = a.verdict, U = this.D.envies.ui; if (!V || (V.accord === 1 && !V.serie)) return '';
+    const nom = this.D.reglages.rapport.styles.find((s) => s.id === V.voulu).nom, t = V.accord === 2 ? U.juste : V.accord === 1 ? U.garde : V.avant ? U.casse : U.rate;
+    return `<p class="ju-plus"><em class="ac${V.accord}">${esc(remplir(t, { n: V.serie, style: nom }))}</em>${V.prime ? ` <b class="verdict-prime">+${formatArgent(V.prime)} €</b>` : ''}</p>`;
+  }
   montrerJury(a) {
     const J = a.jury, j = this.jeu; if (!J || j.absence || document.hidden || this.modale.classList.contains('vu') || this.feuille.classList.contains('ouverte') || this.racine.classList.contains('en-recit')) return;
     const U = this.U.jury, ordre = ['labo', 'inspection', 'client', 'gerard'], c = j.client(a.client);
     if (this.carteJury) this.carteJury.remove(); clearTimeout(this._jury);
     const el = this.carteJury = h('button', 'jury', `<div class="ju-corps"><div class="ju-tete"><small>${esc(U.titre)}</small><b>${esc(c.nom)}</b></div><div class="ju-notes">${ordre.map((k, i) => `<div style="--i:${i}" class="${J.notes[k] >= 9 ? 'top' : J.notes[k] <= 4 ? 'faible' : ''}"><b>${J.notes[k]}</b><small>${esc(U.juges[k])}</small></div>`).join('')}</div>
       <div class="ju-total m-${J.mention}"><b><span class="ju-n">${J.total}</span><small> / 40</small></b><div><strong>${esc(U.mentions[J.mention])}</strong><span>${esc(U.avis[J.mention])}</span></div></div>
-      ${J.accord === 1 ? '' : `<p class="ju-plus"><em class="ac${J.accord}">${esc(U.accords[J.accord])}</em></p>`}${J.record ? `<p class="ju-plus">★ ${esc(U.record)}</p>` : ''}${J.prime ? `<p class="ju-plus vert">${esc(U.prime)} : +${formatArgent(J.prime)} €</p>` : ''}</div>`);
+      ${this.ligneVerdict(a)}${J.record ? `<p class="ju-plus">★ ${esc(U.record)}</p>` : ''}${J.prime ? `<p class="ju-plus vert">${esc(U.prime)} : +${formatArgent(J.prime)} €</p>` : ''}</div>`);
     this.tamponner(el.querySelector('.ju-corps'), U.tampons[J.mention], J.mention);
     el.onclick = () => { el.classList.remove('vu'); setTimeout(() => el.remove(), 300); };
     this.racine.appendChild(el); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('vu')));

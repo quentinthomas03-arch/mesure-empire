@@ -14,11 +14,11 @@ export const Jury = {
   juger(a, tech, relu) {
     if (!this.juryActif()) return null;
     const J = this.R.jury, P = J.points, c = this.client(a.client), type = this.typeClient(c), E = this.juryE();
-    const accord = this.accordStyle(type, a.style);
+    const accord = this.accordRapport(a, a.style);
     const m = this.metierDe(a).id, metier = this.niveauJalon(m), note = (x) => borne(Math.round(x + (this.hasard() * 2 - 1) * P.alea), 1, 10);
     const notes = {
       labo: note(P.mesure.base + P.mesure.parEtoile * tech.etoiles + (a.diplome ? P.mesure.diplome : 0) - (a.incomplet ? P.mesure.incomplet : 0) - (a.fatigue ? P.mesure.fatigue : 0)),
-      inspection: note((P.style[a.style] ?? 5) + this.bonusCreditJury() + (relu ? P.relecture : 0) - (a.conteste ? P.conteste : 0)),
+      inspection: note((a.auto ? P.style[a.style] ?? 5 : P.juste[accord]) + this.bonusCreditJury() + (relu ? P.relecture : 0) - (a.conteste ? P.conteste : 0)),
       client: note(P.accord[accord] - (a.conteste ? P.conteste : 0)),
       gerard: note(P.metier.base + P.metier.parJalon * metier)
     };

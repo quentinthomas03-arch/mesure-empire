@@ -21,7 +21,7 @@ function visite(minutes) {
     for (const a of jeu.demandes ? jeu.demandes() : []) { if (a.etape === 'appel' && jeu.envoyerDevis(a.id, 'normal')) { cpt.devis++; cpt.gestes++; } }
     for (const a of jeu.affairesActives()) {
       if (a.etape === 'aPlanifier' && !jeu.manque(a)) { jeu.lancerMission(a.id); cpt.gestes++; }
-      else if (a.etape === 'rapport') { jeu.rediger(a.id, D.reglages.rapport.styles[1].id); cpt.gestes++; }
+      else if (a.etape === 'rapport') { { const m = process.env.RAPPORT || 'lit', voulu = jeu.tutoriel ? 'standard' : jeu.envieDe(a).style, L = D.reglages.rapport.styles; cpt.vus = (cpt.vus || 0) + 1; jeu.rediger(a.id, m === 'lit' ? (cpt.vus % 5 ? voulu : L[cpt.vus % 3].id) : m === 'hasard' ? L[cpt.vus * 7 % 3].id : m); } cpt.gestes++; }
       else if (a.etape === 'aEncaisser') jeu.encaisser(a.id);
     }
     if (s % 60) continue;

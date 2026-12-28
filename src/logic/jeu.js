@@ -13,6 +13,7 @@ import { Ateliers } from './ateliers.js';
 import { Voisins } from './voisins.js';
 import { Paris } from './paris.js';
 import { Drone } from './drone.js';
+import { Envies } from './envies.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -582,7 +583,8 @@ export class Jeu {
     const K = this.R.rapport.contestation;
     const risque = (a.diplome ? this.R.diplomes.risque : 1) * (this.tutoriel ? 0 : Math.max(0, (this.e.moral < this.R.moral.bas ? this.R.moral.risqueBas : 0) + (this.e.t < (this.e.vigilanceJusqua || 0) ? -0.05 : 0)) + s.risqueContestation + K.partRisqueTechnicien * (this.R.etoiles[tech.etoiles].risqueErreur || 0) + (a.incomplet ? K.siIncomplet : 0) + (a.fatigue ? (this.R.planning || {}).fatigueRisque || 0 : 0));
     let gain;
-    const risqueFinal = this.risqueAtelier(a) * (relu ? risque * (RL.risqueFacteur || 1) : risque);
+    const juste = !this.tutoriel && !a.auto && this.accordRapport(a, a.style) === 2 ? this.D.envies.risqueJuste : 1;
+    const risqueFinal = juste * this.risqueAtelier(a) * (relu ? risque * (RL.risqueFacteur || 1) : risque);
     if (relu && tech.etoiles < 5) { tech.xp = (tech.xp || 0) + (RL.xpRedacteur || 0); if (tech.xp >= this.missionsPourEtoile(tech)) { tech.xp = 0; this.gagnerEtoile(tech, 'tutorat'); } }
     if (this.hasard() < risqueFinal) {
       a.conteste = true; gain = K.reputation; a.paiementFacteur = (a.paiementFacteur || 1) * K.paiementFacteur;
@@ -590,6 +592,7 @@ export class Jeu {
       gain = (s.reputation + this.R.etoiles[tech.etoiles].reputationParMission) * this.freinReputation();
     }
     this.e.reputation = Math.max(0, Math.min(5, Math.round((this.e.reputation + gain) * 100) / 100));
+    this.jugerEnvie(a);
     this.juger(a, tech, relu);
     a.etape = 'attentePaiement'; a.duree = R.delaiPaiementSecondes(this.R, this.client(a.client), this.tutoriel) * (a.paiementFacteur || 1) * this.regle('paiement', 1); a.fin = this.e.t + a.duree;
     if (!this.tutoriel && this.R.humeur) { if (a.conteste) this.humeur(a.client, this.R.humeur.conteste); else if (a.style === 'soigne') this.humeur(a.client, this.R.humeur.soigne); }
@@ -1627,7 +1630,7 @@ export class Jeu {
     const n = nouvelEtat(D, { difficulte: e.difficulte, graine: (e.graine || 1) * 7 + 13 });
     n.reseau = [...(e.reseau || []), { region: e.region, ville: e.ville, missions: e.stats.missions }];
     Object.assign(n, { region: r.id, ville: r.villes[0], nomEntreprise: e.nomEntreprise, logo: e.logo || null, jury: e.jury, accords: e.accords, credit: e.credit, supports: e.supports || 0, colis: e.colis, garage: e.garage, mobilier: e.mobilier, placement: e.placement, themesVus: e.themesVus, metier: e.metier, metiers: [...(e.metiers || [e.metier])], parMetier: { ...(e.parMetier || {}) }, etoilesGagnees: JSON.parse(JSON.stringify(e.etoilesGagnees || {})), combos: { ...(e.combos || {}) }, parClient: { ...(e.parClient || {}) }, coffreNiveau: e.coffreNiveau || 0 });
-    n.argent += n.reseau.length * P.argentParAgence;
+    n.argent += n.reseau.length * P.argentParAgence; for (const k of ['serieRapports', 'serieRecord', 'enviesVues']) if (e[k] !== undefined) n[k] = e[k];
     // L'album, les fêtes, Sylvie et les enquêtes suivent le joueur ; le chantier est propre à chaque ville.
     n.poussieres = e.poussieres ? { ...e.poussieres, libres: [] } : undefined; n.mascotte = e.mascotte; n.saynetes = e.saynetes; n.alerte = e.alerte; n.finale = e.finale; n.pas = 99; for (const k of ['defi', 'defiPropose', 'scores', 'collegues', 'joueurId', 'pseudo', 'impossibles', 'gesteProchain']) if (e[k] !== undefined) n[k] = e[k]; if (e.gazette) n.gazette = { ...e.gazette, faits: [], base: { m: 0, c: 0 } };
     n.souvenirs = e.souvenirs; n.fetes = e.fetes; n.invit = e.invit; if (e.duel) n.duel = { niveau: e.duel.niveau, victoires: e.duel.victoires, defaites: e.duel.defaites, k: e.duel.k, prochain: 0 }; if (e.enquete) n.enquete = { etat: 'finie', prochain: 0, vus: e.enquete.vus, resolues: e.enquete.resolues, serie: e.enquete.serie };
@@ -1678,7 +1681,8 @@ export class Jeu {
     const Q = G('qualite'); if (Q) for (const a of e.affaires) {
       if (a.etape !== 'rapport') continue;
       if (!a.depuisRapport) a.depuisRapport = e.t;
-      if (this.pret(Q, a.depuisRapport) && this.redacteursLibres().length) this.rediger(a.id, 'standard');
+      if (!this.absence && this.lecture === a.id) { a.depuisRapport = e.t; continue; } // tu lis la demande : Hélène attend
+      if (this.pret(Q, a.depuisRapport) && this.redacteursLibres().length && this.rediger(a.id, 'standard')) a.auto = true;
     }
     const K = G('comptable'); if (K) {
       for (const a of e.affaires) if (a.etape === 'aEncaisser') { if (!a.depuisPaiement) a.depuisPaiement = e.t; if (this.pret(K, a.depuisPaiement)) this.encaisser(a.id); }
@@ -2083,4 +2087,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide, Paris, Drone);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide, Paris, Drone, Envies);

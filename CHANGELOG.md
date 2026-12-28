@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.7.0 — Écouter le client (en local, pas en ligne)
+
+Constat, mesuré sur des parties simulées : le choix du rapport ne changeait rien (Express, Standard et Soigné donnaient la même avance), et le jeu indiquait la bonne carte.
+
+- **Ce que veut le client** : il le dit avec ses mots (30 phrases), sans nommer le rapport. `data/envies.json`, `src/logic/envies.js`.
+- **La série** : tomber juste ajoute 3, 6, 10, 15 puis 20 % au prix. Standard garde la série sans la faire monter ; se tromper la remet à zéro. La carte du jury dit ce que le client voulait.
+- **Le jury** : l'inspection note le bon choix, plus seulement le rapport le plus long.
+- **Hélène** (responsable qualité) attend 60 s au lieu de 20, et jamais pendant que la feuille est ouverte.
+- Sur petit iPhone, les trois rapports restent sur la première page ; la mesure passe en dessous.
+
 ## 1.6.0 — Des régions qui ne se ressemblent plus
 
 Constat, sur un mois simulé (4 visites par jour) : 12 à 20 gestes par visite, la durée est bonne ; mais l'agence était au maximum dès le troisième ou quatrième jour, l'argent restant était perdu au départ et chaque région rejouait la même semaine.

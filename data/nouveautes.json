@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.7.0",
+      "points": [
+        "Le client dit avec ses mots quel rapport il veut : à toi de comprendre.",
+        "Tombe juste plusieurs fois de suite : ta série monte et chaque rapport paie jusqu’à 20 % de plus.",
+        "Hélène ne prend plus le rapport pendant que tu lis."
+      ]
+    },
+    {
       "version": "1.6.0",
       "points": [
         "Le drone : chaque jour, trace sa route de toit en toit avant la fin de la batterie.",
