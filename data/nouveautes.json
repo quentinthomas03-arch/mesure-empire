@@ -5,6 +5,15 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.13.0",
+      "points": [
+        "Améliorer : six rubriques claires au lieu de onze pages.",
+        "Équipe : un volet pour ton équipe, un pour recruter, un pour les gérants.",
+        "Quand un bouton est grisé, il dit combien il manque.",
+        "Pas de mission ? Un bouton pour trouver un client tout de suite."
+      ]
+    },
+    {
       "version": "1.12.0",
       "points": [
         "Le jeu s’ouvre bien plus vite.",

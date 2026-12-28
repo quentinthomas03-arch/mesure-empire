@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.13.0 — On s'y retrouve
+
+- « Améliorer » : un menu de six rubriques avec ce qu'elles apportent et ce qui est achetable, au lieu de onze pages à la suite. Le mode « toucher l'agence » reste accessible en bas.
+- Équipe : trois volets (Mon équipe, Recruter, Gérants) ; le trait des candidats est expliqué.
+- Boutons grisés : « manque X € ». Métiers verrouillés : conditions cochées une à une, avec où tu en es.
+- Aménagements : gain par heure affiché avant l'achat. Pièces : prochain palier seulement.
+- Missions vides : heure du prochain appel et bouton pour trouver un client.
+- Gérard ouvre la bonne rubrique avant de montrer un bouton.
+
 ## 1.12.0 — Démarrage rapide, passants vivants
 
 - Chargement : le code et les données sont servis depuis l'appareil ; une nouvelle version se télécharge en tâche de fond (`src/maj.js`, `sw.js` écrit par `outils/precharger.mjs`).

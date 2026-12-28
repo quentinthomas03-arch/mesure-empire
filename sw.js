@@ -3,7 +3,7 @@
 //   attendre le réseau. Une nouvelle version se prépare en tâche de fond ; la page propose de l'installer (src/maj.js).
 // - Modèles 3D, three.js, images (assets/, vendor/, icons/) : gardés d'une version à l'autre. Si l'un change, augmenter CACHE_LOURD.
 // VERSION et la liste sont écrites par outils/precharger.mjs.
-const VERSION = '1.12.0';
+const VERSION = '1.13.0';
 const CACHE = 'mesure-empire-v' + VERSION;
 const CACHE_LOURD = 'mesure-empire-lourd-v1';
 const LOURD = /\/(assets|vendor|icons)\//;

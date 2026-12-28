@@ -61,10 +61,10 @@ export const EcransGuide = {
   },
   // La feuille s'ouvre à la bonne page, et le bon bouton brille quelques secondes (même si la liste se redessine).
   montrerDuDoigt(sel) {
-    const t0 = performance.now(); let page = false; clearInterval(this._tDoigt);
+    const t0 = performance.now(); let page = false, cherche = false; clearInterval(this._tDoigt);
     const pas = () => {
       const L = [...this.feuille.querySelectorAll(sel)], el = L.find((b) => !b.disabled) || L[0]; if (performance.now() - t0 > 9000 || !this.feuille.classList.contains('ouverte')) { clearInterval(this._tDoigt); for (const b of L) b.classList.remove('gu-ici'); return; }
-      if (!el) return; if (!page && this.pages) { page = true; this.pages.vers(el); el.addEventListener('click', () => { clearInterval(this._tDoigt); }, { once: true }); } if (!el.classList.contains('gu-ici')) el.classList.add('gu-ici');
+      if (!el) { if (!cherche && this._versSel) { cherche = true; this._versSel(sel); } return; } if (!page && this.pages) { page = true; this.pages.vers(el); el.addEventListener('click', () => { clearInterval(this._tDoigt); }, { once: true }); } if (!el.classList.contains('gu-ici')) el.classList.add('gu-ici');
     };
     this._tDoigt = setInterval(pas, 200); pas();
   }
