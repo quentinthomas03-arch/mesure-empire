@@ -15,7 +15,7 @@ export const Visite = {
   nouvelleVisite() {
     const K = this.R.visite, e = this.e; if (!K || this.tutoriel) return null;
     if (e.visite && !e.visite.clos) this.cloreVisite();
-    const avant = e.visite && e.visite.but, L = K.buts.filter((b) => b.id !== avant && (!b.missionsMin || e.stats.missions >= b.missionsMin)), b = L[Math.floor(this.hasard() * L.length)];
+    const avant = e.visite && e.visite.but, L = K.buts.filter((b) => b.id !== avant && (!b.missionsMin || e.stats.missions >= b.missionsMin)), b = L[Math.floor(this.hasard() * L.length)] || K.buts[0];
     const n = b.stat === 'chiffre' ? Math.max(b.n, Math.round(this.e.equipe.length * b.parTechnicien / 100) * 100) : b.n + Math.floor((e.equipe.length - 1) / (b.techniciensParPlus || 99));
     e.visite = { but: b.id, n, prime: Math.min(K.prime.max, K.prime.base + K.prime.parMission * e.stats.missions), c: {}, pris: false, clos: false };
     return e.visite;

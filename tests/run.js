@@ -1160,6 +1160,12 @@ test('recettes : chaque encaissement est compté chez le bon client', () => {
 
 const partie68 = () => { const jeu = partie65(); jeu.e.affaires = []; jeu.e.stats.missions = 20; return jeu; };
 const affaire68 = (jeu, c, style, plus = {}) => { const a = { id: 'J' + Math.random(), client: c.id, etape: 'redaction', prix: 2000, style, tech: jeu.e.equipe[0].id, redacteur: jeu.e.equipe[0].id, ...plus }; jeu.e.affaires.push(a); return a; };
+test('but de visite : il y en a toujours un, même à la toute première visite', () => {
+  for (const missions of [0, 1, 2, 9]) for (const h of [0, 0.5, 0.999, 1]) for (const avant of [null, ...D.reglages.visite.buts.map((b) => b.id)]) {
+    const jeu = partie68(); jeu.hasard = () => h; jeu.e.stats.missions = missions; jeu.e.visite = avant ? { but: avant, n: 1, c: {}, clos: true } : null; vrai(jeu.nouvelleVisite().n > 0);
+  }
+});
+
 test('envies : la série monte quand on tombe juste, tient avec Standard, casse sinon', () => {
   const E = D.envies, styles = D.reglages.rapport.styles.map((s) => s.id).join();
   for (const [t, P] of Object.entries(E.poids)) { egal(Object.keys(P).join(), styles, t); vrai(Math.abs(Object.values(P).reduce((s, x) => s + x, 0) - 1) < 1e-9, t); }
