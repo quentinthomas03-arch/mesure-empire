@@ -2,6 +2,7 @@
 import { chargerDonnees } from './data.js';
 import { Moteur } from './scene/moteur.js';
 import { Fusion } from './scene/fusion.js';
+import { EmpireScene, ETAGE } from './scene/empire.js';
 import * as A from './scene/assets.js';
 import { Ville, listeModeles } from './scene/ville.js';
 import { Terrains } from './scene/terrains.js';
@@ -173,14 +174,24 @@ async function demarrer() {
   repeindre(); jeu.on('absorbe', repeindre); jeu.on('identite', repeindre);
   if (jeu.effacerDetteBug()) setTimeout(() => ui.direGerard(D.textes.gerard.detteEffacee, 8, true), 4000);
   // La ville bleuit avec nos clients : fanions sur les toits (voir ville.majFanions).
+  const vol = new EmpireScene(ville); ville.empire = vol;
   const majFanions = () => {
     const n = new Map();
     for (const c of D.clients.clients) if (((jeu.e.servisVille || {})[c.id] || 0) > 0 && c.batiment && jeu.clientInstalle(c)) n.set(c.batiment, jeu.etoilesClient(c.id) + (jeu.cadresActifs().some((x) => x.client === c.id) ? 10 : 0));
     ville.majFanions(n);
     const et = {}; for (const c of D.clients.clients) if (c.batiment && jeu.clientInstalle(c)) et[c.batiment] = jeu.etoilesClient(c.id);
     ville.majEtoiles(et);
+    ville.hauteurTour = jeu.etagesTour() * ETAGE;
     ville.majAgence(jeu.pointsAgence());
+    majEmpire(false);
   };
+  // 1.10 : la tour et la flotte ; l'hélicoptère vise les clients de la ville.
+  function majEmpire(anime) {
+    ville.hauteurTour = jeu.etagesTour() * ETAGE;
+    vol.cibles = D.clients.clients.filter((c) => c.batiment && jeu.clientInstalle(c)).map((c) => ville.batiments.get(c.batiment)).filter(Boolean).map((b) => [b.def.x, b.def.z]);
+    vol.regler(jeu.etagesTour(), D.empire.tour.etages.length, jeu.palierFlotte(), anime);
+  }
+  jeu.on('empire', () => { ville.hauteurTour = jeu.etagesTour() * ETAGE; ville.majAgence(jeu.pointsAgence()); majEmpire(true); });
   majFanions(); jeu.on('encaisse', () => setTimeout(majFanions, 300)); jeu.on('chantierFini', () => setTimeout(majFanions, 300)); jeu.on('fidelite', () => setTimeout(majFanions, 300)); jeu.on('piece', () => setTimeout(majFanions, 300)); for (const ev of ['cadreSigne', 'cadreRompu', 'cadreFini']) jeu.on(ev, () => setTimeout(majFanions, 300));
   // 1.7 : aménagements de la ville.
   const majAm = (anime) => ville.amenagements && ville.amenagements.regler(jeu.amenagementsE(), jeu.amenagementsOuverts(), anime);

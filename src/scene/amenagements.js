@@ -120,9 +120,17 @@ export function embellirClient(b, n) {
   const o = b.objet; if ((o.userData.etoiles || 0) === n) return;
   if (o.userData.decorEtoiles) { o.remove(o.userData.decorEtoiles); o.userData.decorEtoiles.traverse((m) => { if (m.isMesh) m.geometry.dispose(); }); o.userData.decorEtoiles = null; }
   o.userData.etoiles = n; if (!n) return;
-  const t = b.taille, z = t.z / 2 + 0.9, x = Math.max(1.6, t.x / 2 - 0.6), P = new Pate();
+  // taille est mesurée dans le monde : pour un bâtiment tourné d'un quart de tour, la façade est dans l'autre sens.
+  const q = Math.abs(b.def.rot || 0) % 180 === 90, t = q ? { x: b.taille.z, y: b.taille.y, z: b.taille.x } : b.taille, z = t.z / 2 + 0.9, x = Math.max(1.6, t.x / 2 - 0.6), P = new Pate();
   for (const s of [-1, 1]) massif(P, s * x, z, s < 0 ? '#ff7fb0' : '#ffce2e');
   banc(P, 0, z + 0.9);
+  // 1.10 : un parvis pavé aux couleurs de la fidélité, visible de loin.
+  P.boite(t.x + 1.6, 0.1, 2.3, ['#f2d9a8', '#9fd3f5', '#ffd75a'][n - 1], 0, 0.14, z + 0.35);
+  if (n > 1) { // un store rayé sur la façade et une guirlande de fanions
+    for (let i = 0; i < 8; i++) P.boite(0.42, 0.1, 0.9, i % 2 ? '#ffffff' : n > 2 ? '#f5b700' : '#2F7DF6', -1.47 + i * 0.42, 2.35, t.z / 2 + 0.3);
+    for (let i = 0; i <= 10; i++) P.boite(0.28, 0.3, 0.05, ['#e0463c', '#ffce2e', '#2F7DF6', '#3d9b56'][i % 4], -x - 0.8 + i * (2 * x + 1.6) / 10, 2.75 - Math.sin((i / 10) * Math.PI) * 0.3, z + 1.1);
+    for (const s of [-1, 1]) P.cyl(0.06, 0.07, 2.9, '#c9ced6', s * (x + 0.8), 0, z + 1.1);
+  }
   if (n > 1) for (const s of [-1, 1]) { P.cyl(0.45, 0.35, 0.6, '#b05a3c', s * (x - 1.4), 0, z); arbre(P, s * (x - 1.4), z, 0.6); lampe(P, s * (x + 0.9), z + 0.6); }
   if (n > 2) {
     P.cyl(0.08, 0.1, t.y + 2.5, '#c9ced6', t.x / 2 + 0.7, 0, -t.z / 2 + 0.5).boite(1.6, 0.95, 0.06, '#f5b700', t.x / 2 + 1.5, t.y + 1.45, -t.z / 2 + 0.5);

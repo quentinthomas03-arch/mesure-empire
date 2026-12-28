@@ -236,6 +236,7 @@ export class Ville {
   animerChantiers(dt, t) {
     this.alentours.animer(dt);
     if (this.vie) this.vie.animer(dt, t);
+    if (this.empire) this.empire.animer(dt, t);
     if (this.amenagements) this.amenagements.animer(dt, t);
     for (const ch of this.chantiers.values()) {
       ch.fleche.rotation.y = Math.sin(t * 0.35) * 1.1;

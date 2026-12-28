@@ -1,0 +1,22 @@
+{
+  "_note": "1.10 : la tour du siège (étages au-dessus de l'agence, revenu par heure) et les transports (missions plus rapides).",
+  "tour": {
+    "nom": "La tour du siège",
+    "etages": [
+      { "prix": 8000, "missionsMin": 3, "revenu": 30, "nom": "Accueil vitré" },
+      { "prix": 14000, "missionsMin": 8, "revenu": 40, "nom": "Plateau des techniciens" },
+      { "prix": 24000, "missionsMin": 15, "revenu": 60, "nom": "Laboratoire" },
+      { "prix": 40000, "missionsMin": 25, "revenu": 90, "nom": "Salle de crise" },
+      { "prix": 65000, "missionsMin": 35, "revenu": 120, "nom": "Centre de formation" },
+      { "prix": 100000, "missionsMin": 50, "revenu": 160, "nom": "Bureaux du réseau" },
+      { "prix": 160000, "missionsMin": 70, "revenu": 200, "nom": "Étage de la direction" },
+      { "prix": 250000, "missionsMin": 90, "revenu": 300, "nom": "Couronne et héliport" }
+    ]
+  },
+  "transports": [
+    { "id": "vans", "nom": "Utilitaires à tes couleurs", "texte": "Deux fourgons bleus sillonnent la ville.", "prix": 6000, "missionsMin": 5, "gain": 0.06 },
+    { "id": "camion", "nom": "Camion-laboratoire", "texte": "Le labo roule jusqu’au client.", "prix": 20000, "missionsMin": 20, "gain": 0.12 },
+    { "id": "helico", "nom": "Hélicoptère", "texte": "Il décolle de ton toit et file chez les clients.", "prix": 90000, "missionsMin": 45, "gain": 0.2 },
+    { "id": "dirigeable", "nom": "Dirigeable", "texte": "Il survole la ville. Impossible de ne pas te voir.", "prix": 250000, "missionsMin": 80, "gain": 0.28 }
+  ]
+}

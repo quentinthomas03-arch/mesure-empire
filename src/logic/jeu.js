@@ -10,6 +10,7 @@ import { Monde } from './monde.js';
 import { Bureau } from './bureau.js';
 import { Terrains } from './terrains.js';
 import { Amenagements } from './amenagements.js';
+import { Empire } from './empire.js';
 import { Ateliers } from './ateliers.js';
 import { Voisins } from './voisins.js';
 import { Paris } from './paris.js';
@@ -345,7 +346,7 @@ export class Jeu {
     if (!this.e.drapeaux.departChoisi) return 0;
     const dureeContrat = (this.D.scenes.contrat?.dureeSecondes || 1800) / 60;
     const contrats = (this.e.contrats || []).filter((c) => this.e.t < c.fin).reduce((s, c) => s + c.montant / dureeContrat, 0);
-    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces() + this.revenuAmenagements() + this.revenuCadres();
+    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces() + this.revenuAmenagements() + this.revenuTour() + this.revenuCadres();
     return Math.round(base * (1 + this.bonus('prestations')) * (this.boostActif() ? this.R.boost.multiplicateur : 1));
   }
   seuilBulleAgence() { return this.revenuPassifParMinute() * this.R.prestations.bulleToutesLesSecondes / 60; }
@@ -492,6 +493,7 @@ export class Jeu {
     const c = this.client(a.client), mid = this.metierDe(a).id, PL = this.R.planning;
     let d = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : (this.R.etoiles[tech.etoiles] || {}).vitesse || 1) * (1 - this.bonus('mission', mid)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
     if (this.habilitationsActives() ? this.expert(tech, mid) : this.aDiplome(tech, mid)) d *= this.R.diplomes.duree;
+    if (!this.tutoriel) d *= this.facteurFlotte();
     if (!this.tutoriel) d *= this.effetTalent('mission', tech, 1);
     if (!this.tutoriel) d *= this.meteoDuree(mid);
     if (PL && !this.tutoriel) { if (tournee) d *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) d *= PL.fatigueLenteur; }
@@ -2114,4 +2116,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Amenagements, Ateliers, Voisins, Guide, Paris, Drone);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Amenagements, Empire, Ateliers, Voisins, Guide, Paris, Drone);

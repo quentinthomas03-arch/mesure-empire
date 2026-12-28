@@ -1463,6 +1463,14 @@ test('mission réservée : elle ne relance plus le joueur', () => {
   vrai(!jeu.reservee(a)); vrai(jeu.mettreEnFile(a.id, jeu.e.equipe[0].id)); egal(jeu.reservee(a), jeu.e.equipe[0].id);
   vrai(!jeu.guideListe().some((x) => x.id === 'planifier' || x.id === 'piece' || x.id === 'clients'));
 });
+test('1.10 : Gérard ne propose une formation que si elle est possible tout de suite', () => {
+  const { jeu } = partieBureau(); jeu.freinFaisable('vehicule'); const t = jeu.e.equipe[0];
+  jeu.e.affaires = []; jeu.nouvelAppel(); const a = jeu.affairesActives()[0]; a.etape = 'aPlanifier';
+  const m = jeu.metierDe(a).id; jeu.manque = () => 'habilitation'; jeu.e.equipe.forEach((x) => { x.diplomes = []; });
+  let possible = false; jeu.peutDiplomer = () => possible; vrai(!jeu.freinFaisable('habilitation'), 'pas les moyens : silence');
+  possible = true; vrai(jeu.freinFaisable('habilitation'));
+  t.diplomeEnCours = m; vrai(!jeu.freinFaisable('habilitation'), 'déjà en formation');
+});
 test('démarcher : jamais de paiement sans appel', () => {
   const { jeu } = partieBureau(); jeu.e.argent = 9e4; const c = D.clients.clients; jeu.e.affaires = [];
   for (let i = 0; i < 12; i++) jeu.e.affaires.push({ id: 'P' + i, client: c[i].id, etape: 'appel', debut: jeu.e.t, prix: 0 });
@@ -1538,6 +1546,15 @@ test('un dilemme à la fois : une pause après chaque choix, puis la suite arriv
     jeu.choisir(jeu.sceneJouee().choix.find((c) => jeu.choixPossible(c)).id); const libre = jeu.e.sceneLibre; vrai(libre - jeu.e.t >= 59, 'pause de 90 s réelles');
     jeu.verifierScenes(); vrai(!jeu.e.scene && !jeu.chapitreAJouer(), 'rien pendant la pause'); jeu.e.t = libre; jeu.verifierScenes(); vrai(jeu.e.scene || jeu.chapitreAJouer(), 'la suite arrive');
   } finally { D.reglages.cadenceImprevus.ecartScenesReel = 0; }
+});
+
+test('1.10 : la tour et les transports se débloquent, coûtent, rapportent et accélèrent', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 0; jeu.e.argent = 9e6; vrai(!jeu.batirEtage() && !jeu.acheterTransport(), 'trop tôt');
+  jeu.e.stats.missions = 200; jeu.e.argent = 10; vrai(!jeu.batirEtage(), 'pas assez');
+  jeu.e.argent = 9e6; for (let i = 0; i < D.empire.tour.etages.length; i++) vrai(jeu.batirEtage(), 'étage ' + (i + 1));
+  vrai(!jeu.batirEtage(), 'sommet'); egal(jeu.revenuTour(), D.empire.tour.etages.reduce((s, x) => s + x.revenu, 0));
+  egal(jeu.facteurFlotte(), 1); for (let i = 0; i < 4; i++) vrai(jeu.acheterTransport(), 'palier ' + (i + 1));
+  vrai(!jeu.acheterTransport(), 'maximum'); vrai(jeu.facteurFlotte() < 0.75, 'plus rapide');
 });
 
 { const P = await import('../outils/precharger.mjs'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');

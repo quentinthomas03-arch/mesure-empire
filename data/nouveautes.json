@@ -5,6 +5,15 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.10.0",
+      "points": [
+        "La tour du siège : huit étages à empiler sur ton agence.",
+        "Tes transports : fourgons, camion-labo, hélicoptère puis dirigeable.",
+        "Tes clients fidèles embellissent nettement : parvis, store, fanions.",
+        "Gérard ne te réclame plus ce que tu ne peux pas faire tout de suite."
+      ]
+    },
+    {
       "version": "1.9.0",
       "points": [
         "Grand ménage : Objectifs a une page « Aujourd’hui » et une page « Progrès ».",

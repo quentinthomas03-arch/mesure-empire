@@ -8,6 +8,7 @@ import { EcransVie } from './vie.js';
 import { EcransMonde } from './monde.js';
 import { EcransBureau } from './bureau.js';
 import { EcransTerrains } from './terrains.js';
+import { EcransEmpire } from './empire.js';
 import { EcransAmenagements } from './amenagements.js';
 import { EcransAteliers } from './ateliers.js';
 import { EcransSurPlace } from './surplace.js';
@@ -1377,10 +1378,12 @@ export class Interface {
     let tab = onglet;
     let confirme = null; // achat ou embauche en attente de confirmation
     const corps = h('div');
+    corps.addEventListener('click', (ev) => { const b = ev.target.closest('[data-empire]'); if (b) this.ouvrirEmpire(b.dataset.empire); });
     const nb = (n) => formatArgent(n);
     const vueTaches = () => {
       const caisse = Math.floor(e.caisseAgence);
       let html = '';
+      html += this.vueEmpire();
       html += '<div class="tuiles">';
       for (const T of this.D.taches.taches) {
         const s = j.etatTache(T.id);
@@ -1441,7 +1444,7 @@ export class Interface {
           else if (dips.length >= places && dips.length < (this.D.reglages.diplomes.placesMax || 3)) ligne += `<small class="diplome-plein">${UD.plein}</small>`;
           if (ligne) html += `<div class="ligne-diplomes">${ligne}</div>`;
           if (confirme === 'dip-' + t.id) {
-            html += `<div class="choix-diplome"><small>${esc(t.joueur ? UD.choisirToi : remplir(UD.choisir, { prenom: t.prenom }))} ${esc(UD.effet)}</small><div>${choix.map((m) => `<button class="b-petit" data-oui-dip="${t.id}|${m}" ${j.peutDiplomer(t, m) ? '' : 'disabled'}>${esc(nomM(m))}</button>`).join('')}<button class="b-gris" data-non>✕</button></div></div>`;
+            html += `<div class="choix-diplome"><small>${esc(t.joueur ? UD.choisirToi : remplir(UD.choisir, { prenom: t.prenom }))} ${esc(UD.effet)}</small><div>${choix.map((m) => `<button class="b-petit" data-oui-dip="${t.id}|${m}" ${j.peutDiplomer(t, m) ? '' : 'disabled'}>${esc(nomM(m))}</button>`).join('')}<button class="b-gris" data-non>✕</button></div>${prixD > e.argent ? `<small class="rouge">Il manque ${nb(Math.ceil(prixD - e.argent))} € pour la formation.</small>` : ''}</div>`;
           }
         }
       }
@@ -2226,4 +2229,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAmenagements, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide, EcransParis, EcransDrone);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAmenagements, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide, EcransParis, EcransDrone, EcransEmpire);

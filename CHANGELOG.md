@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.10.0 — Voir grand
+
+- La tour du siège : huit étages au-dessus de l'agence, chacun rapporte par heure. `data/empire.json`, `src/logic/empire.js`, `src/scene/empire.js`
+- Transports en quatre paliers (missions plus rapides), visibles sur la carte.
+- Clients fidèles : parvis coloré, store rayé et fanions (bien placés sur les bâtiments tournés).
+- Gérard : formation et moral ne sont rappelés que s’ils sont possibles tout de suite ; plus de rappel « il manque de l’argent ». Le choix d’habilitation dit combien il manque.
+
 ## 1.9.0 — Le grand ménage
 
 - Objectifs : « Aujourd’hui » (but, défis, semaine, siège, primes à récupérer) et « Progrès » (long terme).

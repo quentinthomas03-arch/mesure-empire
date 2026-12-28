@@ -12,10 +12,12 @@ const HAUT = 2.7;
 
 export function majAgence(ville, points) {
   const b = ville.batiments.get('agence'); if (!b) return;
-  const n = PALIERS_AGENCE.filter((p) => points >= p).length, cle = n + '|' + ['annexe_agence', 'garage_agence'].map((id) => ville.batiments.get(id)?.objet.visible ? 1 : 0).join('');
+  const n = PALIERS_AGENCE.filter((p) => points >= p).length, tour = ville.hauteurTour || 0, cle = n + '|' + tour + '|' + ['annexe_agence', 'garage_agence'].map((id) => ville.batiments.get(id)?.objet.visible ? 1 : 0).join('');
   if (ville.cleAgence === cle) return; ville.cleAgence = cle;
   if (ville.decorAgence) { ville.groupe.remove(ville.decorAgence); ville.decorAgence.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); ville.decorAgence = null; }
-  const T = ville.objetTerrasse; if (T) { if (T.userData.base == null) T.userData.base = T.position.y; T.position.y = T.userData.base + (n >= 3 ? HAUT : 0); }
+  ville.hausseAgence = n >= 3 ? HAUT : 0;
+  const T = ville.objetTerrasse; if (T) T.visible = !tour; // la tour prend la place de la terrasse
+   if (T) { if (T.userData.base == null) T.userData.base = T.position.y; T.position.y = T.userData.base + (n >= 3 ? HAUT : 0); }
   if (!n) return;
   b.objet.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(b.objet), toit = ville.toitAgence || { x0: bb.min.x + 0.5, x1: bb.max.x - 0.5, z0: bb.min.z + 0.5, z1: bb.max.z - 0.5, y: bb.max.y - 0.6 };
@@ -48,7 +50,7 @@ export function majAgence(ville, points) {
   }
   if (n >= 5) {
     // Antenne et grande étoile dorée.
-    const y = toit.y + HAUT, x = toit.x0 + 0.7, z = toit.z0 + 0.7;
+    const y = toit.y + HAUT + tour, x = toit.x0 + 0.7, z = toit.z0 + 0.7;
     P.cyl(0.08, 0.14, 4.6, '#c9ced6', x, y, z).boule(0.22, '#ff5a4a', x, y + 4.7, z, [1, 1, 1], 8);
     for (let i = 0; i < 5; i++) { const g = new THREE.ConeGeometry(0.42, 1.4, 4); g.translate(0, 0.75, 0); g.rotateZ(i * Math.PI * 2 / 5); g.translate(toit.x1 - 0.8, y + 2, toit.z0 + 0.7); P.met(g, '#ffc51f'); }
     P.cyl(0.08, 0.08, 1.5, '#c9ced6', toit.x1 - 0.8, y, toit.z0 + 0.7).boule(0.6, '#ffc51f', toit.x1 - 0.8, y + 2, toit.z0 + 0.7, [1, 1, 0.6], 8);
