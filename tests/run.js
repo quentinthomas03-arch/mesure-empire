@@ -1471,6 +1471,11 @@ test('1.10 : Gérard ne propose une formation que si elle est possible tout de s
   possible = true; vrai(jeu.freinFaisable('habilitation'));
   t.diplomeEnCours = m; vrai(!jeu.freinFaisable('habilitation'), 'déjà en formation');
 });
+test('1.10.1 : aucun objectif ni défi ne demande une action retirée du jeu', () => {
+  if (D.reglages.mission.pose.actif === false) { vrai(!D.defis.defis.some((d) => d.type === 'poses')); vrai(!D.objectifs.objectifs.some((o) => o.type === 'poses')); }
+  const { jeu } = partieBureau(); jeu.majDefis(); jeu.e.defis.liste[0] = { id: 'poses4', fait: false, recupere: false }; jeu.majDefis();
+  egal(jeu.defisDuJour().length, D.defis.parJour); vrai(!jeu.e.defis.liste.some((x) => x.id === 'poses4'));
+});
 test('démarcher : jamais de paiement sans appel', () => {
   const { jeu } = partieBureau(); jeu.e.argent = 9e4; const c = D.clients.clients; jeu.e.affaires = [];
   for (let i = 0; i < 12; i++) jeu.e.affaires.push({ id: 'P' + i, client: c[i].id, etape: 'appel', debut: jeu.e.t, prix: 0 });

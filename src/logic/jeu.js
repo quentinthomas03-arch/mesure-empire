@@ -1802,6 +1802,12 @@ export class Jeu {
   majDefis() {
     const E = this.e.defis, j = this.jourDeJeu();
     if (!E) { this.tirerDefis(); return; }
+    // Un défi retiré du jeu (la pose à la main, par exemple) est remplacé tout de suite par un autre.
+    const connu = (x) => this.D.defis.defis.find((d) => d.id === x.id);
+    if (!E.liste.every(connu)) {
+      E.liste = E.liste.filter(connu);
+      for (const d of this.D.defis.defis) if (E.liste.length < this.D.defis.parJour && !d.equipeMin && !E.liste.some((x) => connu(x).type === d.type)) E.liste.push({ id: d.id, fait: false, recupere: false });
+    }
     if (j !== E.jour) {
       if (!this.absence || this.tempsReel()) {
         const D0 = E.debut, S = this.photoStats(), d = (k) => (S[k] || 0) - (D0[k] || 0);

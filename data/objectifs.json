@@ -65,9 +65,9 @@
     {
       "id": "e2",
       "famille": "equipe",
-      "texte": "Poser 6 pompes sur site",
-      "type": "poses",
-      "cible": 6,
+      "texte": "Réussir 3 missions",
+      "type": "missions",
+      "cible": 3,
       "prime": 700
     },
     {
@@ -97,9 +97,9 @@
     {
       "id": "e6",
       "famille": "equipe",
-      "texte": "Poser 50 pompes sur site",
-      "type": "poses",
-      "cible": 50,
+      "texte": "Réussir 30 missions",
+      "type": "missions",
+      "cible": 30,
       "prime": 8000
     },
     {

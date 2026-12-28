@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.10.1
+
+- Défi et objectifs « poser le matériel » retirés (la pose à la main n’existe plus) ; l’objectif bloquait toute la famille « Équipe ».
+- « Rapports soignés » précise le style à choisir.
+
 ## 1.10.0 — Voir grand
 
 - La tour du siège : huit étages au-dessus de l'agence, chacun rapporte par heure. `data/empire.json`, `src/logic/empire.js`, `src/scene/empire.js`

@@ -1059,7 +1059,7 @@
           "stat": "soignes",
           "n": 8
         },
-        "objectifTexte": "Envoyer 8 rapports soignés",
+        "objectifTexte": "Envoyer 8 rapports au style « Soigné »",
         "prime": 9000,
         "reputation": 0.15
       },

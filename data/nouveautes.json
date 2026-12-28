@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.10.1",
+      "points": [
+        "Les objectifs « poser des pompes », impossibles, sont remplacés."
+      ]
+    },
+    {
       "version": "1.10.0",
       "points": [
         "La tour du siège : huit étages à empiler sur ton agence.",
