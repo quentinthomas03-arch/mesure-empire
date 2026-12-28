@@ -21,7 +21,7 @@
     addEventListener('error', async (e) => {
       if (!(e.error instanceof SyntaxError) || window.__jeu) return;
       try { if (sessionStorage.getItem('me-relance')) return; sessionStorage.setItem('me-relance', '1'); } catch { return; }
-      try { for (const k of await caches.keys()) if (/^mesure-empire-v\d/.test(k)) await caches.delete(k); } catch { /* pas de cache */ }
+      try { for (const k of await caches.keys()) if (/^mesure-empire-v\d/.test(k)) await caches.delete(k); for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch { /* pas de cache */ }
       try { const vus = performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.startsWith(location.origin) && /\/(src|data)\//.test(n)); await Promise.all(vus.map((n) => fetch(n, { cache: 'reload' }))); } catch { /* hors ligne */ }
       location.reload();
     });
@@ -51,6 +51,7 @@
   <link rel="modulepreload" href="src/ui/icones.js">
   <link rel="modulepreload" href="src/ui/recit.js">
   <link rel="modulepreload" href="src/ui/interface.js">
+  <link rel="modulepreload" href="src/maj.js">
   <link rel="modulepreload" href="vendor/three/three.module.min.js">
   <link rel="modulepreload" href="vendor/three/addons/environments/RoomEnvironment.js">
   <link rel="modulepreload" href="vendor/three/addons/postprocessing/EffectComposer.js">
@@ -80,6 +81,7 @@
   <link rel="modulepreload" href="src/scene/embellie.js">
   <link rel="modulepreload" href="src/scene/projets.js">
   <link rel="modulepreload" href="src/scene/vehicules.js">
+  <link rel="modulepreload" href="src/scene/allure.js">
   <link rel="modulepreload" href="src/scene/surprises.js">
   <link rel="modulepreload" href="src/logic/style.js">
   <link rel="modulepreload" href="src/logic/regles.js">
@@ -124,7 +126,7 @@
   <link rel="modulepreload" href="vendor/three/addons/shaders/LuminosityHighPassShader.js">
   <link rel="modulepreload" href="src/scene/rayons.js">
   <script>
-    window.__donnees = {}; for (const f of ["reglages","textes","clients","techniciens","traits","regions","metiers","concurrents","chapitres","histoire","vie","monde","bureau","scenes","evenements","anecdotes","ville","terrains","amenagements","ateliers","visites","taches","interieurs","objectifs","pieces","nouveautes","appelsOffres","defis","talents","guide","paris","drone","empire"]) { const p = fetch('data/' + f + '.json', { cache: 'no-cache' }); p.catch(() => {}); __donnees[f] = p; }
+    window.__donnees = {}; for (const f of ["reglages","textes","clients","techniciens","traits","regions","metiers","concurrents","chapitres","histoire","vie","monde","bureau","scenes","evenements","anecdotes","ville","terrains","amenagements","ateliers","visites","taches","interieurs","objectifs","pieces","nouveautes","appelsOffres","defis","talents","guide","paris","drone","empire","icones"]) { const p = fetch('data/' + f + '.json', { cache: 'no-cache' }); p.catch(() => {}); __donnees[f] = p; }
     __donnees.VERSION = fetch('VERSION', { cache: 'no-cache' }); __donnees.VERSION.catch(() => {});
   </script>
   <!-- fin précharge -->

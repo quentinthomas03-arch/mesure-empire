@@ -1575,7 +1575,8 @@ test('1.11 : chaque achat du garage donne un bonus qui reste', () => {
 });
 
 { const P = await import('../outils/precharger.mjs'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  test('précharge : la liste dans index.html est à jour (sinon : node outils/precharger.mjs)', () => { vrai(html.includes(P.bloc()), 'liste périmée'); }); }
+  test('précharge : la liste dans index.html est à jour (sinon : node outils/precharger.mjs)', () => { vrai(html.includes(P.bloc()), 'liste périmée'); });
+  test('hors ligne : version et liste de sw.js à jour (sinon : node outils/precharger.mjs)', () => { egal(readFileSync(new URL('../sw.js', import.meta.url), 'utf8') === P.sw(), true); }); }
 
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

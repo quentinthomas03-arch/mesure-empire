@@ -22,7 +22,16 @@ ${modules().map((f) => `  <link rel="modulepreload" href="${f}">`).join('\n')}
   </script>
   <!-- fin précharge -->`;
 }
+// Tout ce qu'une version doit garder sur l'appareil (assets/, vendor/ et icons/ ont leur propre cache).
+export function horsLigne() {
+  const L = ['./', 'VERSION', 'manifest.webmanifest'], voir = (d) => { for (const x of fs.readdirSync(new URL(d, R), { withFileTypes: true })) x.isDirectory() ? voir(d + x.name + '/') : L.push(d + x.name); };
+  voir('src/'); voir('data/'); return L.slice(0, 3).concat(L.slice(3).sort());
+}
+export function sw() {
+  return lire('sw.js').replace(/const VERSION = '[^']*';/, `const VERSION = '${lire('VERSION').trim()}';`).replace(/const FICHIERS = \[[^\]]*\];/, () => `const FICHIERS = ${JSON.stringify(horsLigne())};`);
+}
 if (process.argv[1] && process.argv[1].endsWith('precharger.mjs')) {
   let s = lire('index.html').replace(/\r\n/g, '\n').replace(/<!-- précharge[\s\S]*?<!-- fin précharge -->/, '@@'); if (!s.includes('@@')) s = s.replace('</head>', '  @@\n</head>');
   fs.writeFileSync(new URL('index.html', R), s.replace('@@', () => bloc())); console.log('index.html à jour,', modules().length, 'modules');
+  fs.writeFileSync(new URL('sw.js', R), sw()); console.log('sw.js à jour,', horsLigne().length, 'fichiers');
 }

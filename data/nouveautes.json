@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.12.0",
+      "points": [
+        "Le jeu s’ouvre bien plus vite.",
+        "Les passants s’habillent selon la saison, sortent les parapluies et se saluent.",
+        "Tes techniciens portent gilet et casque : tu reconnais qui travaille chez le client."
+      ]
+    },
+    {
       "version": "1.11.0",
       "points": [
         "La ville passe en couleurs : façades, prés fleuris, eau et neige redessinées.",

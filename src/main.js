@@ -19,6 +19,7 @@ import * as Sauvegarde from './logic/sauvegarde.js';
 import { genererIcones } from './ui/icones.js';
 import { Recit } from './ui/recit.js';
 import { Interface } from './ui/interface.js';
+import { installerEnAttente, suivreMises } from './maj.js';
 
 // Android : le navigateur propose l'installation ; on garde l'offre pour notre propre bouton.
 let offre = null;
@@ -34,6 +35,7 @@ addEventListener('error', (e) => { if (e.message) noterErreur(`${e.message} (${(
 addEventListener('unhandledrejection', (e) => noterErreur(String((e.reason && e.reason.message) || e.reason).slice(0, 160)));
 
 async function demarrer() {
+  if (await installerEnAttente()) return;
   const v0 = await ((globalThis.__donnees || {}).VERSION || Promise.reject()).catch(() => null), version = (await (v0 && v0.ok ? v0 : await fetch('VERSION', { cache: 'no-cache' })).text()).trim();
   const D = await chargerDonnees();
   progres(0.05, 'Gérard sort les plans de la ville…');
@@ -52,6 +54,14 @@ async function demarrer() {
   // Qualité automatique (par défaut) : on repart du niveau trouvé à la dernière visite.
   const parDefaut = mobile ? D.reglages.affichage.qualiteParDefautMobile : D.reglages.affichage.qualiteParDefautOrdinateur, enAuto = () => { const f = (q) => localStorage.setItem('me-qualite-auto', q); f.max = mobile ? 1 : 0; return f; };
   const niveau = options.qualite === 'auto' ? localStorage.getItem('me-qualite-auto') || parDefaut : options.qualite;
+  // La sauvegarde est lue tôt : la ville s'habille aux couleurs de sa région.
+  let etat = params.has('nouvelle') ? null : Sauvegarde.charger(D);
+  const regionId = (etat && etat.region) || D.regions.regionDepart;
+  const v = decorRegion(D.ville, D.regions.regions.find((r) => r.id === regionId));
+  // Démarrage rapide : d'abord la ville ; les meubles des bureaux arrivent ensuite, en tâche de fond.
+  const modelesVille = [...new Set([...listeModeles(v), ...Object.values((etat && etat.terrains) || {}).map((t) => (D.terrains.types.find((x) => x.id === t.type) || {}).modele).filter(Boolean).map((m) => A.chemin(...m.split('/')))])];
+  // Demandés avant de préparer la 3D (les deux avancent ensemble).
+  const modelesPrets = A.chargerTout(modelesVille, (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…')); modelesPrets.catch(() => {});
   const moteur = new Moteur($('scene3d'), niveau); if (options.qualite === 'auto') moteur.auto = enAuto();
   // iPhone, app lancée depuis l'écran d'accueil : iOS donne parfois une fenêtre plus courte que l'écran (bande vide en bas) et
   // coupe tout ce qui dépasse. On ne dessine donc jamais plus loin que ce qui est vraiment visible ; la bande prend la couleur du menu.
@@ -67,10 +77,6 @@ async function demarrer() {
   };
   addEventListener('focusout', () => setTimeout(() => { scrollTo(0, 0); pleinEcran(); }, 120));
   pleinEcran(); addEventListener('resize', pleinEcran); addEventListener('orientationchange', () => setTimeout(pleinEcran, 300)); setInterval(pleinEcran, 2000);
-  // La sauvegarde est lue tôt : la ville s'habille aux couleurs de sa région.
-  let etat = params.has('nouvelle') ? null : Sauvegarde.charger(D);
-  const regionId = (etat && etat.region) || D.regions.regionDepart;
-  const v = decorRegion(D.ville, D.regions.regions.find((r) => r.id === regionId));
   moteur.vueHauteur = v.camera.vueHauteur;
   moteur.cible.set(...v.camera.cible);
   const absence = etat && etat.derniereVisite ? (Date.now() - etat.derniereVisite) / 1000 : 0;
@@ -86,9 +92,7 @@ async function demarrer() {
     if (mobile && !installee && ios) avant.montrerInstallation(depart); else { depart(); if (mobile && !installee) options.apresPremier = () => { const essai = () => (ui.ecranLibre() ? ui.montrerInstallation() : setTimeout(essai, 15000)); essai(); }; }
     ecran.classList.add('fini'); performance.mark('depart-visible'); await new Promise((r) => setTimeout(r, 60));
   }
-  // Démarrage rapide : d'abord la ville ; les meubles des bureaux arrivent ensuite, en tâche de fond.
-  const modelesVille = [...new Set([...listeModeles(v), ...Object.values((etat && etat.terrains) || {}).map((t) => (D.terrains.types.find((x) => x.id === t.type) || {}).modele).filter(Boolean).map((m) => A.chemin(...m.split('/')))])];
-  await A.chargerTout(modelesVille, (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
+  await modelesPrets;
   progres(0.88, 'On range les pompes…');
   v.amenagements = D.amenagements;
   const ville = new Ville(moteur, v);
@@ -121,16 +125,11 @@ async function demarrer() {
   for (const g of (D.reglages.gerants || {}).liste || []) if (g.modele) persos['g-' + g.id] = { modele: g.modele };
   { const connus = new Set(Object.values(persos).map((p) => p.modele)); for (const m of ['female-a', 'female-b', 'female-c', 'female-d', 'female-e', 'male-a', 'male-b', 'male-c', 'male-d', 'male-e'].map((x) => 'character-' + x)) if (!connus.has(m)) persos['m-' + m] = { modele: m }; }
   if ((D.reglages.direction || {}).modele) persos.direction = { modele: D.reglages.direction.modele };
- const icones = (() => {
-    const cle = 'me-icones-' + version;
-    try { const c = JSON.parse(localStorage.getItem(cle)); if (c && c.piece && c.cadenas && c.livre && c.trophee && Object.keys(persos).every((k) => c['p-' + k])) return c; } catch { /* à refaire */ }
-    const res = genererIcones(persos);
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k.startsWith('me-icones-') && k !== cle) localStorage.removeItem(k); }
-      localStorage.setItem(cle, JSON.stringify(res));
-    } catch { /* stockage plein : on les redessinera */ }
-    return res;
-  })();
+ const icones = { ...D.icones };
+  // Portraits et pictos sont livrés tout faits (data/icones.json, outils/dessiner-icones.py) ; un nouveau venu est dessiné ici.
+  { const base = ['piece', 'cadenas', 'livre', 'trophee', 'gerard'], manque = Object.fromEntries(Object.entries(persos).filter(([k]) => !icones['p-' + k])); if (base.some((k) => !icones[k]) || Object.keys(manque).length) Object.assign(icones, genererIcones(manque, base.some((k) => !icones[k]))); }
+  try { for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k.startsWith('me-icones-')) localStorage.removeItem(k); } } catch { /* stockage bloqué */ }
+  window.__persos = persos;
  ui = new Interface({
     jeu, D, moteur, ville, icones, version, modale: avant && avant.modale,
     options: Object.assign(options, {
@@ -208,7 +207,7 @@ async function demarrer() {
     if (jeu.e.drapeaux.departChoisi) jeu.tick(dt * vitesse / jeu.echelle()); // temps réel : 1 s de jeu = echelle s réelles
     ctrl.animer(); ctrl.animerVisee(dt); moteur.animerVue(dt);
     ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); scenario.cacherPres(interieur.id ? interieur.bat.def : null); ville.terrains.animer(t); ambiance.animer(dt);
-    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.voulu = ui.majMeteo(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.saison(d.saison); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
+    if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.voulu = ui.majMeteo(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.saison(d.saison); foule.habiller(d.saison, ville.meteo); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
     ui.animer(dt);
     if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }
     if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; if (!document.hidden) jeu.debutVisite(); enregistrer(); }
@@ -241,9 +240,10 @@ async function demarrer() {
  moteur.demarrer();
   ui.majBulles();
   progres(1); performance.mark('jeu-pret');
-  pret = true; ecran.classList.add('fini');
+  pret = true; ecran.classList.add('fini'); setTimeout(() => moteur.preparerReste(), 4000);
+  performance.mark('ville-visible'); const chargement = Math.round(performance.now() / 100) / 10; options.chargement = chargement;
   const villeSet = new Set(modelesVille);
-  A.chargerTout(listeModelesInterieurs(D.interieurs, D.techniciens).filter((u) => !villeSet.has(u))).then(() => { if (interieur.id) interieur.reconstruire(); });
+  A.chargerTout(listeModelesInterieurs(D.interieurs, D.techniciens).filter((u) => !villeSet.has(u))).then(() => { A.oublierLectures(); if (interieur.id) interieur.reconstruire(); });
   if (nouveau) { /* déjà affiché */ }
   else if (absence > 60) revenir(absence);
   else intro();
@@ -255,13 +255,9 @@ async function demarrer() {
   const vue = localStorage.getItem('me-version-vue');
   if (vue && vue !== version && jeu.e.drapeaux.departChoisi) ui.montrerNouveautes(version);
   localStorage.setItem('me-version-vue', version);
-  // Pendant la partie : si une nouvelle version est en ligne, un bandeau propose de l'installer.
-  setInterval(async () => {
-    try { const v2 = (await (await fetch('VERSION', { cache: 'no-store' })).text()).trim(); if (v2 && v2 !== version) ui.miseAJourDispo(() => { enregistrer(); location.reload(); }); } catch { /* hors ligne */ }
-  }, 5 * 60 * 1000);
+  suivreMises(version, enregistrer, (installer) => ui.miseAJourDispo(installer)).catch(() => {});
 
   window.__interieur = interieur; window.__ambiance = ambiance; window.__jeu = jeu; window.__ui = ui; window.__moteur = moteur; window.__ville = ville; window.__options = options;
-  if ('serviceWorker' in navigator && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') navigator.serviceWorker.register('sw.js');
 }
 
 demarrer().catch((e) => {

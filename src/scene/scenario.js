@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import * as A from './assets.js';
 import { instrument } from './interieur.js';
+import { vetir, tenueEquipe } from './allure.js';
 
 const VOIE = 1.6;          // décalage de la voie de droite par rapport à l'axe de la route
 const MAX_ANIMEES = 4;     // au-delà, la mission est montrée par l'appareil seul devant le client
@@ -87,7 +88,7 @@ export class Scenario {
     const libre = this.service && ![...this.equipes.values()].some((e) => !e.propre);
     if (libre) { o = this.service.objet; depart = [this.service.place.x, this.service.place.z]; }
     else { o = this.ville.voitureEquipe(modele, 'bleus'); propre = true; depart = I.aller[0]; this.m.scene.add(o); o.position.set(depart[0], 0.24, depart[1]); }
-    const E = { o, propre, etat: 'route', I, c };
+    const E = { a, o, propre, etat: 'route', I, c };
     this.equipes.set(a.id, E);
     await this.trafic.trajet(o, [depart, ...I.aller], this.v.camera.vitesseMission || 8, false);
     if (!this.equipes.has(a.id)) return;
@@ -131,11 +132,13 @@ export class Scenario {
     E.losange = new THREE.Mesh(gl, new THREE.MeshStandardMaterial({ color: '#2F7DF6', emissive: '#2F7DF6', emissiveIntensity: 0.6, roughness: 0.4 }));
     E.losange.scale.set(1.1, 1.5, 1.1); E.losange.position.set(fx, 14, fz); this.m.scene.add(E.losange);
     this.m.scene.add(E.appareil, E.anneau, E.colonne);
-    const url = A.chemin('characters', 'character-worker');
+    // C'est bien le technicien de la mission qu'on voit, casque sur la tête.
+    const qui = this.jeu.e.equipe.find((t) => t.id === E.a.tech), choix = qui && qui.modele && A.estCharge(A.chemin('characters', qui.modele)) ? qui.modele : 'character-worker', url = A.chemin('characters', choix);
     if (!A.estCharge(url)) return;
     const { scene, animations } = A.copieAnimee(url);
     scene.scale.setScalar(this.v.echelles.characters * 1.25);
     scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    vetir(scene, tenueEquipe(true, qui && qui.joueur), choix);
     const mixer = new THREE.AnimationMixer(scene), clip = (n) => animations.find((c) => c.name === n);
     const marche = mixer.clipAction(clip('walk')), geste = mixer.clipAction(clip('interact-right') || clip('idle'));
     marche.play();

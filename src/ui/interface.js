@@ -1857,7 +1857,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <button class="b-ligne b-conseils">💡 ${U.revoirConseils}</button>
       <button class="b-ligne b-bug">🐞 ${this.U.signaler.bouton}</button>
       <button class="b-ligne b-reco">↺ ${U.recommencer}</button></div><div class="zone-import"></div>
-      <p class="version">${U.version} ${esc(this.version)}</p>`;
+      <p class="version">${U.version} ${esc(this.version)}${this.options.chargement ? ` · ouverture en ${String(this.options.chargement).replace('.', ',')} s` : ''}</p>`;
     corps.querySelectorAll('.s-diff button').forEach((b) => b.onclick = () => { e.difficulte = b.dataset.v; this.ouvrirReglages(); });
     corps.querySelectorAll('.s-lisib button').forEach((b) => b.onclick = () => {
       localStorage.setItem(b.parentNode.dataset.cle, b.dataset.v);

@@ -5,6 +5,8 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // Modèles allégés (sommets quantifiés et compressés, voir outils/optimiser-modeles.mjs).
+THREE.Cache.enabled = true; // la même image de couleurs sert à des dizaines de modèles : une seule lecture, un seul décodage
+export const oublierLectures = () => THREE.Cache.clear();
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const cache = new Map();
 const prets = new Map();

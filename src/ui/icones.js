@@ -253,11 +253,11 @@ export async function rendreMeubles(liste, I) {
   return atelier(180)(Object.fromEntries(liste.map((M) => [M.id, () => cadrer(construireMeuble(M, I))])));
 }
 
-export function genererIcones(personnages = {}) {
+export function genererIcones(personnages = {}, tout = true) {
   const rendre = atelier();
   const bleu = A.hex('#2F7DF6');
   const teinteBleue = (R, G, B) => { const m = (R + G + B) / 3; if ((Math.abs(R - G) < 14 && Math.abs(G - B) < 22 && m > 70 && m < 175) || (R > G + 60 && R > B + 60)) { const k = Math.max(m, R * 0.55) / 140; return [bleu[0] * k, bleu[1] * k, bleu[2] * k]; } return null; };
-  const fabriques = {
+  const fabriques = !tout ? {} : {
     piece, etoile, coffre, cadenas, chrono, diplome, cible, cadeau, trophee, livre, missions: presse, evenement: calendrier, stats, carte: epingle, reglages: engrenage, telephone, labo: fiole, rapport,
     batiment: () => { const g = modele('commercial', 'building-c', teinteBleue); g.rotation.set(0.32, -0.6, 0); return g; },
     voiture: () => { const g = new THREE.Group(); { const o = construireVehicule('sedan', '#2F7DF6'); o.position.y = -0.75; g.add(o); g.scale.setScalar(0.56); } g.rotation.set(0.35, -0.7, 0); return g; },

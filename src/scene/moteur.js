@@ -69,9 +69,6 @@ export class Moteur {
     // Brume légère au loin : la campagne se fond dans le ciel quand on dézoome.
     this.scene.fog = new THREE.Fog('#bfe0f2', 262, 520);
 
-    const pm = new THREE.PMREMGenerator(this.renderer);
-    this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    setEnvMap(this.env);
 
     // Caméra orthographique isométrique, regard depuis le sud-est.
     this.camera = new THREE.OrthographicCamera(-10, 10, 10, -10, -400, 600);
@@ -100,6 +97,10 @@ export class Moteur {
     this.appliquerQualite(qualite);
     this.redimensionner();
     window.addEventListener('resize', () => this.redimensionner());
+    // Reflets : dessinés en dernier, sinon la mise à la taille de l'écran attend qu'ils soient finis.
+    const pm = new THREE.PMREMGenerator(this.renderer);
+    this.env = pm.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 128 }).texture;
+    setEnvMap(this.env);
   }
 
   appliquerQualite(nom) {
@@ -116,10 +117,14 @@ export class Moteur {
   // Prépare tous les effets sans figer la page, y compris ceux du post-traitement.
   async preparer() {
     const r = this.renderer, C = this.composer, S = new THREE.Scene(), F = new THREE.Scene(), g = new THREE.PlaneGeometry(1, 1), mat = (x, o) => { if (x && x.isMaterial) o.add(new THREE.Mesh(g, x)); };
-    for (const p of C.passes) { if (p.enabled || p === this.passeHalo) for (const [k, x] of Object.entries(p)) if (k !== 'scene') for (const y of Array.isArray(x) ? x : [x]) mat(y, p === C.passes[C.passes.length - 1] ? F : S); }
-    r.setRenderTarget(C.renderTarget1); const L = [r.compileAsync(this.scene, this.camera), r.compileAsync(S, this.camera)];
+    // Au lancement, seulement ce qui se voit vraiment : la carte graphique prépare deux fois moins d'effets. Le reste suit, sans bloquer (preparerReste).
+    const vus = { traverse: (f) => this.scene.traverseVisible((o) => { if (o.layers.test(this.camera.layers)) f(o); }), traverseVisible() {} };
+    for (const p of C.passes) { if (p.enabled) for (const [k, x] of Object.entries(p)) if (k !== 'scene') for (const y of Array.isArray(x) ? x : [x]) mat(y, p === C.passes[C.passes.length - 1] ? F : S); }
+    r.setRenderTarget(C.renderTarget1); const L = [r.compileAsync(vus, this.camera, this.scene), r.compileAsync(S, this.camera)];
     r.setRenderTarget(null); L.push(r.compileAsync(F, this.camera)); await Promise.all(L); g.dispose();
   }
+
+  preparerReste() { const r = this.renderer, a = r.getRenderTarget(); r.setRenderTarget(this.composer.renderTarget1); const p = r.compileAsync(this.scene, this.camera); r.setRenderTarget(a); return p.catch(() => {}); }
 
   construireComposeur() {
     const r = this.renderer;

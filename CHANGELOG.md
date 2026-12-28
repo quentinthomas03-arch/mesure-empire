@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.12.0 — Démarrage rapide, passants vivants
+
+- Chargement : le code et les données sont servis depuis l'appareil ; une nouvelle version se télécharge en tâche de fond (`src/maj.js`, `sw.js` écrit par `outils/precharger.mjs`).
+- Portraits et pictos livrés tout faits (`data/icones.json`, `outils/dessiner-icones.py`) ; modèles demandés dès les données reçues ; une seule lecture par image ; effets préparés seulement pour ce qui se voit.
+- Personnages (`src/scene/allure.js`) : tenues de saison, parapluies sous la pluie, saluts entre passants, gestes à l'agence, techniciens en gilet et casque, et le bon technicien devant le client.
+- Réglages : le temps d'ouverture s'affiche à côté de la version.
+
 ## 1.11.0 — En couleurs
 
 - Rendu : couleurs franches (tonalité neutre), façades colorées par bâtiment (`palettes.murs`), Bleus en bleu et Jaunes en jaune, neige claire en plaques, eau plus bleue, nuages ombrés.
