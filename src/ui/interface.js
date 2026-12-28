@@ -729,7 +729,7 @@ export class Interface {
   }
   // Cap du jour : trois lignes de conduite, un choix par jour.
   vueCap() {
-    const j = this.jeu, U = this.U.cap, c = j.cap(), libre = j.capModifiable(), L = (j.R.caps || {}).liste || []; if (j.tutoriel || !L.length) return '';
+    const j = this.jeu, U = this.U.cap, c = j.cap(), libre = j.capModifiable(), L = (j.R.caps || {}).liste || []; if (j.tutoriel || !L.length || j.e.stats.missions < 6) return '';
     return `<div class="caps"><h4>${esc(U.titre)}</h4><p class="petit">${esc(libre ? U.aide : U.demain)}</p>${L.map((k) => `<button class="cap-choix ${c && c.id === k.id ? 'choisi' : ''}" data-cap="${k.id}" ${libre ? '' : 'disabled'}>${this.img(k.icone, 'mini')}<span><b>${esc(k.nom)}</b><small><em class="plus">${esc(k.plus)}</em><em class="moins">${esc(k.moins)}</em></small></span><i></i></button>`).join('')}</div>`;
   }
   brancherCap(zone, apres) { zone.querySelectorAll('[data-cap]').forEach((b) => { b.onclick = () => { if (this.jeu.choisirCap(b.dataset.cap)) apres(); }; }); }
@@ -799,7 +799,8 @@ export class Interface {
     for (const x of L) html += `<div class="ev-ligne ${x.fait ? 'fait' : ''}"><span>${x.fait ? '★' : '☆'}</span><div class="large"><small>${esc(x.texte)}</small>${x.fait ? '' : `<div class="barre"><i style="width:${Math.round(x.v * 100)}%"></i></div>`}</div></div>`;
     return html + `<p class="petit">${esc(U.aide)}${tot ? ' · <b>' + remplir(U.total, { n: tot, p: Math.round(tot * ((this.D.reglages.etoilesVille || {}).prixParEtoile || 0) * 100) }) + '</b>' : ''}</p></div>`;
   }
-  ouvrirObjectifs() {
+  // 1.9 : deux pages au lieu d'un long empilement. « Aujourd'hui » : ce qui se joue maintenant et ce qui est à récupérer ; « Progrès » : le long terme.
+  ouvrirObjectifs(vue = 'objectifs') {
     this.conseil('objectifs');
     const j = this.jeu, U = this.U.objectifs, O = this.D.objectifs;
     const corps = h('div');
@@ -807,9 +808,14 @@ export class Interface {
     const maj = (force) => {
       const liste = j.objectifsVisibles(), sem = j.etatSemaine(), nat = j.etatNational();
       const UD = this.U.defis, defis = j.tutoriel ? [] : j.defisDuJour();
-      let html = this.segmentObjectifs('objectifs') + (j.tutoriel ? '' : this.vueBut());
-      const blocs = j.tutoriel ? '' : this.repli('semaine', U.semaine, this.vueSemaine(), !!(sem && sem.fait && !sem.recupere)) + this.repli('siege', U.siege, this.vueDirection(), !!(nat && nat.offre && !nat.enCours)) + this.repli('ville', U.ville, this.vueEtoilesVille()) + this.repli('metiers', U.metiers, this.vueJalons()) + this.repli('histoire', U.histoire, this.vueJournal());
-      if (defis.length) {
+      const jour = vue !== 'progres', n = j.e.stats.missions, des = (min, x) => (n >= min ? x : '');
+      let html = this.segmentObjectifs(vue) + (j.tutoriel || !jour ? '' : this.vueBut());
+      // Chaque section arrive quand elle sert ; une prime à récupérer s'affiche toujours.
+      const semPrete = !!(sem && sem.fait && !sem.recupere), natPret = !!(nat && nat.offre && !nat.enCours);
+      const blocs = j.tutoriel ? '' : jour
+        ? (semPrete ? this.repli('semaine', U.semaine, this.vueSemaine(), true) : des(8, this.repli('semaine', U.semaine, this.vueSemaine(), false))) + (natPret || n >= 10 ? this.repli('siege', U.siege, this.vueDirection(), natPret) : '')
+        : des(10, this.repli('ville', U.ville, this.vueEtoilesVille()) + this.repli('metiers', U.metiers, this.vueJalons()));
+      if (jour && defis.length) {
         html += `<h4>${UD.titre}</h4><div class="liste">`;
         for (const d of defis) {
           const k = Math.min(1, d.valeur / d.n), v = d.type === 'chiffre' ? `${formatArgent(d.valeur)} / ${formatArgent(d.n)} €` : `${d.valeur} / ${d.n}`;
@@ -817,11 +823,14 @@ export class Interface {
         }
         html += '</div>';
       }
-      html += this.vueBureau() + this.vueCollection() + this.vueVie() + this.vueEmbellie();
-      if (defis.length || blocs) html += '<h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
+      if (!jour && !j.tutoriel) html += des(5, this.vueCollection()) + this.vueEmbellie() + des(5, this.vueBureau());
+      if (jour && !j.tutoriel) html += this.vueVie();
+      // Aujourd'hui ne garde que les objectifs à récupérer ; les autres sont dans Progrès.
+      const voir = liste.filter((o) => (jour ? o.fini : !o.fini));
+      if (voir.length) html += '<h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
       html += '<div class="liste">';
-      if (!liste.length) html += `<p class="texte">${esc(U.tousFaits)}</p>`;
-      for (const o of liste) {
+      if (!liste.length && !jour) html += `<p class="texte">${esc(U.tousFaits)}</p>`;
+      for (const o of voir) {
         const k = Math.min(1, o.valeur / o.cible);
         const v = o.type === 'reputation' ? o.valeur.toFixed(1).replace('.', ',') : formatArgent(Math.min(o.valeur, o.cible));
         html += `<div class="rangee objectif ${o.fini ? 'fini' : ''}">${this.img(o.fini ? 'coffre' : 'etoile', 'mini')}<div class="large"><small>${esc(O.familles[o.famille])}</small><b>${esc(o.texte)}</b><div class="barre"><i style="width:${Math.round(k * 100)}%"></i></div><small>${v} / ${o.type === 'reputation' ? String(o.cible).replace('.', ',') : formatArgent(o.cible)} · ${U.prime} ${formatArgent(o.prime)} €</small></div>${o.fini ? `<button class="b-acheter vert-fond" data-obj="${o.id}">${U.recuperer}</button>` : ''}</div>`;
@@ -1152,6 +1161,7 @@ export class Interface {
 
   segmentMissions(actif) {
     const U = this.U.planningEquipe;
+    if (this.jeu.e.equipe.length < 2 && actif === 'liste') return h('div');
     const seg = h('div', 'segment', `<button data-v="liste" class="${actif === 'liste' ? 'choisi' : ''}">${U.liste}</button><button data-v="planning" class="${actif === 'planning' ? 'choisi' : ''}">${U.planning}</button>`);
     seg.querySelectorAll('button').forEach((b) => b.onclick = () => { if (b.dataset.v !== actif) this.ouvrirMissions(b.dataset.v); });
     return seg;
@@ -1375,6 +1385,7 @@ export class Interface {
       for (const T of this.D.taches.taches) {
         const s = j.etatTache(T.id);
         if (s.etat === 'impossible') continue;
+        if (e.stats.missions < 5 && s.etat === 'dispo' && !['cafe', 'demarcher', 'etalonner'].includes(T.id)) continue;
         let droite = '', barre = '';
         if (s.etat === 'dispo') droite = `<button class="b-petit" data-lancer="${T.id}">${U.lancer}</button>`;
         else if (s.etat === 'enCours') { droite = `<em class="chrono">${this.duree(s.reste)}</em>`; barre = `<div class="barre"><i style="width:${Math.round((1 - s.reste / s.duree) * 100)}%"></i></div>`; }
@@ -1400,19 +1411,8 @@ export class Interface {
     };
     const vueEquipe = () => {
       const enMission = new Map(j.enMission().map((a) => [a.tech, a]));
-      let html = '';
-      const GL = (R.gerants || {}).liste || [];
-      if (GL.length && !j.tutoriel) {
-        html += `<h4>${U.gerantsTitre}</h4><p class="petit">${esc(U.gerantsAide)} ${esc(U.gerantPas)}</p>`;
-        for (const G of GL) {
-          const pris = j.aGerant(G.id), ok = e.stats.missions >= j.missionsMinGerant(G), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
-          const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
-          html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${(this.I['p-g-' + G.id] ? this.img('p-g-' + G.id, 'mini portrait') : this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : G.id === 'chefEquipe' ? 'perso' : 'telephone', 'mini'))}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
-            ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : this.img('cadenas', 'in')}</button>`}</div>`;
-        }
-        if (Object.keys(e.gerants || {}).length) html += `<p class="petit">${remplir(U.gerantRendement, { r: Math.round(j.rendementAbsence() * 100) })}</p>`;
-        html += `<h4>${U.onglets.equipe}</h4>`;
-      }
+      let html = '', gerants = '';
+      if (!j.tutoriel) html += `<h4>${U.onglets.equipe}</h4>`;
       html += `<p class="petit">${U.equipeTexte}</p>`;
       if (j.vieActive() && (e.souvenirs || []).length) html += `<button class="b-ligne" data-souvenirs>${this.img('livre', 'in')} ${esc(this.U.vie.album.bouton)} · ${esc(remplir(this.U.vie.album.n, { n: e.souvenirs.length }))}</button>`;
       for (const t of e.equipe) {
@@ -1471,6 +1471,20 @@ export class Interface {
         }
       }
       html += `<div class="charges"><span>${U.charges}</span><b class="rouge">−${nb(j.chargesParMinute())}${this.U.parMinute}</b></div>`;
+      const tous = (R.gerants || {}).liste || [];
+      const prochain = tous.filter((G) => !j.aGerant(G.id) && e.stats.missions < j.missionsMinGerant(G)).sort((x, y) => j.missionsMinGerant(x) - j.missionsMinGerant(y))[0];
+      const GL = tous.filter((G) => j.aGerant(G.id) || e.stats.missions >= j.missionsMinGerant(G) || G === prochain);
+      if (GL.length && !j.tutoriel) {
+        gerants += `<h4>${U.gerantsTitre}</h4><p class="petit">${esc(U.gerantsAide)} ${esc(U.gerantPas)}</p>`;
+        for (const G of GL) {
+          const pris = j.aGerant(G.id), ok = e.stats.missions >= j.missionsMinGerant(G), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
+          const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
+          gerants += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${(this.I['p-g-' + G.id] ? this.img('p-g-' + G.id, 'mini portrait') : this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : G.id === 'chefEquipe' ? 'perso' : 'telephone', 'mini'))}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
+            ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : this.img('cadenas', 'in')}</button>`}</div>`;
+        }
+        if (Object.keys(e.gerants || {}).length) gerants += `<p class="petit">${remplir(U.gerantRendement, { r: Math.round(j.rendementAbsence() * 100) })}</p>`;
+      }
+      html += gerants;
       return html;
     };
     const vueMateriel = () => {

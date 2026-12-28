@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.9.0 — Le grand ménage
+
+- Objectifs : « Aujourd’hui » (but, défis, semaine, siège, primes à récupérer) et « Progrès » (long terme).
+- Équipe : techniciens et candidats d’abord ; seuls les gérants embauchés, disponibles et le prochain sont montrés.
+- Débuts allégés : trois tâches avant 5 missions, Démarcher à 6, cap du jour à 6, semaine à 8, drone à 8, siège et carrière à 10, planning à partir de deux techniciens.
+
 ## 1.8.0 — La carte vit
 
 - Voitures sur les routes de campagne et des nouveaux quartiers, passants dans les quartiers, péniches qui naviguent, grues qui travaillent, vols d’oiseaux. `src/scene/vie.js`, `src/scene/foule.js`

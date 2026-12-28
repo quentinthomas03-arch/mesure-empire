@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.9.0",
+      "points": [
+        "Grand ménage : Objectifs a une page « Aujourd’hui » et une page « Progrès ».",
+        "Équipe : tes techniciens d’abord, les gérants ensuite.",
+        "Nouvelle partie plus calme : les menus et les sections arrivent au fur et à mesure."
+      ]
+    },
+    {
       "version": "1.8.0",
       "points": [
         "La carte vit : passants et voitures dans les nouveaux quartiers, péniches, grues, oiseaux.",

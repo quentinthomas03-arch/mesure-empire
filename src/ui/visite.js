@@ -50,8 +50,8 @@ export const EcransVisite = {
   // Rubrique repliable, qui garde son état pendant les mises à jour.
   repli(id, titre, contenu, ouvert) { if (!contenu) return ''; const O = this._replis || (this._replis = {}), on = O[id] ?? ouvert; return `<details class="repli" data-repli="${id}" ${on ? 'open' : ''}><summary>${esc(titre)}</summary>${contenu}</details>`; },
   brancherReplis(z) { z.querySelectorAll('[data-repli]').forEach((d) => { d.ontoggle = () => { (this._replis || (this._replis = {}))[d.dataset.repli] = d.open; }; }); },
-  segmentObjectifs(actif) { const U = this.U.onglets2; return this.jeu.tutoriel ? '' : `<div class="segment">${['objectifs', 'bilan'].map((k) => `<button data-seg="${k}" class="${k === actif ? 'choisi' : ''}">${esc(U[k])}</button>`).join('')}</div>`; },
-  brancherSegment(z) { z.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { if (b.classList.contains('choisi')) return; b.dataset.seg === 'bilan' ? this.ouvrirStats() : this.ouvrirObjectifs(); this.marquerOnglet('objectifs'); }; }); },
+  segmentObjectifs(actif) { const U = this.U.onglets2; return this.jeu.tutoriel ? '' : `<div class="segment">${['objectifs', 'progres', 'bilan'].map((k) => `<button data-seg="${k}" class="${k === actif ? 'choisi' : ''}">${esc(U[k])}</button>`).join('')}</div>`; },
+  brancherSegment(z) { z.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { if (b.classList.contains('choisi')) return; b.dataset.seg === 'bilan' ? this.ouvrirStats() : this.ouvrirObjectifs(b.dataset.seg); this.marquerOnglet('objectifs'); }; }); },
 
   // ---------- Fin de visite ----------
   montrerFinVisite(r) {
