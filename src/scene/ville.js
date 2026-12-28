@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as A from './assets.js';
+import { Amenagements, embellirClient } from './amenagements.js';
+import { Alentours, PORTEE } from './alentours.js';
+import { decorQuartier } from './quartiers.js';
 import { creerEau } from './eau.js';
 import { construireRepere } from './reperes.js';
 import { construireTerrasse } from './terrasse.js';
@@ -53,6 +56,7 @@ export class Ville {
 
   construire() {
     this.sol();
+    this.alentours = new Alentours(this);
     this.quartiersOuverts = new Set();
     this.plaques();
     this.routes();
@@ -63,6 +67,7 @@ export class Ville {
     this.reperes();
     this.terrasse();
     habiller(this);
+    this.amenagements = this.v.amenagements ? new Amenagements(this, this.v.amenagements) : null; // réserve ses places avant les arbres
     this.projets = new Projets(this);
     this.embellie = new Embellie(this); // réserve ses emplacements avant les arbres
     this.decor();
@@ -73,7 +78,7 @@ export class Ville {
     this.chantiers = new Map();
   }
 
-  // ---------- Sol : diorama arrondi posé sur une table, rivière creusée ----------
+  // ---------- Sol de la ville, rivière creusée (la campagne autour : alentours.js) ----------
   berge(z) {
     const r = this.v.riviere;
     const pont = this.v.routes.pont[1] * this.v.tuile;
@@ -116,22 +121,8 @@ export class Ville {
       mesh.receiveShadow = true;
       this.groupe.add(mesh);
     }
-    // Socle de terre sous tout le diorama.
-    const socle = new THREE.Shape();
-    socle.moveTo(-H + R, -H); socle.lineTo(H - R, -H); socle.quadraticCurveTo(H, -H, H, -H + R); socle.lineTo(H, H - R);
-    socle.quadraticCurveTo(H, H, H - R, H); socle.lineTo(-H + R, H); socle.quadraticCurveTo(-H, H, -H, H - R); socle.lineTo(-H, -H + R); socle.quadraticCurveTo(-H, -H, -H + R, -H);
-    const gs = new THREE.ExtrudeGeometry(socle, { depth: 6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2 });
-    gs.rotateX(-Math.PI / 2); gs.translate(0, -epaisseurHerbe - 6.2, 0);
-    const lit = new THREE.MeshStandardMaterial({ color: '#8a7a5e', roughness: 1 });
-    const mSocle = new THREE.Mesh(gs, [lit, matTerre()]);
-    mSocle.receiveShadow = true;
-    this.groupe.add(mSocle);
-    // Ombre douce du diorama sur la « table ».
-    const table = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ opacity: 0.18 }));
-    table.rotation.x = -Math.PI / 2; table.position.y = -8.2; table.receiveShadow = true;
-    this.groupe.add(table);
     // Rivière.
-    this.eau = creerEau(this, H, epaisseurHerbe);
+    this.eau = creerEau(this, PORTEE, epaisseurHerbe);
     this.groupe.add(this.eau);
     this.occupe.push({ x0: r.x - demi - r.ondulation - 2, x1: r.x + demi + r.ondulation + 2, z0: -H, z1: H, riviere: true });
   }
@@ -160,10 +151,6 @@ export class Ville {
       const gH = new THREE.ExtrudeGeometry(forme(), { depth: ep - 0.35, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 3, curveSegments: 6 });
       gH.rotateX(-Math.PI / 2); gH.translate(0, -ep, 0);
       const sol = new THREE.Mesh(gH, [herbe, terre]); sol.receiveShadow = true; this.groupe.add(sol);
-      const gS = new THREE.ExtrudeGeometry(forme(), { depth: 6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2 });
-      gS.rotateX(-Math.PI / 2); gS.translate(0, -ep - 6.2, 0);
-      const socle = new THREE.Mesh(gS, [new THREE.MeshStandardMaterial({ color: '#8a7a5e', roughness: 1 }), matTerre()]);
-      socle.receiveShadow = true; this.groupe.add(socle);
       // Brume : nuages ronds posés sur le terrain fermé, et un panneau « BIENTÔT ».
       const brume = new THREE.Group(); this.groupe.add(brume);
       const matN = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#cfdcf0', emissiveIntensity: 0.45, roughness: 0.95, transparent: true, opacity: 0.96 }); // 1.3 : nuages doux et lumineux, plus des rochers à facettes
@@ -245,6 +232,8 @@ export class Ville {
   }
 
   animerChantiers(dt, t) {
+    this.alentours.animer(dt);
+    if (this.amenagements) this.amenagements.animer(dt, t);
     for (const ch of this.chantiers.values()) {
       ch.fleche.rotation.y = Math.sin(t * 0.35) * 1.1;
       const x = -ch.portee * (0.45 + 0.35 * Math.sin(t * 0.6)), y = 2 + (Math.sin(t * 0.9) * 0.5 + 0.5) * (ch.hM - 4);
@@ -402,6 +391,9 @@ export class Ville {
       peindreVehicule(v, COULEURS_EQUIPES[vers]);
     }
   }
+
+  // Clients fidèles : leurs abords s'embellissent (niveaux : { idBâtiment: étoiles }).
+  majEtoiles(niveaux) { for (const [id, b] of this.batiments) if (b.def.modele && !b.def.terrain && id !== 'agence' && !b.def.equipe) embellirClient(b, niveaux[id] || 0); }
 
   // ---------- Bâtiments ----------
   poser(def, modele, echelle) {
@@ -585,6 +577,7 @@ export class Ville {
   planter(parType, parent) { (this.plantations || (this.plantations = [])).push(new Plantation(parType, parent, TEINTES.feuilles)); }
 
   decor() {
+    for (const q of this.v.quartiers || []) decorQuartier(this, q.id, this.quartiers.get(q.id).groupe);
     for (const q of this.v.quartiers || []) this.foretsQuartier(q);
     for (const o of this.v.decor.objets) { const p = this.poser(o, o.modele, o.echelle); p.position.y += 0.2 + (o.y || 0); this.groupe.add(p); }
     const parType = new Map();
@@ -674,6 +667,7 @@ export class Ville {
     SAISON.herbeA.value.set(H[0]); SAISON.herbeB.value.set(H[1]); SAISON.herbeC.value.set(H[2]);
     const n = nom === 'hiver' ? (this.v.neige ?? 0.6) : 0; SAISON.neige.value = n;
     for (const p of this.plantations || []) p.saison(nom);
+    this.alentours.saison(nom);
     if (n >= 0.5 && !this.flocons) { this.flocons = creerFlocons(); this.groupe.add(this.flocons); }
     if (this.flocons) this.flocons.visible = this.meteo ? this.meteo === 'neige' : n >= 0.5;
   }

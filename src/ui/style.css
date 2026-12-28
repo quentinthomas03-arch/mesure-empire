@@ -159,7 +159,7 @@ small { font-size: 12px; color: var(--gris); font-weight: 800; }
 .tuiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tuiles b { font-size: 20px; color: var(--nuit); }
 .b-ligne { width: 100%; height: 50px; border-radius: 16px; background: #fff; box-shadow: 0 3px 0 #dfe4ee; color: var(--nuit); font-weight: 900; font-size: 16px; margin-top: 10px; }
-.version { text-align: center; color: #a3acbd; font-size: 12px; margin: 14px 0 4px; }
+.version { text-align: center; color: #57608a; font-size: 12px; margin: 14px 0 4px; }
 .copie { width: 100%; height: 120px; margin-top: 8px; font-size: 10px; }
 
 .carte-regions { position: relative; height: 370px; border-radius: 22px; background: radial-gradient(circle at 30% 30%, #e7f5ff, #cfe8fb); box-shadow: inset 0 2px 0 rgba(255,255,255,.7), 0 2px 0 #dbe4f0; margin-bottom: 8px; }
@@ -350,17 +350,17 @@ button, label, .bulle { touch-action: manipulation; -webkit-tap-highlight-color:
 
 /* Planning de l'équipe */
 .planning-equipe { display: flex; flex-direction: column; gap: 8px; }
-.pl-echelle { position: relative; height: 16px; margin-left: 86px; font-size: 10px; color: #8a94a8; font-weight: 800; }
+.pl-echelle { position: relative; height: 16px; margin-left: 86px; font-size: 10px; color: #57608a; font-weight: 800; }
 .pl-echelle span { position: absolute; transform: translateX(-10%); white-space: nowrap; }
 .pl-ligne { display: flex; align-items: stretch; gap: 6px; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 2px 0 #e3e7ef; min-height: 52px; cursor: pointer; }
 .pl-ligne.cible { outline: 2px dashed #2F7DF6; outline-offset: -2px; background: #f3f8ff; }
 .pl-qui { width: 80px; flex: none; display: flex; flex-direction: column; justify-content: center; line-height: 1.1; }
-.pl-qui b { font-size: 14px; color: #1d2b4f; } .pl-qui .etoiles { font-size: 10px; } .pl-qui small { font-size: 10px; color: #8a94a8; font-weight: 800; }
+.pl-qui b { font-size: 14px; color: #1d2b4f; } .pl-qui .etoiles { font-size: 10px; } .pl-qui small { font-size: 10px; color: #57608a; font-weight: 800; }
 .pl-piste { position: relative; flex: 1; background: repeating-linear-gradient(90deg, #f1f4f9 0 calc(25% - 1px), #e3e7ef calc(25% - 1px) 25%); border-radius: 10px; overflow: hidden; }
 .pl-bloc { position: absolute; top: 6px; bottom: 6px; border-radius: 8px; background: var(--c, #8a94a8); color: #fff; font-style: normal; font-size: 11px; font-weight: 900; padding: 0 5px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
 .pl-bloc.file { opacity: .78; background: repeating-linear-gradient(135deg, var(--c) 0 8px, color-mix(in srgb, var(--c) 80%, #fff) 8px 16px); }
 .pl-bloc.retard { box-shadow: inset 0 0 0 2px #e5484d; } .pl-bloc.formation { background: #9aa6bb; }
-.pl-libre { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #2bb673; font-weight: 900; }
+.pl-libre { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #14703c; font-weight: 900; }
 .pl-puces { display: flex; flex-wrap: wrap; gap: 8px; }
 .pl-puce { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border-radius: 14px; background: #fff; border: 2px solid transparent; box-shadow: 0 2px 0 #e3e7ef; border-left: 6px solid var(--c); text-align: left; min-height: 44px; }
 .pl-puce b { font-size: 13px; color: #1d2b4f; } .pl-puce small { font-size: 11px; color: #5b6780; font-weight: 800; }
@@ -521,8 +521,8 @@ details.deco summary small { margin-left: auto; color: #6b7690; font-weight: 700
 @keyframes talentPulse { 50% { transform: scale(1.05); } }
 .b-talent-carte { display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; column-gap: 10px; text-align: left; align-items: center; }
 .b-talent-carte .t-picto { grid-row: 1 / 3; font-size: 28px; text-align: center; }
-.modale .b-talent-carte small { font-weight: 700; color: #fff; opacity: .92; font-size: 13px; line-height: 1.25; }
-.modale .b-talent-carte b { color: #fff; font-size: 16px; }
+.modale .b-talent-carte small { font-weight: 700; color: var(--encre-2); opacity: 1; font-size: 13px; line-height: 1.25; }
+.modale .b-talent-carte b { color: var(--encre); font-size: 16px; }
 
 /* Jauge de la caisse au retour (1.1) */
 .caisse-ligne { margin: 8px 2px 0; text-align: left; }

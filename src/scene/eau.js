@@ -14,7 +14,7 @@ export function creerEau(ville, H, epaisseur) {
   lit.receiveShadow = true;
   g.add(lit);
 
-  const geo = new THREE.PlaneGeometry(x1 - x0, H * 2 - 0.4, 24, 96);
+  const geo = new THREE.PlaneGeometry(x1 - x0, H * 2 - 0.4, 24, Math.round(H * 1.2));
   geo.rotateX(-Math.PI / 2);
   const mat = new THREE.ShaderMaterial({
     transparent: true,
@@ -49,14 +49,6 @@ export function creerEau(ville, H, epaisseur) {
   eau.position.set((x0 + x1) / 2, yEau, 0);
   g.add(eau);
 
-  // Tranche d'eau visible sur les bords du diorama (effet maquette coupée).
-  for (const s of [-1, 1]) {
-    const c = ville.berge(s * H);
-    const tranche = new THREE.Mesh(new THREE.PlaneGeometry(r.largeur + 0.6, epaisseur - 0.55), new THREE.MeshStandardMaterial({ color: '#3fb0c0', transparent: true, opacity: 0.85, roughness: 0.2 }));
-    tranche.position.set(c, yEau - (epaisseur - 0.55) / 2, s * (H + 0.05));
-    if (s < 0) tranche.rotation.y = Math.PI;
-    g.add(tranche);
-  }
   g.material = mat;
   return Object.assign(g, { material: mat });
 }

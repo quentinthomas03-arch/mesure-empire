@@ -66,6 +66,8 @@ export class Moteur {
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#bfe0f2');
+    // Brume légère au loin : la campagne se fond dans le ciel quand on dézoome.
+    this.scene.fog = new THREE.Fog('#bfe0f2', 262, 520);
 
     const pm = new THREE.PMREMGenerator(this.renderer);
     this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -225,6 +227,7 @@ export class Moteur {
   image(dt) {
     this.tempsEcoule = (this.tempsEcoule || 0) + dt;
     for (const f of this.miseAJour) f(dt, this.tempsEcoule);
+    if (this.scene.background && this.scene.background.isColor) this.scene.fog.color.copy(this.scene.background);
     this.compteurImages++;
     // Sans carte d'ombres, la carte graphique refuse de dessiner la ville : elle est toujours calculée d'abord.
     this.renderer.shadowMap.autoUpdate = !this.soleil.shadow.map || (this.compteurImages % this.q.ombresChaqueImage) === 0;

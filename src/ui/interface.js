@@ -8,6 +8,7 @@ import { EcransVie } from './vie.js';
 import { EcransMonde } from './monde.js';
 import { EcransBureau } from './bureau.js';
 import { EcransTerrains } from './terrains.js';
+import { EcransAmenagements } from './amenagements.js';
 import { EcransAteliers } from './ateliers.js';
 import { EcransSurPlace } from './surplace.js';
 import { EcransVoisins } from './voisins.js';
@@ -1023,11 +1024,12 @@ export class Interface {
     this.ville.selectionner(id); this.ville.rebondir(id, 0.6);
     if (id === 'garage') return this.jeu.tutoriel ? this.ouvrirAgence() : this.ouvrirGarage();
     if (id === 'agence') return this.ouvrirAgence(onglet);
+    if (id.startsWith('am-')) return this.ouvrirAmenagement(id.slice(3));
     if (id.startsWith('q_')) return this.ouvrirQuartier(id.slice(2));
     if (this.jeu.terrainDef(id)) { const x = this.jeu.affairesActives().find((y) => this.jeu.client(y.client).batiment === id && ['appel', 'aPlanifier', 'aEncaisser'].includes(y.etape)); return x ? this.agirSur(x) : this.ouvrirTerrain(id); }
     { const cl = this.D.clients.clients.find((c) => c.batiment === id); if (cl && !this.jeu.clientInstalle(cl)) return this.ouvrirFeuille({ icone: 'batiment', titre: cl.nom, sousTitre: esc(this.U.quartier.chantier.replace('{m}', this.duree(Math.max(1, ((this.jeu.chantiersE()[id] || {}).fin - this.jeu.e.t))))), corps: `<p class="texte">${esc(cl.caractere)}</p>` }); }
     if (id === 'jaunes') return this.ouvrirJaunes();
-    const lieu = this.T.lieux[id];
+    const lieu = this.T.lieux[id] && { ...this.T.lieux[id], nom: (this.D.clients.clients.find((c) => c.local && c.batiment === id) || this.T.lieux[id]).nom };
     const a = this.jeu.affairesActives().find((x) => this.jeu.client(x.client).batiment === id);
     if (a && ['appel', 'aPlanifier', 'aEncaisser'].includes(a.etape)) return this.agirSur(a);
     const interieur = this.ouvrirInterieur(id);
@@ -1075,7 +1077,7 @@ export class Interface {
     if (this.jeu.tutoriel) corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div><p class="devis-simple">${esc({ rejets: U.simpleRejets, ssp: U.simpleSsp }[c.metier] || U.simple)}</p><h4>${esc(U.simplePrix)}</h4><div class="choix3"></div><p class="remarque"></p>`;
     else corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div><div class="choix3"></div><p class="remarque"></p>${this.ligneMeteo(c.metier)}
       <div class="infos"><div><small>${U.besoin}</small><b>${esc(c.besoin && c.besoin !== c.demande ? c.besoin : ((this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nomLong || (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom || c.besoin))}</b></div><div><small>${U.delaiVoulu}</small><b>${esc(c.delaiVoulu)}</b></div></div>
-      ${c.ref ? `<p class="ref-client">${this.img('livre', 'in')}<span>${c.local ? `<b>${esc(U.local)}</b> · ` : ''}${esc(c.ref)}</span></p>` : ''}
+      ${c.ref ? `<p class="ref-client">${this.img('livre', 'in')}<span>${c.refLocale ? `<b>${esc(U.local)}</b> · ` : ''}${esc(c.ref)}</span></p>` : ''}
       ${(() => { const m = this.D.metiers.metiers.find((x) => x.id === c.metier); return m && m.simple ? `<details class="cestquoi"><summary>${esc(U.cestQuoi)}</summary><p>${esc(m.simple)}</p>${m.ref ? `<p class="ref">${this.img('livre', 'in')} ${esc(m.ref)}</p>` : ""}</details>` : ""; })()}
       ${this.jeu.humeurDe(c.id) ? `<p class="humeur h${this.jeu.humeurDe(c.id) > 0 ? 'plus' : 'moins'}">${esc(this.U.humeurs[Math.round(this.jeu.humeurDe(c.id)) + 3])}</p>` : ''}
       ${this.jeu.marcheActif() ? `<button class="cours-devis" data-marche>${this.fleche(c.metier)}<span>${esc(remplir(this.U.marche.devis, { m: (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom, v: this.pourCent(this.jeu.cours(c.metier)) }))}</span></button>` : ''}`; // le prix d'abord : c'est la décision, elle reste sur la première page
@@ -1476,6 +1478,10 @@ export class Interface {
         const effet = n > 1 ? remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) }) : remplir(U.pieceProchaine, { effet: remplir(p.texte, { p: Math.round(p.parEtoile * 100) }) });
         html += `<div class="rangee">${p.picto ? `<span class="mini tuile t-${p.id}">${p.picto}</span>` : this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small>${Object.entries(p.paliers || {}).map(([k, v]) => n >= Number(k) ? `<small class="palier fait">${esc(remplir(U.palierFait, { t: v.texte }))}</small>` : `<small class="palier">${esc(remplir(U.palierProchain, { n: k, t: v.texte }))}</small>`).join('')}<small class="phrase">${esc(p.drole)}</small></div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
       }
+      if (j.amenagementsOuverts()) {
+        html += '<h4>Aménagements de la ville</h4>';
+        for (const a of this.D.amenagements.liste) { const n = j.niveauAm(a.id), prix = j.prixAm(a.id); html += `<div class="rangee"><span class="mini tuile">${a.picto}</span><div class="large"><b>${esc(a.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(3 - n)}</span></span></b><small>${n ? '+' + j.revenuAm(n) + ' €/h' : esc(a.textes[0])}</small></div><button class="b-acheter" data-am="${a.id}">${prix == null ? 'Voir' : nb(prix) + ' €'}</button></div>`; }
+      }
       if (this.D.reglages.coffre && j.capaciteCoffre() != null) { // temps réel : le coffre n’a plus de plafond
         const pc = j.prochainCoffre(), confC = confirme === 'coffre';
         html += `<h4>${U.coffreTitre}</h4><div class="rangee">${this.img('coffre', 'mini')}<div class="large"><b>${U.coffreTitre}</b><small>${remplir(U.coffreTexte, { c: nb(j.capaciteCoffre()) })}${pc ? ' · ' + remplir(U.coffreSuivant, { c: nb(pc.capacite) }) : ''}</small></div>
@@ -1596,6 +1602,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       on('[data-oui-dip]', (b) => { const [tid, m] = b.dataset.ouiDip.split('|'); j.passerDiplome(tid, m); confirme = null; });
       on('[data-local]', () => { confirme = 'local'; });
       on('[data-oui-local]', () => { j.demenager(); confirme = null; });
+      on('[data-am]', (b) => { this.fermerFeuille(); setTimeout(() => this.ouvrirAmenagement(b.dataset.am), 250); });
       on('[data-piece]', (b) => { if (j.ameliorerPiece(b.dataset.piece)) this.confettis(b); });
       const inter = corps.querySelector('.inter input'); if (inter) inter.onchange = (ev) => { e.drapeaux.planningAuto = ev.target.checked; maj(true); };
     };
@@ -2196,4 +2203,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide, EcransParis, EcransDrone);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAmenagements, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide, EcransParis, EcransDrone);

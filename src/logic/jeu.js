@@ -9,6 +9,7 @@ import { Vie } from './vie.js';
 import { Monde } from './monde.js';
 import { Bureau } from './bureau.js';
 import { Terrains } from './terrains.js';
+import { Amenagements } from './amenagements.js';
 import { Ateliers } from './ateliers.js';
 import { Voisins } from './voisins.js';
 import { Paris } from './paris.js';
@@ -90,14 +91,28 @@ export class Jeu {
     const O = this.D._origines || (this.D._origines = { scenes: JSON.stringify(this.D.scenes), recrues: JSON.stringify(this.D.techniciens.recrues), clients: JSON.stringify(this.D.clients.clients) });
     // 1.3 : clients typiques de la région (regions.clientsLocaux).
     const reg = (this.D.regions.regions || []).find((r) => r.id === this.e.region), LOC = (reg && reg.clientsLocaux) || {};
-    this.D.clients.clients = JSON.parse(O.clients).map((c) => (LOC[c.id] ? { ...c, ...LOC[c.id], local: true } : c));
+    // 1.7 : noms de famille et de lieux de la région (regions.nomsLocaux), pour que rien ne sonne alsacien hors du Grand Est.
+    const regle = (a) => new RegExp('(^|[^\\p{L}])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'gu');
+    const NOMS = Object.entries((reg && reg.nomsLocaux) || {}).map(([a, b]) => [regle(a), b]), nommer = (t) => NOMS.reduce((x, [r, b]) => x.replace(r, '$1' + b), t);
+    this.D.clients.clients = JSON.parse(O.clients).map((c) => {
+      const n = { ...c, ...LOC[c.id] }; for (const k of ['nom', 'contact', 'demande', 'besoin', 'caractere']) if (n[k]) n[k] = nommer(n[k]);
+      if (LOC[c.id] || n.nom !== c.nom) n.local = true; if (LOC[c.id] && LOC[c.id].ref) n.refLocale = true; return n;
+    });
     const n = (this.e.reseau || []).length, paires = [];
     for (const [id, l] of Object.entries(P)) if (Array.isArray(l)) paires.push([l[0], l[n % l.length]]);
     const orig = JSON.parse(O.clients); for (const c of this.D.clients.clients) if (c.local) { const o = orig.find((x) => x.id === c.id); if (o && o.nom !== c.nom) paires.push([o.nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), c.nom]); }
-    const changer = (txt) => paires.reduce((t, [a, b]) => (a === b ? t : t.replace(new RegExp('(^|[^\\p{L}])' + a + '(?![\\p{L}])', 'gu'), '$1' + b)), txt);
+    const changer = (txt) => nommer(paires.reduce((t, [a, b]) => (a === b ? t : t.replace(new RegExp('(^|[^\\p{L}])' + a + '(?![\\p{L}])', 'gu'), '$1' + b)), txt));
+    this.nomLocal = changer;
     const remplacer = (o) => { if (typeof o === 'string') return changer(o); if (Array.isArray(o)) return o.map(remplacer); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = k === 'id' || k === 'recrue' || k === 'etoileRecrue' ? v : remplacer(v); return r; } return o; };
     this.D.scenes = remplacer(JSON.parse(O.scenes));
     this.D.techniciens.recrues = remplacer(JSON.parse(O.recrues));
+    // Les autres textes qui citent un client (lieux, enquêtes, actualités, personnages) : changés sur place, depuis l'original.
+    if (!O.textes) {
+      const cites = [...orig.map((c) => c.nom), ...(this.D.regions.regions || []).flatMap((r) => Object.keys(r.nomsLocaux || {}))].map((a) => new RegExp(regle(a).source, 'u')); O.textes = [];
+      const voir = (o) => { for (const [k, v] of Object.entries(o || {})) if (typeof v === 'string') { if (cites.some((r) => r.test(v))) O.textes.push([o, k, v]); } else if (v && typeof v === 'object') voir(v); };
+      for (const o of [this.D.clients.types, this.D.clients.personnalites, (this.D.textes || {}).lieux, this.D.vie, this.D.monde, this.D.histoire]) voir(o);
+    }
+    for (const [o, k, v] of O.textes) o[k] = changer(v);
     this.clientsTerrains();
   }
 
@@ -330,7 +345,7 @@ export class Jeu {
     if (!this.e.drapeaux.departChoisi) return 0;
     const dureeContrat = (this.D.scenes.contrat?.dureeSecondes || 1800) / 60;
     const contrats = (this.e.contrats || []).filter((c) => this.e.t < c.fin).reduce((s, c) => s + c.montant / dureeContrat, 0);
-    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces() + this.revenuCadres();
+    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces() + this.revenuAmenagements() + this.revenuCadres();
     return Math.round(base * (1 + this.bonus('prestations')) * (this.boostActif() ? this.R.boost.multiplicateur : 1));
   }
   seuilBulleAgence() { return this.revenuPassifParMinute() * this.R.prestations.bulleToutesLesSecondes / 60; }
@@ -2097,4 +2112,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide, Paris, Drone);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Amenagements, Ateliers, Voisins, Guide, Paris, Drone);

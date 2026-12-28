@@ -328,7 +328,7 @@
       4,
       1
     ],
-    "bordsOuverts": [
+    "bordsOuverts": [ [11, 9, "E"], [11, -5, "E"], [-3, 11, "S"],
       [
         -6,
         1,
@@ -799,6 +799,138 @@
       "interactif": true,
       "enseigne": "ÉCOLE DE LA TILLERAIE",
       "quartier": "ouest"
+    },
+    {
+      "id": "musee",
+      "modele": "commercial/building-l",
+      "echelle": 9.5,
+      "x": -36,
+      "z": 58,
+      "rot": 90,
+      "quartier": "vieux",
+      "interactif": true,
+      "enseigne": "MUSÉE"
+    },
+    {
+      "id": "ebenisterie",
+      "modele": "suburban/building-type-b",
+      "echelle": 8,
+      "x": -35,
+      "z": 73,
+      "rot": 90,
+      "quartier": "vieux",
+      "interactif": true,
+      "enseigne": "ÉBÉNISTERIE"
+    },
+    {
+      "id": "brasserie",
+      "modele": "commercial/building-d",
+      "echelle": 9.5,
+      "x": -11,
+      "z": 58,
+      "rot": -90,
+      "quartier": "vieux",
+      "interactif": true,
+      "enseigne": "BRASSERIE"
+    },
+    {
+      "id": "salle_concerts",
+      "modele": "commercial/building-h",
+      "echelle": 9.5,
+      "x": -11,
+      "z": 74,
+      "rot": -90,
+      "quartier": "vieux",
+      "interactif": true,
+      "enseigne": "LA CAVE"
+    },
+    {
+      "id": "capitainerie",
+      "modele": "commercial/building-f",
+      "echelle": 9.5,
+      "x": 44,
+      "z": 54,
+      "rot": 0,
+      "quartier": "port",
+      "interactif": true,
+      "enseigne": "CAPITAINERIE"
+    },
+    {
+      "id": "entrepot_froid",
+      "modele": "industrial/building-c",
+      "echelle": 10,
+      "x": 59,
+      "z": 54,
+      "rot": 0,
+      "quartier": "port",
+      "interactif": true,
+      "enseigne": "FRIGOPORT"
+    },
+    {
+      "id": "chantier_naval",
+      "modele": "industrial/building-a",
+      "echelle": 10,
+      "x": 74,
+      "z": 54,
+      "rot": 0,
+      "quartier": "port",
+      "interactif": true,
+      "enseigne": "CHANTIER NAVAL"
+    },
+    {
+      "id": "silo_port",
+      "modele": "industrial/building-k",
+      "echelle": 10,
+      "x": 62,
+      "z": 75,
+      "rot": 180,
+      "quartier": "port",
+      "interactif": true,
+      "enseigne": "SILOS"
+    },
+    {
+      "id": "labo_pharma",
+      "modele": "industrial/building-j",
+      "echelle": 10,
+      "x": 59,
+      "z": -47,
+      "rot": 0,
+      "quartier": "tech",
+      "interactif": true,
+      "enseigne": "PHARMALIS"
+    },
+    {
+      "id": "data_center",
+      "modele": "industrial/building-n",
+      "echelle": 10,
+      "x": 74,
+      "z": -47,
+      "rot": 0,
+      "quartier": "tech",
+      "interactif": true,
+      "enseigne": "DATACENTER"
+    },
+    {
+      "id": "fonderie_alu",
+      "modele": "industrial/building-h",
+      "echelle": 10,
+      "x": 59,
+      "z": -24,
+      "rot": 180,
+      "quartier": "tech",
+      "interactif": true,
+      "enseigne": "ALUFONTE"
+    },
+    {
+      "id": "friche_chimie",
+      "modele": "industrial/building-r",
+      "echelle": 10,
+      "x": 74,
+      "z": -24,
+      "rot": 180,
+      "quartier": "tech",
+      "interactif": true,
+      "enseigne": "EX-CHIMIE"
     }
   ],
   "habillage": {
@@ -1232,11 +1364,11 @@
     {
       "chemin": [
         [
-          -50,
+          -150,
           8.6
         ],
         [
-          50,
+          150,
           8.6
         ]
       ],
@@ -1253,11 +1385,11 @@
     {
       "chemin": [
         [
-          50,
+          150,
           5.4
         ],
         [
-          -50,
+          -150,
           5.4
         ]
       ],
@@ -1281,7 +1413,7 @@
           5.4
         ],
         [
-          -50,
+          -150,
           5.4
         ]
       ],
@@ -1761,6 +1893,202 @@
           "types": [
             "tree_pineRoundA",
             "tree_oak_fall"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vieux",
+      "nom": "La vieille ville",
+      "panneau": "VIEILLE VILLE",
+      "texte": "Au sud-ouest, les ruelles anciennes : un musée, des artisans, une salle de concerts. On y mesure dans des murs qui ont trois siècles.",
+      "prix": 25000,
+      "conditions": {
+        "missions": 50,
+        "reputation": 3.8
+      },
+      "plaque": {
+        "x0": -52,
+        "x1": -4,
+        "z0": 48,
+        "z1": 84
+      },
+      "panneauPos": [
+        -30,
+        66
+      ],
+      "routes": [
+        [
+          -3,
+          5
+        ],
+        [
+          -3,
+          6
+        ],
+        [
+          -3,
+          7
+        ],
+        [
+          -3,
+          8
+        ],
+        [
+          -3,
+          9
+        ],
+        [
+          -3,
+          10
+        ],
+        [
+          -3,
+          11
+        ]
+      ],
+      "chantierSecondes": 80,
+      "ecartChantiers": 60,
+      "foret": [
+        {
+          "x": -47,
+          "z": 80,
+          "r": 4,
+          "n": 6,
+          "types": [
+            "tree_oak",
+            "tree_default"
+          ]
+        },
+        {
+          "x": -7,
+          "z": 81,
+          "r": 3,
+          "n": 4,
+          "types": [
+            "tree_fat"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "port",
+      "nom": "Le port fluvial",
+      "panneau": "LE PORT",
+      "texte": "Au bord de la rivière : entrepôts, chantier naval et grues. De gros clients, de gros bruits.",
+      "prix": 40000,
+      "conditions": {
+        "missions": 70,
+        "reputation": 4.0
+      },
+      "plaque": {
+        "x0": 36,
+        "x1": 84,
+        "z0": 48,
+        "z1": 84
+      },
+      "panneauPos": [
+        60,
+        66
+      ],
+      "routes": [
+        [
+          6,
+          9
+        ],
+        [
+          7,
+          9
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          9
+        ],
+        [
+          11,
+          9
+        ]
+      ],
+      "chantierSecondes": 80,
+      "ecartChantiers": 60,
+      "foret": [
+        {
+          "x": 80,
+          "z": 80,
+          "r": 3,
+          "n": 4,
+          "types": [
+            "tree_default",
+            "tree_oak"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech",
+      "nom": "Le parc technologique",
+      "panneau": "TECHNOPÔLE",
+      "texte": "Au nord-est, les industries de pointe : laboratoire, centre de données, fonderie d’aluminium. Elles paient le prix de l’exigence.",
+      "prix": 70000,
+      "conditions": {
+        "missions": 95,
+        "reputation": 4.2
+      },
+      "plaque": {
+        "x0": 48,
+        "x1": 84,
+        "z0": -56,
+        "z1": -16
+      },
+      "panneauPos": [
+        66,
+        -36
+      ],
+      "routes": [
+        [
+          8,
+          -5
+        ],
+        [
+          9,
+          -5
+        ],
+        [
+          10,
+          -5
+        ],
+        [
+          11,
+          -5
+        ]
+      ],
+      "chantierSecondes": 80,
+      "ecartChantiers": 60,
+      "foret": [
+        {
+          "x": 81,
+          "z": -53,
+          "r": 3,
+          "n": 4,
+          "types": [
+            "tree_pineRoundA"
+          ]
+        },
+        {
+          "x": 51,
+          "z": -19,
+          "r": 3,
+          "n": 3,
+          "types": [
+            "tree_pineRoundC"
           ]
         }
       ]

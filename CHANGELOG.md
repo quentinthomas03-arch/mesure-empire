@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.7.0 — La carte en grand
+
+- **Paysage** : la ville n'est plus un plateau dans le vide. Champs, forêts, collines, étang, hameaux, éoliennes, routes et rivière jusqu'au bord de l'écran. `src/scene/alentours.js`
+- **Aménagements** : huit emplacements à construire et agrandir sur 3 niveaux, avec un revenu par heure. `data/amenagements.json`, `src/logic/amenagements.js`, `src/scene/amenagements.js`, `src/ui/amenagements.js`
+- **Clients fidèles** : les abords de leur bâtiment s'embellissent avec leurs étoiles.
+- **Trois quartiers** : vieille ville, port fluvial, technopôle, 12 nouveaux clients. `src/scene/quartiers.js`
+- **Noms par région** : plus de noms alsaciens hors du Grand Est (clients, enseignes, scènes, histoire) ; la Corse a des noms corses partout. `regions.json`, `nomsLocaux`
+- **Lisibilité** : cartes de talent (blanc sur fond clair), onglets, boutons verts, planning.
+
 ## 1.6.1 — Retours du réveillon
 
 - **Corrigé** : une mission réservée restait « À planifier » et comptée dans la pastille. Elle affiche « Départ prévu » avec le nom, et un bouton « Changer ».

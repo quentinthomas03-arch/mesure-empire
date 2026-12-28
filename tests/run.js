@@ -519,6 +519,9 @@ test('accréditation : verrouillée puis achetée, ses clients appellent et la m
   egal(jeu.metierDe(a).id, 'aeration'); egal(jeu.manque(a), null);
   const af = { id: 'Z1', client: c.id, etape: 'mission', prix: 900, techs: [] }; jeu.e.affaires.push(af); const ar0 = jeu.e.argent; jeu.finMission(af); egal(af.etape, 'labo'); egal(af.duree, 1, 'pas de labo'); vrai(jeu.e.argent >= ar0 - 1000);
 });
+test('chaque bâtiment a une position et une échelle (sinon il est invisible)', () => {
+  for (const b of D.ville.batiments) vrai(Number.isFinite(b.x) && Number.isFinite(b.z) && b.echelle > 0 && b.modele, b.id);
+});
 test('chaque client a un bâtiment qui existe et un métier connu', () => {
   for (const c of D.clients.clients) { vrai(D.ville.batiments.some((b) => b.id === c.batiment), c.id + ' bâtiment'); vrai(D.metiers.metiers.some((m) => m.id === c.metier && m.actionPose), c.id + ' métier'); }
   egal(new Set(D.clients.clients.map((c) => c.batiment)).size, D.clients.clients.length, 'un client par bâtiment');
@@ -1038,10 +1041,24 @@ test('flotte : monter en gamme relève le moral au repos, réduit les pannes, co
   vrai(!j.monterFlotte('base'), 'pas de retour en arrière'); vrai(j.monterFlotte('labo')); egal(j.gammeFlotte().id, 'labo');
 });
 
+test('noms de la région : aucun nom alsacien hors du Grand Est, des noms corses en Corse, retour intact', () => {
+  const ALS = /Kessler|Keller|Weiss|Roth(?!\p{L})|Ostermann|Schmitt|Ried(?!\p{L})|Kirchwald|Alsace/u, CONT = /Dubois|Lambert|Moreau|Lacroix|Arnaud(?!\p{L})|Roux(?!\p{L})|Mirabelles|péniches/u;
+  const partir = (r) => { const j = new Jeu(D, nouvelEtat(D)); j.choisirDepart({ region: r.id, ville: r.villes[0], nomEntreprise: 'X', metier: 'vlep' }); return j; };
+  const tout = () => [D.clients, D.scenes, D.textes.lieux, D.vie, D.monde, D.histoire].map((o) => JSON.stringify(o)).join('\n');
+  const base = D.regions.regions.find((r) => r.id === 'grand_est'); partir(base); const avant = tout(); vrai(ALS.test(avant));
+  for (const r of D.regions.regions) if (r !== base) {
+    const j = partir(r), m = ALS.exec(tout()); vrai(!m, r.id + ' : ' + (m && m[0])); vrai(!ALS.test(j.nomLocal('Bonjour. Hélène Kessler, je dirige la fonderie.')), r.id);
+    egal(new Set(D.clients.clients.map((c) => c.nom)).size, D.clients.clients.length, r.id + ' : deux clients du même nom');
+    for (const v of Object.values(r.nomsLocaux)) vrai(!Object.keys(r.nomsLocaux).includes(v), r.id + ' ' + v);
+  }
+  const c = partir(D.regions.regions.find((r) => r.id === 'corse')), m = CONT.exec(tout()); vrai(!m, 'corse : ' + (m && m[0])); egal(c.client('fonderie_kessler').nom, 'Fonderie Santoni'); egal(c.client('menuiserie_dubois').contact, 'M. Filippi');
+  partir(base); egal(tout(), avant, 'retour au Grand Est');
+});
+
 test('clients typiques : en Bretagne la biscuiterie remplace la boulangerie, scènes et références comprises', () => {
   const j = new Jeu(D, nouvelEtat(D)); j.choisirDepart({ region: 'bretagne', ville: 'Rennes', nomEntreprise: 'X', metier: 'vlep' });
   const c = j.client('boulangerie_industrielle'); egal(c.nom, 'Biscuiterie de la Pointe'); vrai(c.local && /66/.test(c.ref));
-  egal(j.client('fonderie_kessler').nom, 'Fonderie Kessler');
+  egal(j.client('fonderie_kessler').nom, 'Fonderie Le Goff'); vrai(!j.client('fonderie_kessler').refLocale);
   const j2 = new Jeu(D, nouvelEtat(D)); j2.choisirDepart({ region: 'normandie', ville: 'Rouen', nomEntreprise: 'X', metier: 'vlep' });
   egal(j2.client('incinerateur').nom, 'Raffinerie de l’Estuaire'); vrai(!JSON.stringify(D.scenes).includes('Incinérateur du Val'), 'scènes renommées');
   new Jeu(D, nouvelEtat(D)).choisirDepart({ region: 'grand_est', ville: 'Strasbourg', nomEntreprise: 'X', metier: 'vlep' });
@@ -1474,6 +1491,13 @@ test('première visite : 12 minutes rapides, une seule fois, puis le rythme norm
   egal(jeu.echelle(), P.echelle); vrai(Math.abs(jeu.enReel(P.dureeSecondes) - 720) < 1, '12 minutes réelles'); egal(Math.round(jeu.enJeu(jeu.enReel(400))), 400);
   jeu.e.t = jeu.e.elan.fin; const h = jeu.horloge(); jeu._horloge = () => h + 3 * 3600000; vrai(jeu.debutVisite(), 'deuxième visite'); egal(jeu.echelle(), D.reglages.elan.echelle);
 });
+test('aménagements : achat sur 3 niveaux, revenu, jamais sans argent', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 0; vrai(!jeu.amenager('fontaine'), 'trop tôt'); jeu.e.stats.missions = 10; jeu.e.argent = 100; vrai(!jeu.amenager('fontaine'), 'pas assez');
+  jeu.e.argent = 100000; const base = jeu.revenuAmenagements(); egal(base, 0);
+  for (let i = 1; i <= 3; i++) { vrai(jeu.amenager('fontaine'), 'niveau ' + i); egal(jeu.niveauAm('fontaine'), i); }
+  vrai(!jeu.amenager('fontaine'), 'maximum'); egal(jeu.revenuAmenagements(), D.amenagements.revenu[2]); egal(jeu.e.argent, 100000 - D.amenagements.prix.reduce((s, p) => s + p, 0));
+});
+
 test('Ton quartier : six terrains, un bâtiment amène ses clients, l’air change les prix, rien ne casse après un rasage', () => {
   const jeu = finTuto(); sansScenes(jeu); const T = D.terrains; vrai(!jeu.construireTerrain('t1', 'usine'), 'quartier fermé'); jeu.e.stats.missions = 6; jeu.e.argent = 200000; vrai(jeu.ouvrirQuartier(T.quartier), 'ouverture');
   const a0 = jeu.e.argent; vrai(jeu.construireTerrain('t1', 'usine')); egal(jeu.e.argent, a0 - jeu.typeTerrain('usine').prix); vrai(!jeu.construireTerrain('t1', 'parc'), 'déjà pris');

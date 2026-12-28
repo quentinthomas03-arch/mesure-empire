@@ -181,6 +181,18 @@
     "plusTard": "Plus tard"
   },
   "lieux": {
+    "musee": { "nom": "Musée des arts et traditions" },
+    "ebenisterie": { "nom": "Ébénisterie Roux" },
+    "brasserie": { "nom": "Brasserie du Cerf" },
+    "salle_concerts": { "nom": "La Cave, salle de concerts" },
+    "capitainerie": { "nom": "Capitainerie du port" },
+    "entrepot_froid": { "nom": "Frigoport" },
+    "chantier_naval": { "nom": "Chantier naval Marin" },
+    "silo_port": { "nom": "Silos de la Batellerie" },
+    "labo_pharma": { "nom": "Pharmalis" },
+    "data_center": { "nom": "Datacenter Orion" },
+    "fonderie_alu": { "nom": "Alufonte" },
+    "friche_chimie": { "nom": "Ancienne usine chimique" },
     "agence": {
       "nom": "Agence des Bleus",
       "niveau": "Bureau de 12 m²",

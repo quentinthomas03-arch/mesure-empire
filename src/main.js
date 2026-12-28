@@ -89,6 +89,7 @@ async function demarrer() {
   const modelesVille = [...new Set([...listeModeles(v), ...Object.values((etat && etat.terrains) || {}).map((t) => (D.terrains.types.find((x) => x.id === t.type) || {}).modele).filter(Boolean).map((m) => A.chemin(...m.split('/')))])];
   await A.chargerTout(modelesVille, (k) => progres(0.05 + k * 0.8, 'Les camions arrivent…'));
   progres(0.88, 'On range les pompes…');
+  v.amenagements = D.amenagements;
   const ville = new Ville(moteur, v);
  ville.construire();
   ville.terrains = new Terrains(ville, D.terrains);
@@ -176,8 +177,13 @@ async function demarrer() {
     const n = new Map();
     for (const c of D.clients.clients) if (((jeu.e.servisVille || {})[c.id] || 0) > 0 && c.batiment && jeu.clientInstalle(c)) n.set(c.batiment, jeu.etoilesClient(c.id) + (jeu.cadresActifs().some((x) => x.client === c.id) ? 10 : 0));
     ville.majFanions(n);
+    const et = {}; for (const c of D.clients.clients) if (c.batiment && jeu.clientInstalle(c)) et[c.batiment] = jeu.etoilesClient(c.id);
+    ville.majEtoiles(et);
   };
   majFanions(); jeu.on('encaisse', () => setTimeout(majFanions, 300)); jeu.on('chantierFini', () => setTimeout(majFanions, 300)); jeu.on('fidelite', () => setTimeout(majFanions, 300)); for (const ev of ['cadreSigne', 'cadreRompu', 'cadreFini']) jeu.on(ev, () => setTimeout(majFanions, 300));
+  // 1.7 : aménagements de la ville.
+  const majAm = (anime) => ville.amenagements && ville.amenagements.regler(jeu.amenagementsE(), jeu.amenagementsOuverts(), anime);
+  majAm(false); jeu.on('amenagement', () => majAm(true)); jeu.on('encaisse', () => setTimeout(() => majAm(false), 300)); setInterval(() => majAm(false), 5000);
   if (jeu.e.scene) setTimeout(() => ui.montrerScene(), 800);
   else if (jeu.e.bilanJour) setTimeout(() => { if (!document.querySelector('.bilan-veille')) ui.montrerBilan(); }, 1200);
   // Reprise d'une partie : la voiture retourne sur le site d'une mission en cours.

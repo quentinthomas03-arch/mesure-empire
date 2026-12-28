@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.7.0",
+      "points": [
+        "La carte s’agrandit : campagne autour de la ville, vieille ville, port et technopôle, avec 12 nouveaux clients.",
+        "Huit aménagements à construire et agrandir : fontaine, marché, stade, grande roue…",
+        "Les clients portent des noms de ta région, et les textes trop pâles sont lisibles."
+      ]
+    },
+    {
       "version": "1.6.1",
       "points": [
         "Une mission réservée affiche « Départ prévu » et ne te relance plus.",

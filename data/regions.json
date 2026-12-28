@@ -83,6 +83,7 @@
           "metierVedette": "vlep"
         }
       },
+      "nomsLocaux": {"Kessler": "Delattre", "Keller": "Carpentier", "Weiss": "Lemaire", "Roth": "Vasseur", "Ostermann": "Caron", "Schmitt": "Dhaene", "du Ried": "de la Scarpe", "de Kirchwald": "des Géants"},
       "clientsLocaux": {
         "fonderie_kessler": {
           "nom": "Verrerie de la Sambre",
@@ -196,6 +197,7 @@
           "metierVedette": "rejets"
         }
       },
+      "nomsLocaux": {"Kessler": "Auvray", "Keller": "Duval", "Weiss": "Lemonnier", "Roth": "Hébert", "Ostermann": "Anquetil", "Schmitt": "Levasseur", "du Ried": "du Bocage", "de Kirchwald": "de Saint-Aubin"},
       "clientsLocaux": {
         "incinerateur": {
           "nom": "Raffinerie de l’Estuaire",
@@ -301,6 +303,7 @@
           "aoFrequence": 0.4
         }
       },
+      "nomsLocaux": {"Kessler": "Delaunay", "Keller": "Benali", "Weiss": "Marchand", "Roth": "Lefèvre", "Ostermann": "Girard", "Schmitt": "Da Silva", "du Ried": "de la Plaine", "de Kirchwald": "du Faubourg"},
       "clientsLocaux": {
         "hopital_mirabelles": {
           "nom": "Hôpital Saint-Lazare-sur-Seine",
@@ -364,6 +367,11 @@
       "x": 79,
       "y": 25,
       "souvenir": "Bretzels du lundi : merci Gérard",
+      "clientsLocaux": {
+        "cave_cooperative": {
+          "ref": "Vosges et Alsace granitiques : certaines communes en zone 3 à potentiel radon (arrêté du 27 juin 2018)."
+        }
+      },
       "regles": {
         "mecanique": {
           "texte": "Ta région de départ : un peu de tout, rien d’extrême. Idéale pour apprendre le métier."
@@ -477,6 +485,7 @@
           }
         }
       },
+      "nomsLocaux": {"Kessler": "Le Goff", "Keller": "Kervella", "Weiss": "Le Gall", "Roth": "Tanguy", "Ostermann": "Guivarch", "Schmitt": "Quéméner", "du Ried": "des Abers", "de Kirchwald": "de Kerlann", "Dubois": "Le Bihan", "Moreau": "Morvan"},
       "clientsLocaux": {
         "creche_petits_loups": {
           "nom": "Crèche Les Goélands",
@@ -590,6 +599,7 @@
           }
         }
       },
+      "nomsLocaux": {"Kessler": "Guérin", "Keller": "Bretaudeau", "Weiss": "Chauvin", "Roth": "Rousseau", "Ostermann": "Baudry", "Schmitt": "Pineau", "du Ried": "du Marais", "de Kirchwald": "de Saint-Florent"},
       "clientsLocaux": {
         "atelier_peinture": {
           "nom": "Chantier naval de l’Estuaire",
@@ -699,6 +709,7 @@
           "metierVedette": "aeration"
         }
       },
+      "nomsLocaux": {"Kessler": "Thibault", "Keller": "Pasquier", "Weiss": "Bourdin", "Roth": "Chevallier", "Ostermann": "Fouquet", "Schmitt": "Hubert", "du Ried": "du Cher", "de Kirchwald": "de Saint-Avit"},
       "clientsLocaux": {
         "labo_arnaud": {
           "nom": "Laboratoires du Val, salle blanche",
@@ -821,6 +832,7 @@
           "metierVedette": "vlep"
         }
       },
+      "nomsLocaux": {"Kessler": "Jeannin", "Keller": "Bouveret", "Weiss": "Perrin", "Roth": "Vuillemin", "Ostermann": "Grosjean", "Schmitt": "Monnier", "du Ried": "de la Saône", "de Kirchwald": "de Saint-Vernier"},
       "clientsLocaux": {
         "fonderie_kessler": {
           "nom": "Forge de la vallée du Doubs",
@@ -932,6 +944,7 @@
           ]
         }
       },
+      "nomsLocaux": {"Kessler": "Etcheverry", "Keller": "Dupuy", "Weiss": "Lafargue", "Roth": "Labarthe", "Ostermann": "Darrieux", "Schmitt": "Castaing", "du Ried": "de la Dordogne", "de Kirchwald": "de Saint-Léon"},
       "clientsLocaux": {
         "menuiserie_dubois": {
           "nom": "Scierie des Landes",
@@ -1044,6 +1057,7 @@
           "metierVedette": "rejets"
         }
       },
+      "nomsLocaux": {"Kessler": "Perret", "Keller": "Brunet", "Weiss": "Favre", "Roth": "Chapuis", "Ostermann": "Berthet", "Schmitt": "Ferrand", "du Ried": "de l’Isère", "de Kirchwald": "de Saint-Genis"},
       "clientsLocaux": {
         "plasturgie_ried": {
           "nom": "Plasturgie de l’Ain",
@@ -1162,6 +1176,7 @@
           ]
         }
       },
+      "nomsLocaux": {"Kessler": "Pujol", "Keller": "Delmas", "Weiss": "Vidal", "Roth": "Cabrol", "Ostermann": "Soulié", "Schmitt": "Bousquet", "du Ried": "de la Garonne", "de Kirchwald": "de Saint-Félix"},
       "clientsLocaux": {
         "atelier_peinture": {
           "nom": "Peinture aéronautique du Lauragais",
@@ -1292,6 +1307,7 @@
           "aoFrequence": 2
         }
       },
+      "nomsLocaux": {"Kessler": "Giraud", "Keller": "Pellegrin", "Weiss": "Raynaud", "Roth": "Aubert", "Ostermann": "Blanc", "Schmitt": "Arnoux", "du Ried": "de la Durance", "de Kirchwald": "des Oliviers"},
       "clientsLocaux": {
         "incinerateur": {
           "nom": "Raffinerie de l’Étang",
@@ -1413,6 +1429,7 @@
           "aoFrequence": 3
         }
       },
+      "nomsLocaux": {"Kessler": "Santoni", "Keller": "Luciani", "Weiss": "Giudicelli", "Roth": "Casanova", "Ostermann": "Leca", "Schmitt": "Ceccaldi", "du Ried": "du Golo", "de Kirchwald": "de Santa-Lucia", "Dubois": "Filippi", "Lambert": "Albertini", "Moreau": "Poggi", "Lacroix": "Orsini", "Arnaud": "Versini", "Roux": "Susini", "Marin": "Bartoli", "des Mirabelles": "des Arbousiers", "du Vignoble": "du Maquis", "du Cerf": "du Mouflon", "de la Batellerie": "du Vieux-Port", "des péniches": "des cargos", "choucroute": "figatelli"},
       "clientsLocaux": {
         "residence_tilleuls": {
           "nom": "Résidence du Golfe",
@@ -1723,5 +1740,6 @@
       ]
     ]
   },
+  "_noteNomsLocaux": "1.7 : nomsLocaux remplace les noms de famille et de lieux d’origine (alsaciens) par des noms de la région : clients, enseignes, scènes et histoire. Commerces et personnes inventés.",
   "_noteClientsLocaux": "1.3 : clientsLocaux remplace, dans cette région, le nom, le contact, la demande, le besoin et la référence de clients existants (même bâtiment, même métier)."
 }

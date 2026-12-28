@@ -49,10 +49,10 @@ b, strong, .rangee b, .b-acheter, .b-petit, .b-ligne, .b-choix, .bulle, .segment
 #ui .pk-gris.mini, #ui .pk-ardoise.mini, #ui .rangee > .pk-gris.mini:first-child, #ui .rangee > .pk-ardoise.mini:first-child, #ui .pj > .pk-gris.mini { background: linear-gradient(#8f9bd0, #626fae); }
 
 /* ---------- Boutons ---------- */
-.b-jaune { border-radius: 18px; color: #fff; text-shadow: 0 1px 0 rgba(0, 60, 20, .35); background: linear-gradient(#2fb862, #178a43); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 5px 0 #0f6a32, 0 10px 18px rgba(15, 106, 50, .25); }
+.b-jaune { border-radius: 18px; color: #fff; text-shadow: 0 1px 0 rgba(0, 60, 20, .35); background: linear-gradient(#1f9c50, #14803c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 5px 0 #0f6a32, 0 10px 18px rgba(15, 106, 50, .25); }
 .b-jaune:active { transform: translateY(4px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), 0 1px 0 #0f6a32; }
 .b-jaune:disabled, .sp-bas .b-jaune:disabled { background: #d9def0 !important; color: #4d5680 !important; text-shadow: none; box-shadow: 0 4px 0 #bcc4df !important; filter: none; opacity: 1; }
-.b-acheter { border-radius: 13px; background: linear-gradient(#2fb862, #178a43); color: #fff; box-shadow: 0 3px 0 #0f6a32; }
+.b-acheter { border-radius: 13px; background: linear-gradient(#1f9c50, #14803c); color: #fff; box-shadow: 0 3px 0 #0f6a32; }
 .b-petit { border-radius: 13px; background: linear-gradient(#5b7cff, #3a5bf0); color: #fff; box-shadow: 0 3px 0 #2b45cf; }
 .b-acheter:active, .b-petit:active { transform: translateY(2px); box-shadow: none; }
 .b-acheter:disabled, .b-petit:disabled { background: #dfe4f4; color: #5b6590; box-shadow: 0 3px 0 #c5cce3; }
@@ -104,14 +104,14 @@ b, strong, .rangee b, .b-acheter, .b-petit, .b-ligne, .b-choix, .bulle, .segment
 .sp-point.sp-choisi { background: linear-gradient(#9a78ff, #6a3fe0); box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(116, 70, 234, .5), 0 8px 18px rgba(30, 35, 110, .4); }
 .deco-bas { background: linear-gradient(#efe8ff, #fff 90px); border-radius: 26px 26px 0 0; } .de-tete b { color: #5a2fc4; } .de-themes .on { background: #7446ea; } .de-themes button { font-family: var(--rond); font-weight: 800; }
 .de-actions button { font-family: var(--rond); font-weight: 800; box-shadow: 0 3px 0 #cdd5f0; background: #eef1ff; }
-.de-actions .de-ok { background: linear-gradient(#2fb862, #178a43); color: #fff; box-shadow: 0 3px 0 #0f6a32; }
+.de-actions .de-ok { background: linear-gradient(#1f9c50, #14803c); color: #fff; box-shadow: 0 3px 0 #0f6a32; }
 .carte-semaine { border-radius: 20px; } .st-portes button { border-radius: 20px; background: linear-gradient(#e9defe, #fff); box-shadow: 0 3px 0 rgba(90, 47, 196, .2); }
 
 /* Fenêtre plus courte que l'écran : les cartes du bas se collent au bord et se fondent dans la bande blanche. */
 .court .enq-bas { left: 0; right: 0; bottom: 0; border-radius: 26px 26px 0 0; padding-bottom: 12px; box-shadow: 0 -6px 26px rgba(30, 35, 110, .25); }
 .court .rail { padding-bottom: 0; }
 
-.segment button.choisi { background: linear-gradient(var(--t1), var(--t2)) !important; }
+.segment button.choisi { background: linear-gradient(var(--t2), var(--t3)) !important; }
 .rail .carre.nouveau .picto { color: #fff; }
 .feuille.ouverte ~ .toast { top: calc(var(--haut) + 6px); }
 .pages > .pg-onglets .segment:first-of-type:not(.rangee .segment) { box-shadow: 0 0 0 9px var(--fond-feuille); background: #fff; }
@@ -121,7 +121,7 @@ b, strong, .rangee b, .b-acheter, .b-petit, .b-ligne, .b-choix, .bulle, .segment
 .pg-sommaire button { border-radius: 20px; font-family: var(--rond); font-weight: 900; font-size: 17px; border: 0; color: #fff; text-shadow: 0 1px 0 rgba(20, 20, 80, .35); background: linear-gradient(var(--s1, #5b9dff), var(--s2, #2468e0)) !important; box-shadow: 0 4px 0 var(--s3, #1a4fb0); }
 .pg-sommaire button:nth-child(6n+2) { --s1: #3ac373; --s2: #158545; --s3: #0c6231; } .pg-sommaire button:nth-child(6n+3) { --s1: #f59a2e; --s2: #c85f05; --s3: #944300; } .pg-sommaire button:nth-child(6n+4) { --s1: #9a78ff; --s2: #6a3fe0; --s3: #4c28ac; } .pg-sommaire button:nth-child(6n+5) { --s1: #f26aa2; --s2: #cc2f6f; --s3: #971e4f; } .pg-sommaire button:nth-child(6n) { --s1: #1fb8a6; --s2: #0a8278; --s3: #065f57; }
 .pg-sommaire button:active { transform: translateY(3px); box-shadow: none; }
-.b-perso { background: linear-gradient(#ff84b8, #d63678); color: #fff; font-family: var(--rond); font-weight: 800; border-radius: 12px; min-height: 36px; box-shadow: 0 3px 0 #a32358; }
+.b-perso { background: linear-gradient(#dd4587, #c22b6b); color: #fff; font-family: var(--rond); font-weight: 800; border-radius: 12px; min-height: 36px; box-shadow: 0 3px 0 #a32358; }
 
 /* ---------- Le bandeau de Gérard : quoi faire maintenant ---------- */
 .suivi { left: 8px; right: 62px; max-width: 460px; padding: 0; display: block; border-radius: 20px; border: 3px solid #fff; background: linear-gradient(#fffdf4, #fff1c9); box-shadow: 0 4px 0 rgba(150, 95, 0, .3), 0 8px 18px rgba(30, 35, 110, .2); animation: none; }
@@ -150,7 +150,7 @@ b, strong, .rangee b, .b-acheter, .b-petit, .b-ligne, .b-choix, .bulle, .segment
 .gu-ou { align-self: flex-start; padding: 3px 9px 4px; border-radius: 9px; font: 800 12px/1.1 var(--rond); color: #fff; background: #155fc8; } .gu-ou[data-k="objectifs"] { background: #a04a00; } .gu-ou[data-k="perso"] { background: #0f7438; } .gu-ou[data-k="batiment"] { background: #5a2fc4; } .gu-ou[data-k="carte"] { background: #08736a; } .gu-ou[data-k="ville"] { background: #a02c62; }
 .feuille .gu-chaine { margin: 0 0 10px; gap: 5px; } .feuille .gu-chaine i { font-size: 12px; padding: 6px 0 7px; background: #e6eaf8; color: #55609a; } .feuille .gu-chaine .fait { background: #bfe9cb; color: #0f5c2c; } .feuille .gu-chaine .ici { background: #178a43; color: #fff; }
 .conseil { position: relative; } .conseil::after { content: attr(data-conseil); position: absolute; top: -9px; right: 8px; padding: 2px 8px 3px; border-radius: 8px; background: #ffd84d; color: #4a2600; font: 800 11px/1.2 var(--rond); box-shadow: 0 2px 0 #d98200; z-index: 2; } .carte-choix.conseil::after { right: 50%; transform: translateX(50%); white-space: nowrap; }
-.aussi { background: linear-gradient(#fff9e3, #ffefc0); } .b-acheter small { color: #fff; }
+.aussi { background: linear-gradient(#fff9e3, #ffefc0); } .b-acheter small { color: #fff; opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .suivi.neuf, .gu-ici, .rail .carre.gu-menu .picto { animation: none; } .rail .carre.gu-menu .picto, .gu-ici { box-shadow: 0 0 0 4px #ffd84d; } }
 .expire .picto { width: 14px; height: 14px; vertical-align: -2px; }
 .choix3 + .remarque { margin-bottom: 12px; }
