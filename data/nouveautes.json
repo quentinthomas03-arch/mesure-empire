@@ -5,6 +5,12 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.7.1",
+      "points": [
+        "Ton agence change d’aspect quand tu l’améliores : jardin, store, étage vitré, panneaux solaires, étoile."
+      ]
+    },
+    {
       "version": "1.7.0",
       "points": [
         "La carte s’agrandit : campagne autour de la ville, vieille ville, port et technopôle, avec 12 nouveaux clients.",

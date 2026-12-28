@@ -179,8 +179,9 @@ async function demarrer() {
     ville.majFanions(n);
     const et = {}; for (const c of D.clients.clients) if (c.batiment && jeu.clientInstalle(c)) et[c.batiment] = jeu.etoilesClient(c.id);
     ville.majEtoiles(et);
+    ville.majAgence(jeu.pointsAgence());
   };
-  majFanions(); jeu.on('encaisse', () => setTimeout(majFanions, 300)); jeu.on('chantierFini', () => setTimeout(majFanions, 300)); jeu.on('fidelite', () => setTimeout(majFanions, 300)); for (const ev of ['cadreSigne', 'cadreRompu', 'cadreFini']) jeu.on(ev, () => setTimeout(majFanions, 300));
+  majFanions(); jeu.on('encaisse', () => setTimeout(majFanions, 300)); jeu.on('chantierFini', () => setTimeout(majFanions, 300)); jeu.on('fidelite', () => setTimeout(majFanions, 300)); jeu.on('piece', () => setTimeout(majFanions, 300)); for (const ev of ['cadreSigne', 'cadreRompu', 'cadreFini']) jeu.on(ev, () => setTimeout(majFanions, 300));
   // 1.7 : aménagements de la ville.
   const majAm = (anime) => ville.amenagements && ville.amenagements.regler(jeu.amenagementsE(), jeu.amenagementsOuverts(), anime);
   majAm(false); jeu.on('amenagement', () => majAm(true)); jeu.on('encaisse', () => setTimeout(() => majAm(false), 300)); setInterval(() => majAm(false), 5000);

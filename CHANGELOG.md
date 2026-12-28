@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.7.1 — Ton agence grandit
+
+- L’agence change d’aspect quand tu l’améliores : jardin, store et drapeaux, étage vitré, panneaux solaires et bornes, étoile sur le toit. `src/scene/agence.js`
+
 ## 1.7.0 — La carte en grand
 
 - **Paysage** : la ville n'est plus un plateau dans le vide. Champs, forêts, collines, étang, hameaux, éoliennes, routes et rivière jusqu'au bord de l'écran. `src/scene/alentours.js`

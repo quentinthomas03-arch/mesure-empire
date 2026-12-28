@@ -9,6 +9,7 @@ import { decorQuartier } from './quartiers.js';
 import { creerEau } from './eau.js';
 import { construireRepere } from './reperes.js';
 import { construireTerrasse } from './terrasse.js';
+import { majAgence } from './agence.js';
 import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto, cibles, tirer } from './habillage.js';
 import { dessinerLogo } from '../ui/logo.js';
 import { matiere, SAISON } from './matiere.js';
@@ -347,6 +348,8 @@ export class Ville {
     const o = this.ordreLocaux || []; const n = o.indexOf(this.local);
     for (const b of this.batiments.values()) if (b.def.local) b.objet.visible = n >= o.indexOf(b.def.local);
   }
+
+  majAgence(points) { majAgence(this, points); }
 
   // 1.3 : enseigne d'un client typique de la région.
   renommerEnseigne(id, texte) {
@@ -705,6 +708,7 @@ export class Ville {
     const y = +Object.keys(n).sort((u, v) => n[v] - n[u])[0]; if (!Number.isFinite(y)) return;
     const plat = pts.filter((q) => q[2] === y), xs = plat.map((q) => q[0]), zs = plat.map((q) => q[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    this.toitAgence = { x0, x1, z0, z1, y };
     const t = construireTerrasse(this.v.terrasse, { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2 - 1.4, hz: (z1 - z0) / 2 - 1.4, y });
     this.groupe.add(t); this.objetTerrasse = t;
   }

@@ -1959,6 +1959,8 @@ export class Jeu {
     this.e.equipe.push(t); this.emettre('interimArrive', t); return t;
   }
   // Une pièce ajoutée après la création de la partie n'a pas encore de niveau : elle vaut 1 étoile.
+  // 1.7.1 : niveaux gagnés sur l'ensemble des pièces ; ils changent l'aspect de l'agence (scene/agence.js).
+  pointsAgence() { return ((this.D.pieces || {}).pieces || []).reduce((s, p) => s + this.niveauPiece(p.id) - 1, 0); }
   niveauPiece(id) { const n = (this.e.pieces || {})[id]; return Number.isFinite(n) && n >= 1 ? n : 1; }
   prixPiece(id) { const p = this.piece(id); return Math.round(p.prixBase * Math.pow(this.D.pieces.facteurPrix, this.niveauPiece(id) - 1) / 10) * 10; }
   ameliorerPiece(id) {

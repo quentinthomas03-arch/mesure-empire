@@ -1472,6 +1472,8 @@ export class Interface {
       let html = `<h4>${U.local}</h4><div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(L.nom)}</b><small>${e.equipe.length}/${j.places()} ${U.places} · ${esc(L.texte)}</small>${LS ? `<small class="phrase">${U.demenager} : ${esc(LS.nom)}, ${LS.places} ${U.places}</small>` : `<small class="phrase">${U.dernierLocal}</small>`}</div>
         ${!LS ? '' : confL ? `<div class="confirmer"><button class="b-petit" data-oui-local>${U.confirmer} · ${nb(LS.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-local ${e.argent < LS.prix ? 'disabled' : ''}>${nb(LS.prix)} €</button>`}</div>`;
       html += `<h4>${U.pieces}</h4><p class="texte petit">${esc(U.piecesSous)}</p>`;
+      const pa = j.pointsAgence(), prochain = [[3, 'un jardin devant'], [7, 'un store et des drapeaux'], [12, 'un étage vitré'], [18, 'des panneaux solaires'], [24, 'une étoile sur le toit']].find(([s]) => s > pa);
+      if (prochain) html += `<p class="texte petit">Encore ${prochain[0] - pa} niveau${prochain[0] - pa > 1 ? 'x' : ''} et ton agence gagne ${prochain[1]}.</p>`;
       for (const p of this.D.pieces.pieces) {
         const n = j.niveauPiece(p.id), prix = j.prixPiece(p.id);
         // Pas encore de bonus (1 étoile) : on montre ce qu'apporte la prochaine, plutôt qu'un « −0 % ».
