@@ -82,6 +82,7 @@ export const EcransVisite = {
     const fermer = () => { this.modale.classList.remove('vu'); this.majBulles(); };
     const fin = (gagne, titre, texte) => { m.classList.add(gagne ? 'gagne' : 'rate'); $('.co-question').innerHTML = `<b>${esc(titre)}</b>${esc(texte)}`; $('.co-actions').innerHTML = `<button class="co-va seul">${esc(U.fermer)}</button>`; $('.co-va').onclick = fermer; if (gagne) { this.confettis($('.co-cadran')); this.pluieDePieces($('.co-cadran'), 10); } };
     const maj = () => {
+      if (!m.isConnected || !$('.co-stop')) return; // la fenêtre s'est conclue pendant que l'aiguille tournait
       const r = j.risqueCoup(), n = C.niveau; $('.ok').setAttribute('d', arc(0, 1 - r)); $('.non').setAttribute('d', arc(1 - r + 0.004, 1)); tourner(0.04, 350);
       m.querySelectorAll('[data-p]').forEach((s, i) => { s.className = i < n ? 'fait' : i === n ? 'vise' : ''; });
       $('.co-question').textContent = T.paliers[n]; $('.co-stop').innerHTML = `<b>${esc(n ? remplir(U.arreter, { g: formatArgent(j.gainCoup(n)) }) : U.partir)}</b>`; $('.co-va').innerHTML = `<b>${esc(U.continuer)}</b><small>${esc(remplir(U.risque, { r: Math.round(r * 100) }))}</small>`;

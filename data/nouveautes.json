@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.14.0",
+      "points": [
+        "Tes techniciens descendent de la camionnette, installent le matériel et saluent le client.",
+        "Après le rapport, le client sort et te montre ce qu’il en pense.",
+        "Dans Missions, « Voir » suit la camionnette jusque chez le client."
+      ]
+    },
+    {
       "version": "1.13.0",
       "points": [
         "Améliorer : six rubriques claires au lieu de onze pages.",

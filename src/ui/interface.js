@@ -1665,6 +1665,10 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 
   // ---------- Missions ----------
+  voirMission(a) {
+    this.fermerFeuille(); const S = this.ville.scenario; if (S && S.suivre(a.id, this.ctrl)) return;
+    const b = this.ville.batiments.get(this.jeu.client(a.client).batiment); if (b) this.ctrl.viser(new THREE.Vector3(b.def.x, 0, b.def.z), Math.min(this.ctrl.zoomMax, 2.8));
+  }
   ouvrirMissions(vue = this._vueMissions || 'liste') {
     if (vue !== 'planning') this.conseil('missions');
     this._vueMissions = vue;
@@ -1687,9 +1691,10 @@ if (!j.tutoriel && j.attentions('clients').length) {
         const action = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) || pose;
         const B = this.U.missions.boutons || {}; const tech = this.jeu.reservee(a), qui = tech && (this.jeu.e.equipe.find((t) => t.id === tech) || {}).prenom;
         const lib = tech ? this.U.missions.reservee.changer : pose ? (B.pose || this.U.action.pose) : (B[a.etape] || this.U.action[a.etape]);
-        const r = h('div', 'rangee', `${this.img(PICTO[a.etape] || 'client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(tech ? remplir(this.U.missions.reservee.texte, { prenom: qui }) : this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.quand(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.etape === 'appel' && this.jeu.tempsReel() && this.jeu.expireDans(a) < Infinity ? `<small class="expire ${this.jeu.enReel(this.jeu.expireDans(a)) < 3600 ? 'urgent' : ''}">${this.img('chrono', 'in')} ${esc(this.U.demandes.expire).replace('{d}', this.duree(this.jeu.expireDans(a)))}</small>` : ''}${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="${tech ? 'b-gris' : 'b-petit'}">${esc(lib)}</button>` : ''}`);
+        const r = h('div', 'rangee', `${this.img(PICTO[a.etape] || 'client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(tech ? remplir(this.U.missions.reservee.texte, { prenom: qui }) : this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.quand(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.etape === 'appel' && this.jeu.tempsReel() && this.jeu.expireDans(a) < Infinity ? `<small class="expire ${this.jeu.enReel(this.jeu.expireDans(a)) < 3600 ? 'urgent' : ''}">${this.img('chrono', 'in')} ${esc(this.U.demandes.expire).replace('{d}', this.duree(this.jeu.expireDans(a)))}</small>` : ''}${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="${tech ? 'b-gris' : 'b-petit'}">${esc(lib)}</button>` : a.etape === 'mission' && !this.jeu.tutoriel ? '<button class="b-petit" data-voir>Voir</button>' : ''}`);
         r.dataset.a = a.id; r.dataset.e = a.etape;
         if (action) r.querySelector('button').onclick = () => (pose ? this.poser(a) : this.agirSur(a));
+        { const v = r.querySelector('[data-voir]'); if (v) v.onclick = (ev) => { ev.stopPropagation(); this.voirMission(a); }; }
         corps.appendChild(r);
       }
     };

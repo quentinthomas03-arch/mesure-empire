@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.14.0 — Les missions se regardent
+
+- Sur place (`src/scene/chantier.js`) : un ou deux techniciens descendent, portent la mallette, installent l'appareil, mesurent, remballent et saluent le client sorti sur le pas de sa porte.
+- Après le rapport, le client sort et donne son avis, d'après sa note du jury.
+- Missions › « Voir » : la caméra suit la camionnette puis se pose devant le client.
+- La colonne bleue des missions s'efface quand on regarde de près.
+
 ## 1.13.0 — On s'y retrouve
 
 - « Améliorer » : un menu de six rubriques avec ce qu'elles apportent et ce qui est achetable, au lieu de onze pages à la suite. Le mode « toucher l'agence » reste accessible en bas.
