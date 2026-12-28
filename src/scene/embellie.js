@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Pate } from './mobilier.js';
 import { Plantation } from './vegetation.js';
 
-const SALE = { clair: '#8f9160', profond: '#66683f', ecume: '#c9c6a0' }, MOYEN = { clair: '#86b79c', profond: '#4a8a80', ecume: '#dfeedd' }, PROPRE = { clair: '#7fe0dc', profond: '#2ba6c4', ecume: '#f4fffb' };
+const SALE = { clair: '#7fae8e', profond: '#4b8576', ecume: '#d8e2c6' }, MOYEN = { clair: '#7fcab8', profond: '#3a98a0', ecume: '#e8f5e8' }, PROPRE = { clair: '#7fe0dc', profond: '#2ba6c4', ecume: '#f4fffb' };
 const hz = (g) => () => { g = (g * 16807) % 2147483647; return g / 2147483647; };
 
 export class Embellie {

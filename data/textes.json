@@ -412,7 +412,7 @@
       "former": "Former",
       "formation": "En formation",
       "formationTexte": "Absent {s} s, puis une étoile de plus.",
-      "progression": "{n}/{max} missions vers la prochaine étoile",
+      "progression": "{n}/{max} missions vers la prochaine étoile (plus rapide, moins d’erreurs)",
       "etoileMax": "Au sommet",
       "etalonne": "Pompes étalonnées",
       "nonEtalonne": "Pompes à étalonner",
@@ -962,7 +962,7 @@
       "achete": "Installé",
       "repos": "Moral au repos : {n}",
       "style": "Ton agence, ton style",
-      "styleAide": "Juste pour le plaisir des yeux.",
+      "styleAide": "Chaque achat donne un bonus définitif, même si tu changes de look.",
       "sol": "Sol",
       "murs": "Murs",
       "facade": "Façade"
@@ -1511,6 +1511,13 @@
     "garage": {
       "titre": "Le garage",
       "sous": "Tout s’essaie avant d’acheter",
+      "aide": "Chaque achat donne un bonus définitif",
+      "total": "Tes bonus : {b}",
+      "bonus": {
+        "prix": "💶 paie +{n} %",
+        "vitesse": "⚡ durée −{n} %",
+        "moral": "😊 moral +{n}"
+      },
       "tourner": "Glisse pour faire tourner",
       "genres": {
         "modeles": "Véhicule",

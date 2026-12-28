@@ -493,7 +493,7 @@ export class Jeu {
     const c = this.client(a.client), mid = this.metierDe(a).id, PL = this.R.planning;
     let d = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : (this.R.etoiles[tech.etoiles] || {}).vitesse || 1) * (1 - this.bonus('mission', mid)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
     if (this.habilitationsActives() ? this.expert(tech, mid) : this.aDiplome(tech, mid)) d *= this.R.diplomes.duree;
-    if (!this.tutoriel) d *= this.facteurFlotte();
+    if (!this.tutoriel) d *= this.facteurFlotte() * (1 - this.bonusAchats().vitesse / 100);
     if (!this.tutoriel) d *= this.effetTalent('mission', tech, 1);
     if (!this.tutoriel) d *= this.meteoDuree(mid);
     if (PL && !this.tutoriel) { if (tournee) d *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) d *= PL.fatigueLenteur; }
@@ -830,18 +830,28 @@ export class Jeu {
   salaire(t) { if (t.salaireFixe != null && !t.joueur && !t.interim) return t.salaireFixe; return t.joueur || t.interim ? 0 : Math.round((this.R.salaires.technicien[t.etoiles] || 0) * (1 + (t.augmentation || 0)) / 10) * 10; }
   // Le technicien le plus étoilé de l'équipe (hors toi) : celui que les concurrents convoitent.
   meilleurTech() { return this.e.equipe.filter((t) => !t.joueur).sort((a, b) => b.etoiles - a.etoiles || (b.xp || 0) - (a.xp || 0))[0] || null; }
-  embaucher(id, horsListe = false) {
+  embaucher(id, horsListe = false, metier = null) {
     const r = (horsListe ? this.D.techniciens.recrues : this.candidats()).find((x) => x.id === id);
     if (!r || this.e.equipe.some((t) => t.id === id)) return false;
     if (!horsListe && this.placesLibres() <= 0) return false; // les scènes de l'histoire passent outre (on se serre)
     const t = { id: r.id, prenom: r.prenom, etoiles: r.etoiles, traits: r.traits, traitVisible: r.traitVisible, modele: r.modele, phrase: r.phrase };
     if (r.apprenti) { t.apprenti = true; t.salaireFixe = r.salaireFixe; }
-    t.diplomes = (r.habilitations || [this.e.metier]).filter((m) => (this.e.metiers || []).includes(m));
+    t.diplomes = (metier && (this.e.metiers || []).includes(metier) ? [metier] : r.habilitations || [this.e.metier]).filter((m) => (this.e.metiers || []).includes(m));
     if (r.canal === 'debauchage') { t.exJaunes = true; const K = this.R.recrutement.canaux.find((x) => x.id === 'debauchage'); this.deplacerParts('bleus', { jaunes: 1 }, K.partsJaunes); }
+    if (!horsListe && !this.tutoriel && !r.canal) { t.embauche = { t: this.e.t, r }; }
     if (this.e.vivier) this.e.vivier = this.e.vivier.filter((c) => c.id !== r.id);
     this.e.equipe.push(t);
     this.emettre('embauche', r);
     return true;
+  }
+
+  // Embauche par erreur : on peut revenir en arrière une heure de jeu, tant que la recrue n'est pas partie en mission ni formée.
+  embaucheAnnulable(t) { const x = t && t.embauche; return !!x && this.e.t - x.t < 3600 && !(t.xp > 0) && !(t.formationFin > this.e.t) && !t.diplomeEnCours && !this.enMission().some((a) => this.techsDe(a).includes(t.id)); }
+  annulerEmbauche(id) {
+    const t = this.e.equipe.find((x) => x.id === id); if (!this.embaucheAnnulable(t)) return false;
+    this.e.equipe = this.e.equipe.filter((x) => x !== t); if (this.e.vivier && !this.e.vivier.some((c) => c.id === id)) this.e.vivier.unshift(t.embauche.r);
+    if (this.e.files) delete this.e.files[id];
+    this.emettre('embaucheAnnulee', t); return t.prenom;
   }
 
   // ---------- Scènes à choix (chapitre 1) ----------
@@ -1677,7 +1687,7 @@ export class Jeu {
   }
   // ---------- Jalons par métier ----------
   niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
-  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * (1 + this.effetTalent('prix')) * this.regle('prix', 1) * pm * this.cours(c.metier) * this.meteoPrix(c.metier) * this.primeTerrain(c) * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * (1 + this.effetTalent('prix')) * this.regle('prix', 1) * pm * this.cours(c.metier) * this.meteoPrix(c.metier) * this.primeTerrain(c) * (1 + this.bonusAchats().prix / 100) * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
   niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
   prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }
@@ -1837,7 +1847,7 @@ export class Jeu {
   amelioration(id) { return ((this.R.ameliorations || {}).liste || []).find((x) => x.id === id); }
   // ---------- Déco de l'agence (reglages.deco) ----------
   decoListe() { return (this.R.deco || {}).liste || []; }
-  reposMoral() { return Math.min(100, this.R.moral.repos + this.effetTalent('moral') + this.reposDeco() + (this.gammeFlotte().moral || 0)); }
+  reposMoral() { return Math.min(100, this.R.moral.repos + this.effetTalent('moral') + this.reposDeco() + (this.gammeFlotte().moral || 0) + this.bonusAchats().moral); }
   acheterDeco(id) {
     const x = this.decoListe().find((d) => d.id === id), D = this.e.deco || (this.e.deco = {});
     if (!x || D[id] || this.e.argent < x.prix) return false;

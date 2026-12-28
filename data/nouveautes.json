@@ -5,6 +5,15 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.11.0",
+      "points": [
+        "La ville passe en couleurs : façades, prés fleuris, eau et neige redessinées.",
+        "Garage et style de l’agence : chaque achat donne maintenant un bonus pour toujours.",
+        "À l’embauche, tu choisis le métier, et tu peux annuler.",
+        "L’intérieur de l’agence n’est plus caché par la tour ni les panneaux."
+      ]
+    },
+    {
       "version": "1.10.1",
       "points": [
         "Les objectifs « poser des pompes », impossibles, sont remplacés."

@@ -49,8 +49,12 @@ export class Interieur {
     // Le volume du bâtiment disparaît (on garde la zone de toucher).
     this.cache = [];
     for (const c of b.objet.children) if (c.visible && !c.userData.id) { c.visible = false; this.cache.push(c); }
+    // Chez nous : ni étages, ni tour, ni annexes par-dessus la coupe.
+    this.ville.dedans = id === 'agence';
     // Bâtiments voisins qui cacheraient la vue.
-    for (const v of [...(def.masquer || []), ...(this.enPlus || [])]) { const o = this.ville.batiments.get(v); if (o && o.objet.visible) { o.objet.visible = false; this.cache.push(o.objet); } }
+    for (const v of [...(def.masquer || []), ...(this.enPlus || []), ...(id === 'agence' ? ['annexe_agence', 'garage_agence'] : [])]) { const o = this.ville.batiments.get(v); if (o && o.objet.visible) { o.objet.visible = false; this.cache.push(o.objet); } }
+    // Les panneaux des voisins se dressaient devant la pièce : ils s'effacent pendant la visite.
+    for (const [k, v] of this.ville.batiments) { if (k === id || Math.hypot(v.def.x - b.def.x, v.def.z - b.def.z) > 34) continue; v.objet.traverse((o) => { if (o.userData.texte && o.visible) { o.visible = false; this.cache.push(o); } }); }
     { const t = this.ville.objetTerrasse; if (id === 'agence' && t && t.visible) { t.visible = false; this.cache.push(t); } }
     const g = new THREE.Group(); g.position.set(d.x, 0.22, d.z);
     this.groupe = g; this.geos = [];
@@ -59,7 +63,7 @@ export class Interieur {
     // Sol.
     const sol = boite(lx - 0.2, solY, lz - 0.2, mat(def.sol), 0.14); sol.position.y = solY / 2; g.add(sol);
     // Murs du fond (côtés -z et -x) et murets de devant.
-    const mMur = mat(def.murs), mPlinthe = mat(def.plinthe), mVitre = mat('#bfe0ff', { roughness: 0.2, emissive: '#5d8fc9', emissiveIntensity: 0.25 });
+    const mMur = mat('#' + new THREE.Color(def.murs).lerp(new THREE.Color('#fff6e6'), 0.35).getHexString(), { emissive: def.murs, emissiveIntensity: 0.16 }), mPlinthe = mat(def.plinthe), mVitre = mat('#bfe0ff', { roughness: 0.2, emissive: '#5d8fc9', emissiveIntensity: 0.25 });
     const fond = boite(lx - 0.2, H, ep, mMur); fond.position.set(0, solY + H / 2, -lz / 2 + 0.1 + ep / 2); g.add(fond);
     const gauche = boite(ep, H, lz - 0.2, mMur); gauche.position.set(-lx / 2 + 0.1 + ep / 2, solY + H / 2, 0); g.add(gauche);
     const p1 = boite(lx - 0.2, 0.28, ep + 0.06, mPlinthe, 0.05); p1.position.set(0, solY + 0.14, -lz / 2 + 0.1 + ep / 2); g.add(p1);
@@ -243,7 +247,7 @@ export class Interieur {
 
   fermer() {
     if (!this.groupe) return;
-    this.m.scene.remove(this.groupe);
+    this.m.scene.remove(this.groupe); this.ville.dedans = false;
     for (const geo of this.geos) geo.dispose();
     for (const c of this.cache) c.visible = true;
     if (this.ville.appliquerLocal) this.ville.appliquerLocal(); // un bâtiment pas encore construit reste caché

@@ -37,8 +37,8 @@ export function creerEau(ville, H, epaisseur) {
         vec3 col = mix(profond, clair, smoothstep(0.15, 1.0, d));
         vec2 q = vec2(vP.x * 0.55, vP.z * 0.18 - temps * 0.9);
         float v = n(q * 2.0) * 0.6 + n(q * 5.0 + 3.0) * 0.4;
-        float reflet = smoothstep(0.62, 0.78, v);
-        col = mix(col, ciel, reflet * 0.45);
+        float reflet = smoothstep(0.56, 0.86, v);
+        col = mix(col, ciel, reflet * 0.4);
         float bord = smoothstep(0.78, 1.0, d) * (0.6 + 0.4 * n(vec2(vP.z * 0.8 - temps * 1.2, vP.x * 2.0)));
         col = mix(col, ecume, bord * 0.85);
         gl_FragColor = vec4(col, 0.93);

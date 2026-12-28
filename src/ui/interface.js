@@ -234,6 +234,7 @@ export class Interface {
     j.on('tacheLancee', () => this.majBulles());
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
+    j.on('embaucheAnnulee', () => { peupler(); this.majBulles(); });
     j.on('objectif', () => {});
     this.brancherTerrains(); j.on('atelierPret', () => this.majBulles());
     j.on('quartierDispo', (q) => { this.direGerard(remplir(G.quartierDispo, { nom: q.nom }), 8); this.majBulles(); });
@@ -1419,6 +1420,7 @@ export class Interface {
       html += `<p class="petit">${U.equipeTexte}</p>`;
       if (j.vieActive() && (e.souvenirs || []).length) html += `<button class="b-ligne" data-souvenirs>${this.img('livre', 'in')} ${esc(this.U.vie.album.bouton)} · ${esc(remplir(this.U.vie.album.n, { n: e.souvenirs.length }))}</button>`;
       for (const t of e.equipe) {
+        html += '<div class="bloc-tech">';
         const a = [...enMission.values()].find((x) => j.techsDe(x).includes(t.id));
         const enForm = t.formationFin > e.t;
         const max = j.missionsPourEtoile(t);
@@ -1429,6 +1431,7 @@ export class Interface {
           : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
           : `<button class="b-acheter" data-form="${t.id}" ${e.argent < prix ? 'disabled' : ''}>${U.former}<small>${nb(prix)} €</small></button>`;
         html += `<div class="rangee">${this.img(this.I['p-m-' + t.modele] || !t.joueur ? this.portraitDe(t.modele) : 'perso', 'mini portrait')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}${t.mecontent >= 1 || j.sousPaye(t) ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.mecontent)}</span>` : ''}${t.fatigue >= (this.D.reglages.planning || {}).fatigueHaute ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.fatigue)}</span>` : ''}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
+        if (j.embaucheAnnulable(t)) html += `<button class="b-gris annule-emb" data-annule-emb="${t.id}">↩ Annuler l’embauche</button>`;
         html += this.ligneVie(t) + this.puceBureau(t);
         if (!j.tutoriel && this.D.talents) {
           const UT = this.U.talents, tl = (t.talents || []).map((id) => j.talent(id)).filter(Boolean);
@@ -1447,6 +1450,7 @@ export class Interface {
             html += `<div class="choix-diplome"><small>${esc(t.joueur ? UD.choisirToi : remplir(UD.choisir, { prenom: t.prenom }))} ${esc(UD.effet)}</small><div>${choix.map((m) => `<button class="b-petit" data-oui-dip="${t.id}|${m}" ${j.peutDiplomer(t, m) ? '' : 'disabled'}>${esc(nomM(m))}</button>`).join('')}<button class="b-gris" data-non>✕</button></div>${prixD > e.argent ? `<small class="rouge">Il manque ${nb(Math.ceil(prixD - e.argent))} € pour la formation.</small>` : ''}</div>`;
           }
         }
+        html += '</div>';
       }
       const plein = j.placesLibres() <= 0;
       html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${j.places()} ${U.places}</small></h4>`;
@@ -1454,13 +1458,16 @@ export class Interface {
       const cands = j.candidats();
       if (!cands.length) html += `<p class="texte">${U.aucunCandidat}</p>`;
       const traits = this.D.traits.traits;
+      // 1.10.2 : le métier du nouveau se voit, et se choisit dès que l'agence en pratique plusieurs.
+      const nomMetier = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m, plusieurs = e.metiers.length > 1;
+      if (cands.length && !j.tutoriel) html += `<p class="petit">${plusieurs ? 'Touche « Embaucher », puis choisis son métier.' : `Tes recrues arrivent habilitées ${esc(nomMetier(e.metier))}. D’autres métiers se débloquent dans Agence › Améliorer.`}</p>`;
       for (const r of cands) {
         const trait = (traits.find((x) => x.id === r.traitVisible) || {}).nom || '';
         const sal = r.salaireFixe ?? R.salaires.technicien[r.etoiles];
         const conf = confirme === 'emb-' + r.id;
         const tag = r.apprenti ? `<em class="tag-cand">${U.apprenti}</em>` : r.canal === 'debauchage' ? `<em class="tag-cand jaune">${U.exJaunes}</em>` : '';
         html += `<div class="rangee candidat">${this.img(this.portraitDe(r.modele), 'mini portrait')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span> ${tag}</b><small>${esc(trait)} · ${nb(sal)}${U.parMois}${r.expire ? ' · ' + esc(remplir(U.partDans, { m: this.duree(Math.max(0, r.expire - e.t)) })) : ''}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
-          ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}" ${plein ? 'disabled' : ''}>${U.embaucher}</button>`}</div>`;
+          ${conf ? `<div class="confirmer">${plusieurs ? e.metiers.map((m) => `<button class="b-petit" data-oui-emb="${r.id}|${m}">${esc(nomMetier(m))}</button>`).join('') : `<button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button>`}<button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}" ${plein ? 'disabled' : ''}>${U.embaucher}</button>`}</div>`;
       }
       const KC = (R.recrutement || {}).canaux || [];
       if (KC.length && !j.tutoriel) {
@@ -1590,8 +1597,9 @@ if (!j.tutoriel && j.attentions('clients').length) {
       on('[data-recolter]', (b) => this.recolterAgence(b));
       on('[data-lancer]', (b) => j.lancerTache(b.dataset.lancer));
       on('[data-recup]', (b) => this.recolterTache(b.dataset.recup, b));
-      on('[data-emb]', (b) => { confirme = 'emb-' + b.dataset.emb; });
-      on('[data-oui-emb]', (b) => { j.embaucher(b.dataset.ouiEmb); confirme = null; });
+      on('[data-emb]', (b) => { confirme = 'emb-' + b.dataset.emb; this._embA = performance.now(); });
+      on('[data-annule-emb]', (b) => { const n = j.annulerEmbauche(b.dataset.annuleEmb); confirme = null; if (n) this.montrerToast(`${n} retourne dans les candidats.`); });
+      on('[data-oui-emb]', (b) => { if (performance.now() - (this._embA || 0) < 450) return; /* un double appui n'embauche pas */ const [id, m] = b.dataset.ouiEmb.split('|'); const c = j.candidats().find((x) => x.id === id); if (j.embaucher(id, false, m) && c) this.montrerToast(`${c.prenom} rejoint l’équipe. Tu peux annuler dans « Équipe ».`); confirme = null; });
       on('[data-ach]', (b) => { confirme = 'ach-' + b.dataset.ach; });
       on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
       on('[data-non]', () => { confirme = null; });

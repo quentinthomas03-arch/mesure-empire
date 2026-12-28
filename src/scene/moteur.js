@@ -19,7 +19,7 @@ export const QUALITES = {
 // Flou de profondeur façon maquette (tilt-shift) + léger vignettage.
 // Étalonnage : couleurs un peu plus franches, ombres légèrement bleutées, lumières un peu chaudes.
 const TiltShift = {
-  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1, 1) }, force: { value: 1.6 }, centre: { value: 0.5 }, bande: { value: 0.26 }, saturation: { value: 0.97 }, contraste: { value: 1.08 } },
+  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1, 1) }, force: { value: 1.6 }, centre: { value: 0.5 }, bande: { value: 0.26 }, saturation: { value: 1.16 }, contraste: { value: 1.0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform vec2 resolution; uniform float force; uniform float centre; uniform float bande; uniform float saturation; uniform float contraste; varying vec2 vUv;
@@ -43,12 +43,12 @@ const TiltShift = {
       c.rgb = max(mix(vec3(l), c.rgb, saturation), 0.0);
       // 1.3 : courbe en S douce, plus « photo de maquette » que « bonbon ».
       c.rgb = clamp((c.rgb - 0.5) * contraste + 0.5, 0.0, 1.0);
-      c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), 0.25);
+      c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), 0.12);
       float ombre = 1.0 - smoothstep(0.0, 0.35, l);
-      c.rgb *= mix(vec3(1.0), vec3(0.94, 0.98, 1.08), ombre * 0.6);
+      c.rgb *= mix(vec3(1.0), vec3(0.96, 0.98, 1.14), ombre * 0.7);
       c.rgb *= mix(vec3(1.0), vec3(1.03, 1.0, 0.96), smoothstep(0.5, 1.2, l));
       vec2 v = vUv - 0.5; float vig = smoothstep(0.85, 0.3, length(v * vec2(0.9, 0.75)));
-      c.rgb *= mix(0.84, 1.0, vig);
+      c.rgb *= mix(0.92, 1.0, vig);
       gl_FragColor = c;
     }`
 };
@@ -59,8 +59,8 @@ export class Moteur {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap; // (« Soft » est converti en PCF au premier rendu : tout serait préparé deux fois)
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 0.92;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     conteneur.appendChild(this.renderer.domElement);
 
@@ -81,9 +81,9 @@ export class Moteur {
     this.zoom = 1;
 
     // Lumières : ciel + soleil.
-    this.hemi = new THREE.HemisphereLight('#dff1ff', '#a89a7a', 1.25);
+    this.hemi = new THREE.HemisphereLight('#cfe4ff', '#b9a37c', 1.25);
     this.scene.add(this.hemi);
-    this.soleil = new THREE.DirectionalLight('#fff3dc', 2.6);
+    this.soleil = new THREE.DirectionalLight('#ffeccb', 2.6);
     this.soleil.castShadow = true;
     this.soleil.shadow.bias = -0.0004;
     this.soleil.shadow.normalBias = 0.04;

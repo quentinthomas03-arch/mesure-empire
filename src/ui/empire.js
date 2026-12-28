@@ -6,8 +6,8 @@ const points = (n, total) => '●'.repeat(n) + '○'.repeat(total - n);
 export const EcransEmpire = {
   vueEmpire() {
     const j = this.jeu; if (!j.empireOuvert()) return '';
-    const D = j.D.empire, carte = (id, titre, n, total, x) => `<button class="carte-vie" data-empire="${id}"><b>${titre} <span class="cv-n">›</span></b><small>${points(n, total)} · ${x ? `suivant : ${x.nom}, ${formatArgent(x.prix)} €` : 'au sommet'}</small></button>`;
-    return carte('tour', '🏢 ' + D.tour.nom, j.etagesTour(), D.tour.etages.length, j.prochainEtage()) + carte('flotte', '🚁 Tes transports', j.palierFlotte(), D.transports.length, j.prochainTransport());
+    const D = j.D.empire, carte = (id, titre, n, total, x, effet) => `<button class="carte-vie" data-empire="${id}"><b>${titre} <span class="cv-n">›</span></b><small>${points(n, total)} · ${effet} · ${x ? `suivant : ${x.nom}, ${formatArgent(x.prix)} €` : 'au sommet'}</small></button>`;
+    return carte('tour', '🏢 ' + D.tour.nom, j.etagesTour(), D.tour.etages.length, j.prochainEtage(), `+${formatArgent(j.revenuTour())} €/h`) + carte('flotte', '🚁 Tes transports', j.palierFlotte(), D.transports.length, j.prochainTransport(), j.palierFlotte() ? `missions ${Math.round((1 - j.facteurFlotte()) * 100)} % plus courtes` : 'missions plus courtes');
   },
   ouvrirEmpire(quoi) {
     const j = this.jeu, D = j.D.empire, tour = quoi === 'tour';

@@ -208,7 +208,7 @@ function portrait(nom) {
 function atelier(taille = 160, expo = 1.05) {
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   r.setSize(taille, taille); r.setPixelRatio(1);
-  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = expo; r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = expo * 0.8; r.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(r);
   scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;

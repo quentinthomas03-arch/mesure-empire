@@ -6,7 +6,7 @@ import { construireVehicule, rhabiller } from '../scene/vehicules.js';
 export class Vitrine {
   constructor(toile) {
     const r = this.r = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true });
-    r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true;
+    r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.toneMapping = THREE.NeutralToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; r.shadowMap.enabled = true;
     const s = this.scene = new THREE.Scene(), pm = this.pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; s.environmentIntensity = 0.55;
     this.cam = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
     const l = new THREE.DirectionalLight('#fff6e6', 2.1); l.position.set(4, 7, 5); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); Object.assign(l.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); s.add(l);

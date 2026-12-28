@@ -1562,6 +1562,18 @@ test('1.10 : la tour et les transports se débloquent, coûtent, rapportent et a
   vrai(!jeu.acheterTransport(), 'maximum'); vrai(jeu.facteurFlotte() < 0.75, 'plus rapide');
 });
 
+test('1.11 : à l’embauche on choisit le métier, et on peut revenir en arrière', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.metiers = [...new Set([...jeu.e.metiers, 'rejets'])]; const c = jeu.candidats().find((x) => !x.canal), n = jeu.e.equipe.length;
+  vrai(jeu.embaucher(c.id, false, 'rejets'), 'embauché'); const t = jeu.e.equipe.find((x) => x.id === c.id); egal(t.diplomes.join(), 'rejets');
+  egal(jeu.annulerEmbauche(c.id), c.prenom); egal(jeu.e.equipe.length, n); vrai(jeu.candidats().some((x) => x.id === c.id), 'de retour');
+  jeu.embaucher(c.id); jeu.e.t += 4000; vrai(!jeu.annulerEmbauche(c.id), 'trop tard');
+});
+test('1.11 : chaque achat du garage donne un bonus qui reste', () => {
+  const jeu = finTuto(); jeu.e.argent = 9e6; const c = D.clients.clients[0], p0 = jeu.prixDevis(c, D.reglages.devis.niveaux[0].id), m0 = jeu.reposMoral();
+  const K = D.reglages.garage; for (const g of ['modeles', 'couleurs', 'bandes', 'toits']) for (const x of K[g]) if (x.prix && !x.gamme) { vrai(x.bonus, x.nom); vrai(jeu.validerGarage({ [{ modeles: 'modele', couleurs: 'couleur', bandes: 'bande', toits: 'acc' }[g]]: x.id }), x.nom); }
+  const b = jeu.bonusGarage(); vrai(b.prix > 20 && b.vitesse >= 10 && b.moral > 10, JSON.stringify(b)); vrai(jeu.prixDevis(c, D.reglages.devis.niveaux[0].id) > p0 * 1.2, 'mieux payé'); vrai(jeu.reposMoral() >= m0, 'moral');
+});
+
 { const P = await import('../outils/precharger.mjs'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   test('précharge : la liste dans index.html est à jour (sinon : node outils/precharger.mjs)', () => { vrai(html.includes(P.bloc()), 'liste périmée'); }); }
 

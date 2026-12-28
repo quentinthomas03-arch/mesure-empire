@@ -15,10 +15,11 @@ export const EcransStyle = {
     this.fermerDeco && this.fermerDeco(); let genre = 'modeles', essai = {}, vitrine = null; const vignettes = this._vignettes || (this._vignettes = {});
     const corps = creer('div', 'garage', `<div class="ga-scene"><canvas></canvas><small>${esc(U.tourner)}</small></div><div class="ga-titre"><b></b><span></span></div><div class="segment">${Object.keys(CLES).map((g) => `<button data-g="${g}">${esc(U.genres[g])}</button>`).join('')}</div><div class="ga-grille"></div>`);
     const pied = creer('button', 'b-jaune'), grille = corps.querySelector('.ga-grille');
+    const effet = (b) => Object.entries(b || {}).filter(([, v]) => v).map(([k, v]) => remplir(U.bonus[k], { n: String(Math.round(v * 10) / 10).replace('.', ',') })).join(' · ');
     const carte = (x) => {
       const L = j.lookFlotte(essai).ids, on = L[CLES[genre]] === x.id, a = j.garageAcquis(genre, x.id);
       const visuel = genre === 'couleurs' ? `<i class="ga-pot" style="background:${x.couleur}"></i>` : vignettes[genre + x.id] ? `<img src="${vignettes[genre + x.id]}" alt="">` : '<i class="ga-vide"></i>';
-      return `<button class="ga-carte ${on ? 'on' : ''}" data-id="${x.id}">${visuel}<b>${esc(x.nom)}</b><em class="${a ? 'acquis' : ''}">${a ? esc(U.acquis) : x.gamme ? esc(U.avecConfort) : formatArgent(x.prix) + ' €'}</em></button>`;
+      return `<button class="ga-carte ${on ? 'on' : ''}" data-id="${x.id}">${visuel}<b>${esc(x.nom)}</b>${x.bonus ? `<small class="ga-bonus">${esc(effet(x.bonus))}</small>` : ''}<em class="${a ? 'acquis' : ''}">${a ? esc(U.acquis) : x.gamme ? esc(U.avecConfort) : formatArgent(x.prix) + ' €'}</em></button>`;
     };
     const dessiner = async () => {
       const g = genre; if (g === 'couleurs' || K[g].every((x) => vignettes[g + x.id])) return;
@@ -33,6 +34,7 @@ export const EcransStyle = {
     };
     const maj = () => {
       const x = j.pieceGarage(genre, j.lookFlotte(essai).ids[CLES[genre]]);
+      const total = effet(j.bonusGarage()); { const s = this.feuille.querySelector('.f-sous'), t = total ? remplir(U.total, { b: total }) : U.aide; if (s && corps.isConnected && s.textContent !== t) s.textContent = t; }
       corps.querySelector('.ga-titre b').textContent = x.nom; corps.querySelector('.ga-titre span').textContent = x.texte || '';
       corps.querySelectorAll('[data-g]').forEach((b) => b.classList.toggle('choisi', b.dataset.g === genre)); const y = grille.scrollLeft;
       grille.className = 'ga-grille g-' + genre; grille.innerHTML = K[genre].map(carte).join(''); grille.scrollLeft = y;
@@ -42,7 +44,7 @@ export const EcransStyle = {
     pied.onclick = () => {
       const p = j.prixGarage(essai); if (!j.validerGarage(essai)) return; essai = {}; maj(); vitrine && vitrine.montrer(j.lookFlotte()); this.confettis(corps.querySelector('.ga-scene')); this.montrerToast(p ? U.bravo : U.change);
     };
-    maj(); this.ouvrirFeuille({ icone: 'voiture', titre: U.titre, sousTitre: esc(U.sous), corps, pied, maj: majPied });
+    maj(); this.ouvrirFeuille({ icone: 'voiture', titre: U.titre, sousTitre: esc(U.aide), corps, pied, maj: majPied }); maj();
     import('./vitrine.js').then((m) => { if (!corps.isConnected) return; vitrine = new m.Vitrine(corps.querySelector('canvas')); vitrine.montrer(j.lookFlotte(essai)); this._vitrine = vitrine; dessiner(); });
   },
 
@@ -130,7 +132,7 @@ export const EcransStyle = {
     html += `<div class="style-ag"><b>${UD.style}</b><small>${UD.styleAide}</small><button class="b-ligne" data-logo>${this.logoSociete('in')} ${this.U.logo.modifier}</button>`;
     for (const [genre, lib, c] of [['facades', UD.facade, cur.facade], ['sols', UD.sol, cur.sol], ['murs', UD.murs, cur.murs]].filter((x) => ST[x[0]])) {
       html += `<div class="nuancier"><span>${lib}</span>`;
-      for (const x of ST[genre]) { const a = j.styleAcquis(genre, x.id), on = c && c.id === x.id; html += `<button class="nuance ${on ? 'on' : ''}" data-style="${genre}:${x.id}" ${!a && e.argent < x.prix ? 'disabled' : ''} title="${esc(x.nom)}"><i style="background:${x.couleur}${x.plinthe ? ';box-shadow:inset 0 -5px 0 ' + x.plinthe : ''}"></i><small>${esc(x.nom)}</small><em>${a ? (on ? '✓' : '') : nb(x.prix) + ' €'}</em></button>`; }
+      for (const x of ST[genre]) { const a = j.styleAcquis(genre, x.id), on = c && c.id === x.id; html += `<button class="nuance ${on ? 'on' : ''}" data-style="${genre}:${x.id}" ${!a && e.argent < x.prix ? 'disabled' : ''} title="${esc(x.nom)}"><i style="background:${x.couleur}${x.plinthe ? ';box-shadow:inset 0 -5px 0 ' + x.plinthe : ''}"></i><small>${esc(x.nom)}${x.bonus ? `<br><b class="ga-bonus">${esc(x.bonus.moral ? `moral +${x.bonus.moral}` : `paie +${x.bonus.prix} %`)}</b>` : ''}</small><em>${a ? (on ? '✓' : '') : nb(x.prix) + ' €'}</em></button>`; }
       html += '</div>';
     }
     html += '</div>'; const FL = (R.flotte || {}).gammes;

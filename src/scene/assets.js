@@ -45,7 +45,7 @@ function texFenetres(pack, tex) {
   const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
   for (let i = 0; i < p.length; i += 4) {
     const r = p[i], g = p[i + 1], b = p[i + 2];
-    const vitre = b > 220 && b > r + 25 && g > r + 10;
+    const vitre = b > 170 && b > r + 25 && g > r + 14 && b > g + 8;
     p[i] = vitre ? 255 : 0; p[i + 1] = vitre ? 168 : 0; p[i + 2] = vitre ? 70 : 0; p[i + 3] = 255;
   }
   x.putImageData(d, 0, 0);
@@ -63,7 +63,7 @@ function partagerTextures(root, url) {
       const k = pack + '|' + (m.map.name || '') + '|' + m.map.image.width;
       if (!texturesPack.has(k)) texturesPack.set(k, m.map);
       else if (texturesPack.get(k) !== m.map) { m.map.dispose(); m.map = texturesPack.get(k); }
-      if (PACKS_FENETRES.has(pack) && m.isMeshStandardMaterial) { m.emissiveMap = texFenetres(pack, m.map); m.emissive.set('#ffffff'); m.emissiveIntensity = 0; materiauxFenetres.add(m); }
+      if (PACKS_FENETRES.has(pack) && /building/.test(url) && m.isMeshStandardMaterial) { m.emissiveMap = texFenetres(pack, m.map); m.emissive.set('#ffffff'); m.emissiveIntensity = 0; materiauxFenetres.add(m); }
     }
   });
 }

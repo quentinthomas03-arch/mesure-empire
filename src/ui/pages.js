@@ -2,6 +2,8 @@
 // Flèches, glissé du doigt, molette et clavier tournent les pages ; le titre au centre ouvre le sommaire.
 const PLEIN = /^(BUTTON|IMG|SVG|CANVAS|P|H1|H2|H3|H4|H5|LI|TR|INPUT|SELECT|TEXTAREA|LABEL|DETAILS|FIGURE)$/i;
 
+const cleRubrique = (t) => t.replace(/[\d/.,\s]+/g, ' ').trim(); // « Candidats 1/4 places » et « 2/4 » : la même
+
 export class Pages {
   constructor(vue, long, barre, textes) {
     Object.assign(this, { vue, long, barre, T: textes, n: 0, coupes: [[0, 0]] });
@@ -37,6 +39,8 @@ export class Pages {
   onglets() { const o = this.long.querySelector('.segment'), y = this.long.getBoundingClientRect().top, a = o && o.getBoundingClientRect(); this.long.classList.toggle('pg-onglets', !!(o && a.top - y < 14)); return this.tete = o && a.top - y < 14 ? { h: a.bottom - y + 8 } : null; }
   calculer() {
     if (!this.vue.isConnected) return this.detruire();
+    // On reste sur la même rubrique quand le contenu change (une embauche ajoute une ligne plus haut : la page 2 n'est plus la même).
+    const ici = this.noms && this.noms[this.n], garde = ici && ici.n ? { cle: cleRubrique(ici.n), k: this.n - ici.deb } : null;
     const V = this.vue, L = this.long, b = this.barre; L.style.zoom = ''; L.style.setProperty('--pg-y', '0px'); b.classList.add('cache');
     // Un tout petit dépassement : on resserre un peu plutôt que d'ouvrir une page presque vide.
     let total = L.offsetHeight, H = V.clientHeight; if (total > H + 1 && H / total >= 0.9) { L.style.zoom = Math.floor(H / total * 98) / 100; total = L.getBoundingClientRect().height; }
@@ -47,13 +51,14 @@ export class Pages {
     L.style.zoom = R.z === 1 ? '' : R.z; const T = R.M.filter((m) => m.titre), par = R.C.length > 3 && T.length > 2; if (par) R = this.decouper(H, true);
     const C = R.C; let nom = '', deb = 0; this.rubriques = par; this.sections = []; this.noms = C.map(([d, f], k) => { const t = R.M.filter((m) => m.titre && m.h >= d - 1 && m.h < f - 1); for (const x of t) this.sections.push([x.titre, k]); const n = t.length ? t[0].titre : nom; if (t.length) { nom = t[t.length - 1].titre; deb = k; } return { n, deb }; });
     if (par && this.sections[0][1] > 0) this.sections.unshift([this.T.debut, 0]);
-    this.coupes = C; this.n = Math.min(this.n, C.length - 1); const ouvert = !!this.som; if (ouvert) this.fermerSommaire(); else this.montrer(); if (par && (ouvert || !this.vu)) this.sommaire(); this.vu = true;
+    this.coupes = C; if (garde) { const L2 = this.noms.map((x, k) => [x, k]).filter(([x]) => cleRubrique(x.n) === garde.cle); if (L2.length) this.n = L2[Math.min(garde.k, L2.length - 1)][1]; } this.n = Math.min(this.n, C.length - 1); const ouvert = !!this.som; if (ouvert) this.fermerSommaire(); else this.montrer(); if (par && (ouvert || !this.vu)) this.sommaire(); this.vu = true;
   }
   decouper(H, par) {
     const tete = this.onglets(), M = this.morceaux(H).filter((m) => !tete || m.h >= tete.h - 10), C = [], total = this.long.getBoundingClientRect().height;
     M.forEach((m, i) => { if (m.titre && M[i + 1]) m.b = Math.max(m.b, Math.min(m.h + H, M[i + 1].b)); }); // un titre reste avec ce qu'il annonce
     if (tete) H -= tete.h + 4; for (let d = tete ? tete.h - 8 : 0, k = 0; d < total - 4 && k < 60; k++) {
-      let f = Math.min(total, d + H); if (par) { const t = M.find((m) => m.titre && m.h > d + 30 && m.h < f - 1); if (t) f = t.h; }
+      let f = Math.min(total, d + H); if (par) { // une rubrique par page, sauf si la suivante tient en entier dessous : pas de page presque vide
+        const T = M.filter((m) => m.titre && m.h > d + 30 && m.h < f - 1), i = T.findIndex((t, q) => { const s = M.find((m) => m.titre && m.h > t.h + 1); return (s ? s.h : total) > d + H; }); if (i >= 0) f = T[i].h; }
       if (f < total - 2) for (let bouge = true; bouge;) { bouge = false; for (const m of M) if (m.h < f - 1 && m.b > f + 1 && m.h > d + 1) { f = m.h; bouge = true; } }
       C.push([d, f]); const s = M.find((m) => m.h >= f - 1); d = f >= total - 2 || !s ? total : s.h;
     }

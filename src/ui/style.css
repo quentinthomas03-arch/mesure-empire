@@ -681,3 +681,10 @@ h4::before { content: ""; width: 5px; height: 16px; border-radius: 3px; backgrou
 .carte-direction { background: linear-gradient(180deg, #eef4ff, #fff); border: 2px solid #cfe0ff; border-radius: 16px; padding: 10px 12px; margin: 6px 0 12px; } .carte-direction .citation { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .carte-direction .citation small { display: block; color: #5b6b8a; font-size: 11px; } .carte-direction .barre { margin: 4px 0; }
 .meteo .m-ico { font-size: 26px; width: 40px; text-align: center; } .meteo.m-orage { background: #fff1ee; } .meteo.m-soleil { background: #fffbe8; }
 .metier b { font-size: 13px; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+
+/* 1.10.2 : une personne et ses réglages ne sont jamais coupés entre deux pages. */
+.bloc-tech { display: flex; flex-direction: column; }
+.bloc-tech > .rangee { flex: none; }
+.bloc-tech > .annule-emb { align-self: flex-start; width: auto; height: auto; margin: 2px 0 4px 44px; padding: 7px 12px; border-radius: 10px; white-space: nowrap; font-size: 12px; }
+.candidat .confirmer { flex-wrap: wrap; justify-content: flex-end; }
+.ga-bonus { display: block; font-weight: 800; color: #15803d; font-size: 11px; line-height: 1.2; }

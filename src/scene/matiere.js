@@ -17,8 +17,8 @@ float traitM(float x, float ep){ float w = fwidth(x); float d = abs(fract(x - 0.
 const NEIGE = (force, toit = false) => `
   { vec2 pn = vMonde.xz + 1.6 * vec2(bruitM(vMonde.xz * 0.6 + 3.0), bruitM(vMonde.xz * 0.6 + 9.0));
     float b = bruitM(pn * 0.21) * 0.62 + bruitM(pn * 0.83 + 4.0) * 0.25 + bruitM(vMonde.zx * 3.1) * 0.13;
-    float c = ${toit ? 'smoothstep(0.12, 0.5, uNeige + (b - 0.5) * 0.3)' : 'smoothstep(0.80 - uNeige * 0.72, 1.16 - uNeige * 0.72, b * 0.8 + 0.2)'} * smoothstep(0.35, 0.75, N.y) * step(0.01, uNeige);
-    diffuseColor.rgb = mix(diffuseColor.rgb, (0.94 + 0.12 * b) * vec3(0.67, 0.74, 0.84), c * ${force}); }`;
+    float c = ${toit ? 'smoothstep(0.50, 0.62, b + (uNeige - 0.6) * 0.5)' : 'smoothstep(0.70 - uNeige * 0.40, 0.92 - uNeige * 0.40, b * 0.8 + 0.2)'} * smoothstep(0.35, 0.75, N.y) * step(0.01, uNeige);
+    diffuseColor.rgb = mix(diffuseColor.rgb, (0.94 + 0.12 * b) * vec3(0.80, 0.88, 0.97), c * ${force}); }`;
 const DEBUT = 'vec3 N = normalize(vNormeM); float u = abs(N.x) > abs(N.z) ? vMonde.z : vMonde.x; float mur = 1.0 - smoothstep(0.25, 0.5, abs(N.y));';
 const PIED = 'diffuseColor.rgb *= 1.0 - mur * 0.24 * (1.0 - smoothstep(0.2, 2.6, vMonde.y)); diffuseColor.rgb *= 1.0 + mur * 0.05 * (bruitM(vec2(u * 1.3, vMonde.y * 1.3)) - 0.5) + mur * 0.07 * (bruitM(vec2(u, vMonde.y) * 0.35) - 0.5);';
 const GENRES = {

@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.11.0 — En couleurs
+
+- Rendu : couleurs franches (tonalité neutre), façades colorées par bâtiment (`palettes.murs`), Bleus en bleu et Jaunes en jaune, neige claire en plaques, eau plus bleue, nuages ombrés.
+- Terrains vides : bosquets, buissons et prés fleuris (`Ville.semis`) ; un pré s'efface quand un projet s'y construit (`nettoyerFriche`).
+- Garage et style de l'agence : chaque achat donne un bonus définitif (paie, vitesse ou moral). `bonusAchats` ; les achats déjà faits comptent.
+- Embauche : choix du métier, garde contre le double appui, annulation possible pendant une heure tant que la recrue n'a pas servi.
+- Pages : on reste sur la même rubrique quand le contenu change ; plus de page presque vide.
+- Intérieur de l'agence : la tour et les panneaux des voisins s'effacent pendant la visite.
+
 ## 1.10.1
 
 - Défi et objectifs « poser le matériel » retirés (la pose à la main n’existe plus) ; l’objectif bloquait toute la famille « Équipe ».

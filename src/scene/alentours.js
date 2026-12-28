@@ -231,7 +231,7 @@ export class Alentours {
 
   saison(nom) {
     const c = new THREE.Color();
-    const VERTS = { printemps: ['#72b04b', '#8cc254', '#5f9f47'], ete: ['#5f9c43', '#74ad49', '#4d8a3d'], automne: ['#d9822b', '#cfa136', '#8a9a3e'], hiver: ['#8f7a58', '#a08863', '#7d6b50'] };
+    const VERTS = { printemps: ['#72b04b', '#8cc254', '#5f9f47'], ete: ['#5f9c43', '#74ad49', '#4d8a3d'], automne: ['#d9822b', '#cfa136', '#8a9a3e'], hiver: ['#b98a5e', '#cba06a', '#8f9f78'] };
     const SAPINS = ['#3f7a4c', '#487f4f', '#356b45'];
     for (const e of this.especes || []) {
       const L = e.persistant ? SAPINS : VERTS[nom] || VERTS.ete;

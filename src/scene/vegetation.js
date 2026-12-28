@@ -132,7 +132,7 @@ export class Plantation {
       const f = l.feuilles; if (!f) continue; f.visible = !nu; if (nu) continue;
       l.liste.forEach((it, i) => {
         const v = ((i * 53) % 23) / 23; b.set(d.teinte || this.base);
-        if (!d.persistant) { if (nom === 'automne') b.set(AUTOMNE[(i * 7 + (it.ocre ? 1 : 0)) % 5]); else if (hiver) b.set('#a9764a'); else if (nom === 'printemps') b.lerp(c.set('#b4d464'), 0.35); else if (it.ocre) b.lerp(c.set('#9dae4a'), 0.35); }
+        if (!d.persistant) { if (nom === 'automne') b.set(AUTOMNE[(i * 7 + (it.ocre ? 1 : 0)) % 5]); else if (hiver) b.set(['#c98a52', '#b8744a', '#d6a05c'][i % 3]); else if (nom === 'printemps') b.lerp(c.set('#b4d464'), 0.35); else if (it.ocre) b.lerp(c.set('#9dae4a'), 0.35); }
         else if (hiver && d.plat) b.lerp(c.set('#b9ab7a'), 0.6);
         b.getHSL(hsl); c.setHSL(hsl.h + (v - 0.5) * 0.035, hsl.s * (0.9 + v * 0.15), hsl.l * (0.88 + v * 0.26)); f.setColorAt(i, c);
       });
