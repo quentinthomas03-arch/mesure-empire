@@ -160,6 +160,7 @@ export class Interface {
     j.on('elan', () => { if (!j.e.drapeaux.elanVu) { j.e.drapeaux.elanVu = true; this.direGerard(this.T.gerard.elan, 10, true); } });
     j.on('devisAccepte', (a) => {
       this.majBulles();
+      if (a.cle) return this.direGerard(this.U.cle.annonce);
       if (j.planningAuto() && (j.techDeFile(a.id) || j.lancerMission(a.id))) return;
       const m = j.manque(a);
       this.direGerard(m ? remplir(G.bloque, { manque: this.U.manque[m] }) : G.devisAccepte);
@@ -586,7 +587,7 @@ export class Interface {
       const a = b.affaire;
       enCours = ['reponse', 'mission', 'labo', 'redaction'].includes(a.etape);
       if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
-      else if (a.etape === 'aPlanifier') { const m = this.jeu.manque(a); html = `${this.img('voiture')}<span>${m ? remplir((U.bulles.manques || {})[m] || U.bulles.manque, { h: m === 'horaires' ? this.quandCourt(this.jeu.enJeu((this.jeu.prochaineOuverture() - Date.now()) / 1000)) : '' }) : U.bulles.aPlanifier}</span>`; cls += m ? ' grise' : ' action'; }
+      else if (a.etape === 'aPlanifier') { const m = this.jeu.manque(a); html = `${this.img('voiture')}<span>${m ? remplir((U.bulles.manques || {})[m] || U.bulles.manque, { h: m === 'horaires' ? this.quandCourt(this.jeu.enJeu((this.jeu.prochaineOuverture() - Date.now()) / 1000)) : '' }) : U.bulles.aPlanifier}</span>`; cls += m ? ' grise' : ' action'; if (this.jeu.cleEnAttente(a) && !m) { html = `${this.img('trophee')}<span>${this.U.cle.bulle}</span>`; cls += ' secoue'; } }
       else if (a.etape === 'rapport') { html = `${this.img('rapport')}<span>${U.bulles.rapport}</span>`; cls += ' action'; }
       else if (a.etape === 'aEncaisser') { html = `${this.img('piece')}<span>+${formatArgent(a.prix)}</span>`; cls += ' or'; }
       else if (a.etape === 'mission' && this.jeu.posePossible(a)) { html = `${this.img('labo')}<span>${this.jeu.metierDe(a).bullePose || U.bulles.pose} ${a.poses + 1}/${a.posesMax}</span>`; cls += ' action'; enCours = false; }
@@ -1271,7 +1272,20 @@ export class Interface {
   }
 
   // ---------- Planning ----------
+  // Mission clé : trois façons de la jouer, un toucher pour choisir, un pour partir.
+  ouvrirCle(a) {
+    const j = this.jeu, U = this.U.cle, c = j.client(a.client), L = j.approches(a), corps = h('div'); let choix = L[0] && L[0].id;
+    const effet = (x) => x.id === 'rapide' ? remplir(U.effets.rapide, { d: this.duree(x.duree) }) : x.id === 'prime' ? remplir(U.effets.prime, { p: formatArgent(x.gain) }) : x.etoile ? U.effets.apprendreUn : remplir(U.effets.apprendre, { n: x.xp });
+    this.chaineMission(corps, 1);
+    corps.insertAdjacentHTML('beforeend', `<p class="cle-intro">${esc(U.intro)}</p>${L.length ? `<div class="cle-l">${L.map((x) => `<button class="cle-c c-${x.id}" data-a="${x.id}">${this.img(x.icone, 'mini')}<div><b>${esc(U.noms[x.id])}</b><small>${esc(x.tech.joueur ? U.avecToi : remplir(U.avec, { nom: x.tech.prenom }))} <span class="etoiles">${'★'.repeat(x.tech.etoiles)}</span></small></div><strong>${esc(effet(x))}</strong></button>`).join('')}</div>` : `<p class="alerte">${esc(U.vide)}</p>`}`);
+    const soir = j.manque(a) === 'horaires', UG = this.D.guide.ui, quand = () => this.quandCourt(j.enJeu((j.prochaineOuverture() - j.horloge()) / 1000));
+    const pied = this.boutonJaune(soir ? remplir(UG.depart, { h: quand() }) : U.lancer, () => { const t = soir && remplir(UG.departNote, { h: quand() }); if (j.jouerCle(a.id, choix) && t) this.montrerToast(t); this.fermerFeuille(); this.majBulles(); });
+    pied.disabled = !choix || (!!j.manque(a) && !soir);
+    const maj = () => corps.querySelectorAll('.cle-c').forEach((b) => b.classList.toggle('choisi', b.dataset.a === choix)); corps.querySelectorAll('.cle-c').forEach((b) => b.onclick = () => { choix = b.dataset.a; maj(); }); maj();
+    this.ouvrirFeuille({ icone: 'missions', titre: U.titre, sousTitre: `${esc(c.nom)} · ${formatArgent(a.prix)} €`, corps, pied });
+  }
   ouvrirPlanning(a) {
+    if (this.jeu.cleEnAttente(a)) return this.ouvrirCle(a);
     this.conseil('planning');
     const c = this.jeu.client(a.client); const U = this.U.planning; const j = this.jeu;
     const couts = coutsMission(this.D.reglages, c, 1);

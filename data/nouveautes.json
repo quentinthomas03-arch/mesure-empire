@@ -5,6 +5,14 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.8.0",
+      "points": [
+        "La mission clé : une par visite, et tu choisis comment la jouer.",
+        "Au plus vite, aux petits soins ou pour apprendre : trois façons, trois récompenses.",
+        "Pas le temps ? Elle part toute seule à la fin de ta visite."
+      ]
+    },
+    {
       "version": "1.7.0",
       "points": [
         "Le client dit avec ses mots quel rapport il veut : à toi de comprendre.",

@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 1.8.0 — La mission clé (en local, pas en ligne)
+
+Constat, mesuré sur des parties simulées : envoyer le meilleur ou le pire technicien ne changeait rien, et avec le départ automatique (actif par défaut) le joueur ne choisissait presque jamais qui part.
+
+- **La mission clé** : la première mission signée d'une visite attend le joueur, qui choisit entre trois approches. Au plus vite (durée × 0,6), aux petits soins (+35 % du prix) ou pour apprendre (expérience × 4). `src/logic/cle.js`, `reglages.missionCle`.
+- Ignorée, elle part seule à la fin de la visite. La nuit, elle part à l'ouverture avec l'approche choisie.
+- Toutes les autres missions partent seules, comme avant.
+- But de visite : protégé contre un cas limite où aucun but n'était tiré.
+
 ## 1.7.0 — Écouter le client (en local, pas en ligne)
 
 Constat, mesuré sur des parties simulées : le choix du rapport ne changeait rien (Express, Standard et Soigné donnaient la même avance), et le jeu indiquait la bonne carte.

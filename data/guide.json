@@ -87,6 +87,7 @@
       "pause": 10,
       "menu": "missions"
     },
+    "cle": { "texte": "{nom} : c’est la mission clé de ta visite. À toi de choisir comment on la joue.", "court": "la mission clé", "pause": 10, "menu": "missions" },
     "planifier": {
       "texte": "{nom} a dit oui. Il serait peut-être temps d’envoyer quelqu’un.",
       "court": "envoyer quelqu’un chez {nom}",

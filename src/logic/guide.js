@@ -14,7 +14,7 @@ export const Guide = {
     for (const a of A) if (a.etape === 'aEncaisser') sur('encaisser', a);
     for (const a of A) if (a.etape === 'rapport') sur('rapport', a);
     for (const a of A) if (this.posePossible(a)) sur('pose', a);
-    for (const a of A) if (a.etape === 'aPlanifier' && !this.manque(a) && !this.techDeFile(a.id)) sur('planifier', a);
+    for (const a of A) if (a.etape === 'aPlanifier' && !this.manque(a) && !this.techDeFile(a.id)) sur(this.cleEnAttente(a) ? 'cle' : 'planifier', a);
     const D = this.demandes(); if (D.length > 1) plus('demandes', { v: { n: D.length } }); else if (D.length) sur('appel', D[0]);
     if (this.atelier()) plus('atelier');
     const ao = this.aoActuel(); if (ao && ao.etat === 'resultat') plus('aoResultat'); else if (ao && ao.etat === 'ouvert') plus('ao');

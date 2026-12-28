@@ -340,6 +340,27 @@
       "pasHabilite": "Pas encore formé",
       "reste": "Il te restera"
     },
+    "cle": {
+      "titre": "Mission clé",
+      "bulle": "Mission clé",
+      "intro": "Une par visite. À toi de décider comment on la joue.",
+      "noms": {
+        "rapide": "Au plus vite",
+        "prime": "Aux petits soins",
+        "apprendre": "Pour apprendre"
+      },
+      "effets": {
+        "rapide": "Finie en {d}",
+        "prime": "+{p} € du client",
+        "apprendre": "Expérience × {n}",
+        "apprendreUn": "Une étoile au retour"
+      },
+      "avec": "avec {nom}",
+      "avecToi": "avec toi",
+      "vide": "Personne n’est libre. Elle t’attend jusqu’à la fin de ta visite.",
+      "lancer": "C’est parti",
+      "annonce": "Celle-là, je te la garde. C’est toi qui décides."
+    },
     "rapport": {
       "titre": "Écrire le rapport",
       "duree": "s"

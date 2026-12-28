@@ -535,6 +535,15 @@
     "facteurBas": 1.15,
     "risqueBas": 0.08
   },
+  "missionCle": {
+    "_note": "Mission clé (1.8) : la première mission signée pendant une visite attend le joueur, qui choisit une approche. Ignorée, elle part seule à la fin de la visite. duree : facteur ; prime : part du prix ; xp : expérience gagnée par le technicien (1 = une mission normale).",
+    "apresMissions": 3,
+    "approches": [
+      { "id": "rapide", "icone": "chrono", "duree": 0.6 },
+      { "id": "prime", "icone": "piece", "prime": 0.35 },
+      { "id": "apprendre", "icone": "trophee", "xp": 4 }
+    ]
+  },
   "planning": {
     "_note": "Planning (fiche : « Équipe : embauche, formation, planning, départs » et « La tournée : regrouper des missions proches sur la carte économise du temps et du carburant »). Chaque technicien a une file de missions qui partent seules dès qu'il rentre. Deux missions du même secteur enchaînées en moins de 'tourneeFenetre' secondes = tournée. Fatigue par technicien, 0 à 100.",
     "autoParDefaut": true,

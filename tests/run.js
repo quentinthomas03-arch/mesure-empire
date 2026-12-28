@@ -1160,6 +1160,19 @@ test('recettes : chaque encaissement est compté chez le bon client', () => {
 
 const partie68 = () => { const jeu = partie65(); jeu.e.affaires = []; jeu.e.stats.missions = 20; return jeu; };
 const affaire68 = (jeu, c, style, plus = {}) => { const a = { id: 'J' + Math.random(), client: c.id, etape: 'redaction', prix: 2000, style, tech: jeu.e.equipe[0].id, redacteur: jeu.e.equipe[0].id, ...plus }; jeu.e.affaires.push(a); return a; };
+test('mission clé : une par visite, trois approches, et elle part seule si on l’ignore', () => {
+  const K = D.reglages.missionCle, T = D.textes.ui.cle; for (const k of K.approches) vrai(T.noms[k.id] && T.effets[k.id], k.id);
+  const prete = () => { const jeu = partie68(); jeu.absence = false; jeu.tempsReel = () => true; jeu.elanActif = () => jeu._elan; jeu._elan = true; jeu.horairesOuverts = () => true; jeu.e.pompes = 20; jeu.e.vehicules = 5; jeu.e.stats.missions = 9; jeu.e.visite = { but: 'missions', n: 2, prime: 0, c: {}, clos: false };
+    if (jeu.e.equipe.length < 2) jeu.e.equipe.push({ ...jeu.e.equipe[0], id: 'zoe', prenom: 'Zoé', etoiles: 1, xp: 0, traits: [], joueur: false }); return jeu; };
+  const signer = (jeu) => { const a = missionPrete(jeu, 'fonderie_kessler'); jeu.reserverCle(a); return a; };
+  const jeu = prete(), a = signer(jeu), b = signer(jeu); vrai(jeu.cleEnAttente(a)); vrai(!jeu.cleEnAttente(b), 'une seule par visite');
+  const L = jeu.approches(a); egal(L.map((x) => x.id).join(), 'rapide,prime,apprendre'); const p0 = a.prix, prime = L[1].gain; vrai(prime > 0); vrai(!jeu.jouerCle(a.id, 'rien'));
+  vrai(jeu.jouerCle(a.id, 'prime')); egal(a.etape, 'mission'); egal(a.prix, p0 + prime, 'la prime annoncée est la prime payée'); vrai(!jeu.jouerCle(a.id, 'rapide'), 'une seule fois');
+  const j2 = prete(), r = signer(j2), d = j2.approches(r)[0]; j2.jouerCle(r.id, 'rapide'); vrai(Math.abs(r.duree - d.duree) < 1e-6, 'la durée annoncée est la vraie');
+  const j3 = prete(), x = signer(j3), ap = j3.approches(x)[2]; ap.tech.xp = 0; const avant = ap.tech.etoiles; j3.jouerCle(x.id, 'apprendre'); j3.progresser(x); vrai(ap.tech.etoiles > avant || ap.tech.xp >= K.approches[2].xp, 'expérience');
+  const j4 = prete(), y = signer(j4); j4.libererCle(); vrai(y.cle && !j4.techDeFile(y.id)); j4._elan = false; j4.libererCle(); vrai(!y.cle && j4.techDeFile(y.id), 'part seule');
+});
+
 test('but de visite : il y en a toujours un, même à la toute première visite', () => {
   for (const missions of [0, 1, 2, 9]) for (const h of [0, 0.5, 0.999, 1]) for (const avant of [null, ...D.reglages.visite.buts.map((b) => b.id)]) {
     const jeu = partie68(); jeu.hasard = () => h; jeu.e.stats.missions = missions; jeu.e.visite = avant ? { but: avant, n: 1, c: {}, clos: true } : null; vrai(jeu.nouvelleVisite().n > 0);

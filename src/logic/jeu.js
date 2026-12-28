@@ -14,6 +14,7 @@ import { Voisins } from './voisins.js';
 import { Paris } from './paris.js';
 import { Drone } from './drone.js';
 import { Envies } from './envies.js';
+import { Cle } from './cle.js';
 import { Jury, Marche, Tresorerie, Credit, Colis } from './renommee.js';
 
 export const VERSION_SAUVEGARDE = 5;
@@ -220,7 +221,7 @@ export class Jeu {
     if (this.R.planning && !this.tutoriel) {
       const enMission = new Set(this.enMission().flatMap((a) => this.techsDe(a)));
       for (const t of e.equipe) if (!enMission.has(t.id) && t.fatigue > 0) t.fatigue = Math.max(0, t.fatigue - this.R.planning.fatigueRecupParMinute * (this.palierPiece('pause').fatigueRecup || 1) * dt / 60);
-      this.lancerFiles();
+      this.libererCle(); this.lancerFiles();
     }
     for (const a of e.affaires) {
       if (a.fin == null || e.t < a.fin) continue;
@@ -443,7 +444,7 @@ export class Jeu {
       if (!this.tutoriel && this.R.planning) a.limite = this.e.t + (this.R.planning.delaiSecondes[a.niveau] || 600);
       if (a.niveau === 'bas') this.e.drapeaux['prixBas_' + a.client] = true;
       this.clientSigne(a);
-      if (this.planningAuto() && this.tempsReel()) this.planifierAuto(a);
+      if (!this.reserverCle(a) && this.planningAuto() && this.tempsReel()) this.planifierAuto(a);
       this.emettre('devisAccepte', a);
     } else {
       a.etape = 'perdu';
@@ -503,6 +504,7 @@ export class Jeu {
     if (PL && !this.tutoriel && (tech.fatigue || 0) >= PL.fatigueHaute) a.fatigue = true;
     for (const id of a.techs) { const t = this.e.equipe.find((x) => x.id === id); if (t) this.retirerDeFile(a.id); }
     if (!this.tutoriel) this.appliquerCombos(a, techs);
+    this.appliquerApproche(a);
     a.fin = this.e.t + a.duree;
     a.poses = 0; a.posesMax = c.prelevements || 2; a.prochainePose = this.e.t + 1.5;
     this.emettre('missionLancee', a);
@@ -669,7 +671,7 @@ export class Jeu {
     const max = Math.max(...techs.map((t) => t.etoiles)), forme = techs.filter((x) => x.etoiles === max).reduce((m, x) => Math.max(m, this.effetTalent('mentorat', x, 1)), 1);
     for (const t of techs) {
       if (t.etoiles >= 5) continue;
-      t.xp = (t.xp || 0) + (t.etoiles < max ? this.R.progression.mentorat * forme : 1) * (t.apprenti ? (this.R.recrutement.apprentiProgression || 1) : 1); // mentorat : partir avec plus fort que soi
+      t.xp = (t.xp || 0) + (t.etoiles < max ? this.R.progression.mentorat * forme : 1) * (t.apprenti ? (this.R.recrutement.apprentiProgression || 1) : 1) * this.xpApproche(a); // mentorat : partir avec plus fort que soi
       if (t.xp >= this.missionsPourEtoile(t)) { t.xp = 0; this.gagnerEtoile(t, 'missions'); }
     }
   }
@@ -1677,7 +1679,7 @@ export class Jeu {
     const e = this.e; if (!e.gerants) return;
     const G = (id) => this.aGerant(id) && this.gerant(id);
     const S = G('secretaire'); if (S) for (const a of e.affaires) if (a.etape === 'appel' && this.pret(S, a.debut)) { this.envoyerDevis(a.id, 'normal'); a.parGerant = true; }
-    const C = G('chefProjet'); if (C) for (const a of e.affaires) if (a.etape === 'aPlanifier' && this.pret(C, a.signe) && this.peutLancer(a.id)) this.lancerMission(a.id);
+    const C = G('chefProjet'); if (C) for (const a of e.affaires) if (a.etape === 'aPlanifier' && !this.cleEnAttente(a) && this.pret(C, a.signe) && this.peutLancer(a.id)) this.lancerMission(a.id);
     const Q = G('qualite'); if (Q) for (const a of e.affaires) {
       if (a.etape !== 'rapport') continue;
       if (!a.depuisRapport) a.depuisRapport = e.t;
@@ -2087,4 +2089,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide, Paris, Drone, Envies);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide, Paris, Drone, Envies, Cle);

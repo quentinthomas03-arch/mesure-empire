@@ -20,7 +20,8 @@ function visite(minutes) {
     if (e.scene) { const c = (jeu.delaiImprevu() != null && jeu.choixParDefaut()) || jeu.sceneJouee().choix.find((x) => jeu.choixPossible(x)); jeu.choisir(c.id); cpt.scenes++; cpt.gestes++; }
     for (const a of jeu.demandes ? jeu.demandes() : []) { if (a.etape === 'appel' && jeu.envoyerDevis(a.id, 'normal')) { cpt.devis++; cpt.gestes++; } }
     for (const a of jeu.affairesActives()) {
-      if (a.etape === 'aPlanifier' && !jeu.manque(a)) { jeu.lancerMission(a.id); cpt.gestes++; }
+      if (jeu.cleEnAttente(a)) { const m = process.env.CLE || 'tour', L = jeu.approches(a); cpt.cles = (cpt.cles || 0) + 1; if (m !== 'aucune' && L.length) { jeu.jouerCle(a.id, (m === 'tour' ? L[(cpt.jouees || 0) % L.length] : L.find((x) => x.id === m) || L[0]).id); cpt.jouees = (cpt.jouees || 0) + 1; cpt.gestes++; } }
+      else if (a.etape === 'aPlanifier' && !jeu.manque(a)) { jeu.lancerMission(a.id); cpt.gestes++; }
       else if (a.etape === 'rapport') { { const m = process.env.RAPPORT || 'lit', voulu = jeu.tutoriel ? 'standard' : jeu.envieDe(a).style, L = D.reglages.rapport.styles; cpt.vus = (cpt.vus || 0) + 1; jeu.rediger(a.id, m === 'lit' ? (cpt.vus % 5 ? voulu : L[cpt.vus % 3].id) : m === 'hasard' ? L[cpt.vus * 7 % 3].id : m); } cpt.gestes++; }
       else if (a.etape === 'aEncaisser') jeu.encaisser(a.id);
     }
