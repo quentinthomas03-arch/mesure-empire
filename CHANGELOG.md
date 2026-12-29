@@ -1,13 +1,13 @@
 # Journal des versions
 
-## 1.8.1 — La ville bien visible (en local, pas en ligne)
+## 1.8.1 — La ville bien visible
 
 - **Brouillard** : le voile blanc (jusqu'à 82 % d'opacité au milieu de l'écran) ne tient plus que les bords ; lumière moins délavée.
 - **Quartier à ouvrir** : une pastille ronde sur son panneau, qui sort de l'écran avec lui, et seulement si l'agence a l'argent. Avant, une grande bulle restait collée au bord de l'écran.
 - **Icônes météo** dessinées pour le jeu : l'emoji du brouillard était un carré gris sur iPhone.
 - **Bandeau de Gérard** : plus de « ou avancer ceci : » quand il n'y a rien à avancer.
 
-## 1.8.0 — La mission clé (en local, pas en ligne)
+## 1.8.0 — La mission clé
 
 Constat, mesuré sur des parties simulées : envoyer le meilleur ou le pire technicien ne changeait rien, et avec le départ automatique (actif par défaut) le joueur ne choisissait presque jamais qui part.
 
@@ -16,7 +16,7 @@ Constat, mesuré sur des parties simulées : envoyer le meilleur ou le pire tech
 - Toutes les autres missions partent seules, comme avant.
 - But de visite : protégé contre un cas limite où aucun but n'était tiré.
 
-## 1.7.0 — Écouter le client (en local, pas en ligne)
+## 1.7.0 — Écouter le client
 
 Constat, mesuré sur des parties simulées : le choix du rapport ne changeait rien (Express, Standard et Soigné donnaient la même avance), et le jeu indiquait la bonne carte.
 
