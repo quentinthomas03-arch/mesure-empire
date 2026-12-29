@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { formatArgent } from '../logic/regles.js';
 import * as M3 from '../scene/monde.js';
+import { picto } from './pictos.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const remplir = (s, v) => String(s).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
@@ -72,7 +73,7 @@ export const EcransMonde = {
     if (quoi !== 'duree') for (const [k, v] of Object.entries(m.prix || {})) if (!metier || k === metier) L.push(remplir(U.prix, { m: nom(k), p: Math.round((v - 1) * 100) })); for (const [k, v] of Object.entries(m.duree || {})) if ((!metier || k === metier) && (metier || (this.jeu.e.metiers || []).includes(k))) L.push(remplir(U.duree, { m: nom(k), p: Math.round((v - 1) * 100) }));
     return (metier ? L : L.slice(0, 2)).join(' ');
   },
-  pictoMeteo() { const m = this.jeu.meteoCompte() && this.jeu.meteo(); return m ? this.U.monde.meteo.pictos[m.id] : null; },
+  pictoMeteo() { const m = this.jeu.meteoCompte() && this.jeu.meteo(); return m ? picto('m_' + m.id, 'meteo') : null; },
   ligneMeteo(metier, quoi) { const t = this.effetsMeteo(metier, quoi); return t ? `<div class="ligne-meteo"><i>${this.pictoMeteo()}</i><p>${esc(t)}</p></div>` : ''; },
 
   // ---------- Invitations du monde ----------

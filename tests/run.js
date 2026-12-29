@@ -1173,6 +1173,10 @@ test('mission clé : une par visite, trois approches, et elle part seule si on l
   const j4 = prete(), y = signer(j4); j4.libererCle(); vrai(y.cle && !j4.techDeFile(y.id)); j4._elan = false; j4.libererCle(); vrai(!y.cle && j4.techDeFile(y.id), 'part seule');
 });
 
+test('météo : chaque temps possible a son icône dessinée', () => {
+  const t = readFileSync(new URL('../src/ui/pictos.js', import.meta.url), 'utf8'); for (const S of Object.values(D.reglages.monde.meteo.saisons)) for (const id of Object.keys(S)) vrai(t.includes('m_' + id + ':'), id);
+});
+
 test('but de visite : il y en a toujours un, même à la toute première visite', () => {
   for (const missions of [0, 1, 2, 9]) for (const h of [0, 0.5, 0.999, 1]) for (const avant of [null, ...D.reglages.visite.buts.map((b) => b.id)]) {
     const jeu = partie68(); jeu.hasard = () => h; jeu.e.stats.missions = missions; jeu.e.visite = avant ? { but: avant, n: 1, c: {}, clos: true } : null; vrai(jeu.nouvelleVisite().n > 0);

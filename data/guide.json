@@ -217,7 +217,8 @@
       "menu": "batiment"
     },
     "attendre": {
-      "texte": "Rien ne presse. Tu peux souffler, ou avancer ceci :",
+      "texte": "Rien ne presse. Tu peux souffler.",
+      "avancer": "Rien ne presse. Tu peux avancer ceci :",
       "court": "souffler un peu",
       "menu": "objectifs"
     }

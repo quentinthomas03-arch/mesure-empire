@@ -1962,16 +1962,6 @@
           "canicule": "Canicule",
           "neige": "Neige"
         },
-        "pictos": {
-          "soleil": "☀️",
-          "nuages": "☁️",
-          "pluie": "🌧️",
-          "vent": "🍃",
-          "orage": "⛈️",
-          "brouillard": "🌫️",
-          "canicule": "🥵",
-          "neige": "❄️"
-        },
         "prix": "{m} : +{p} % sur les prix.",
         "duree": "{m} : +{p} % de temps.",
         "dit": {

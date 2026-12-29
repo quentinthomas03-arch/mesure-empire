@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.8.1",
+      "points": [
+        "Par brouillard, on voit enfin la ville.",
+        "Un quartier à ouvrir montre une petite pastille sur son panneau, sans gêner le jeu."
+      ]
+    },
+    {
       "version": "1.8.0",
       "points": [
         "La mission clé : une par visite, et tu choisis comment la jouer.",

@@ -195,3 +195,5 @@ b, strong, .rangee b, .b-acheter, .b-petit, .b-ligne, .b-choix, .bulle, .segment
 
 /* ---------- 1.8 : pastille d'un quartier à ouvrir ---------- */
 .bulle.q-pastille { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; background: #ffc93c; color: #4a2600; animation: none; } .bulle.q-pastille .picto { width: 21px; height: 21px; margin: 0; } .bulle.q-pastille::after { border-top-color: #ffc93c; }
+.p-date .saison { display: inline-flex; align-items: center; gap: 4px; } .p-date .saison .picto { width: 16px; height: 16px; padding: 0; margin: 0; color: #fff; background: none; } .p-date .saison .picto svg { width: 100%; height: 100%; }
+.ligne-meteo i .picto { width: 24px; height: 24px; margin: 0; color: #17386f; background: none; }

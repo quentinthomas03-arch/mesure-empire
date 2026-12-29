@@ -278,7 +278,7 @@ export class Interface {
     const d = this.jeu.date();
     const jt = d.texte, picto = this.pictoMeteo() || SAISON_PICTO[d.saison], st = innerWidth < 400 ? `${picto} ${d.heureTexte}` : `${picto} ${NOMS_SAISONS[d.saison]} · ${d.heureTexte}`;
     if (jt !== this._jt) { this.haut.querySelector('.jour').textContent = jt; this._jt = jt; }
-    if (st !== this._st) { this.haut.querySelector('.saison').textContent = st; this._st = st; }
+    if (st !== this._st) { this.haut.querySelector('.saison').innerHTML = st; this._st = st; }
     this.majJauge();
     const r = e.reputation.toFixed(1).replace('.', ',');
     if (r !== this._r) { this.haut.querySelector('.rep').textContent = r; this._r = r; }

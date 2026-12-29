@@ -24,6 +24,15 @@ export const PICTOS = {
   evenement: T('<rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M8 13.5h2M14 13.5h2M8 17h2"/>'),
   stats: T('<path d="M4 20.5h16M6.5 20.5v-6M11 20.5v-10M15.5 20.5v-7M20 20.5V5.5"/>'),
   client: T('<path d="M3 21V11l5 3v-3l5 3V6.5h3.5V4h2.5v17M2 21h20"/><path d="M7 17.5h2M12 17.5h2"/>'),
+  // Météo : dessinée ici, parce que l'emoji du brouillard est un carré gris sur iPhone.
+  m_soleil: T('<circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6"/>'),
+  m_nuages: T('<path d="M7 18.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2 3.4 3.4 0 0 1-.2 6.8z"/>'),
+  m_pluie: T('<path d="M7 14.5a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2 3.4 3.4 0 0 1-.2 6.8z"/><path d="M8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/>'),
+  m_vent: T('<path d="M3 9h11a2.8 2.8 0 1 0-2.8-2.8M3 13h15a2.8 2.8 0 1 1-2.8 2.8M3 17h7"/>'),
+  m_orage: T('<path d="M7 14a4 4 0 0 1-.4-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 14"/><path d="M12.8 11l-3 5h4l-2.6 5"/>'),
+  m_brouillard: T('<path d="M4 7h11M18 7h2M4 11h2M9 11h11M4 15h12M19 15h1M7 19h10"/>'),
+  m_canicule: T('<path d="M10 13.6V5.5a2 2 0 0 1 4 0v8.1a4 4 0 1 1-4 0z"/><path d="M12 9.5v7M17.5 5h3M17.5 8.5h2"/>'),
+  m_neige: T('<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.8 4.6L12 6.8l2.2-2.2M9.8 19.4l2.2-2.2 2.2 2.2"/>'),
   perso: T('<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>')
 };
 // Teinte de la tuile derrière le picto (dans les listes).
