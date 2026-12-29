@@ -830,8 +830,8 @@
    "v": 5
   },
   "brouillard": {
-   "k": 0.7,
-   "melange": 0.55,
+   "k": 0.92,
+   "melange": 0.2,
    "teinte": "#dfe5ec",
    "v": 0.6
   },
