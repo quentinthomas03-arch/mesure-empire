@@ -19,7 +19,7 @@ export const QUALITES = {
 // Flou de profondeur façon maquette (tilt-shift) + léger vignettage.
 // Étalonnage : couleurs un peu plus franches, ombres légèrement bleutées, lumières un peu chaudes.
 const TiltShift = {
-  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1, 1) }, force: { value: 1.6 }, centre: { value: 0.5 }, bande: { value: 0.26 }, saturation: { value: 0.97 }, contraste: { value: 1.08 } },
+  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1, 1) }, force: { value: 1.6 }, centre: { value: 0.5 }, bande: { value: 0.26 }, saturation: { value: 1.16 }, contraste: { value: 1.0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform vec2 resolution; uniform float force; uniform float centre; uniform float bande; uniform float saturation; uniform float contraste; varying vec2 vUv;
@@ -43,12 +43,12 @@ const TiltShift = {
       c.rgb = max(mix(vec3(l), c.rgb, saturation), 0.0);
       // 1.3 : courbe en S douce, plus « photo de maquette » que « bonbon ».
       c.rgb = clamp((c.rgb - 0.5) * contraste + 0.5, 0.0, 1.0);
-      c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), 0.25);
+      c.rgb = mix(c.rgb, c.rgb * c.rgb * (3.0 - 2.0 * c.rgb), 0.12);
       float ombre = 1.0 - smoothstep(0.0, 0.35, l);
-      c.rgb *= mix(vec3(1.0), vec3(0.94, 0.98, 1.08), ombre * 0.6);
+      c.rgb *= mix(vec3(1.0), vec3(0.96, 0.98, 1.14), ombre * 0.7);
       c.rgb *= mix(vec3(1.0), vec3(1.03, 1.0, 0.96), smoothstep(0.5, 1.2, l));
       vec2 v = vUv - 0.5; float vig = smoothstep(0.85, 0.3, length(v * vec2(0.9, 0.75)));
-      c.rgb *= mix(0.84, 1.0, vig);
+      c.rgb *= mix(0.92, 1.0, vig);
       gl_FragColor = c;
     }`
 };
@@ -59,17 +59,16 @@ export class Moteur {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap; // (« Soft » est converti en PCF au premier rendu : tout serait préparé deux fois)
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.toneMappingExposure = 0.92;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     conteneur.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#bfe0f2');
+    // Brume légère au loin : la campagne se fond dans le ciel quand on dézoome.
+    this.scene.fog = new THREE.Fog('#bfe0f2', 262, 520);
 
-    const pm = new THREE.PMREMGenerator(this.renderer);
-    this.env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    setEnvMap(this.env);
 
     // Caméra orthographique isométrique, regard depuis le sud-est.
     this.camera = new THREE.OrthographicCamera(-10, 10, 10, -10, -400, 600);
@@ -79,9 +78,9 @@ export class Moteur {
     this.zoom = 1;
 
     // Lumières : ciel + soleil.
-    this.hemi = new THREE.HemisphereLight('#dff1ff', '#a89a7a', 1.25);
+    this.hemi = new THREE.HemisphereLight('#cfe4ff', '#b9a37c', 1.25);
     this.scene.add(this.hemi);
-    this.soleil = new THREE.DirectionalLight('#fff3dc', 2.6);
+    this.soleil = new THREE.DirectionalLight('#ffeccb', 2.6);
     this.soleil.castShadow = true;
     this.soleil.shadow.bias = -0.0004;
     this.soleil.shadow.normalBias = 0.04;
@@ -98,6 +97,10 @@ export class Moteur {
     this.appliquerQualite(qualite);
     this.redimensionner();
     window.addEventListener('resize', () => this.redimensionner());
+    // Reflets : dessinés en dernier, sinon la mise à la taille de l'écran attend qu'ils soient finis.
+    const pm = new THREE.PMREMGenerator(this.renderer);
+    this.env = pm.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 128 }).texture;
+    setEnvMap(this.env);
   }
 
   appliquerQualite(nom) {
@@ -114,10 +117,14 @@ export class Moteur {
   // Prépare tous les effets sans figer la page, y compris ceux du post-traitement.
   async preparer() {
     const r = this.renderer, C = this.composer, S = new THREE.Scene(), F = new THREE.Scene(), g = new THREE.PlaneGeometry(1, 1), mat = (x, o) => { if (x && x.isMaterial) o.add(new THREE.Mesh(g, x)); };
-    for (const p of C.passes) { if (p.enabled || p === this.passeHalo) for (const [k, x] of Object.entries(p)) if (k !== 'scene') for (const y of Array.isArray(x) ? x : [x]) mat(y, p === C.passes[C.passes.length - 1] ? F : S); }
-    r.setRenderTarget(C.renderTarget1); const L = [r.compileAsync(this.scene, this.camera), r.compileAsync(S, this.camera)];
+    // Au lancement, seulement ce qui se voit vraiment : la carte graphique prépare deux fois moins d'effets. Le reste suit, sans bloquer (preparerReste).
+    const vus = { traverse: (f) => this.scene.traverseVisible((o) => { if (o.layers.test(this.camera.layers)) f(o); }), traverseVisible() {} };
+    for (const p of C.passes) { if (p.enabled) for (const [k, x] of Object.entries(p)) if (k !== 'scene') for (const y of Array.isArray(x) ? x : [x]) mat(y, p === C.passes[C.passes.length - 1] ? F : S); }
+    r.setRenderTarget(C.renderTarget1); const L = [r.compileAsync(vus, this.camera, this.scene), r.compileAsync(S, this.camera)];
     r.setRenderTarget(null); L.push(r.compileAsync(F, this.camera)); await Promise.all(L); g.dispose();
   }
+
+  preparerReste() { const r = this.renderer, a = r.getRenderTarget(); r.setRenderTarget(this.composer.renderTarget1); const p = r.compileAsync(this.scene, this.camera); r.setRenderTarget(a); return p.catch(() => {}); }
 
   construireComposeur() {
     const r = this.renderer;
@@ -225,6 +232,7 @@ export class Moteur {
   image(dt) {
     this.tempsEcoule = (this.tempsEcoule || 0) + dt;
     for (const f of this.miseAJour) f(dt, this.tempsEcoule);
+    if (this.scene.background && this.scene.background.isColor) this.scene.fog.color.copy(this.scene.background);
     this.compteurImages++;
     // Sans carte d'ombres, la carte graphique refuse de dessiner la ville : elle est toujours calculée d'abord.
     this.renderer.shadowMap.autoUpdate = !this.soleil.shadow.map || (this.compteurImages % this.q.ombresChaqueImage) === 0;

@@ -51,6 +51,18 @@ export const Style = {
     const M = this.pieceGarage('modeles', L.modele), C = this.pieceGarage('couleurs', L.couleur) || K.couleurs[0];
     return { ids: L, modele: (M || K.modeles[0]).id, couleur: C.couleur, bande: L.bande, acc: L.acc };
   },
+  // Les bonus s'additionnent sur tout ce qui a été acheté : rouler avec un autre look ne fait rien perdre.
+  bonusGarage() {
+    const s = { prix: 0, vitesse: 0, moral: 0 }, A = (this.e.garage || {}).acquis || {};
+    for (const cle of Object.keys(A)) { const [g, id] = cle.split(':'), x = this.pieceGarage(g, id); for (const [k, v] of Object.entries((x || {}).bonus || {})) s[k] += v; }
+    return s;
+  },
+  // Garage et style de l'agence réunis : tout achat sert à quelque chose.
+  bonusAchats() {
+    const s = this.bonusGarage(), S = this.R.style || {};
+    for (const g of ['sols', 'murs', 'facades']) for (const x of S[g] || []) if (x.bonus && this.styleAcquis(g, x.id)) for (const [k, v] of Object.entries(x.bonus)) s[k] += v;
+    return s;
+  },
   // Ce qu'il reste à payer pour rouler avec cet essai.
   devisGarage(essai) { const L = this.lookFlotte(essai).ids; return Object.entries(GENRES).map(([g, k]) => ({ genre: g, x: this.pieceGarage(g, L[k]) })).filter(({ genre, x }) => x && !this.garageAcquis(genre, x.id)); },
   prixGarage(essai) { return this.devisGarage(essai).reduce((s, { x }) => s + (x.gamme ? Infinity : x.prix), 0); },

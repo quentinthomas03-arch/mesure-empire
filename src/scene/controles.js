@@ -38,6 +38,7 @@ export class Controles {
     this.m.renderer.domElement.setPointerCapture(e.pointerId);
     this.pointeurs.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now() });
     this.inertie.set(0, 0);
+    if (this.visee && this.visee.survol) this.visee = null; // toucher l'écran arrête le survol
     if (this.prise && this.pointeurs.size === 1 && this.prise.bas(e)) { this.saisi = e.pointerId; return; } // déco : on tient un meuble
     if (this.pointeurs.size === 2) this.distance = this.ecart();
   }
@@ -84,8 +85,13 @@ export class Controles {
   viser(v, zoom) { this.visee = { de: this.m.cible.clone(), a: v.clone().setY(0), z0: this.m.zoom, z1: zoom || this.m.zoom, t: 0 }; }
   animerVisee(dt) {
     const s = this.visee; if (!s) return;
-    s.t = Math.min(1, s.t + dt * 1.8); const k = s.t * s.t * (3 - 2 * s.t);
+    s.t = Math.min(1, s.t + dt * (s.vitesse || 1.8)); const k = s.t * s.t * (3 - 2 * s.t);
     this.m.cible.lerpVectors(s.de, s.a, k); this.m.zoom = s.z0 + (s.z1 - s.z0) * k; this.m.majCamera();
-    if (s.t >= 1) this.visee = null;
+    if (s.t >= 1) { this.visee = null; if (s.suite) s.suite(); }
+  }
+  // Survol : une suite de plans [point, zoom, vitesse] enchaînés.
+  survol(plans) {
+    const [p, ...reste] = plans; if (!p) return;
+    this.viser(p[0], p[1]); Object.assign(this.visee, { vitesse: p[2], survol: true, suite: () => this.survol(reste) });
   }
 }

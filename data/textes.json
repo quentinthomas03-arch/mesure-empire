@@ -181,6 +181,18 @@
     "plusTard": "Plus tard"
   },
   "lieux": {
+    "musee": { "nom": "Musée des arts et traditions" },
+    "ebenisterie": { "nom": "Ébénisterie Roux" },
+    "brasserie": { "nom": "Brasserie du Cerf" },
+    "salle_concerts": { "nom": "La Cave, salle de concerts" },
+    "capitainerie": { "nom": "Capitainerie du port" },
+    "entrepot_froid": { "nom": "Frigoport" },
+    "chantier_naval": { "nom": "Chantier naval Marin" },
+    "silo_port": { "nom": "Silos de la Batellerie" },
+    "labo_pharma": { "nom": "Pharmalis" },
+    "data_center": { "nom": "Datacenter Orion" },
+    "fonderie_alu": { "nom": "Alufonte" },
+    "friche_chimie": { "nom": "Ancienne usine chimique" },
     "agence": {
       "nom": "Agence des Bleus",
       "niveau": "Bureau de 12 m²",
@@ -421,7 +433,7 @@
       "former": "Former",
       "formation": "En formation",
       "formationTexte": "Absent {s} s, puis une étoile de plus.",
-      "progression": "{n}/{max} missions vers la prochaine étoile",
+      "progression": "{n}/{max} missions avant l’étoile suivante : plus rapide",
       "etoileMax": "Au sommet",
       "etalonne": "Pompes étalonnées",
       "nonEtalonne": "Pompes à étalonner",
@@ -435,7 +447,8 @@
       "ameliorationsTitre": "Équipements spéciaux",
       "achete": "Acquis",
       "prospectionTitre": "Démarcher des clients",
-      "prospectionAide": "De l’argent pour faire venir du travail. Les effets ne se cumulent pas avec eux-mêmes.",
+      "prospectionAide": "Facultatif : les clients appellent tout seuls. Payer en fait juste venir plus vite.",
+      "prospectionPlein": "Des clients attendent déjà : réponds-leur avant de payer pour en avoir d’autres.",
       "actif": "En cours · {m}",
       "secteurQuestion": "Quel secteur viser ?",
       "saisonTitre": "Période",
@@ -462,7 +475,7 @@
       "gerantNiveau": "Niveau {n}",
       "gerantFormer": "Former",
       "gerantRendement": "Jeu fermé : l’agence tourne à {r} %",
-      "pieceProchaine": "Prochaine étoile : {effet}",
+      "pieceProchaine": "Au niveau suivant : {effet}",
       "coffreTitre": "Coffre de l’agence",
       "coffreTexte": "Garde ce que les gérants gagnent quand le jeu est fermé : jusqu’à {c} €.",
       "coffreSuivant": "Agrandir : {c} €",
@@ -516,6 +529,11 @@
     },
     "missions": {
       "titre": "Missions",
+      "reservee": {
+        "texte": "Départ prévu · {prenom}",
+        "changer": "Changer",
+        "bulle": "Prévu"
+      },
       "vide": "Aucune mission en cours. Le téléphone va sonner.",
       "boutons": {
         "appel": "Répondre",
@@ -965,7 +983,7 @@
       "achete": "Installé",
       "repos": "Moral au repos : {n}",
       "style": "Ton agence, ton style",
-      "styleAide": "Juste pour le plaisir des yeux.",
+      "styleAide": "Chaque achat donne un bonus définitif, même si tu changes de look.",
       "sol": "Sol",
       "murs": "Murs",
       "facade": "Façade"
@@ -1253,7 +1271,7 @@
         },
         "clients": {
           "titre": "Pas assez de clients",
-          "texte": "{n} technicien(s) sans mission. Va chercher du travail.",
+          "texte": "{n} technicien(s) sans mission. Les clients vont rappeler : rien à payer.",
           "bouton": "Trouver des clients"
         },
         "fluide": {
@@ -1442,7 +1460,7 @@
       "viser": "Viser",
       "vise": "Visé",
       "viseAide": "Le métier visé appelle plus souvent.",
-      "devis": "Cours {m} : {v}",
+      "devis": "Prix du marché en {m}, en ce moment : {v}",
       "supports": "Filtres et tubes",
       "supportsAide": "Un support par prélèvement : le labo facture 40 % de moins. Achète quand c’est bas.",
       "stock": "{n} en stock sur {max}",
@@ -1514,6 +1532,13 @@
     "garage": {
       "titre": "Le garage",
       "sous": "Tout s’essaie avant d’acheter",
+      "aide": "Chaque achat donne un bonus définitif",
+      "total": "Tes bonus : {b}",
+      "bonus": {
+        "prix": "💶 paie +{n} %",
+        "vitesse": "⚡ durée −{n} %",
+        "moral": "😊 moral +{n}"
+      },
       "tourner": "Glisse pour faire tourner",
       "genres": {
         "modeles": "Véhicule",
@@ -1753,7 +1778,7 @@
       }
     },
     "onglets2": {
-      "objectifs": "Objectifs",
+      "objectifs": "Aujourd’hui", "progres": "Progrès",
       "bilan": "Bilan"
     },
     "journal": {

@@ -5,26 +5,98 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
-      "version": "1.8.1",
+      "version": "1.15.0",
       "points": [
-        "Par brouillard, on voit enfin la ville.",
-        "Un quartier à ouvrir montre une petite pastille sur son panneau, sans gêner le jeu."
+        "Le client dit avec ses mots quel rapport il veut. Tombe juste plusieurs fois de suite : jusqu’à 20 % de plus.",
+        "La mission clé : une par visite, et tu choisis comment la jouer.",
+        "Par brouillard, on voit enfin la ville. Un quartier à ouvrir ne gêne plus : une petite pastille sur son panneau."
+      ]
+    },
+    {
+      "version": "1.14.0",
+      "points": [
+        "Tes techniciens descendent de la camionnette, installent le matériel et saluent le client.",
+        "Après le rapport, le client sort et te montre ce qu’il en pense.",
+        "Dans Missions, « Voir » suit la camionnette jusque chez le client."
+      ]
+    },
+    {
+      "version": "1.13.0",
+      "points": [
+        "Améliorer : six rubriques claires au lieu de onze pages.",
+        "Équipe : un volet pour ton équipe, un pour recruter, un pour les gérants.",
+        "Quand un bouton est grisé, il dit combien il manque.",
+        "Pas de mission ? Un bouton pour trouver un client tout de suite."
+      ]
+    },
+    {
+      "version": "1.12.0",
+      "points": [
+        "Le jeu s’ouvre bien plus vite.",
+        "Les passants s’habillent selon la saison, sortent les parapluies et se saluent.",
+        "Tes techniciens portent gilet et casque : tu reconnais qui travaille chez le client."
+      ]
+    },
+    {
+      "version": "1.11.0",
+      "points": [
+        "La ville passe en couleurs : façades, prés fleuris, eau et neige redessinées.",
+        "Garage et style de l’agence : chaque achat donne maintenant un bonus pour toujours.",
+        "À l’embauche, tu choisis le métier, et tu peux annuler.",
+        "L’intérieur de l’agence n’est plus caché par la tour ni les panneaux."
+      ]
+    },
+    {
+      "version": "1.10.1",
+      "points": [
+        "Les objectifs « poser des pompes », impossibles, sont remplacés."
+      ]
+    },
+    {
+      "version": "1.10.0",
+      "points": [
+        "La tour du siège : huit étages à empiler sur ton agence.",
+        "Tes transports : fourgons, camion-labo, hélicoptère puis dirigeable.",
+        "Tes clients fidèles embellissent nettement : parvis, store, fanions.",
+        "Gérard ne te réclame plus ce que tu ne peux pas faire tout de suite."
+      ]
+    },
+    {
+      "version": "1.9.0",
+      "points": [
+        "Grand ménage : Objectifs a une page « Aujourd’hui » et une page « Progrès ».",
+        "Équipe : tes techniciens d’abord, les gérants ensuite.",
+        "Nouvelle partie plus calme : les menus et les sections arrivent au fur et à mesure."
       ]
     },
     {
       "version": "1.8.0",
       "points": [
-        "La mission clé : une par visite, et tu choisis comment la jouer.",
-        "Au plus vite, aux petits soins ou pour apprendre : trois façons, trois récompenses.",
-        "Pas le temps ? Elle part toute seule à la fin de ta visite."
+        "La carte vit : passants et voitures dans les nouveaux quartiers, péniches, grues, oiseaux.",
+        "La nuit, le port et le technopôle s’allument.",
+        "Un quartier s’ouvre : la caméra le survole."
+      ]
+    },
+    {
+      "version": "1.7.1",
+      "points": [
+        "Ton agence change d’aspect quand tu l’améliores : jardin, store, étage vitré, panneaux solaires, étoile."
       ]
     },
     {
       "version": "1.7.0",
       "points": [
-        "Le client dit avec ses mots quel rapport il veut : à toi de comprendre.",
-        "Tombe juste plusieurs fois de suite : ta série monte et chaque rapport paie jusqu’à 20 % de plus.",
-        "Hélène ne prend plus le rapport pendant que tu lis."
+        "La carte s’agrandit : campagne autour de la ville, vieille ville, port et technopôle, avec 12 nouveaux clients.",
+        "Huit aménagements à construire et agrandir : fontaine, marché, stade, grande roue…",
+        "Les clients portent des noms de ta région, et les textes trop pâles sont lisibles."
+      ]
+    },
+    {
+      "version": "1.6.1",
+      "points": [
+        "Une mission réservée affiche « Départ prévu » et ne te relance plus.",
+        "Les tâches de l’agence affichent le vrai temps d’attente.",
+        "Moins de rappels : plus rien ne clignote."
       ]
     },
     {

@@ -519,6 +519,9 @@ test('accréditation : verrouillée puis achetée, ses clients appellent et la m
   egal(jeu.metierDe(a).id, 'aeration'); egal(jeu.manque(a), null);
   const af = { id: 'Z1', client: c.id, etape: 'mission', prix: 900, techs: [] }; jeu.e.affaires.push(af); const ar0 = jeu.e.argent; jeu.finMission(af); egal(af.etape, 'labo'); egal(af.duree, 1, 'pas de labo'); vrai(jeu.e.argent >= ar0 - 1000);
 });
+test('chaque bâtiment a une position et une échelle (sinon il est invisible)', () => {
+  for (const b of D.ville.batiments) vrai(Number.isFinite(b.x) && Number.isFinite(b.z) && b.echelle > 0 && b.modele, b.id);
+});
 test('chaque client a un bâtiment qui existe et un métier connu', () => {
   for (const c of D.clients.clients) { vrai(D.ville.batiments.some((b) => b.id === c.batiment), c.id + ' bâtiment'); vrai(D.metiers.metiers.some((m) => m.id === c.metier && m.actionPose), c.id + ' métier'); }
   egal(new Set(D.clients.clients.map((c) => c.batiment)).size, D.clients.clients.length, 'un client par bâtiment');
@@ -1038,10 +1041,24 @@ test('flotte : monter en gamme relève le moral au repos, réduit les pannes, co
   vrai(!j.monterFlotte('base'), 'pas de retour en arrière'); vrai(j.monterFlotte('labo')); egal(j.gammeFlotte().id, 'labo');
 });
 
+test('noms de la région : aucun nom alsacien hors du Grand Est, des noms corses en Corse, retour intact', () => {
+  const ALS = /Kessler|Keller|Weiss|Roth(?!\p{L})|Ostermann|Schmitt|Ried(?!\p{L})|Kirchwald|Alsace/u, CONT = /Dubois|Lambert|Moreau|Lacroix|Arnaud(?!\p{L})|Roux(?!\p{L})|Mirabelles|péniches/u;
+  const partir = (r) => { const j = new Jeu(D, nouvelEtat(D)); j.choisirDepart({ region: r.id, ville: r.villes[0], nomEntreprise: 'X', metier: 'vlep' }); return j; };
+  const tout = () => [D.clients, D.scenes, D.textes.lieux, D.vie, D.monde, D.histoire].map((o) => JSON.stringify(o)).join('\n');
+  const base = D.regions.regions.find((r) => r.id === 'grand_est'); partir(base); const avant = tout(); vrai(ALS.test(avant));
+  for (const r of D.regions.regions) if (r !== base) {
+    const j = partir(r), m = ALS.exec(tout()); vrai(!m, r.id + ' : ' + (m && m[0])); vrai(!ALS.test(j.nomLocal('Bonjour. Hélène Kessler, je dirige la fonderie.')), r.id);
+    egal(new Set(D.clients.clients.map((c) => c.nom)).size, D.clients.clients.length, r.id + ' : deux clients du même nom');
+    for (const v of Object.values(r.nomsLocaux)) vrai(!Object.keys(r.nomsLocaux).includes(v), r.id + ' ' + v);
+  }
+  const c = partir(D.regions.regions.find((r) => r.id === 'corse')), m = CONT.exec(tout()); vrai(!m, 'corse : ' + (m && m[0])); egal(c.client('fonderie_kessler').nom, 'Fonderie Santoni'); egal(c.client('menuiserie_dubois').contact, 'M. Filippi');
+  partir(base); egal(tout(), avant, 'retour au Grand Est');
+});
+
 test('clients typiques : en Bretagne la biscuiterie remplace la boulangerie, scènes et références comprises', () => {
   const j = new Jeu(D, nouvelEtat(D)); j.choisirDepart({ region: 'bretagne', ville: 'Rennes', nomEntreprise: 'X', metier: 'vlep' });
   const c = j.client('boulangerie_industrielle'); egal(c.nom, 'Biscuiterie de la Pointe'); vrai(c.local && /66/.test(c.ref));
-  egal(j.client('fonderie_kessler').nom, 'Fonderie Kessler');
+  egal(j.client('fonderie_kessler').nom, 'Fonderie Le Goff'); vrai(!j.client('fonderie_kessler').refLocale);
   const j2 = new Jeu(D, nouvelEtat(D)); j2.choisirDepart({ region: 'normandie', ville: 'Rouen', nomEntreprise: 'X', metier: 'vlep' });
   egal(j2.client('incinerateur').nom, 'Raffinerie de l’Estuaire'); vrai(!JSON.stringify(D.scenes).includes('Incinérateur du Val'), 'scènes renommées');
   new Jeu(D, nouvelEtat(D)).choisirDepart({ region: 'grand_est', ville: 'Strasbourg', nomEntreprise: 'X', metier: 'vlep' });
@@ -1478,6 +1495,29 @@ test('Le drone : il rentre toujours, le meilleur score est possible, une fois pa
   } egal(jeu.ouvrirDrone().arrets.length, D.drone.arrets.max);
   egal(jeu.invitation().type, 'drone'); jeu.avancerHeure(1); const autre = jeu.invitation(); vrai(autre && autre.type !== 'drone', 'le drone laissé de côté bloque le reste');
 });
+test('mission réservée : elle ne relance plus le joueur', () => {
+  const { jeu } = partieBureau(); jeu.e.affaires = []; jeu.nouvelAppel(); const a = jeu.affairesActives()[0]; a.etape = 'aPlanifier';
+  vrai(!jeu.reservee(a)); vrai(jeu.mettreEnFile(a.id, jeu.e.equipe[0].id)); egal(jeu.reservee(a), jeu.e.equipe[0].id);
+  vrai(!jeu.guideListe().some((x) => x.id === 'planifier' || x.id === 'piece' || x.id === 'clients'));
+});
+test('1.10 : Gérard ne propose une formation que si elle est possible tout de suite', () => {
+  const { jeu } = partieBureau(); jeu.freinFaisable('vehicule'); const t = jeu.e.equipe[0];
+  jeu.e.affaires = []; jeu.nouvelAppel(); const a = jeu.affairesActives()[0]; a.etape = 'aPlanifier';
+  const m = jeu.metierDe(a).id; jeu.manque = () => 'habilitation'; jeu.e.equipe.forEach((x) => { x.diplomes = []; });
+  let possible = false; jeu.peutDiplomer = () => possible; vrai(!jeu.freinFaisable('habilitation'), 'pas les moyens : silence');
+  possible = true; vrai(jeu.freinFaisable('habilitation'));
+  t.diplomeEnCours = m; vrai(!jeu.freinFaisable('habilitation'), 'déjà en formation');
+});
+test('1.10.1 : aucun objectif ni défi ne demande une action retirée du jeu', () => {
+  if (D.reglages.mission.pose.actif === false) { vrai(!D.defis.defis.some((d) => d.type === 'poses')); vrai(!D.objectifs.objectifs.some((o) => o.type === 'poses')); }
+  const { jeu } = partieBureau(); jeu.majDefis(); jeu.e.defis.liste[0] = { id: 'poses4', fait: false, recupere: false }; jeu.majDefis();
+  egal(jeu.defisDuJour().length, D.defis.parJour); vrai(!jeu.e.defis.liste.some((x) => x.id === 'poses4'));
+});
+test('démarcher : jamais de paiement sans appel', () => {
+  const { jeu } = partieBureau(); jeu.e.argent = 9e4; const c = D.clients.clients; jeu.e.affaires = [];
+  for (let i = 0; i < 12; i++) jeu.e.affaires.push({ id: 'P' + i, client: c[i].id, etape: 'appel', debut: jeu.e.t, prix: 0 });
+  vrai(!jeu.appelPossible()); vrai(!jeu.prospecter('dejeuner')); egal(jeu.e.argent, 9e4);
+});
 test('bandeau de Gérard : toujours une suite, dans l’ordre, textes complets', () => {
   const G = D.guide, { jeu } = partieBureau(), vus = new Set(); egal(new Jeu(D).guide().length, 0);
   const voir = () => { const L = jeu.guide(); vrai(L.length && L[L.length - 1].id === 'attendre'); for (const x of L) { vus.add(x.id); const P = G.pas[x.id]; vrai(P && P.texte && P.court, x.id); const v = { ...x.v }; if (v.but) v.nom = 'but'; for (const k of ['texte', 'court']) vrai(!/\{\w+\}|undefined/.test(P[k].replace(/\{(\w+)\}/g, (m, c) => v[c] ?? m)), x.id + ' ' + k); if (x.id === 'invit') vrai(G.invitations[x.invit.type], x.invit.type); } egal(new Set(L.map((x) => x.cle)).size, L.length); return L; };
@@ -1501,6 +1541,13 @@ test('première visite : 12 minutes rapides, une seule fois, puis le rythme norm
   egal(jeu.echelle(), P.echelle); vrai(Math.abs(jeu.enReel(P.dureeSecondes) - 720) < 1, '12 minutes réelles'); egal(Math.round(jeu.enJeu(jeu.enReel(400))), 400);
   jeu.e.t = jeu.e.elan.fin; const h = jeu.horloge(); jeu._horloge = () => h + 3 * 3600000; vrai(jeu.debutVisite(), 'deuxième visite'); egal(jeu.echelle(), D.reglages.elan.echelle);
 });
+test('aménagements : achat sur 3 niveaux, revenu, jamais sans argent', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 0; vrai(!jeu.amenager('fontaine'), 'trop tôt'); jeu.e.stats.missions = 10; jeu.e.argent = 100; vrai(!jeu.amenager('fontaine'), 'pas assez');
+  jeu.e.argent = 100000; const base = jeu.revenuAmenagements(); egal(base, 0);
+  for (let i = 1; i <= 3; i++) { vrai(jeu.amenager('fontaine'), 'niveau ' + i); egal(jeu.niveauAm('fontaine'), i); }
+  vrai(!jeu.amenager('fontaine'), 'maximum'); egal(jeu.revenuAmenagements(), D.amenagements.revenu[2]); egal(jeu.e.argent, 100000 - D.amenagements.prix.reduce((s, p) => s + p, 0));
+});
+
 test('Ton quartier : six terrains, un bâtiment amène ses clients, l’air change les prix, rien ne casse après un rasage', () => {
   const jeu = finTuto(); sansScenes(jeu); const T = D.terrains; vrai(!jeu.construireTerrain('t1', 'usine'), 'quartier fermé'); jeu.e.stats.missions = 6; jeu.e.argent = 200000; vrai(jeu.ouvrirQuartier(T.quartier), 'ouverture');
   const a0 = jeu.e.argent; vrai(jeu.construireTerrain('t1', 'usine')); egal(jeu.e.argent, a0 - jeu.typeTerrain('usine').prix); vrai(!jeu.construireTerrain('t1', 'parc'), 'déjà pris');
@@ -1543,8 +1590,30 @@ test('un dilemme à la fois : une pause après chaque choix, puis la suite arriv
   } finally { D.reglages.cadenceImprevus.ecartScenesReel = 0; }
 });
 
+test('1.10 : la tour et les transports se débloquent, coûtent, rapportent et accélèrent', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.stats.missions = 0; jeu.e.argent = 9e6; vrai(!jeu.batirEtage() && !jeu.acheterTransport(), 'trop tôt');
+  jeu.e.stats.missions = 200; jeu.e.argent = 10; vrai(!jeu.batirEtage(), 'pas assez');
+  jeu.e.argent = 9e6; for (let i = 0; i < D.empire.tour.etages.length; i++) vrai(jeu.batirEtage(), 'étage ' + (i + 1));
+  vrai(!jeu.batirEtage(), 'sommet'); egal(jeu.revenuTour(), D.empire.tour.etages.reduce((s, x) => s + x.revenu, 0));
+  egal(jeu.facteurFlotte(), 1); for (let i = 0; i < 4; i++) vrai(jeu.acheterTransport(), 'palier ' + (i + 1));
+  vrai(!jeu.acheterTransport(), 'maximum'); vrai(jeu.facteurFlotte() < 0.75, 'plus rapide');
+});
+
+test('1.11 : à l’embauche on choisit le métier, et on peut revenir en arrière', () => {
+  const jeu = finTuto(); sansScenes(jeu); jeu.e.metiers = [...new Set([...jeu.e.metiers, 'rejets'])]; const c = jeu.candidats().find((x) => !x.canal), n = jeu.e.equipe.length;
+  vrai(jeu.embaucher(c.id, false, 'rejets'), 'embauché'); const t = jeu.e.equipe.find((x) => x.id === c.id); egal(t.diplomes.join(), 'rejets');
+  egal(jeu.annulerEmbauche(c.id), c.prenom); egal(jeu.e.equipe.length, n); vrai(jeu.candidats().some((x) => x.id === c.id), 'de retour');
+  jeu.embaucher(c.id); jeu.e.t += 4000; vrai(!jeu.annulerEmbauche(c.id), 'trop tard');
+});
+test('1.11 : chaque achat du garage donne un bonus qui reste', () => {
+  const jeu = finTuto(); jeu.e.argent = 9e6; const c = D.clients.clients[0], p0 = jeu.prixDevis(c, D.reglages.devis.niveaux[0].id), m0 = jeu.reposMoral();
+  const K = D.reglages.garage; for (const g of ['modeles', 'couleurs', 'bandes', 'toits']) for (const x of K[g]) if (x.prix && !x.gamme) { vrai(x.bonus, x.nom); vrai(jeu.validerGarage({ [{ modeles: 'modele', couleurs: 'couleur', bandes: 'bande', toits: 'acc' }[g]]: x.id }), x.nom); }
+  const b = jeu.bonusGarage(); vrai(b.prix > 20 && b.vitesse >= 10 && b.moral > 10, JSON.stringify(b)); vrai(jeu.prixDevis(c, D.reglages.devis.niveaux[0].id) > p0 * 1.2, 'mieux payé'); vrai(jeu.reposMoral() >= m0, 'moral');
+});
+
 { const P = await import('../outils/precharger.mjs'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  test('précharge : la liste dans index.html est à jour (sinon : node outils/precharger.mjs)', () => { vrai(html.includes(P.bloc()), 'liste périmée'); }); }
+  test('précharge : la liste dans index.html est à jour (sinon : node outils/precharger.mjs)', () => { vrai(html.includes(P.bloc()), 'liste périmée'); });
+  test('hors ligne : version et liste de sw.js à jour (sinon : node outils/precharger.mjs)', () => { egal(readFileSync(new URL('../sw.js', import.meta.url), 'utf8') === P.sw(), true); }); }
 
 console.log(`\n${ok} réussis, ${ko} en échec`);
 process.exit(ko ? 1 : 0);

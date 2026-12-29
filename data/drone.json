@@ -1,6 +1,6 @@
 {
   "_note": "Le drone : un casse-tête par jour dans la ville. Des capteurs attendent sur les toits ; on trace la route du drone, qui doit revenir avec sa batterie. arrets : nombre de toits au début, un de plus toutes les parOutil tournées réussies, jusqu'à max. autonomie : part du tour complet que la batterie permet. prime : base + parMission × missions (max), multipliée par la part de capteurs ramenés. Les toits viennent de ville.json.",
-  "apresMissions": 3,
+  "apresMissions": 8,
   "heures": 18,
   "arrets": { "debut": 5, "max": 7, "parReussites": 2 },
   "autonomie": [0.62, 0.78],

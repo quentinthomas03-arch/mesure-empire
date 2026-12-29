@@ -1,30 +1,94 @@
 # Journal des versions
 
-## 1.8.1 — La ville bien visible
+## 1.15.0 — De vrais choix, et une ville bien visible
 
-- **Brouillard** : le voile blanc (jusqu'à 82 % d'opacité au milieu de l'écran) ne tient plus que les bords ; lumière moins délavée.
-- **Quartier à ouvrir** : une pastille ronde sur son panneau, qui sort de l'écran avec lui, et seulement si l'agence a l'argent. Avant, une grande bulle restait collée au bord de l'écran.
-- **Icônes météo** dessinées pour le jeu : l'emoji du brouillard était un carré gris sur iPhone.
-- **Bandeau de Gérard** : plus de « ou avancer ceci : » quand il n'y a rien à avancer.
+Réunit deux travaux menés en parallèle : celui publié jusqu'à la 1.14.0, et celui préparé à part sous les numéros provisoires 1.7.0, 1.8.0 et 1.8.1 (voir les commits).
 
-## 1.8.0 — La mission clé
-
-Constat, mesuré sur des parties simulées : envoyer le meilleur ou le pire technicien ne changeait rien, et avec le départ automatique (actif par défaut) le joueur ne choisissait presque jamais qui part.
-
-- **La mission clé** : la première mission signée d'une visite attend le joueur, qui choisit entre trois approches. Au plus vite (durée × 0,6), aux petits soins (+35 % du prix) ou pour apprendre (expérience × 4). `src/logic/cle.js`, `reglages.missionCle`.
-- Ignorée, elle part seule à la fin de la visite. La nuit, elle part à l'ouverture avec l'approche choisie.
-- Toutes les autres missions partent seules, comme avant.
-- But de visite : protégé contre un cas limite où aucun but n'était tiré.
-
-## 1.7.0 — Écouter le client
-
-Constat, mesuré sur des parties simulées : le choix du rapport ne changeait rien (Express, Standard et Soigné donnaient la même avance), et le jeu indiquait la bonne carte.
-
-- **Ce que veut le client** : il le dit avec ses mots (30 phrases), sans nommer le rapport. `data/envies.json`, `src/logic/envies.js`.
-- **La série** : tomber juste ajoute 3, 6, 10, 15 puis 20 % au prix. Standard garde la série sans la faire monter ; se tromper la remet à zéro. La carte du jury dit ce que le client voulait.
-- **Le jury** : l'inspection note le bon choix, plus seulement le rapport le plus long.
+- **Ce que veut le client** : il le dit avec ses mots (30 phrases), sans nommer le rapport. Tomber juste fait monter une série : +3, 6, 10, 15 puis 20 %. Standard la garde, se tromper la remet à zéro. `data/envies.json`, `src/logic/envies.js`.
+- **La mission clé** : la première mission signée d'une visite attend le joueur, qui choisit entre aller vite (durée × 0,6), soigner le client (+35 % du prix) ou apprendre (expérience × 4). Ignorée, elle part seule à la fin de la visite. `src/logic/cle.js`, `reglages.missionCle`.
 - **Hélène** (responsable qualité) attend 60 s au lieu de 20, et jamais pendant que la feuille est ouverte.
-- Sur petit iPhone, les trois rapports restent sur la première page ; la mesure passe en dessous.
+- **Le jury** : l'inspection note le bon choix, plus seulement le rapport le plus long.
+- **Brouillard** : la ville reste nette, la brume ne tient plus que les bords.
+- **Quartier à ouvrir** : une pastille ronde sur son panneau, seulement si l'agence a l'argent, au lieu d'une bulle collée au bord de l'écran.
+- **Icônes météo** dessinées pour le jeu ; bandeau de Gérard sans phrase coupée ; but de visite protégé contre un cas limite.
+
+## 1.14.0 — Les missions se regardent
+
+- Sur place (`src/scene/chantier.js`) : un ou deux techniciens descendent, portent la mallette, installent l'appareil, mesurent, remballent et saluent le client sorti sur le pas de sa porte.
+- Après le rapport, le client sort et donne son avis, d'après sa note du jury.
+- Missions › « Voir » : la caméra suit la camionnette puis se pose devant le client.
+- La colonne bleue des missions s'efface quand on regarde de près.
+
+## 1.13.0 — On s'y retrouve
+
+- « Améliorer » : un menu de six rubriques avec ce qu'elles apportent et ce qui est achetable, au lieu de onze pages à la suite. Le mode « toucher l'agence » reste accessible en bas.
+- Équipe : trois volets (Mon équipe, Recruter, Gérants) ; le trait des candidats est expliqué.
+- Boutons grisés : « manque X € ». Métiers verrouillés : conditions cochées une à une, avec où tu en es.
+- Aménagements : gain par heure affiché avant l'achat. Pièces : prochain palier seulement.
+- Missions vides : heure du prochain appel et bouton pour trouver un client.
+- Gérard ouvre la bonne rubrique avant de montrer un bouton.
+
+## 1.12.0 — Démarrage rapide, passants vivants
+
+- Chargement : le code et les données sont servis depuis l'appareil ; une nouvelle version se télécharge en tâche de fond (`src/maj.js`, `sw.js` écrit par `outils/precharger.mjs`).
+- Portraits et pictos livrés tout faits (`data/icones.json`, `outils/dessiner-icones.py`) ; modèles demandés dès les données reçues ; une seule lecture par image ; effets préparés seulement pour ce qui se voit.
+- Personnages (`src/scene/allure.js`) : tenues de saison, parapluies sous la pluie, saluts entre passants, gestes à l'agence, techniciens en gilet et casque, et le bon technicien devant le client.
+- Réglages : le temps d'ouverture s'affiche à côté de la version.
+
+## 1.11.0 — En couleurs
+
+- Rendu : couleurs franches (tonalité neutre), façades colorées par bâtiment (`palettes.murs`), Bleus en bleu et Jaunes en jaune, neige claire en plaques, eau plus bleue, nuages ombrés.
+- Terrains vides : bosquets, buissons et prés fleuris (`Ville.semis`) ; un pré s'efface quand un projet s'y construit (`nettoyerFriche`).
+- Garage et style de l'agence : chaque achat donne un bonus définitif (paie, vitesse ou moral). `bonusAchats` ; les achats déjà faits comptent.
+- Embauche : choix du métier, garde contre le double appui, annulation possible pendant une heure tant que la recrue n'a pas servi.
+- Pages : on reste sur la même rubrique quand le contenu change ; plus de page presque vide.
+- Intérieur de l'agence : la tour et les panneaux des voisins s'effacent pendant la visite.
+
+## 1.10.1
+
+- Défi et objectifs « poser le matériel » retirés (la pose à la main n’existe plus) ; l’objectif bloquait toute la famille « Équipe ».
+- « Rapports soignés » précise le style à choisir.
+
+## 1.10.0 — Voir grand
+
+- La tour du siège : huit étages au-dessus de l'agence, chacun rapporte par heure. `data/empire.json`, `src/logic/empire.js`, `src/scene/empire.js`
+- Transports en quatre paliers (missions plus rapides), visibles sur la carte.
+- Clients fidèles : parvis coloré, store rayé et fanions (bien placés sur les bâtiments tournés).
+- Gérard : formation et moral ne sont rappelés que s’ils sont possibles tout de suite ; plus de rappel « il manque de l’argent ». Le choix d’habilitation dit combien il manque.
+
+## 1.9.0 — Le grand ménage
+
+- Objectifs : « Aujourd’hui » (but, défis, semaine, siège, primes à récupérer) et « Progrès » (long terme).
+- Équipe : techniciens et candidats d’abord ; seuls les gérants embauchés, disponibles et le prochain sont montrés.
+- Débuts allégés : trois tâches avant 5 missions, Démarcher à 6, cap du jour à 6, semaine à 8, drone à 8, siège et carrière à 10, planning à partir de deux techniciens.
+
+## 1.8.0 — La carte vit
+
+- Voitures sur les routes de campagne et des nouveaux quartiers, passants dans les quartiers, péniches qui naviguent, grues qui travaillent, vols d’oiseaux. `src/scene/vie.js`, `src/scene/foule.js`
+- La nuit, le port et le technopôle ont leurs réverbères.
+- Survol de la caméra à l’ouverture d’un quartier (un toucher l’arrête).
+
+## 1.7.1 — Ton agence grandit
+
+- L’agence change d’aspect quand tu l’améliores : jardin, store et drapeaux, étage vitré, panneaux solaires et bornes, étoile sur le toit. `src/scene/agence.js`
+
+## 1.7.0 — La carte en grand
+
+- **Paysage** : la ville n'est plus un plateau dans le vide. Champs, forêts, collines, étang, hameaux, éoliennes, routes et rivière jusqu'au bord de l'écran. `src/scene/alentours.js`
+- **Aménagements** : huit emplacements à construire et agrandir sur 3 niveaux, avec un revenu par heure. `data/amenagements.json`, `src/logic/amenagements.js`, `src/scene/amenagements.js`, `src/ui/amenagements.js`
+- **Clients fidèles** : les abords de leur bâtiment s'embellissent avec leurs étoiles.
+- **Trois quartiers** : vieille ville, port fluvial, technopôle, 12 nouveaux clients. `src/scene/quartiers.js`
+- **Noms par région** : plus de noms alsaciens hors du Grand Est (clients, enseignes, scènes, histoire) ; la Corse a des noms corses partout. `regions.json`, `nomsLocaux`
+- **Lisibilité** : cartes de talent (blanc sur fond clair), onglets, boutons verts, planning.
+
+## 1.6.1 — Retours du réveillon
+
+- **Corrigé** : une mission réservée restait « À planifier » et comptée dans la pastille. Elle affiche « Départ prévu » avec le nom, et un bouton « Changer ».
+- **Corrigé** : les tâches de l'agence comptaient en secondes de jeu (« 4 s » duraient 4 minutes). Elles affichent le temps réel. Même chose pour l'attente entre deux pompes.
+- **Corrigé** : « Rapide à … » passait sous la jauge Ville ; icône vide du point d'équipe.
+- **Planifier** : quand tout le monde est pris ou qu’il manque une voiture, la mission se confie « pour la suite » au lieu d’un bouton grisé.
+- **Démarcher** : plus de paiement sans effet (déjeuner payé alors que les demandes étaient pleines), annoncé comme facultatif.
+- **Moins de rappels** : plus de clignotement, plus de bandeau pour « améliorer » ni « démarcher ».
 
 ## 1.6.0 — Des régions qui ne se ressemblent plus
 

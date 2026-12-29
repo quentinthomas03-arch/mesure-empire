@@ -1,0 +1,16 @@
+{
+  "_note": "1.7 : aménagements de la ville, achetés sur place (panneau « + ») ou dans Agence → Améliorer. 3 niveaux ; revenu en € par heure (total du niveau). Dessins : src/scene/amenagements.js.",
+  "missionsMin": 3,
+  "prix": [2000, 6000, 15000],
+  "revenu": [40, 110, 260],
+  "liste": [
+    { "id": "fontaine", "nom": "Place et fontaine", "picto": "⛲", "x": -22, "z": -34, "textes": ["Un bassin et deux bancs.", "Une vraie fontaine et des massifs.", "La grande place, ses jets d’eau et ses réverbères."] },
+    { "id": "marche", "nom": "Marché", "picto": "🧺", "x": -8, "z": -43.5, "textes": ["Deux étals le matin.", "Quatre étals et des cagettes pleines.", "Une halle couverte : on vient de loin."] },
+    { "id": "solaire", "nom": "Ferme solaire", "picto": "☀️", "x": -32, "z": -32, "textes": ["Une rangée de panneaux.", "Trois rangées et un local technique.", "Le parc complet, avec son suiveur."] },
+    { "id": "sport", "nom": "Terrain de sport", "picto": "⚽", "x": -44, "z": -44, "textes": ["Un terrain et deux buts.", "Des gradins pour les supporters.", "Le stade : tribune couverte et projecteurs."] },
+    { "id": "recharge", "nom": "Station de recharge", "picto": "🔌", "x": 16, "z": -42, "textes": ["Deux bornes électriques.", "Un auvent solaire et quatre bornes.", "La station complète avec café."] },
+    { "id": "roue", "nom": "Fête foraine", "picto": "🎡", "x": -44, "z": 38, "textes": ["Un manège pour les petits.", "Un manège et des stands.", "La grande roue : on la voit de partout."] },
+    { "id": "serre", "nom": "Jardins partagés", "picto": "🥕", "x": -44, "z": -32, "textes": ["Quelques carrés de potager.", "Le potager grandit, avec sa cabane.", "Une grande serre et un verger."] },
+    { "id": "monument", "nom": "Parc du monument", "picto": "🗽", "x": -32, "z": -44, "textes": ["Une stèle entourée de fleurs.", "Une statue et ses allées.", "Un obélisque, des drapeaux et des haies."] }
+  ]
+}

@@ -27,7 +27,9 @@
       "voir": "Voir"
     },
     "depart": "Réserver le départ de {h}",
-    "departNote": "C’est réservé : départ à {h}, même sans toi."
+    "departNote": "C’est réservé : départ à {h}, même sans toi.",
+    "suite": "Réserver la suite · {prenom}",
+    "suiteNote": "C’est réservé : départ dès que possible ({prenom})."
   },
   "pas": {
     "scene": {

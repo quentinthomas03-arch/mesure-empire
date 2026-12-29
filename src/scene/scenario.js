@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import * as A from './assets.js';
 import { instrument } from './interieur.js';
+import { Acteur, Chantier, emotion, animerEmotion } from './chantier.js';
 
 const VOIE = 1.6;          // décalage de la voie de droite par rapport à l'axe de la route
 const MAX_ANIMEES = 4;     // au-delà, la mission est montrée par l'appareil seul devant le client
@@ -15,6 +16,7 @@ export class Scenario {
     this.devant = new Map();   // affaire → appareil seul devant le client (missions hors champ)
     jeu.on('missionLancee', (a) => this.partir(a));
     jeu.on('missionFinie', (a) => this.revenir(a));
+    this.reactions = []; jeu.on('rapportEnvoye', (d) => { if (d && d.affaire) setTimeout(() => this.reagir(d.affaire), 900); });
   }
 
   // ---------- Itinéraires sur la grille des routes ----------
@@ -87,7 +89,7 @@ export class Scenario {
     const libre = this.service && ![...this.equipes.values()].some((e) => !e.propre);
     if (libre) { o = this.service.objet; depart = [this.service.place.x, this.service.place.z]; }
     else { o = this.ville.voitureEquipe(modele, 'bleus'); propre = true; depart = I.aller[0]; this.m.scene.add(o); o.position.set(depart[0], 0.24, depart[1]); }
-    const E = { o, propre, etat: 'route', I, c };
+    const E = { a, o, propre, etat: 'route', I, c };
     this.equipes.set(a.id, E);
     await this.trafic.trajet(o, [depart, ...I.aller], this.v.camera.vitesseMission || 8, false);
     if (!this.equipes.has(a.id)) return;
@@ -102,6 +104,7 @@ export class Scenario {
     if (E.etat === 'route') { E.retour = true; return; }
     if (E.etat !== 'site') return;
     E.etat = 'retour';
+    if (E.chantier && !this.jeu.absence && !document.hidden) await E.chantier.ranger();
     this.enleverTechnicien(E);
     const fin = E.propre ? [] : [[this.service.place.x, this.service.place.z]];
     await this.trafic.trajet(E.o, [E.I.gare, ...E.I.retour, ...fin], this.v.camera.vitesseMission || 8, false);
@@ -131,21 +134,26 @@ export class Scenario {
     E.losange = new THREE.Mesh(gl, new THREE.MeshStandardMaterial({ color: '#2F7DF6', emissive: '#2F7DF6', emissiveIntensity: 0.6, roughness: 0.4 }));
     E.losange.scale.set(1.1, 1.5, 1.1); E.losange.position.set(fx, 14, fz); this.m.scene.add(E.losange);
     this.m.scene.add(E.appareil, E.anneau, E.colonne);
-    const url = A.chemin('characters', 'character-worker');
-    if (!A.estCharge(url)) return;
-    const { scene, animations } = A.copieAnimee(url);
-    scene.scale.setScalar(this.v.echelles.characters * 1.25);
-    scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-    const mixer = new THREE.AnimationMixer(scene), clip = (n) => animations.find((c) => c.name === n);
-    const marche = mixer.clipAction(clip('walk')), geste = mixer.clipAction(clip('interact-right') || clip('idle'));
-    marche.play();
-    scene.position.set(gx, 0.15, gz);
-    this.m.scene.add(scene);
-    E.tech = { objet: scene, mixer, marche, geste, a: new THREE.Vector3(gx, 0.15, gz), b: new THREE.Vector3(fx, 0.15, fz), k: 0, pause: 0, sens: 1 };
+    // L'équipe de la mission descend, casque sur la tête ; le client sortira à la fin.
+    const charge = (m) => m && A.estCharge(A.chemin('characters', m)), T = this.jeu.techsDe(E.a).slice(0, 2).map((id) => this.jeu.e.equipe.find((t) => t.id === id)).filter(Boolean).map((t) => ({ joueur: t.joueur, modele: charge(t.modele) ? t.modele : 'character-worker' })).filter((t) => charge(t.modele));
+    if (!T.length && charge('character-worker')) T.push({ modele: 'character-worker' }); if (!T.length) return;
+    const b = this.ville.batiments.get(E.c.batiment);
+    E.chantier = new Chantier({ scene: this.m.scene, techniciens: T, client: this.visage(E.c), van: new THREE.Vector3(gx, 0.15, gz), facade: new THREE.Vector3(fx, 0.15, fz), porte: this.seuil(b), appareil: E.appareil, echelle: this.v.echelles.characters * 1.25 });
+  }
+  // Toujours la même personne pour un même client.
+  visage(c) { const L = this.v.pietons.modeles.filter((m) => A.estCharge(A.chemin('characters', m))); if (!L.length) return null; let h = 0; for (const x of c.id) h = (h * 31 + x.charCodeAt(0)) >>> 0; return L[h % L.length]; }
+  seuil(b) { const r = ((b.def.rot || 0) * Math.PI) / 180, [x, z] = this.facade(b); return new THREE.Vector3(x - Math.sin(r) * 1.1, 0.15, z - Math.cos(r) * 1.1); }
+
+  // Le rapport est lu : le client sort et donne son avis.
+  reagir(a) {
+    const c = this.jeu.client(a.client), b = c && this.ville.batiments.get(c.batiment), m = c && this.visage(c); if (this.jeu.absence || !b || !b.objet || !b.objet.visible || !m || this.reactions.length > 2) return;
+    const n = a.conteste ? 1 : a.jury ? a.jury.notes.client : 7, [x, z] = this.facade(b), p = this.seuil(b), o = new Acteur(this.m.scene, m, this.v.echelles.characters * 1.25); o.placer(p.x, p.z);
+    const R = { o, def: b.def, t: 0, n, p }; this.reactions.push(R);
+    o.aller(new THREE.Vector3(x, 0.15, z)).then(() => { o.regarder(this.m.cible.clone().addScaledVector(this.m.dir, 200)); o.jouer(n >= 5 ? 'emote-yes' : 'emote-no'); R.s = emotion(this.m.scene, n >= 9 ? '😍' : n >= 7 ? '😀' : n >= 5 ? '🙂' : n >= 3 ? '😕' : '😠', new THREE.Vector3(x, 3.1, z), 1.9); });
   }
 
   enleverTechnicien(E) {
-    if (E.tech) { this.m.scene.remove(E.tech.objet); E.tech = null; }
+    if (E.chantier) { E.chantier.fermer(); E.chantier = null; }
     if (E.appareil) { this.m.scene.remove(E.appareil, E.anneau, E.colonne, E.losange); for (const g of E.geos) g.dispose(); E.appareil = null; }
   }
 
@@ -164,38 +172,34 @@ export class Scenario {
   // Pendant la visite de l'atelier, le repère planté devant la porte ne cache pas la pièce.
   montrerRepere(id, oui) {
     const E = this.equipes.get(id) || {}, D = this.devant.get(id);
-    for (const o of [E.appareil, E.anneau, E.colonne, E.losange, E.tech && E.tech.objet, D && D.o]) if (o) o.visible = oui;
+    for (const o of [E.appareil, E.anneau, E.colonne, E.losange, ...(E.chantier ? E.chantier.objets() : []), D && D.o]) if (o) o.visible = oui;
   }
   // Une pièce est ouverte : les repères de mission alentour (losange, colonne, technicien) s'effacent, ils gêneraient la vue.
   cacherPres(def) {
     const suivre = (o) => { if (!o) return; const pres = !!def && Math.hypot(o.position.x - def.x, o.position.z - def.z) < 22; if (pres && o.visible) { o.visible = false; o.userData.efface = true; } else if (!pres && o.userData.efface) { o.visible = true; o.userData.efface = false; } };
-    for (const E of this.equipes.values()) for (const o of [E.appareil, E.anneau, E.colonne, E.losange, E.tech && E.tech.objet]) suivre(o);
+    for (const E of this.equipes.values()) for (const o of [E.appareil, E.anneau, E.colonne, E.losange, ...(E.chantier ? E.chantier.objets() : [])]) suivre(o);
+    for (const R of this.reactions) { suivre(R.o.o); if (R.s) R.s.visible = R.o.o.visible; }
     for (const D of this.devant.values()) suivre(D.o);
   }
   enleverDevant(id) { const x = this.devant.get(id); if (!x) return; this.m.scene.remove(x.o); for (const g of x.geos) g.dispose(); this.devant.delete(id); }
 
+  // « Voir » : la caméra suit la camionnette, puis se pose devant le client. Un doigt sur la carte rend la main.
+  suivre(id, ctrl) {
+    const E = this.equipes.get(id), z = Math.min(ctrl.zoomMax, 3.1); this.suivi = null; if (!E) return false;
+    const finir = () => { this.suivi = null; ctrl.viser(new THREE.Vector3((E.I.gare[0] + E.I.facade[0] * 2) / 3, 0, (E.I.gare[1] + E.I.facade[1] * 2) / 3), z); };
+    if (E.etat !== 'route') { finir(); return true; }
+    ctrl.viser(E.o.position, 2.2); this.suivi = { E, finir, t: 0 }; this.m.renderer.domElement.addEventListener('pointerdown', () => { this.suivi = null; }, { once: true }); return true;
+  }
   animer(dt) {
+    { const F = this.suivi; if (F) { F.t += dt; if (F.E.etat !== 'route') F.finir(); else if (F.t > 0.7) { this.m.cible.lerp(new THREE.Vector3(F.E.o.position.x, 0, F.E.o.position.z), Math.min(1, dt * 4)); this.m.majCamera(); } } }
     const t = (this._t = (this._t || 0) + dt);
     for (const { o } of this.devant.values()) for (const c of o.children) if (c.userData.anneau) { const k = 1 + 0.25 * Math.sin(t * 3); c.scale.set(k, k, 1); }
     for (const E of this.equipes.values()) {
-      if (E.anneau) { const k = 1 + 0.12 * Math.sin(t * 3); E.anneau.scale.set(k, k, 1); E.anneau.material.opacity = 0.6 + 0.3 * Math.sin(t * 3); E.colonne.material.opacity = 0.32 + 0.1 * Math.sin(t * 2); E.colonne.rotation.y = t * 0.5; E.losange.rotation.y = t * 2; E.losange.position.y = 14 + 0.6 * Math.sin(t * 2.5); }
-      const T = E.tech; if (!T) continue;
-      // Va-et-vient voiture ↔ façade, avec une longue pause de mesure devant l'appareil.
-      if (T.pause > 0) {
-        T.pause -= dt;
-        if (T.pause <= 0) { T.geste.fadeOut(0.2); T.marche.reset().fadeIn(0.2).play(); }
-      } else {
-        T.k += (dt * 1.3 / Math.max(1, T.a.distanceTo(T.b))) * T.sens;
-        if (T.k >= 1 || T.k <= 0) {
-          T.k = Math.max(0, Math.min(1, T.k)); T.sens *= -1;
-          T.pause = T.k >= 1 ? 6 : 1.2;
-          T.marche.fadeOut(0.2); T.geste.reset().fadeIn(0.2).play();
-        }
-        T.objet.position.lerpVectors(T.a, T.b, T.k);
-        const d = T.b.clone().sub(T.a).multiplyScalar(T.sens); T.objet.rotation.y = Math.atan2(d.x, d.z);
-      }
-      if (T.pause > 0 && T.k >= 1 && E.appareil) { const d = E.appareil.position.clone().sub(T.objet.position); T.objet.rotation.y = Math.atan2(d.x, d.z); }
-      T.mixer.update(dt);
+      if (E.anneau) { const k = 1 + 0.12 * Math.sin(t * 3); E.anneau.scale.set(k, k, 1); E.anneau.material.opacity = 0.6 + 0.3 * Math.sin(t * 3); { const z = Math.max(0, Math.min(1, (2.6 - this.m.zoom) / 1.4)); E.colonne.visible = z > 0.02 && !E.losange.userData.efface; E.colonne.material.opacity = (0.3 + 0.08 * Math.sin(t * 2)) * z; } E.colonne.rotation.y = t * 0.5; E.losange.rotation.y = t * 2; E.losange.position.y = 14 + 0.6 * Math.sin(t * 2.5); }
+      if (E.chantier) E.chantier.animer(dt);
+    }
+    for (const R of [...this.reactions]) {
+      R.o.animer(dt); if (R.s && !animerEmotion(R.s, dt, 5)) { R.s = null; R.fin = true; R.o.aller(R.p).then(() => { R.o.retirer(); this.reactions.splice(this.reactions.indexOf(R), 1); }); }
     }
   }
 }

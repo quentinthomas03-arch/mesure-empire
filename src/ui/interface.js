@@ -8,6 +8,8 @@ import { EcransVie } from './vie.js';
 import { EcransMonde } from './monde.js';
 import { EcransBureau } from './bureau.js';
 import { EcransTerrains } from './terrains.js';
+import { EcransEmpire } from './empire.js';
+import { EcransAmenagements } from './amenagements.js';
 import { EcransAteliers } from './ateliers.js';
 import { EcransSurPlace } from './surplace.js';
 import { EcransVoisins } from './voisins.js';
@@ -233,10 +235,11 @@ export class Interface {
     j.on('tacheLancee', () => this.majBulles());
     j.on('tacheRecoltee', (d) => { this.flotter(d.tache.texte, 'info'); this.majBulles(); });
     j.on('embauche', (r) => { this.direGerard(remplir(G.embauche, r), 7); peupler(); });
+    j.on('embaucheAnnulee', () => { peupler(); this.majBulles(); });
     j.on('objectif', () => {});
     this.brancherTerrains(); j.on('atelierPret', () => this.majBulles());
     j.on('quartierDispo', (q) => { this.direGerard(remplir(G.quartierDispo, { nom: q.nom }), 8); this.majBulles(); });
-    j.on('quartierOuvert', (q) => { this.ville.ouvrirQuartier(q.id, true); if (q.id !== this.D.terrains.quartier) this.direGerard(remplir(G.quartierOuvert, { nom: q.nom }), 7); this.confettis(); const c = this.ville.emprise && q.plaque; if (c) this.ctrl.viser(new THREE.Vector3((q.plaque.x0 + q.plaque.x1) / 2, 0, (q.plaque.z0 + q.plaque.z1) / 2 + 8), 0.7); this.majBulles(); });
+    j.on('quartierOuvert', (q) => { this.ville.ouvrirQuartier(q.id, true); if (q.id !== this.D.terrains.quartier) this.direGerard(remplir(G.quartierOuvert, { nom: q.nom }), 7); this.confettis(); if (this.ville.emprise && q.plaque) this.survolerQuartier(q.plaque); this.majBulles(); });
     j.on('chantierFini', (d) => { this.direGerard(d.client ? remplir(G.chantierFini, { client: d.client.nom }) : G.chantierLocal, 7); this.majBulles(); });
     j.on('aoNouveau', (ao) => { const lot = j.lotAO(ao.lot); this.direGerard(remplir(G.aoNouveau, { client: j.client(lot.client).nom }), 8); this.majBulles(); });
     j.on('aoRate', () => { this.direGerard(G.aoRate, 6); this.majBulles(); });
@@ -382,7 +385,7 @@ export class Interface {
   // ---------- Gros bouton et aide ----------
   majBouton() {
     this.bouton.classList.toggle('cache', !this.jeu.attenteTutoriel());
-    const n = this.jeu.affairesActives().filter((a) => ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape)).length;
+    const n = this.jeu.affairesActives().filter((a) => ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) && !this.jeu.reservee(a)).length;
     const badge = this.rail.querySelector('[data-k="missions"] .badge');
     badge.textContent = n || '';
     const bO = this.rail.querySelector('[data-k="objectifs"] .badge');
@@ -550,7 +553,7 @@ export class Interface {
     if (a.etape === 'mission' && this.jeu.posePossible(a)) return 3;
     if (a.etape === 'rapport') return 4;
     if (a.etape === 'mission' && this.jeu.missionGeste() === a) return 6;
-    if (a.etape === 'aPlanifier') return this.jeu.manque(a) ? 8 : 5;
+    if (a.etape === 'aPlanifier') return this.jeu.reservee(a) ? 55 : this.jeu.manque(a) ? 8 : 5; // déjà confiée : plus rien à faire
     return 50 + ['reponse', 'mission', 'labo', 'redaction'].indexOf(a.etape);
   }
 
@@ -586,7 +589,8 @@ export class Interface {
     else {
       const a = b.affaire;
       enCours = ['reponse', 'mission', 'labo', 'redaction'].includes(a.etape);
-      if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
+      if (this.jeu.reservee(a)) { html = `<i class="anneau"></i>${this.img('voiture')}<span>${esc(this.U.missions.reservee.bulle)}</span>`; cls += ' attente'; }
+      else if (a.etape === 'appel') { html = `${this.img('telephone')}<span>${U.bulles.appel}</span>`; cls += ' action secoue'; }
       else if (a.etape === 'aPlanifier') { const m = this.jeu.manque(a); html = `${this.img('voiture')}<span>${m ? remplir((U.bulles.manques || {})[m] || U.bulles.manque, { h: m === 'horaires' ? this.quandCourt(this.jeu.enJeu((this.jeu.prochaineOuverture() - Date.now()) / 1000)) : '' }) : U.bulles.aPlanifier}</span>`; cls += m ? ' grise' : ' action'; if (this.jeu.cleEnAttente(a) && !m) { html = `${this.img('trophee')}<span>${this.U.cle.bulle}</span>`; cls += ' secoue'; } }
       else if (a.etape === 'rapport') { html = `${this.img('rapport')}<span>${U.bulles.rapport}</span>`; cls += ' action'; }
       else if (a.etape === 'aEncaisser') { html = `${this.img('piece')}<span>+${formatArgent(a.prix)}</span>`; cls += ' or'; }
@@ -730,7 +734,7 @@ export class Interface {
   }
   // Cap du jour : trois lignes de conduite, un choix par jour.
   vueCap() {
-    const j = this.jeu, U = this.U.cap, c = j.cap(), libre = j.capModifiable(), L = (j.R.caps || {}).liste || []; if (j.tutoriel || !L.length) return '';
+    const j = this.jeu, U = this.U.cap, c = j.cap(), libre = j.capModifiable(), L = (j.R.caps || {}).liste || []; if (j.tutoriel || !L.length || j.e.stats.missions < 6) return '';
     return `<div class="caps"><h4>${esc(U.titre)}</h4><p class="petit">${esc(libre ? U.aide : U.demain)}</p>${L.map((k) => `<button class="cap-choix ${c && c.id === k.id ? 'choisi' : ''}" data-cap="${k.id}" ${libre ? '' : 'disabled'}>${this.img(k.icone, 'mini')}<span><b>${esc(k.nom)}</b><small><em class="plus">${esc(k.plus)}</em><em class="moins">${esc(k.moins)}</em></small></span><i></i></button>`).join('')}</div>`;
   }
   brancherCap(zone, apres) { zone.querySelectorAll('[data-cap]').forEach((b) => { b.onclick = () => { if (this.jeu.choisirCap(b.dataset.cap)) apres(); }; }); }
@@ -800,7 +804,8 @@ export class Interface {
     for (const x of L) html += `<div class="ev-ligne ${x.fait ? 'fait' : ''}"><span>${x.fait ? '★' : '☆'}</span><div class="large"><small>${esc(x.texte)}</small>${x.fait ? '' : `<div class="barre"><i style="width:${Math.round(x.v * 100)}%"></i></div>`}</div></div>`;
     return html + `<p class="petit">${esc(U.aide)}${tot ? ' · <b>' + remplir(U.total, { n: tot, p: Math.round(tot * ((this.D.reglages.etoilesVille || {}).prixParEtoile || 0) * 100) }) + '</b>' : ''}</p></div>`;
   }
-  ouvrirObjectifs() {
+  // 1.9 : deux pages au lieu d'un long empilement. « Aujourd'hui » : ce qui se joue maintenant et ce qui est à récupérer ; « Progrès » : le long terme.
+  ouvrirObjectifs(vue = 'objectifs') {
     this.conseil('objectifs');
     const j = this.jeu, U = this.U.objectifs, O = this.D.objectifs;
     const corps = h('div');
@@ -808,9 +813,14 @@ export class Interface {
     const maj = (force) => {
       const liste = j.objectifsVisibles(), sem = j.etatSemaine(), nat = j.etatNational();
       const UD = this.U.defis, defis = j.tutoriel ? [] : j.defisDuJour();
-      let html = this.segmentObjectifs('objectifs') + (j.tutoriel ? '' : this.vueBut());
-      const blocs = j.tutoriel ? '' : this.repli('semaine', U.semaine, this.vueSemaine(), !!(sem && sem.fait && !sem.recupere)) + this.repli('siege', U.siege, this.vueDirection(), !!(nat && nat.offre && !nat.enCours)) + this.repli('ville', U.ville, this.vueEtoilesVille()) + this.repli('metiers', U.metiers, this.vueJalons()) + this.repli('histoire', U.histoire, this.vueJournal());
-      if (defis.length) {
+      const jour = vue !== 'progres', n = j.e.stats.missions, des = (min, x) => (n >= min ? x : '');
+      let html = this.segmentObjectifs(vue) + (j.tutoriel || !jour ? '' : this.vueBut());
+      // Chaque section arrive quand elle sert ; une prime à récupérer s'affiche toujours.
+      const semPrete = !!(sem && sem.fait && !sem.recupere), natPret = !!(nat && nat.offre && !nat.enCours);
+      const blocs = j.tutoriel ? '' : jour
+        ? (semPrete ? this.repli('semaine', U.semaine, this.vueSemaine(), true) : des(8, this.repli('semaine', U.semaine, this.vueSemaine(), false))) + (natPret || n >= 10 ? this.repli('siege', U.siege, this.vueDirection(), natPret) : '')
+        : des(10, this.repli('ville', U.ville, this.vueEtoilesVille()) + this.repli('metiers', U.metiers, this.vueJalons()));
+      if (jour && defis.length) {
         html += `<h4>${UD.titre}</h4><div class="liste">`;
         for (const d of defis) {
           const k = Math.min(1, d.valeur / d.n), v = d.type === 'chiffre' ? `${formatArgent(d.valeur)} / ${formatArgent(d.n)} €` : `${d.valeur} / ${d.n}`;
@@ -818,11 +828,14 @@ export class Interface {
         }
         html += '</div>';
       }
-      html += this.vueBureau() + this.vueCollection() + this.vueVie() + this.vueEmbellie();
-      if (defis.length || blocs) html += '<h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
+      if (!jour && !j.tutoriel) html += des(5, this.vueCollection()) + this.vueEmbellie() + des(5, this.vueBureau());
+      if (jour && !j.tutoriel) html += this.vueVie();
+      // Aujourd'hui ne garde que les objectifs à récupérer ; les autres sont dans Progrès.
+      const voir = liste.filter((o) => (jour ? o.fini : !o.fini));
+      if (voir.length) html += '<h4>' + esc(this.U.objectifs.titre || 'Objectifs') + '</h4>';
       html += '<div class="liste">';
-      if (!liste.length) html += `<p class="texte">${esc(U.tousFaits)}</p>`;
-      for (const o of liste) {
+      if (!liste.length && !jour) html += `<p class="texte">${esc(U.tousFaits)}</p>`;
+      for (const o of voir) {
         const k = Math.min(1, o.valeur / o.cible);
         const v = o.type === 'reputation' ? o.valeur.toFixed(1).replace('.', ',') : formatArgent(Math.min(o.valeur, o.cible));
         html += `<div class="rangee objectif ${o.fini ? 'fini' : ''}">${this.img(o.fini ? 'coffre' : 'etoile', 'mini')}<div class="large"><small>${esc(O.familles[o.famille])}</small><b>${esc(o.texte)}</b><div class="barre"><i style="width:${Math.round(k * 100)}%"></i></div><small>${v} / ${o.type === 'reputation' ? String(o.cible).replace('.', ',') : formatArgent(o.cible)} · ${U.prime} ${formatArgent(o.prime)} €</small></div>${o.fini ? `<button class="b-acheter vert-fond" data-obj="${o.id}">${U.recuperer}</button>` : ''}</div>`;
@@ -928,7 +941,7 @@ export class Interface {
   }
 
   marquerOnglet(k) { this.rail.querySelectorAll('.carre').forEach((x) => x.classList.toggle('actif', x.dataset.k === k && this.feuille.classList.contains('ouverte'))); }
-  quitterFeuille() { this.jeu.lecture = null; const f = this.feuilleFermee; this.feuilleFermee = null; if (f) f(); }
+  quitterFeuille() { this._versSel = null; this.jeu.lecture = null; const f = this.feuilleFermee; this.feuilleFermee = null; if (f) f(); }
   fermerFeuille() {
     this.quitterFeuille();
     this.marquerOnglet(null);
@@ -1025,11 +1038,12 @@ export class Interface {
     this.ville.selectionner(id); this.ville.rebondir(id, 0.6);
     if (id === 'garage') return this.jeu.tutoriel ? this.ouvrirAgence() : this.ouvrirGarage();
     if (id === 'agence') return this.ouvrirAgence(onglet);
+    if (id.startsWith('am-')) return this.ouvrirAmenagement(id.slice(3));
     if (id.startsWith('q_')) return this.ouvrirQuartier(id.slice(2));
     if (this.jeu.terrainDef(id)) { const x = this.jeu.affairesActives().find((y) => this.jeu.client(y.client).batiment === id && ['appel', 'aPlanifier', 'aEncaisser'].includes(y.etape)); return x ? this.agirSur(x) : this.ouvrirTerrain(id); }
     { const cl = this.D.clients.clients.find((c) => c.batiment === id); if (cl && !this.jeu.clientInstalle(cl)) return this.ouvrirFeuille({ icone: 'batiment', titre: cl.nom, sousTitre: esc(this.U.quartier.chantier.replace('{m}', this.duree(Math.max(1, ((this.jeu.chantiersE()[id] || {}).fin - this.jeu.e.t))))), corps: `<p class="texte">${esc(cl.caractere)}</p>` }); }
     if (id === 'jaunes') return this.ouvrirJaunes();
-    const lieu = this.T.lieux[id];
+    const lieu = this.T.lieux[id] && { ...this.T.lieux[id], nom: (this.D.clients.clients.find((c) => c.local && c.batiment === id) || this.T.lieux[id]).nom };
     const a = this.jeu.affairesActives().find((x) => this.jeu.client(x.client).batiment === id);
     if (a && ['appel', 'aPlanifier', 'aEncaisser'].includes(a.etape)) return this.agirSur(a);
     const interieur = this.ouvrirInterieur(id);
@@ -1053,7 +1067,7 @@ export class Interface {
       let poses = '';
       if (a.etape === 'mission' && this.jeu.R.mission.pose.actif !== false) {
         const attente = Math.max(0, Math.ceil(a.prochainePose - this.jeu.e.t));
-        poses = `<div class="pompes">${Array.from({ length: a.posesMax }, (_, i) => `<i class="${i < a.poses ? 'posee' : ''}"></i>`).join('')}<span>${this.jeu.metierDe(a).unitePose || this.U.mission.poses} ${a.poses}/${a.posesMax}${a.poses < a.posesMax && attente > 0 ? ` · ${this.U.mission.attendre} ${attente} s` : ''}</span></div>`;
+        poses = `<div class="pompes">${Array.from({ length: a.posesMax }, (_, i) => `<i class="${i < a.poses ? 'posee' : ''}"></i>`).join('')}<span>${this.jeu.metierDe(a).unitePose || this.U.mission.poses} ${a.poses}/${a.posesMax}${a.poses < a.posesMax && attente > 0 ? ` · ${this.U.mission.attendre} ${this.duree(attente)}` : ''}</span></div>`;
         const b = pied && pied.querySelector('.b-jaune'); if (b) b.disabled = !this.jeu.posePossible(a);
       }
       const L = (this.D.reglages.combos || {}).liste || [];
@@ -1077,7 +1091,7 @@ export class Interface {
     if (this.jeu.tutoriel) corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div><p class="devis-simple">${esc({ rejets: U.simpleRejets, ssp: U.simpleSsp }[c.metier] || U.simple)}</p><h4>${esc(U.simplePrix)}</h4><div class="choix3"></div><p class="remarque"></p>`;
     else corps.innerHTML = `<div class="citation">${this.img('client', 'mini')}<p>« ${esc(c.demande)} »</p></div><div class="choix3"></div><p class="remarque"></p>${this.ligneMeteo(c.metier)}
       <div class="infos"><div><small>${U.besoin}</small><b>${esc(c.besoin && c.besoin !== c.demande ? c.besoin : ((this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nomLong || (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom || c.besoin))}</b></div><div><small>${U.delaiVoulu}</small><b>${esc(c.delaiVoulu)}</b></div></div>
-      ${c.ref ? `<p class="ref-client">${this.img('livre', 'in')}<span>${c.local ? `<b>${esc(U.local)}</b> · ` : ''}${esc(c.ref)}</span></p>` : ''}
+      ${c.ref ? `<p class="ref-client">${this.img('livre', 'in')}<span>${c.refLocale ? `<b>${esc(U.local)}</b> · ` : ''}${esc(c.ref)}</span></p>` : ''}
       ${(() => { const m = this.D.metiers.metiers.find((x) => x.id === c.metier); return m && m.simple ? `<details class="cestquoi"><summary>${esc(U.cestQuoi)}</summary><p>${esc(m.simple)}</p>${m.ref ? `<p class="ref">${this.img('livre', 'in')} ${esc(m.ref)}</p>` : ""}</details>` : ""; })()}
       ${this.jeu.humeurDe(c.id) ? `<p class="humeur h${this.jeu.humeurDe(c.id) > 0 ? 'plus' : 'moins'}">${esc(this.U.humeurs[Math.round(this.jeu.humeurDe(c.id)) + 3])}</p>` : ''}
       ${this.jeu.marcheActif() ? `<button class="cours-devis" data-marche>${this.fleche(c.metier)}<span>${esc(remplir(this.U.marche.devis, { m: (this.D.metiers.metiers.find((x) => x.id === c.metier) || {}).nom, v: this.pourCent(this.jeu.cours(c.metier)) }))}</span></button>` : ''}`; // le prix d'abord : c'est la décision, elle reste sur la première page
@@ -1152,6 +1166,7 @@ export class Interface {
 
   segmentMissions(actif) {
     const U = this.U.planningEquipe;
+    if (this.jeu.e.equipe.length < 2 && actif === 'liste') return h('div');
     const seg = h('div', 'segment', `<button data-v="liste" class="${actif === 'liste' ? 'choisi' : ''}">${U.liste}</button><button data-v="planning" class="${actif === 'planning' ? 'choisi' : ''}">${U.planning}</button>`);
     seg.querySelectorAll('button').forEach((b) => b.onclick = () => { if (b.dataset.v !== actif) this.ouvrirMissions(b.dataset.v); });
     return seg;
@@ -1297,7 +1312,8 @@ export class Interface {
     const corps = h('div');
     const carteTech = (t) => { const p = j.apercuMission(a, t); return `<button class="tech-carte ${t.id === choix ? 'choisi' : ''} ${libres.length > 1 && t === libres[0] && this.conseille() ? 'conseil' : ''}" data-conseil="${esc(this.D.guide.ui.conseille)}" data-t="${t.id}" ${p.habilite ? '' : 'disabled'}><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><span class="tc-d">${this.duree(p.duree)}</span><small>${p.habilite ? esc(remplir(U.erreur, { p: Math.round(p.risque * 100) })) : esc(U.pasHabilite)}${p.fatigue >= 20 ? ` · <em class="${p.fatigueHaute ? 'moins' : ''}">${esc(remplir(U.fatigue, { p: p.fatigue }))}</em>` : ''}${p.prime ? ` · <em class="plus">+${formatArgent(p.prime)} €</em>` : ''}</small></button>`; };
     const UG = this.D.guide.ui, ouvre = () => this.quandCourt(j.enJeu((j.prochaineOuverture() - j.horloge()) / 1000));
-    const pied = this.boutonJaune(this.T.boutons.lancer, () => { if (j.manque(a) === 'horaires') { const t = remplir(UG.departNote, { h: ouvre() }); if (j.mettreEnFile(a.id, choix)) this.montrerToast(t); } else j.lancerMission(a.id, choix); this.fermerFeuille(); this.majBulles(); });
+    const attend = () => !j.tutoriel && ['technicien', 'vehicule', 'pompes', 'kit'].includes(j.manque(a)) && j.techPourSuite(a);
+    const pied = this.boutonJaune(this.T.boutons.lancer, () => { const s = attend(); if (s) { if (j.mettreEnFile(a.id, s.id)) this.montrerToast(remplir(UG.suiteNote, { prenom: s.prenom })); } else if (j.manque(a) === 'horaires') { const t = remplir(UG.departNote, { h: ouvre() }); if (j.mettreEnFile(a.id, choix)) this.montrerToast(t); } else j.lancerMission(a.id, choix); this.fermerFeuille(); this.majBulles(); });
     const maj = () => {
       const voitures = j.vehiculesLibres(), pompes = j.pompesLibres(), m = j.metierDe(a), rejets = !!(m.materielMission || {}).kitsRejets, inclus = m.kitInclus, kits = j.kitsLibres(), nT = m.techniciensParMission || 1;
       const matOk = inclus || (rejets ? kits >= 1 : pompes >= 2);
@@ -1311,6 +1327,7 @@ export class Interface {
       corps.querySelectorAll('.tech, .tech-carte:not(:disabled)').forEach((b) => b.onclick = () => { choix = b.dataset.t; maj(); });
       const mq = j.manque(a), soir = mq === 'horaires'; pied.textContent = soir ? remplir(UG.depart, { h: ouvre() }) : this.T.boutons.lancer;
       pied.disabled = soir ? !choix || !matOk && !inclus : !!mq;
+      const s = attend(); if (s) { pied.textContent = remplir(UG.suite, { prenom: s.prenom }); pied.disabled = false; }
     };
     maj();
     const tout = h('div'); this.chaineMission(tout, 1); tout.appendChild(corps);
@@ -1364,27 +1381,41 @@ export class Interface {
   }
 
   // ---------- Agence : À faire, Équipe, Matériel ----------
+  // Un quartier s'ouvre : la caméra prend de la hauteur, le traverse, puis se pose.
+  survolerQuartier(P) {
+    this.fermerFeuille();
+    const v = (x, z) => new THREE.Vector3(x, 0, z), cx = (P.x0 + P.x1) / 2, cz = (P.z0 + P.z1) / 2 + 4, m = (P.x1 - P.x0) * 0.25;
+    this.ctrl.survol([[v(cx, cz), 0.5, 0.9], [v(P.x0 + m, cz), 1.15, 0.7], [v(P.x1 - m, cz), 1.15, 0.35], [v(cx, cz + 4), 0.75, 0.8]]);
+  }
+
   ouvrirAgence(onglet = 'taches', liste = false) {
-    if (onglet === 'ameliorer' && !liste) { const p = this._posteVoulu; this._posteVoulu = null; if (this.ameliorerSurPlace(p)) return; }
+    if (onglet === 'ameliorer' && !liste && this._posteVoulu) { const p = this._posteVoulu; this._posteVoulu = null; if (this.ameliorerSurPlace(p)) return; }
     const j = this.jeu, e = j.e, U = this.U.agence, L = this.T.lieux.agence, R = this.D.reglages;
     const interieur = this.ouvrirInterieur('agence');
     this.ville.selectionner('agence');
     let tab = onglet;
     let confirme = null; // achat ou embauche en attente de confirmation
+    // 1.13 : une rubrique à la fois. rub : rubrique ouverte dans « Améliorer » (null : le choix) ; sous : volet de l'équipe.
+    let rub = null, sous = 'equipe';
+    const couper = (html) => { const L = {}; for (const m of html.split(/(?=<!--R:)/)) { const x = m.match(/^<!--R:(\w+)-->/); if (x) L[x[1]] = (L[x[1]] || '') + m.slice(x[0].length); } return L; };
+    const manqueArgent = (html) => html.replace(/disabled>([^<\d]*)(?:<small>)?([\d\s\u202f\u00a0]+) €(?:<\/small>)?<\/button>/g, (t, avant, prix) => { const p = Number(prix.replace(/\D/g, '')), m = p - e.argent; return m > 0 ? `disabled>${avant.trim() || nb(p) + ' €'}<small>manque ${nb(Math.ceil(m / 10) * 10)} €</small></button>` : t; });
     const corps = h('div');
+    corps.addEventListener('click', (ev) => { const b = ev.target.closest('[data-empire]'); if (b) this.ouvrirEmpire(b.dataset.empire); });
     const nb = (n) => formatArgent(n);
     const vueTaches = () => {
       const caisse = Math.floor(e.caisseAgence);
       let html = '';
+      html += this.vueEmpire();
       html += '<div class="tuiles">';
       for (const T of this.D.taches.taches) {
         const s = j.etatTache(T.id);
         if (s.etat === 'impossible') continue;
+        if (e.stats.missions < 5 && s.etat === 'dispo' && !['cafe', 'demarcher', 'etalonner'].includes(T.id)) continue;
         let droite = '', barre = '';
         if (s.etat === 'dispo') droite = `<button class="b-petit" data-lancer="${T.id}">${U.lancer}</button>`;
-        else if (s.etat === 'enCours') { droite = `<em class="chrono">${Math.ceil(s.reste)} s</em>`; barre = `<div class="barre"><i style="width:${Math.round((1 - s.reste / s.duree) * 100)}%"></i></div>`; }
+        else if (s.etat === 'enCours') { droite = `<em class="chrono">${this.duree(s.reste)}</em>`; barre = `<div class="barre"><i style="width:${Math.round((1 - s.reste / s.duree) * 100)}%"></i></div>`; }
         else if (s.etat === 'finie') droite = `<button class="b-acheter vert-fond" data-recup="${T.id}">${U.recuperer}</button>`;
-        else droite = `<em class="chrono gris">${U.pret} ${Math.ceil(s.reste)} s</em>`;
+        else droite = `<em class="chrono gris">${U.pret} ${this.duree(s.reste)}</em>`;
         html += `<div class="rangee tuile-t">${this.img(T.icone, 'mini')}<div class="large"><b>${esc(T.nom)}</b><small>${esc(T.texte)}</small>${barre}</div>${droite}</div>`;
       }
       html += '</div>';
@@ -1403,24 +1434,14 @@ export class Interface {
       }
       return html;
     };
-    const vueEquipe = () => {
+    const vueEquipeTout = () => vueEquipe(true), vueEquipe = (tout) => {
       const enMission = new Map(j.enMission().map((a) => [a.tech, a]));
-      let html = '';
-      const GL = (R.gerants || {}).liste || [];
-      if (GL.length && !j.tutoriel) {
-        html += `<h4>${U.gerantsTitre}</h4><p class="petit">${esc(U.gerantsAide)} ${esc(U.gerantPas)}</p>`;
-        for (const G of GL) {
-          const pris = j.aGerant(G.id), ok = e.stats.missions >= j.missionsMinGerant(G), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
-          const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
-          html += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${(this.I['p-g-' + G.id] ? this.img('p-g-' + G.id, 'mini portrait') : this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : G.id === 'chefEquipe' ? 'perso' : 'telephone', 'mini'))}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
-            ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : this.img('cadenas', 'in')}</button>`}</div>`;
-        }
-        if (Object.keys(e.gerants || {}).length) html += `<p class="petit">${remplir(U.gerantRendement, { r: Math.round(j.rendementAbsence() * 100) })}</p>`;
-        html += `<h4>${U.onglets.equipe}</h4>`;
-      }
+      let html = '', gerants = '';
+      html += '<!--R:equipe-->';
       html += `<p class="petit">${U.equipeTexte}</p>`;
-      if (j.vieActive() && (e.souvenirs || []).length) html += `<button class="b-ligne" data-souvenirs>${this.img('livre', 'in')} ${esc(this.U.vie.album.bouton)} · ${esc(remplir(this.U.vie.album.n, { n: e.souvenirs.length }))}</button>`;
+      if (j.vieActive() && (e.souvenirs || []).length) html += `<button class="b-ligne" data-souvenirs>${this.img('livre', 'in')} ${esc(this.U.vie.album.bouton)} · ${esc(remplir(this.U.vie.album.n, { n: e.souvenirs.length }).replace(/^1 (\S+)s$/, '1 $1'))}</button>`;
       for (const t of e.equipe) {
+        html += '<div class="bloc-tech">';
         const a = [...enMission.values()].find((x) => j.techsDe(x).includes(t.id));
         const enForm = t.formationFin > e.t;
         const max = j.missionsPourEtoile(t);
@@ -1431,6 +1452,7 @@ export class Interface {
           : conf ? `<div class="confirmer"><button class="b-petit" data-oui-form="${t.id}">${U.confirmer} · ${nb(prix)} €</button><button class="b-gris" data-non>✕</button></div>`
           : `<button class="b-acheter" data-form="${t.id}" ${e.argent < prix ? 'disabled' : ''}>${U.former}<small>${nb(prix)} €</small></button>`;
         html += `<div class="rangee">${this.img(this.I['p-m-' + t.modele] || !t.joueur ? this.portraitDe(t.modele) : 'perso', 'mini portrait')}<div class="large"><b>${esc(t.prenom)} <span class="etoiles">${'★'.repeat(t.etoiles)}</span></b><small>${etat}${t.joueur ? '' : ` · ${nb(j.salaire(t))}${U.parMois}`}${t.mecontent >= 1 || j.sousPaye(t) ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.mecontent)}</span>` : ''}${t.fatigue >= (this.D.reglages.planning || {}).fatigueHaute ? ` · <span class="mecontent">${esc(this.U.equipeHumeur.fatigue)}</span>` : ''}</small><small class="phrase">${prog}</small>${t.etoiles < 5 && !enForm ? `<div class="barre"><i style="width:${Math.round(100 * (t.xp || 0) / max)}%"></i></div>` : ''}</div>${droite}</div>`;
+        if (j.embaucheAnnulable(t)) html += `<button class="b-gris annule-emb" data-annule-emb="${t.id}">↩ Annuler l’embauche</button>`;
         html += this.ligneVie(t) + this.puceBureau(t);
         if (!j.tutoriel && this.D.talents) {
           const UT = this.U.talents, tl = (t.talents || []).map((id) => j.talent(id)).filter(Boolean);
@@ -1446,23 +1468,27 @@ export class Interface {
           else if (dips.length >= places && dips.length < (this.D.reglages.diplomes.placesMax || 3)) ligne += `<small class="diplome-plein">${UD.plein}</small>`;
           if (ligne) html += `<div class="ligne-diplomes">${ligne}</div>`;
           if (confirme === 'dip-' + t.id) {
-            html += `<div class="choix-diplome"><small>${esc(t.joueur ? UD.choisirToi : remplir(UD.choisir, { prenom: t.prenom }))} ${esc(UD.effet)}</small><div>${choix.map((m) => `<button class="b-petit" data-oui-dip="${t.id}|${m}" ${j.peutDiplomer(t, m) ? '' : 'disabled'}>${esc(nomM(m))}</button>`).join('')}<button class="b-gris" data-non>✕</button></div></div>`;
+            html += `<div class="choix-diplome"><small>${esc(t.joueur ? UD.choisirToi : remplir(UD.choisir, { prenom: t.prenom }))} ${esc(UD.effet)}</small><div>${choix.map((m) => `<button class="b-petit" data-oui-dip="${t.id}|${m}" ${j.peutDiplomer(t, m) ? '' : 'disabled'}>${esc(nomM(m))}</button>`).join('')}<button class="b-gris" data-non>✕</button></div>${prixD > e.argent ? `<small class="rouge">Il manque ${nb(Math.ceil(prixD - e.argent))} € pour la formation.</small>` : ''}</div>`;
           }
         }
+        html += '</div>';
       }
       const plein = j.placesLibres() <= 0;
-      html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${j.places()} ${U.places}</small></h4>`;
+      html += '<!--R:recruter-->'; html += `<h4>${U.candidats} <small class="places">${e.equipe.length}/${j.places()} ${U.places}</small></h4>`;
       if (plein) html += `<p class="alerte">${j.equipePleine() ? esc(this.D.paris.ui.equipeMax) : U.plein}</p>`;
       const cands = j.candidats();
       if (!cands.length) html += `<p class="texte">${U.aucunCandidat}</p>`;
       const traits = this.D.traits.traits;
+      // 1.10.2 : le métier du nouveau se voit, et se choisit dès que l'agence en pratique plusieurs.
+      const nomMetier = (m) => (this.D.metiers.metiers.find((x) => x.id === m) || {}).nom || m, plusieurs = e.metiers.length > 1;
+      if (cands.length && !j.tutoriel) html += `<p class="petit">${plusieurs ? 'Touche « Embaucher », puis choisis son métier.' : `Tes recrues arrivent habilitées ${esc(nomMetier(e.metier))}. Autres métiers : Agence › Améliorer › Nouveaux métiers.`}</p>`;
       for (const r of cands) {
-        const trait = (traits.find((x) => x.id === r.traitVisible) || {}).nom || '';
+        const tr = traits.find((x) => x.id === r.traitVisible) || {}, trait = tr.nom || '';
         const sal = r.salaireFixe ?? R.salaires.technicien[r.etoiles];
         const conf = confirme === 'emb-' + r.id;
         const tag = r.apprenti ? `<em class="tag-cand">${U.apprenti}</em>` : r.canal === 'debauchage' ? `<em class="tag-cand jaune">${U.exJaunes}</em>` : '';
-        html += `<div class="rangee candidat">${this.img(this.portraitDe(r.modele), 'mini portrait')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span> ${tag}</b><small>${esc(trait)} · ${nb(sal)}${U.parMois}${r.expire ? ' · ' + esc(remplir(U.partDans, { m: this.duree(Math.max(0, r.expire - e.t)) })) : ''}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
-          ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}" ${plein ? 'disabled' : ''}>${U.embaucher}</button>`}</div>`;
+        html += `<div class="rangee candidat">${this.img(this.portraitDe(r.modele), 'mini portrait')}<div class="large"><b>${esc(r.prenom)} <span class="etoiles">${'★'.repeat(r.etoiles)}</span> ${tag}</b><small>${esc(trait)}${tr.avantage ? ` : ${esc(tr.avantage.replace(/^./, (x) => x.toLowerCase()))}` : ''}</small><small>${nb(sal)}${U.parMois}${r.expire ? ' · ' + esc(remplir(U.partDans, { m: this.duree(Math.max(0, r.expire - e.t)) })) : ''}</small><small class="phrase">« ${esc(r.phrase)} »</small></div>
+          ${conf ? `<div class="confirmer">${plusieurs ? e.metiers.map((m) => `<button class="b-petit" data-oui-emb="${r.id}|${m}">${esc(nomMetier(m))}</button>`).join('') : `<button class="b-petit" data-oui-emb="${r.id}">${U.confirmerEmbauche}</button>`}<button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-emb="${r.id}" ${plein ? 'disabled' : ''}>${U.embaucher}</button>`}</div>`;
       }
       const KC = (R.recrutement || {}).canaux || [];
       if (KC.length && !j.tutoriel) {
@@ -1475,27 +1501,48 @@ export class Interface {
             ${att > 0 ? `<em class="chrono">${esc(remplir(U.canalAttente, { m: this.duree(att) }))}</em>` : `<button class="b-acheter" data-canal="${K.id}" ${ok ? '' : 'disabled'}>${K.prix ? nb(K.prix) + ' €' : U.canalChercher}</button>`}</div>`;
         }
       }
-      html += `<div class="charges"><span>${U.charges}</span><b class="rouge">−${nb(j.chargesParMinute())}${this.U.parMinute}</b></div>`;
-      return html;
+      const tous = (R.gerants || {}).liste || [];
+      const prochain = tous.filter((G) => !j.aGerant(G.id) && e.stats.missions < j.missionsMinGerant(G)).sort((x, y) => j.missionsMinGerant(x) - j.missionsMinGerant(y))[0];
+      const GL = tous.filter((G) => j.aGerant(G.id) || e.stats.missions >= j.missionsMinGerant(G) || G === prochain);
+      if (GL.length && !j.tutoriel) {
+        gerants += `<!--R:gerants--><p class="petit">${esc(U.gerantsAide)} ${esc(U.gerantPas)}</p>`;
+        for (const G of GL) {
+          const pris = j.aGerant(G.id), ok = e.stats.missions >= j.missionsMinGerant(G), conf = confirme === 'ger-' + G.id, niv = j.niveauGerant(G.id), pF = j.prixFormationGerant(G.id), confF = confirme === 'gf-' + G.id;
+          const sal = remplir(U.gerantSalaire, { s: nb(G.salaireMensuel) });
+          gerants += `<div class="rangee ${!pris && !ok ? 'verrou' : ''} ${pris ? 'gerant-pris' : ''}">${(this.I['p-g-' + G.id] ? this.img('p-g-' + G.id, 'mini portrait') : this.img(G.id === 'comptable' ? 'piece' : G.id === 'qualite' ? 'rapport' : G.id === 'chefProjet' ? 'missions' : G.id === 'chefEquipe' ? 'perso' : 'telephone', 'mini'))}<div class="large"><b>${esc(G.prenom)} · ${esc(G.role)}${pris ? ` <span class="etoiles">${'★'.repeat(niv)}</span>` : ''}</b><small>${esc(G.texte)}</small><small class="${!pris && !ok ? 'rouge' : ''}">${pris ? sal : ok ? sal : remplir(U.gerantCondition, { n: G.missionsMin })}</small><small class="phrase">${esc(G.drole)}</small></div>
+            ${pris ? (pF == null ? `<em class="chrono">${remplir(U.gerantNiveau, { n: niv })}</em>` : confF ? `<div class="confirmer"><button class="b-petit" data-oui-gf="${G.id}">${U.confirmer} · ${nb(pF)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-gf="${G.id}" ${e.argent < pF ? 'disabled' : ''}>${U.gerantFormer}<small>${nb(pF)} €</small></button>`) : conf ? `<div class="confirmer"><button class="b-petit" data-oui-ger="${G.id}">${U.confirmer}</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-petit" data-ger="${G.id}" ${ok ? '' : 'disabled'}>${ok ? U.gerantEmbaucher : this.img('cadenas', 'in')}</button>`}</div>`;
+        }
+        if (Object.keys(e.gerants || {}).length) gerants += `<p class="petit">${remplir(U.gerantRendement, { r: Math.round(j.rendementAbsence() * 100) })}</p>`;
+      }
+      html += gerants;
+      if (j.tutoriel || tout) return html;
+      const V = couper(html), libres = j.placesLibres(), N = { equipe: `Mon équipe <i class="nb">${e.equipe.length}</i>`, recruter: `Recruter${libres > 0 ? ` <i class="nb">${libres} place${libres > 1 ? 's' : ''}</i>` : ''}`, gerants: 'Gérants' }; if (!V[sous]) sous = 'equipe';
+      return `<div class="segment volets">${Object.keys(N).filter((k) => V[k]).map((k) => `<button data-sous="${k}" class="${k === sous ? 'choisi' : ''}">${N[k]}</button>`).join('')}</div>${V[sous]}`;
     };
-    const vueMateriel = () => {
+    const vueMaterielTout = () => vueMateriel(true), vueMateriel = (tout) => {
       const L = j.localDef(), suiv = j.localSuivant(), LS = suiv && R.locaux[suiv];
       const confL = confirme === 'local';
-      let html = `<h4>${U.local}</h4><div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(L.nom)}</b><small>${e.equipe.length}/${j.places()} ${U.places} · ${esc(L.texte)}</small>${LS ? `<small class="phrase">${U.demenager} : ${esc(LS.nom)}, ${LS.places} ${U.places}</small>` : `<small class="phrase">${U.dernierLocal}</small>`}</div>
+      let html = `<!--R:local--><h4>${U.local}</h4><div class="rangee">${this.img('batiment', 'mini')}<div class="large"><b>${esc(L.nom)}</b><small>${e.equipe.length}/${j.places()} ${U.places} · ${esc(L.texte)}</small>${LS ? `<small class="phrase">${U.demenager} : ${esc(LS.nom)}, ${LS.places} ${U.places}</small>` : `<small class="phrase">${U.dernierLocal}</small>`}</div>
         ${!LS ? '' : confL ? `<div class="confirmer"><button class="b-petit" data-oui-local>${U.confirmer} · ${nb(LS.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-local ${e.argent < LS.prix ? 'disabled' : ''}>${nb(LS.prix)} €</button>`}</div>`;
-      html += `<h4>${U.pieces}</h4><p class="texte petit">${esc(U.piecesSous)}</p>`;
+      html += `<!--R:pieces--><h4>${U.pieces}</h4><p class="texte petit">${esc(U.piecesSous)}</p>`;
+      const pa = j.pointsAgence(), prochain = [[3, 'un jardin devant'], [7, 'un store et des drapeaux'], [12, 'un étage vitré'], [18, 'des panneaux solaires'], [24, 'une étoile sur le toit']].find(([s]) => s > pa);
+      if (prochain) html += `<p class="texte petit">Encore ${prochain[0] - pa} niveau${prochain[0] - pa > 1 ? 'x' : ''} et ton agence gagne ${prochain[1]}.</p>`;
       for (const p of this.D.pieces.pieces) {
         const n = j.niveauPiece(p.id), prix = j.prixPiece(p.id);
         // Pas encore de bonus (1 étoile) : on montre ce qu'apporte la prochaine, plutôt qu'un « −0 % ».
         const effet = n > 1 ? remplir(p.texte, { p: Math.round((n - 1) * p.parEtoile * 100) }) : remplir(U.pieceProchaine, { effet: remplir(p.texte, { p: Math.round(p.parEtoile * 100) }) });
-        html += `<div class="rangee">${p.picto ? `<span class="mini tuile t-${p.id}">${p.picto}</span>` : this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small>${Object.entries(p.paliers || {}).map(([k, v]) => n >= Number(k) ? `<small class="palier fait">${esc(remplir(U.palierFait, { t: v.texte }))}</small>` : `<small class="palier">${esc(remplir(U.palierProchain, { n: k, t: v.texte }))}</small>`).join('')}<small class="phrase">${esc(p.drole)}</small></div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
+        html += `<div class="rangee">${p.picto ? `<span class="mini tuile t-${p.id}">${p.picto}</span>` : this.img(p.icone, 'mini')}<div class="large"><b>${esc(p.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(5 - n)}</span></span></b><small>${esc(effet)}</small>${Object.entries(p.paliers || {}).filter(([k]) => n < Number(k)).slice(0, 1).map(([k, v]) => `<small class="palier">${esc(remplir(U.palierProchain, { n: k, t: v.texte }))}</small>`).join('')}</div>${n >= 5 ? `<em class="chrono">${U.max}</em>` : `<button class="b-acheter" data-piece="${p.id}" ${e.argent < prix ? 'disabled' : ''}>${nb(prix)} €</button>`}</div>`;
+      }
+      if (j.amenagementsOuverts()) {
+        html += '<!--R:ville--><h4>Aménagements de la ville</h4><p class="texte petit">Chaque niveau rapporte de l’argent toutes les heures, même quand tu ne joues pas.</p>';
+        for (const a of this.D.amenagements.liste) { const n = j.niveauAm(a.id), prix = j.prixAm(a.id); html += `<div class="rangee"><span class="mini tuile">${a.picto}</span><div class="large"><b>${esc(a.nom)} <span class="etoiles">${'★'.repeat(n)}<span class="vide">${'★'.repeat(3 - n)}</span></span></b><small>${n ? `Rapporte +${j.revenuAm(n)} €/h` : esc(a.textes[0])}</small>${prix == null ? '' : `<small class="effet-vert">${n ? 'Niveau suivant : ' : ''}+${j.revenuAm(n + 1) - j.revenuAm(n)} €/h</small>`}</div><button class="b-acheter" data-am="${a.id}">${prix == null ? 'Voir' : nb(prix) + ' €'}</button></div>`; }
       }
       if (this.D.reglages.coffre && j.capaciteCoffre() != null) { // temps réel : le coffre n’a plus de plafond
         const pc = j.prochainCoffre(), confC = confirme === 'coffre';
-        html += `<h4>${U.coffreTitre}</h4><div class="rangee">${this.img('coffre', 'mini')}<div class="large"><b>${U.coffreTitre}</b><small>${remplir(U.coffreTexte, { c: nb(j.capaciteCoffre()) })}${pc ? ' · ' + remplir(U.coffreSuivant, { c: nb(pc.capacite) }) : ''}</small></div>
+        html += `<!--R:local--><h4>${U.coffreTitre}</h4><div class="rangee">${this.img('coffre', 'mini')}<div class="large"><b>${U.coffreTitre}</b><small>${remplir(U.coffreTexte, { c: nb(j.capaciteCoffre()) })}${pc ? ' · ' + remplir(U.coffreSuivant, { c: nb(pc.capacite) }) : ''}</small></div>
           ${!pc ? `<em class="chrono">${U.coffreMax}</em>` : confC ? `<div class="confirmer"><button class="b-petit" data-oui-coffre>${U.confirmer} · ${nb(pc.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-coffre ${e.argent < pc.prix ? 'disabled' : ''}>${nb(pc.prix)} €</button>`}</div>`;
       }
-      html += `<h4>${U.materielTitre}</h4>`;
+      html += `<!--R:materiel--><h4>${U.materielTitre}</h4>`;
       for (const [id, E] of Object.entries(R.equipement)) {
         if (E.metier && !e.metiers.includes(E.metier)) continue;
         const a = id === 'pompe' ? `${e.pompes} · ${Math.max(0, j.pompesLibres())} ${U.libres}` : id === 'kit_rejets' ? `${e.kitsRejets || 0} · ${Math.max(0, j.kitsLibres())} ${U.libres}` : `${e.vehicules} · ${j.vehiculesLibres()} ${U.libres}`;
@@ -1504,17 +1551,18 @@ export class Interface {
           ${conf ? `<div class="confirmer"><button class="b-petit" data-oui-ach="${id}">${U.confirmer} · ${nb(E.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-ach="${id}" ${e.argent < E.prix ? 'disabled' : ''}>${nb(E.prix)} €</button>`}</div>`;
       }
       const AC = (R.accreditations || {}).liste || [];
-      if (AC.length && !j.tutoriel) html += `<h4>${U.accreditationsTitre}</h4>`;
+      if (AC.length && !j.tutoriel) html += `<!--R:metiers--><h4>${U.accreditationsTitre}</h4><p class="texte petit">Un nouveau métier amène de nouveaux clients. Tes recrues peuvent ensuite s’y spécialiser.</p>`;
       for (const A of j.tutoriel ? [] : AC) {
         const met = this.D.metiers.metiers.find((x) => x.id === A.metier); if (!met) continue;
         const pris = e.metiers.includes(A.metier), manque = j.accreditationManque(A.metier), conf = confirme === 'acc-' + A.metier;
         const verrou = manque.filter((x) => x !== 'argent');
-        const cond = remplir(U.accreditationCond, { r: String(A.reputationMin).replace('.', ','), m: A.missionsMin });
-        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc(A.texte)}</small>${met.simple ? `<small class="simple">${esc(met.simple)}</small>` : ""}${met.ref ? `<small class="ref">${this.img('livre', 'in')} ${esc(met.ref)}</small>` : ''}<small class="${verrou.length && !pris ? 'rouge' : ''}">${pris ? '' : cond}</small><small class="phrase">${esc(A.drole)}</small></div>
+        const cl = (ok, t) => `<span class="${ok ? 'c-ok' : 'c-ko'}">${ok ? '✓' : '✗'} ${t}</span>`, rep = String(A.reputationMin).replace('.', ','), aRep = e.reputation >= A.reputationMin, aMis = e.stats.missions >= A.missionsMin;
+        const cond = verrou.length ? `${cl(aRep, `Réputation ${rep}${aRep ? '' : ` (tu as ${e.reputation.toFixed(1).replace('.', ',')})`}`)} ${cl(aMis, `${A.missionsMin} missions${aMis ? '' : ` (${e.stats.missions} faites)`}`)} ${cl(e.argent >= A.prix, nb(A.prix) + ' €')}` : '';
+        html += `<div class="rangee ${verrou.length && !pris ? 'verrou' : ''}">${this.img('etoile', 'mini')}<div class="large"><b>${esc(met.nom)}</b><small>${esc((met.simple || A.texte).replace(/^En clair : /, '').replace(/^./, (x) => x.toUpperCase()))}</small>${pris || !cond ? '' : `<small class="conds">${cond}</small>`}</div>
           ${pris ? `<em class="chrono">${U.accreditationObtenue}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-acc="${A.metier}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-acc="${A.metier}" ${manque.length ? 'disabled' : ''}>${verrou.length ? this.img('cadenas', 'in') : nb(A.prix) + ' €'}</button>`}</div>`;
       }
       const AM = (R.ameliorations || {}).liste || [];
-      if (AM.length) html += `<h4>${U.ameliorationsTitre}</h4>`;
+      html += '<!--R:equipement-->'; if (AM.length) html += `<h4>${U.ameliorationsTitre}</h4>`;
       for (const A of AM) {
         if (A.metier && !e.metiers.includes(A.metier)) continue;
         const pris = (e.ameliorations || {})[A.id], conf = confirme === 'amel-' + A.id;
@@ -1522,20 +1570,25 @@ export class Interface {
           ${pris ? `<em class="chrono">${U.achete}</em>` : conf ? `<div class="confirmer"><button class="b-petit" data-oui-amel="${A.id}">${U.confirmer} · ${nb(A.prix)} €</button><button class="b-gris" data-non>✕</button></div>` : `<button class="b-acheter" data-amel="${A.id}" ${e.argent < A.prix ? 'disabled' : ''}>${nb(A.prix)} €</button>`}</div>`;
       }
       html += `<label class="rangee ligne-inter">${this.img('missions', 'mini')}<div class="large"><b>${U.planningAuto}</b><small>${U.planningAutoTexte}</small></div><span class="inter"><input type="checkbox" ${j.planningAuto() ? 'checked' : ''}><i></i></span></label>`;
-      return html;
+      if (j.tutoriel || tout) return html;
+      const V = couper(html), M = { local: ['🏠', 'Le local', 'Pour embaucher plus'], pieces: ['🛋️', 'Les pièces', 'Pour travailler plus vite'], materiel: ['🚐', 'Voitures et pompes', 'Plus de missions à la fois'], metiers: ['🎓', 'Nouveaux métiers', 'De nouveaux clients'], equipement: ['⚙️', 'Équipements', 'Missions et rapports plus courts'], ville: ['⛲', 'Embellir la ville', 'De l’argent chaque heure'] };
+      if (rub && V[rub]) return `<button class="b-ligne retour-rub" data-rub="" aria-label="Retour aux améliorations"><i>‹</i> ${M[rub][1]}</button>${V[rub].replace(/<h4>[^<]*<\/h4>/, '')}`;
+      rub = null;
+      const etat = (h) => { const B = h.match(/<button class="b-acheter"[^>]*>/g) || [], n = B.filter((b) => !/disabled/.test(b)).length; if (n) return `<em class="oui">${n} possible${n > 1 ? 's' : ''}</em>`; const P = [...h.matchAll(/disabled>([\d\s\u202f\u00a0]+) €/g)].map((x) => Number(x[1].replace(/\D/g, ''))); return P.length ? `<em>dès ${nb(Math.min(...P))} €</em>` : B.length ? '<em>🔒 bientôt</em>' : '<em>✓ au maximum</em>'; };
+      return Object.entries(M).filter(([k]) => V[k]).map(([k, [p, n, t]]) => `<button class="carte-rub" data-rub="${k}"><span class="mini tuile">${p}</span><span class="large"><b>${n}</b><small>${t}</small></span>${etat(V[k])}<i>›</i></button>`).join('') + (this.D.pieces.surPlace ? '<button class="b-ligne" data-toucher>👆 Choisir en touchant l’agence</button>' : '');
     };
     let secteurChoisi = null;
     const vueDemarcher = () => {
       const S = R.saisons ? j.demandeSaison() : 1, niv = S < 0.95 ? 'bas' : S > 1.15 ? 'haut' : 'normal';
       let html = `<div class="rangee cond"><div class="large"><b>${U.saisonTitre} : ${esc(j.date().nomMois)}</b><small>${esc(U.saisonTextes[niv])}</small></div><b class="saison s-${niv}">×${S.toFixed(2).replace('.', ',')}</b></div>`;
-      html += `<h4>${U.prospectionTitre}</h4><p class="petit">${esc(U.prospectionAide)}</p>`;
+      html += `<h4>${U.prospectionTitre}</h4><p class="petit">${esc(j.appelPossible() ? U.prospectionAide : U.prospectionPlein)}</p>`;
       for (const P of (R.prospection || {}).actions || []) {
         const act = j.prospectionActive(P.id), conf = confirme === 'pro-' + P.id;
         let fin = '';
         if (act) fin = `<em class="chrono">${remplir(U.actif, { m: this.duree(act.fin - e.t) })}</em>`;
         else if (conf && P.secteur) fin = `<div class="confirmer secteurs">${Object.entries(R.planning.secteurs).filter(([k]) => k === 'centre' || k === 'ouest' || k === 'est' || j.quartiersE().includes(k)).map(([k, s]) => `<button class="b-petit" style="background:${s.couleur}" data-oui-pro="${P.id}" data-sect="${k}">${esc(s.nom)}</button>`).join('')}<button class="b-gris" data-non>✕</button></div>`;
         else if (conf) fin = `<div class="confirmer"><button class="b-petit" data-oui-pro="${P.id}">${U.confirmer} · ${nb(P.prix)} €</button><button class="b-gris" data-non>✕</button></div>`;
-        else fin = `<button class="b-acheter" data-pro="${P.id}" ${e.argent < P.prix ? 'disabled' : ''}>${nb(P.prix)} €</button>`;
+        else fin = `<button class="b-acheter" data-pro="${P.id}" ${e.argent < P.prix || !j.appelPossible() ? 'disabled' : ''}>${nb(P.prix)} €</button>`;
         html += `<div class="rangee ${conf && P.secteur ? 'colonne' : ''}">${this.img(P.id === 'salon' ? 'stats' : P.id === 'mailing' ? 'telephone' : 'client', 'mini')}<div class="large"><b>${esc(P.nom)}</b><small>${esc(P.texte)}</small><small class="phrase">${esc(P.drole)}</small>${conf && P.secteur ? `<small><b>${U.secteurQuestion}</b></small>` : ''}</div>${fin}</div>`;
       }
 if (!j.tutoriel && j.attentions('clients').length) {
@@ -1564,16 +1617,20 @@ if (!j.tutoriel && j.attentions('clients').length) {
       const contenu = tab === 'taches' ? vueTaches() : tab === 'equipe' ? vueEquipe() : tab === 'demarcher' ? vueDemarcher() : tab === 'style' ? this.vueStyle(nb) : vueMateriel();
       void 0;
       const ong = tab === 'equipe' ? [] : Object.entries(U.onglets).filter(([k]) => k !== 'equipe' && (k === tab || j.menuOuvert(k, 'agence'))); if (ong.length < 2) ong.length = 0;
-      const html = `${tab === 'style' || (tab === 'taches' && j.tutoriel) ? '' : '<i class="f-haute"></i>'}${ong.length < 2 ? '' : '<div class="segment onglets">'}${ong.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}${ong.length < 2 ? '' : '</div>'}<div class="liste">${contenu}</div>`;
+      const html = `${tab === 'style' || (tab === 'taches' && j.tutoriel) ? '' : '<i class="f-haute"></i>'}${ong.length < 2 ? '' : '<div class="segment onglets">'}${ong.map(([k, n]) => `<button data-tab="${k}" class="${k === tab ? 'choisi' : ''}">${esc(n)}</button>`).join('')}${ong.length < 2 ? '' : '</div>'}<div class="liste">${manqueArgent(contenu)}</div>`;
       if (html === derniere && !force) return;
       derniere = html; remplacerDoux(corps, html);
-      corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'ameliorer' && tab !== 'ameliorer') { const p = this._posteVoulu; this._posteVoulu = null; if (this.ameliorerSurPlace(p)) return; } tab = b.dataset.tab; confirme = null; maj(); });
+      corps.querySelectorAll('[data-tab]').forEach((b) => b.onclick = () => { if (b.dataset.tab === 'ameliorer' && this._posteVoulu) { const p = this._posteVoulu; this._posteVoulu = null; if (this.ameliorerSurPlace(p)) return; } tab = b.dataset.tab; rub = null; confirme = null; maj(); });
+      corps.querySelectorAll('[data-rub]').forEach((b) => b.onclick = () => { rub = b.dataset.rub || null; confirme = null; maj(true); });
+      corps.querySelectorAll('[data-sous]').forEach((b) => b.onclick = () => { sous = b.dataset.sous; confirme = null; maj(true); });
+      { const b = corps.querySelector('[data-toucher]'); if (b) b.onclick = () => this.ameliorerSurPlace(); }
       const on = (sel, f) => corps.querySelectorAll(sel).forEach((b) => b.onclick = (ev) => { ev.stopPropagation(); f(b); maj(true); });
       on('[data-recolter]', (b) => this.recolterAgence(b));
       on('[data-lancer]', (b) => j.lancerTache(b.dataset.lancer));
       on('[data-recup]', (b) => this.recolterTache(b.dataset.recup, b));
-      on('[data-emb]', (b) => { confirme = 'emb-' + b.dataset.emb; });
-      on('[data-oui-emb]', (b) => { j.embaucher(b.dataset.ouiEmb); confirme = null; });
+      on('[data-emb]', (b) => { confirme = 'emb-' + b.dataset.emb; this._embA = performance.now(); });
+      on('[data-annule-emb]', (b) => { const n = j.annulerEmbauche(b.dataset.annuleEmb); confirme = null; if (n) this.montrerToast(`${n} retourne dans les candidats.`); });
+      on('[data-oui-emb]', (b) => { if (performance.now() - (this._embA || 0) < 450) return; /* un double appui n'embauche pas */ const [id, m] = b.dataset.ouiEmb.split('|'); const c = j.candidats().find((x) => x.id === id); if (j.embaucher(id, false, m) && c) this.montrerToast(`${c.prenom} rejoint l’équipe. Tu peux annuler dans « Mon équipe ».`); confirme = null; });
       on('[data-ach]', (b) => { confirme = 'ach-' + b.dataset.ach; });
       on('[data-oui-ach]', (b) => { if (j.acheter(b.dataset.ouiAch, 1)) this.montrerToast(`${R.equipement[b.dataset.ouiAch].nom} ✓`); confirme = null; });
       on('[data-non]', () => { confirme = null; });
@@ -1610,15 +1667,25 @@ if (!j.tutoriel && j.attentions('clients').length) {
       on('[data-oui-dip]', (b) => { const [tid, m] = b.dataset.ouiDip.split('|'); j.passerDiplome(tid, m); confirme = null; });
       on('[data-local]', () => { confirme = 'local'; });
       on('[data-oui-local]', () => { j.demenager(); confirme = null; });
+      on('[data-am]', (b) => { this.fermerFeuille(); setTimeout(() => this.ouvrirAmenagement(b.dataset.am), 250); });
       on('[data-piece]', (b) => { if (j.ameliorerPiece(b.dataset.piece)) this.confettis(b); });
       const inter = corps.querySelector('.inter input'); if (inter) inter.onchange = (ev) => { e.drapeaux.planningAuto = ev.target.checked; maj(true); };
     };
     maj();
     const nom = e.nomEntreprise ? `${e.nomEntreprise}` : L.nom;
     this.ouvrirFeuille({ icone: onglet === 'equipe' ? 'perso' : 'batiment', embleme: this.logoSociete('f-ico'), titre: onglet === 'equipe' ? U.equipeTitre : nom, sousTitre: `${esc(j.localDef().nom)}${e.ville ? ' · ' + esc(e.ville) : ''}`, corps, maj, garderInterieur: interieur });
+    // Gérard montre un bouton rangé dans une autre rubrique : on l'ouvre.
+    this._versSel = (sel) => {
+      const A = sel.match(/data-[a-z-]+/g) || [], V = tab === 'equipe' ? couper(vueEquipeTout()) : tab === 'ameliorer' ? couper(vueMaterielTout()) : null, k = V && Object.keys(V).find((x) => A.some((a) => V[x].includes(a)));
+      if (k) { if (tab === 'equipe') sous = k; else rub = k; maj(true); }
+    };
   }
 
   // ---------- Missions ----------
+  voirMission(a) {
+    this.fermerFeuille(); const S = this.ville.scenario; if (S && S.suivre(a.id, this.ctrl)) return;
+    const b = this.ville.batiments.get(this.jeu.client(a.client).batiment); if (b) this.ctrl.viser(new THREE.Vector3(b.def.x, 0, b.def.z), Math.min(this.ctrl.zoomMax, 2.8));
+  }
   ouvrirMissions(vue = this._vueMissions || 'liste') {
     if (vue !== 'planning') this.conseil('missions');
     this._vueMissions = vue;
@@ -1628,21 +1695,23 @@ if (!j.tutoriel && j.attentions('clients').length) {
     const maj = () => {
       const rang = (a) => { const k = ORDRE.indexOf(a.etape); return k < 0 ? 9 : k; };
       const A = this.jeu.affairesActives().slice().sort((x, y) => rang(x) - rang(y) || (x.fin || 0) - (y.fin || 0));
-      const cle = A.map((a) => a.id + a.etape + (this.jeu.posePossible(a) ? 'p' : '')).join() + '§' + this.cleAussi();
+      const cle = A.map((a) => a.id + a.etape + (this.jeu.posePossible(a) ? 'p' : '') + (this.jeu.reservee(a) || '')).join() + '§' + this.cleAussi();
       if (cle === corps.dataset.cle) {
         corps.querySelectorAll('[data-a]').forEach((el) => { const a = this.jeu.affaire(el.dataset.a); const i = el.querySelector('.barre i'); if (i && a.fin != null) i.style.width = Math.round(Math.max(0, Math.min(1, 1 - (a.fin - this.jeu.e.t) / (a.duree || 1))) * 100) + '%'; const rs = el.querySelector('.reste'); if (rs && a.fin != null) { const t = this.quand(a.fin - this.jeu.e.t); if (rs.textContent !== t) rs.textContent = t; } });
         return;
       }
       corps.dataset.cle = cle;
-      const extra = this.missionsAussi(corps); if (!A.length && !extra) corps.innerHTML = `<p class="texte">${this.U.missions.vide}</p>`;
+      const extra = this.missionsAussi(corps); if (!A.length && !extra) { const J = this.jeu, d = J.e.prochainAppel >= 0 ? J.enReel(J.e.prochainAppel - J.e.t) : -1, dem = !J.tutoriel && J.etatTache('demarcher').etat === 'dispo'; corps.innerHTML = `<p class="texte">Aucune mission en cours. ${d > 60 ? `Prochain appel d’un client dans environ ${esc(this.duree(J.e.prochainAppel - J.e.t))}.` : 'Un client va appeler.'}</p>${dem ? '<button class="b-jaune" data-appeler>Trouver un client maintenant · gratuit</button>' : ''}`; const b = corps.querySelector('[data-appeler]'); if (b) b.onclick = () => { J.lancerTache('demarcher'); corps.dataset.cle = ''; maj(); this.montrerToast('Tu passes quelques coups de fil. Un client va appeler.'); }; }
       for (const a of A) {
         const c = this.jeu.client(a.client);
         const pose = this.jeu.posePossible(a);
         const action = ['appel', 'aPlanifier', 'rapport', 'aEncaisser'].includes(a.etape) || pose;
-        const B = this.U.missions.boutons || {}; const lib = pose ? (B.pose || this.U.action.pose) : (B[a.etape] || this.U.action[a.etape]);
-        const r = h('div', 'rangee', `${this.img(PICTO[a.etape] || 'client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.quand(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.etape === 'appel' && this.jeu.tempsReel() && this.jeu.expireDans(a) < Infinity ? `<small class="expire ${this.jeu.enReel(this.jeu.expireDans(a)) < 3600 ? 'urgent' : ''}">${this.img('chrono', 'in')} ${esc(this.U.demandes.expire).replace('{d}', this.duree(this.jeu.expireDans(a)))}</small>` : ''}${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="b-petit">${esc(lib)}</button>` : ''}`);
+        const B = this.U.missions.boutons || {}; const tech = this.jeu.reservee(a), qui = tech && (this.jeu.e.equipe.find((t) => t.id === tech) || {}).prenom;
+        const lib = tech ? this.U.missions.reservee.changer : pose ? (B.pose || this.U.action.pose) : (B[a.etape] || this.U.action[a.etape]);
+        const r = h('div', 'rangee', `${this.img(PICTO[a.etape] || 'client', 'mini')}<div class="large"><b>${esc(c.nom)}</b><small>${a.contrat ? esc(this.etiquetteContrat(a)) + ' · ' : ''}${esc(tech ? remplir(this.U.missions.reservee.texte, { prenom: qui }) : this.U.etapes[a.etape])}${a.fin != null ? ' · <span class="reste">' + this.quand(a.fin - this.jeu.e.t) + '</span>' : ''}${a.prix ? ' · ' + formatArgent(a.prix) + ' €' : ''}</small>${a.etape === 'appel' && this.jeu.tempsReel() && this.jeu.expireDans(a) < Infinity ? `<small class="expire ${this.jeu.enReel(this.jeu.expireDans(a)) < 3600 ? 'urgent' : ''}">${this.img('chrono', 'in')} ${esc(this.U.demandes.expire).replace('{d}', this.duree(this.jeu.expireDans(a)))}</small>` : ''}${a.fin != null ? '<div class="barre"><i></i></div>' : ''}</div>${action ? `<button class="${tech ? 'b-gris' : 'b-petit'}">${esc(lib)}</button>` : a.etape === 'mission' && !this.jeu.tutoriel ? '<button class="b-petit" data-voir>Voir</button>' : ''}`);
         r.dataset.a = a.id; r.dataset.e = a.etape;
         if (action) r.querySelector('button').onclick = () => (pose ? this.poser(a) : this.agirSur(a));
+        { const v = r.querySelector('[data-voir]'); if (v) v.onclick = (ev) => { ev.stopPropagation(); this.voirMission(a); }; }
         corps.appendChild(r);
       }
     };
@@ -1829,7 +1898,7 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <button class="b-ligne b-conseils">💡 ${U.revoirConseils}</button>
       <button class="b-ligne b-bug">🐞 ${this.U.signaler.bouton}</button>
       <button class="b-ligne b-reco">↺ ${U.recommencer}</button></div><div class="zone-import"></div>
-      <p class="version">${U.version} ${esc(this.version)}</p>`;
+      <p class="version">${U.version} ${esc(this.version)}${this.options.chargement ? ` · ouverture en ${String(this.options.chargement).replace('.', ',')} s` : ''}</p>`;
     corps.querySelectorAll('.s-diff button').forEach((b) => b.onclick = () => { e.difficulte = b.dataset.v; this.ouvrirReglages(); });
     corps.querySelectorAll('.s-lisib button').forEach((b) => b.onclick = () => {
       localStorage.setItem(b.parentNode.dataset.cle, b.dataset.v);
@@ -2215,4 +2284,4 @@ if (!j.tutoriel && j.attentions('clients').length) {
   }
 }
 
-Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide, EcransParis, EcransDrone);
+Object.assign(Interface.prototype, Effets, EcransStyle, EcransVisite, EcransVie, EcransMonde, EcransBureau, EcransTerrains, EcransAmenagements, EcransAteliers, EcransSurPlace, EcransVoisins, EcransGuide, EcransParis, EcransDrone, EcransEmpire);

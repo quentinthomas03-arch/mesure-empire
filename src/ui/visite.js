@@ -50,8 +50,8 @@ export const EcransVisite = {
   // Rubrique repliable, qui garde son état pendant les mises à jour.
   repli(id, titre, contenu, ouvert) { if (!contenu) return ''; const O = this._replis || (this._replis = {}), on = O[id] ?? ouvert; return `<details class="repli" data-repli="${id}" ${on ? 'open' : ''}><summary>${esc(titre)}</summary>${contenu}</details>`; },
   brancherReplis(z) { z.querySelectorAll('[data-repli]').forEach((d) => { d.ontoggle = () => { (this._replis || (this._replis = {}))[d.dataset.repli] = d.open; }; }); },
-  segmentObjectifs(actif) { const U = this.U.onglets2; return this.jeu.tutoriel ? '' : `<div class="segment">${['objectifs', 'bilan'].map((k) => `<button data-seg="${k}" class="${k === actif ? 'choisi' : ''}">${esc(U[k])}</button>`).join('')}</div>`; },
-  brancherSegment(z) { z.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { if (b.classList.contains('choisi')) return; b.dataset.seg === 'bilan' ? this.ouvrirStats() : this.ouvrirObjectifs(); this.marquerOnglet('objectifs'); }; }); },
+  segmentObjectifs(actif) { const U = this.U.onglets2; return this.jeu.tutoriel ? '' : `<div class="segment">${['objectifs', 'progres', 'bilan'].map((k) => `<button data-seg="${k}" class="${k === actif ? 'choisi' : ''}">${esc(U[k])}</button>`).join('')}</div>`; },
+  brancherSegment(z) { z.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { if (b.classList.contains('choisi')) return; b.dataset.seg === 'bilan' ? this.ouvrirStats() : this.ouvrirObjectifs(b.dataset.seg); this.marquerOnglet('objectifs'); }; }); },
 
   // ---------- Fin de visite ----------
   montrerFinVisite(r) {
@@ -82,6 +82,7 @@ export const EcransVisite = {
     const fermer = () => { this.modale.classList.remove('vu'); this.majBulles(); };
     const fin = (gagne, titre, texte) => { m.classList.add(gagne ? 'gagne' : 'rate'); $('.co-question').innerHTML = `<b>${esc(titre)}</b>${esc(texte)}`; $('.co-actions').innerHTML = `<button class="co-va seul">${esc(U.fermer)}</button>`; $('.co-va').onclick = fermer; if (gagne) { this.confettis($('.co-cadran')); this.pluieDePieces($('.co-cadran'), 10); } };
     const maj = () => {
+      if (!m.isConnected || !$('.co-stop')) return; // la fenêtre s'est conclue pendant que l'aiguille tournait
       const r = j.risqueCoup(), n = C.niveau; $('.ok').setAttribute('d', arc(0, 1 - r)); $('.non').setAttribute('d', arc(1 - r + 0.004, 1)); tourner(0.04, 350);
       m.querySelectorAll('[data-p]').forEach((s, i) => { s.className = i < n ? 'fait' : i === n ? 'vise' : ''; });
       $('.co-question').textContent = T.paliers[n]; $('.co-stop').innerHTML = `<b>${esc(n ? remplir(U.arreter, { g: formatArgent(j.gainCoup(n)) }) : U.partir)}</b>`; $('.co-va').innerHTML = `<b>${esc(U.continuer)}</b><small>${esc(remplir(U.risque, { r: Math.round(r * 100) }))}</small>`;

@@ -9,6 +9,8 @@ import { Vie } from './vie.js';
 import { Monde } from './monde.js';
 import { Bureau } from './bureau.js';
 import { Terrains } from './terrains.js';
+import { Amenagements } from './amenagements.js';
+import { Empire } from './empire.js';
 import { Ateliers } from './ateliers.js';
 import { Voisins } from './voisins.js';
 import { Paris } from './paris.js';
@@ -92,14 +94,28 @@ export class Jeu {
     const O = this.D._origines || (this.D._origines = { scenes: JSON.stringify(this.D.scenes), recrues: JSON.stringify(this.D.techniciens.recrues), clients: JSON.stringify(this.D.clients.clients) });
     // 1.3 : clients typiques de la région (regions.clientsLocaux).
     const reg = (this.D.regions.regions || []).find((r) => r.id === this.e.region), LOC = (reg && reg.clientsLocaux) || {};
-    this.D.clients.clients = JSON.parse(O.clients).map((c) => (LOC[c.id] ? { ...c, ...LOC[c.id], local: true } : c));
+    // 1.7 : noms de famille et de lieux de la région (regions.nomsLocaux), pour que rien ne sonne alsacien hors du Grand Est.
+    const regle = (a) => new RegExp('(^|[^\\p{L}])' + a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'gu');
+    const NOMS = Object.entries((reg && reg.nomsLocaux) || {}).map(([a, b]) => [regle(a), b]), nommer = (t) => NOMS.reduce((x, [r, b]) => x.replace(r, '$1' + b), t);
+    this.D.clients.clients = JSON.parse(O.clients).map((c) => {
+      const n = { ...c, ...LOC[c.id] }; for (const k of ['nom', 'contact', 'demande', 'besoin', 'caractere']) if (n[k]) n[k] = nommer(n[k]);
+      if (LOC[c.id] || n.nom !== c.nom) n.local = true; if (LOC[c.id] && LOC[c.id].ref) n.refLocale = true; return n;
+    });
     const n = (this.e.reseau || []).length, paires = [];
     for (const [id, l] of Object.entries(P)) if (Array.isArray(l)) paires.push([l[0], l[n % l.length]]);
     const orig = JSON.parse(O.clients); for (const c of this.D.clients.clients) if (c.local) { const o = orig.find((x) => x.id === c.id); if (o && o.nom !== c.nom) paires.push([o.nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), c.nom]); }
-    const changer = (txt) => paires.reduce((t, [a, b]) => (a === b ? t : t.replace(new RegExp('(^|[^\\p{L}])' + a + '(?![\\p{L}])', 'gu'), '$1' + b)), txt);
+    const changer = (txt) => nommer(paires.reduce((t, [a, b]) => (a === b ? t : t.replace(new RegExp('(^|[^\\p{L}])' + a + '(?![\\p{L}])', 'gu'), '$1' + b)), txt));
+    this.nomLocal = changer;
     const remplacer = (o) => { if (typeof o === 'string') return changer(o); if (Array.isArray(o)) return o.map(remplacer); if (o && typeof o === 'object') { const r = {}; for (const [k, v] of Object.entries(o)) r[k] = k === 'id' || k === 'recrue' || k === 'etoileRecrue' ? v : remplacer(v); return r; } return o; };
     this.D.scenes = remplacer(JSON.parse(O.scenes));
     this.D.techniciens.recrues = remplacer(JSON.parse(O.recrues));
+    // Les autres textes qui citent un client (lieux, enquêtes, actualités, personnages) : changés sur place, depuis l'original.
+    if (!O.textes) {
+      const cites = [...orig.map((c) => c.nom), ...(this.D.regions.regions || []).flatMap((r) => Object.keys(r.nomsLocaux || {}))].map((a) => new RegExp(regle(a).source, 'u')); O.textes = [];
+      const voir = (o) => { for (const [k, v] of Object.entries(o || {})) if (typeof v === 'string') { if (cites.some((r) => r.test(v))) O.textes.push([o, k, v]); } else if (v && typeof v === 'object') voir(v); };
+      for (const o of [this.D.clients.types, this.D.clients.personnalites, (this.D.textes || {}).lieux, this.D.vie, this.D.monde, this.D.histoire]) voir(o);
+    }
+    for (const [o, k, v] of O.textes) o[k] = changer(v);
     this.clientsTerrains();
   }
 
@@ -332,7 +348,7 @@ export class Jeu {
     if (!this.e.drapeaux.departChoisi) return 0;
     const dureeContrat = (this.D.scenes.contrat?.dureeSecondes || 1800) / 60;
     const contrats = (this.e.contrats || []).filter((c) => this.e.t < c.fin).reduce((s, c) => s + c.montant / dureeContrat, 0);
-    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces() + this.revenuCadres();
+    const base = P.revenuParMinute + this.e.clientsFideles.reduce((s, c) => s + c.prix * P.fideliteParMinute, 0) + contrats + this.revenuReseau() + this.revenuPieces() + this.revenuAmenagements() + this.revenuTour() + this.revenuCadres();
     return Math.round(base * (1 + this.bonus('prestations')) * (this.boostActif() ? this.R.boost.multiplicateur : 1));
   }
   seuilBulleAgence() { return this.revenuPassifParMinute() * this.R.prestations.bulleToutesLesSecondes / 60; }
@@ -393,6 +409,12 @@ export class Jeu {
     this.e.affaires.push(a);
     this.emettre('appel', a);
     if (!this.tutoriel) this.planifierAppel();
+  }
+
+  // Un nouvel appel peut-il arriver ? (sinon, payer pour en faire venir ne servirait à rien)
+  appelPossible() {
+    const enAttente = this.affairesActives().filter((a) => ['appel', 'reponse', 'aPlanifier'].includes(a.etape)).length;
+    return enAttente < this.R.rythme.appelsSimultanesMax + Math.max(0, this.e.equipe.length - 1) && !!this.prochainClient();
   }
 
   planifierAppel(delai) {
@@ -473,6 +495,7 @@ export class Jeu {
     const c = this.client(a.client), mid = this.metierDe(a).id, PL = this.R.planning;
     let d = R.dureeMissionSecondes(this.R, c, this.tutoriel) / (this.tutoriel ? 1 : (this.R.etoiles[tech.etoiles] || {}).vitesse || 1) * (1 - this.bonus('mission', mid)) * (this.tutoriel ? 1 : this.facteurMoral() * this.regle('duree', 1));
     if (this.habilitationsActives() ? this.expert(tech, mid) : this.aDiplome(tech, mid)) d *= this.R.diplomes.duree;
+    if (!this.tutoriel) d *= this.facteurFlotte() * (1 - this.bonusAchats().vitesse / 100);
     if (!this.tutoriel) d *= this.effetTalent('mission', tech, 1);
     if (!this.tutoriel) d *= this.meteoDuree(mid);
     if (PL && !this.tutoriel) { if (tournee) d *= PL.tourneeDuree; if ((tech.fatigue || 0) >= PL.fatigueHaute) d *= PL.fatigueLenteur; }
@@ -812,18 +835,28 @@ export class Jeu {
   salaire(t) { if (t.salaireFixe != null && !t.joueur && !t.interim) return t.salaireFixe; return t.joueur || t.interim ? 0 : Math.round((this.R.salaires.technicien[t.etoiles] || 0) * (1 + (t.augmentation || 0)) / 10) * 10; }
   // Le technicien le plus étoilé de l'équipe (hors toi) : celui que les concurrents convoitent.
   meilleurTech() { return this.e.equipe.filter((t) => !t.joueur).sort((a, b) => b.etoiles - a.etoiles || (b.xp || 0) - (a.xp || 0))[0] || null; }
-  embaucher(id, horsListe = false) {
+  embaucher(id, horsListe = false, metier = null) {
     const r = (horsListe ? this.D.techniciens.recrues : this.candidats()).find((x) => x.id === id);
     if (!r || this.e.equipe.some((t) => t.id === id)) return false;
     if (!horsListe && this.placesLibres() <= 0) return false; // les scènes de l'histoire passent outre (on se serre)
     const t = { id: r.id, prenom: r.prenom, etoiles: r.etoiles, traits: r.traits, traitVisible: r.traitVisible, modele: r.modele, phrase: r.phrase };
     if (r.apprenti) { t.apprenti = true; t.salaireFixe = r.salaireFixe; }
-    t.diplomes = (r.habilitations || [this.e.metier]).filter((m) => (this.e.metiers || []).includes(m));
+    t.diplomes = (metier && (this.e.metiers || []).includes(metier) ? [metier] : r.habilitations || [this.e.metier]).filter((m) => (this.e.metiers || []).includes(m));
     if (r.canal === 'debauchage') { t.exJaunes = true; const K = this.R.recrutement.canaux.find((x) => x.id === 'debauchage'); this.deplacerParts('bleus', { jaunes: 1 }, K.partsJaunes); }
+    if (!horsListe && !this.tutoriel && !r.canal) { t.embauche = { t: this.e.t, r }; }
     if (this.e.vivier) this.e.vivier = this.e.vivier.filter((c) => c.id !== r.id);
     this.e.equipe.push(t);
     this.emettre('embauche', r);
     return true;
+  }
+
+  // Embauche par erreur : on peut revenir en arrière une heure de jeu, tant que la recrue n'est pas partie en mission ni formée.
+  embaucheAnnulable(t) { const x = t && t.embauche; return !!x && this.e.t - x.t < 3600 && !(t.xp > 0) && !(t.formationFin > this.e.t) && !t.diplomeEnCours && !this.enMission().some((a) => this.techsDe(a).includes(t.id)); }
+  annulerEmbauche(id) {
+    const t = this.e.equipe.find((x) => x.id === id); if (!this.embaucheAnnulable(t)) return false;
+    this.e.equipe = this.e.equipe.filter((x) => x !== t); if (this.e.vivier && !this.e.vivier.some((c) => c.id === id)) this.e.vivier.unshift(t.embauche.r);
+    if (this.e.files) delete this.e.files[id];
+    this.emettre('embaucheAnnulee', t); return t.prenom;
   }
 
   // ---------- Scènes à choix (chapitre 1) ----------
@@ -1136,6 +1169,8 @@ export class Jeu {
   files() { return this.e.files || (this.e.files = {}); }
   fileDe(techId) { const F = this.files(); return (F[techId] || (F[techId] = [])).filter((id) => { const a = this.affaire(id); return a && a.etape === 'aPlanifier'; }); }
   techDeFile(affaireId) { for (const [k, l] of Object.entries(this.files())) if (l.includes(affaireId)) return k; return null; }
+  // Mission déjà confiée à quelqu'un, qui partira toute seule : le technicien, sinon null.
+  reservee(a) { return a && a.etape === 'aPlanifier' ? this.techDeFile(a.id) : null; }
   retirerDeFile(affaireId) { for (const l of Object.values(this.files())) { const i = l.indexOf(affaireId); if (i >= 0) l.splice(i, 1); } }
   mettreEnFile(affaireId, techId, position = null) {
     const a = this.affaire(affaireId); if (!a || a.etape !== 'aPlanifier' || !this.e.equipe.some((t) => t.id === techId)) return false;
@@ -1154,6 +1189,12 @@ export class Jeu {
     const t = this.e.equipe.filter((x) => !(x.formationFin > this.e.t)).sort((x, y) => charge(x) - charge(y) || (x.fatigue || 0) - (y.fatigue || 0))[0];
     if (!t) return false;
     this.mettreEnFile(a.id, t.id); return true;
+  }
+  // À qui confier la suite quand la mission ne peut pas partir tout de suite.
+  techPourSuite(a) {
+    const m = this.metierDe(a); if ((m.techniciensParMission || 1) > 1) return null;
+    const charge = (t) => this.fileDe(t.id).length + (this.enMission().some((x) => this.techsDe(x).includes(t.id)) ? 1 : 0);
+    return this.e.equipe.filter((t) => !(t.formationFin > this.e.t) && this.habilite(t, m.id)).sort((x, y) => charge(x) - charge(y) || (x.fatigue || 0) - (y.fatigue || 0))[0] || null;
   }
   lancerFiles() {
     const libres = new Set(this.techniciensLibres().map((t) => t.id));
@@ -1517,14 +1558,14 @@ export class Jeu {
   diagnostic() {
     if (this.tutoriel) return null;
     const A = this.affairesActives(), W = A.filter((a) => a.etape === 'aPlanifier');
-    const n = {}; for (const a of W) { const m = this.manque(a); if (m && m !== 'horaires') n[m] = (n[m] || 0) + 1; }
+    const n = {}; for (const a of W) { if (this.reservee(a)) continue; const m = this.manque(a); if (m && m !== 'horaires') n[m] = (n[m] || 0) + 1; }
     const pire = Object.keys(n).sort((x, y) => n[y] - n[x])[0], v = { n: W.length };
     if (pire === 'technicien' || pire === 'techniciens2') return this.placesLibres() > 0 ? { id: 'technicien', ecran: 'agence:equipe', v } : { id: 'local', ecran: 'agence:ameliorer', v };
     if (pire) return { id: pire, ecran: pire === 'habilitation' ? 'agence:equipe' : 'agence:ameliorer', v };
     const rap = A.filter((a) => a.etape === 'rapport').length; if (rap) return { id: 'rapports', ecran: 'missions', v: { n: rap } };
     const dem = this.demandes().length; if (dem) return { id: 'demandes', ecran: 'demandes', v: { n: dem } };
     if (this.e.moral < this.R.moral.bas) return { id: 'moral', ecran: 'agence:equipe', v };
-    if (!W.length && this.techniciensLibres().length && this.horairesOuverts()) return { id: 'clients', ecran: 'agence:demarcher', v: { n: this.techniciensLibres().length } };
+    if (!W.length && this.techniciensLibres().length && this.horairesOuverts()) return { id: 'clients', ecran: null, v: { n: this.techniciensLibres().length } };
     return { id: 'fluide', ecran: null, v };
   }
   prioritesDuJour() {
@@ -1651,7 +1692,7 @@ export class Jeu {
   }
   // ---------- Jalons par métier ----------
   niveauJalon(metier) { const J = this.R.jalons; if (!J) return 0; const n = (this.e.parMetier || {})[metier] || 0; return J.seuils.filter((s) => n >= s).length; }
-  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * (1 + this.effetTalent('prix')) * this.regle('prix', 1) * pm * this.cours(c.metier) * this.meteoPrix(c.metier) * this.primeTerrain(c) * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
+  prixDevis(c, niveau) { const J = this.R.jalons; const k = J ? 1 + this.niveauJalon(c.metier) * J.prixParJalon : 1; const pm = (this.regle('prixMetiers', null) || {})[c.metier] || 1; const pf = this.palierClient(c.id); return Math.round(R.prixDevis(this.R, c, niveau) * k * (1 + (pf ? pf.prix : 0)) * this.bonusReseau('prix') * (1 + this.effetTalent('prix')) * this.regle('prix', 1) * pm * this.cours(c.metier) * this.meteoPrix(c.metier) * this.primeTerrain(c) * (1 + this.bonusAchats().prix / 100) * (1 + this.etoilesReseau() * ((this.R.etoilesVille || {}).prixParEtoile || 0)) / 10) * 10; }
   // ---------- Gérants : ils font une étape à ta place ----------
   niveauGerant(id) { const v = (this.e.gerants || {})[id]; return v ? (v === true ? 1 : v) : 0; }
   prixFormationGerant(id) { const F = (this.R.gerants || {}).formation; return F ? F.prix[this.niveauGerant(id)] : null; }
@@ -1777,6 +1818,12 @@ export class Jeu {
   majDefis() {
     const E = this.e.defis, j = this.jourDeJeu();
     if (!E) { this.tirerDefis(); return; }
+    // Un défi retiré du jeu (la pose à la main, par exemple) est remplacé tout de suite par un autre.
+    const connu = (x) => this.D.defis.defis.find((d) => d.id === x.id);
+    if (!E.liste.every(connu)) {
+      E.liste = E.liste.filter(connu);
+      for (const d of this.D.defis.defis) if (E.liste.length < this.D.defis.parJour && !d.equipeMin && !E.liste.some((x) => connu(x).type === d.type)) E.liste.push({ id: d.id, fait: false, recupere: false });
+    }
     if (j !== E.jour) {
       if (!this.absence || this.tempsReel()) {
         const D0 = E.debut, S = this.photoStats(), d = (k) => (S[k] || 0) - (D0[k] || 0);
@@ -1806,7 +1853,7 @@ export class Jeu {
   amelioration(id) { return ((this.R.ameliorations || {}).liste || []).find((x) => x.id === id); }
   // ---------- Déco de l'agence (reglages.deco) ----------
   decoListe() { return (this.R.deco || {}).liste || []; }
-  reposMoral() { return Math.min(100, this.R.moral.repos + this.effetTalent('moral') + this.reposDeco() + (this.gammeFlotte().moral || 0)); }
+  reposMoral() { return Math.min(100, this.R.moral.repos + this.effetTalent('moral') + this.reposDeco() + (this.gammeFlotte().moral || 0) + this.bonusAchats().moral); }
   acheterDeco(id) {
     const x = this.decoListe().find((d) => d.id === id), D = this.e.deco || (this.e.deco = {});
     if (!x || D[id] || this.e.argent < x.prix) return false;
@@ -1920,7 +1967,7 @@ export class Jeu {
   prospectionActive(id) { const p = (this.e.prospection || {})[id]; return p && p.fin > this.e.t ? p : null; }
   prospecter(id, secteur) {
     const P = ((this.R.prospection || {}).actions || []).find((x) => x.id === id);
-    if (!P || this.e.argent < P.prix || this.prospectionActive(id) || this.tutoriel) return false;
+    if (!P || this.e.argent < P.prix || this.prospectionActive(id) || this.tutoriel || !this.appelPossible()) return false;
     this.depenser(P.prix, P.nom);
     if (P.dureeSecondes) (this.e.prospection || (this.e.prospection = {}))[id] = { fin: this.e.t + P.dureeSecondes, secteur: secteur || null };
     if (id === 'dejeuner') this.nouvelAppel();
@@ -1936,6 +1983,8 @@ export class Jeu {
     this.e.equipe.push(t); this.emettre('interimArrive', t); return t;
   }
   // Une pièce ajoutée après la création de la partie n'a pas encore de niveau : elle vaut 1 étoile.
+  // 1.7.1 : niveaux gagnés sur l'ensemble des pièces ; ils changent l'aspect de l'agence (scene/agence.js).
+  pointsAgence() { return ((this.D.pieces || {}).pieces || []).reduce((s, p) => s + this.niveauPiece(p.id) - 1, 0); }
   niveauPiece(id) { const n = (this.e.pieces || {})[id]; return Number.isFinite(n) && n >= 1 ? n : 1; }
   prixPiece(id) { const p = this.piece(id); return Math.round(p.prixBase * Math.pow(this.D.pieces.facteurPrix, this.niveauPiece(id) - 1) / 10) * 10; }
   ameliorerPiece(id) {
@@ -2089,4 +2138,4 @@ export class Jeu {
     return { etape: 'rien', affaire: null };
   }
 }
-Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Ateliers, Voisins, Guide, Paris, Drone, Envies, Cle);
+Object.assign(Jeu.prototype, Jury, Marche, Tresorerie, Credit, Colis, Style, Visite, Vie, Monde, Bureau, Terrains, Amenagements, Empire, Ateliers, Voisins, Guide, Paris, Drone, Envies, Cle);

@@ -687,7 +687,7 @@
         "prix": 900,
         "dureeSecondes": 600,
         "secteur": true,
-        "texte": "Pendant 10 min, les clients du secteur choisi appellent en priorité.",
+        "texte": "Pendant plusieurs heures, les clients du secteur choisi appellent en priorité.",
         "drole": "3 % d’ouverture. C’est un très bon chiffre, paraît-il."
       },
       {
@@ -696,7 +696,7 @@
         "prix": 3000,
         "dureeSecondes": 900,
         "facteurAppels": 0.6,
-        "texte": "Pendant 15 min, les appels arrivent bien plus souvent.",
+        "texte": "Pendant plusieurs heures, les appels arrivent bien plus souvent.",
         "drole": "Gérard tient le stand. Il distribue des stylos."
       }
     ]
@@ -1068,7 +1068,7 @@
           "stat": "soignes",
           "n": 8
         },
-        "objectifTexte": "Envoyer 8 rapports soignés",
+        "objectifTexte": "Envoyer 8 rapports au style « Soigné »",
         "prime": 9000,
         "reputation": 0.15
       },
@@ -1197,26 +1197,143 @@
   "style": {
     "_note": "1.3 : l'agence à ton goût (demande de Quentin : esthétique, satisfaction perso). Purement visuel : sol et murs de la vue intérieure, couleur de la façade et de l'enseigne en ville. Le premier de chaque liste est offert. Une couleur achetée reste acquise.",
     "sols": [
-      { "id": "chene", "nom": "Parquet chêne", "couleur": "#d8b48c", "prix": 0 },
-      { "id": "noyer", "nom": "Parquet noyer", "couleur": "#9a6b47", "prix": 3000 },
-      { "id": "beton", "nom": "Béton ciré", "couleur": "#b9bcc2", "prix": 5000 },
-      { "id": "moquette", "nom": "Moquette bleue", "couleur": "#6f8fc9", "prix": 6000 },
-      { "id": "terrazzo", "nom": "Terrazzo", "couleur": "#e9dccb", "prix": 9000 }
+      {
+        "id": "chene",
+        "nom": "Parquet chêne",
+        "couleur": "#d8b48c",
+        "prix": 0
+      },
+      {
+        "id": "noyer",
+        "nom": "Parquet noyer",
+        "couleur": "#9a6b47",
+        "prix": 3000,
+        "bonus": {
+          "moral": 1
+        }
+      },
+      {
+        "id": "beton",
+        "nom": "Béton ciré",
+        "couleur": "#b9bcc2",
+        "prix": 5000,
+        "bonus": {
+          "moral": 2
+        }
+      },
+      {
+        "id": "moquette",
+        "nom": "Moquette bleue",
+        "couleur": "#6f8fc9",
+        "prix": 6000,
+        "bonus": {
+          "moral": 2
+        }
+      },
+      {
+        "id": "terrazzo",
+        "nom": "Terrazzo",
+        "couleur": "#e9dccb",
+        "prix": 9000,
+        "bonus": {
+          "moral": 3
+        }
+      }
     ],
     "murs": [
-      { "id": "creme", "nom": "Crème", "couleur": "#f5f0e6", "plinthe": "#2F7DF6", "prix": 0 },
-      { "id": "sauge", "nom": "Vert sauge", "couleur": "#cfe0c8", "plinthe": "#4f8a5b", "prix": 2500 },
-      { "id": "ciel", "nom": "Bleu ciel", "couleur": "#d6e6fa", "plinthe": "#1d5fd0", "prix": 2500 },
-      { "id": "terracotta", "nom": "Terracotta", "couleur": "#f0c9b1", "plinthe": "#b5562f", "prix": 4000 },
-      { "id": "nuit", "nom": "Bleu nuit", "couleur": "#3c4f78", "plinthe": "#f2c14e", "prix": 8000 }
+      {
+        "id": "creme",
+        "nom": "Crème",
+        "couleur": "#f5f0e6",
+        "plinthe": "#2F7DF6",
+        "prix": 0
+      },
+      {
+        "id": "sauge",
+        "nom": "Vert sauge",
+        "couleur": "#cfe0c8",
+        "plinthe": "#4f8a5b",
+        "prix": 2500,
+        "bonus": {
+          "moral": 1
+        }
+      },
+      {
+        "id": "ciel",
+        "nom": "Bleu ciel",
+        "couleur": "#d6e6fa",
+        "plinthe": "#1d5fd0",
+        "prix": 2500,
+        "bonus": {
+          "moral": 1
+        }
+      },
+      {
+        "id": "terracotta",
+        "nom": "Terracotta",
+        "couleur": "#f0c9b1",
+        "plinthe": "#b5562f",
+        "prix": 4000,
+        "bonus": {
+          "moral": 2
+        }
+      },
+      {
+        "id": "nuit",
+        "nom": "Bleu nuit",
+        "couleur": "#3c4f78",
+        "plinthe": "#f2c14e",
+        "prix": 8000,
+        "bonus": {
+          "moral": 3
+        }
+      }
     ],
     "facades": [
-      { "id": "bleu", "nom": "Bleu des Bleus", "couleur": "#2F7DF6", "prix": 0 },
-      { "id": "marine", "nom": "Bleu marine", "couleur": "#1f3f8f", "prix": 6000 },
-      { "id": "turquoise", "nom": "Turquoise", "couleur": "#1aa6b7", "prix": 6000 },
-      { "id": "ardoise", "nom": "Ardoise chic", "couleur": "#4a5568", "prix": 9000 },
-      { "id": "violet", "nom": "Bleu violet", "couleur": "#5b5bd6", "prix": 9000 }
-    ]
+      {
+        "id": "bleu",
+        "nom": "Bleu des Bleus",
+        "couleur": "#2F7DF6",
+        "prix": 0
+      },
+      {
+        "id": "marine",
+        "nom": "Bleu marine",
+        "couleur": "#1f3f8f",
+        "prix": 6000,
+        "bonus": {
+          "prix": 2
+        }
+      },
+      {
+        "id": "turquoise",
+        "nom": "Turquoise",
+        "couleur": "#1aa6b7",
+        "prix": 6000,
+        "bonus": {
+          "prix": 2
+        }
+      },
+      {
+        "id": "ardoise",
+        "nom": "Ardoise chic",
+        "couleur": "#4a5568",
+        "prix": 9000,
+        "bonus": {
+          "prix": 3
+        }
+      },
+      {
+        "id": "violet",
+        "nom": "Bleu violet",
+        "couleur": "#5b5bd6",
+        "prix": 9000,
+        "bonus": {
+          "prix": 3
+        }
+      }
+    ],
+    "_noteBonus": "1.11 : bonus = ce que chaque achat apporte pour toujours (moral au repos, ou % payé en plus par mission)."
   },
   "deco": {
     "_note": "Déco de l’agence (inspiré de Two Point Hospital) : chaque objet acheté apparaît dans les bureaux (data/interieurs.json, meubles avec si.deco) et relève le niveau de repos du moral (reglages.moral.repos + repos). Au-dessus de moral.haut, missions plus rapides.",
@@ -1521,7 +1638,7 @@
       "taches": 0,
       "ameliorer": 1,
       "style": 2,
-      "demarcher": 3
+      "demarcher": 6
     }
   },
   "visite": {
@@ -1902,7 +2019,7 @@
     }
   },
   "garage": {
-    "_note": "Garage : purement visuel. modeles, couleurs, bandes, toits : prix en euros, 0 = offert. gamme : véhicule livré avec un niveau de confort (reglages.flotte), pas à vendre seul. id des modèles, bandes et toits : dessins de src/scene/vehicules.js.",
+    "_note": "Garage : modeles, couleurs, bandes, toits. prix en euros, 0 = offert. bonus : prix (% payé en plus par mission), vitesse (% de durée en moins), moral (points de moral au repos) ; tout ce qui est acheté compte, quel que soit le look choisi. gamme : véhicule livré avec un niveau de confort (reglages.flotte), pas à vendre seul. id des modèles, bandes et toits : dessins de src/scene/vehicules.js.",
     "modeles": [
       {
         "id": "van",
@@ -1915,55 +2032,82 @@
         "id": "triporteur",
         "nom": "Le triporteur",
         "texte": "Trois roues, zéro clim, beaucoup de charme.",
-        "prix": 2500
+        "prix": 2500,
+        "bonus": {
+          "prix": 2
+        }
       },
       {
         "id": "citadine",
         "nom": "La petite électrique",
         "texte": "Se gare partout, même là où il ne faut pas.",
-        "prix": 3500
+        "prix": 3500,
+        "bonus": {
+          "vitesse": 2
+        }
       },
       {
         "id": "hatchback-sports",
         "nom": "La compacte",
         "texte": "Le coffre ferme si on pousse à deux.",
-        "prix": 4500
+        "prix": 4500,
+        "bonus": {
+          "vitesse": 3
+        }
       },
       {
         "id": "sedan",
         "nom": "La berline",
         "texte": "Pour les rendez-vous où l’on met une chemise.",
-        "prix": 6000
+        "prix": 6000,
+        "bonus": {
+          "moral": 2
+        }
       },
       {
         "id": "minibus",
         "nom": "Le minibus",
         "texte": "Toute l’équipe part. Le débat sur la radio aussi.",
-        "prix": 8000
+        "prix": 8000,
+        "bonus": {
+          "moral": 3
+        }
       },
       {
         "id": "pickup",
         "nom": "Le pick-up",
         "texte": "Le matériel derrière, la boue partout.",
-        "prix": 9500
+        "prix": 9500,
+        "bonus": {
+          "prix": 4
+        }
       },
       {
         "id": "baroud",
         "nom": "Le tout-terrain",
         "texte": "Conçu pour la jungle. Utilisé pour le parking de la fonderie.",
-        "prix": 12000
+        "prix": 12000,
+        "bonus": {
+          "vitesse": 5
+        }
       },
       {
         "id": "retro",
         "nom": "Le combi rétro",
         "texte": "Il a connu trois normes et autant de pare-chocs.",
-        "prix": 15000
+        "prix": 15000,
+        "bonus": {
+          "prix": 6
+        }
       },
       {
         "id": "campingcar",
         "nom": "Le labo mobile",
         "texte": "Paillasse, douche et vue sur la zone industrielle.",
-        "prix": 24000
+        "prix": 24000,
+        "bonus": {
+          "prix": 8
+        }
       },
       {
         "id": "delivery",
@@ -1991,55 +2135,82 @@
         "id": "ciel",
         "nom": "Bleu ciel",
         "couleur": "#7db9f5",
-        "prix": 800
+        "prix": 800,
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "marine",
         "nom": "Bleu marine",
         "couleur": "#1f3f8f",
-        "prix": 800
+        "prix": 800,
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "turquoise",
         "nom": "Turquoise",
         "couleur": "#1aa6b7",
-        "prix": 1200
+        "prix": 1200,
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "nacre",
         "nom": "Blanc nacré",
         "couleur": "#f1f3f2",
-        "prix": 1200
+        "prix": 1200,
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "lune",
         "nom": "Gris lune",
         "couleur": "#9aa6b5",
-        "prix": 1200
+        "prix": 1200,
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "nuit",
         "nom": "Noir nuit",
         "couleur": "#2b3440",
-        "prix": 1500
+        "prix": 1500,
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "lavande",
         "nom": "Lavande",
         "couleur": "#8a7be0",
-        "prix": 1800
+        "prix": 1800,
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "rose",
         "nom": "Rose bonbon",
         "couleur": "#f7a8cb",
-        "prix": 1800
+        "prix": 1800,
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "peche",
         "nom": "Pêche",
         "couleur": "#fbd0ad",
-        "prix": 1800
+        "prix": 1800,
+        "bonus": {
+          "moral": 1
+        }
       }
     ],
     "bandes": [
@@ -2051,27 +2222,42 @@
       {
         "id": "ligne",
         "nom": "Une ligne",
-        "prix": 500
+        "prix": 500,
+        "bonus": {
+          "prix": 0.5
+        }
       },
       {
         "id": "double",
         "nom": "Double ligne",
-        "prix": 800
+        "prix": 800,
+        "bonus": {
+          "prix": 1
+        }
       },
       {
         "id": "fleches",
         "nom": "Flèches",
-        "prix": 1200
+        "prix": 1200,
+        "bonus": {
+          "prix": 1
+        }
       },
       {
         "id": "damier",
         "nom": "Damier",
-        "prix": 1500
+        "prix": 1500,
+        "bonus": {
+          "prix": 1.5
+        }
       },
       {
         "id": "signal",
         "nom": "Signal de mesure",
-        "prix": 2000
+        "prix": 2000,
+        "bonus": {
+          "prix": 2
+        }
       }
     ],
     "toits": [
@@ -2085,43 +2271,64 @@
         "id": "echelle",
         "nom": "L’échelle",
         "prix": 600,
-        "texte": "Toujours dessus. Jamais à la bonne taille."
+        "texte": "Toujours dessus. Jamais à la bonne taille.",
+        "bonus": {
+          "vitesse": 1
+        }
       },
       {
         "id": "galerie",
         "nom": "Les valises",
         "prix": 1000,
-        "texte": "Matériel dedans. Casse-croûte au milieu."
+        "texte": "Matériel dedans. Casse-croûte au milieu.",
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "meteo",
         "nom": "La station météo",
         "prix": 1800,
-        "texte": "Annonce la pluie dès qu’il pleut."
+        "texte": "Annonce la pluie dès qu’il pleut.",
+        "bonus": {
+          "prix": 2
+        }
       },
       {
         "id": "kayak",
         "nom": "Le kayak",
         "prix": 2200,
-        "texte": "Pour les prélèvements en rivière. Officiellement."
+        "texte": "Pour les prélèvements en rivière. Officiellement.",
+        "bonus": {
+          "moral": 2
+        }
       },
       {
         "id": "sapin",
         "nom": "Le sapin",
         "prix": 1500,
-        "texte": "Reste jusqu’en mars, chaque année."
+        "texte": "Reste jusqu’en mars, chaque année.",
+        "bonus": {
+          "moral": 1
+        }
       },
       {
         "id": "tasse",
         "nom": "La tasse géante",
         "prix": 3000,
-        "texte": "Gérard la voulait pleine."
+        "texte": "Gérard la voulait pleine.",
+        "bonus": {
+          "moral": 3
+        }
       },
       {
         "id": "canard",
         "nom": "Le canard géant",
         "prix": 5000,
-        "texte": "Personne ne sait qui a signé le bon de commande."
+        "texte": "Personne ne sait qui a signé le bon de commande.",
+        "bonus": {
+          "prix": 5
+        }
       }
     ]
   },

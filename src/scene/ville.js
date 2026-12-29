@@ -3,9 +3,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import * as A from './assets.js';
+import { Amenagements, embellirClient } from './amenagements.js';
+import { Alentours, PORTEE } from './alentours.js';
+import { Vie } from './vie.js';
+import { decorQuartier } from './quartiers.js';
 import { creerEau } from './eau.js';
 import { construireRepere } from './reperes.js';
 import { construireTerrasse } from './terrasse.js';
+import { majAgence } from './agence.js';
 import { habiller, passages, massif, detaillerVehicule, allumerPhares, logoAuto, cibles, tirer } from './habillage.js';
 import { dessinerLogo } from '../ui/logo.js';
 import { matiere, SAISON } from './matiere.js';
@@ -47,12 +52,17 @@ export class Ville {
     this.rand = alea(1234);
     TEINTES = donnees.teintes || {}; this.teinteHerbe = TEINTES.herbe || '#ffffff';
     this.paletteBat = A.fonctionPalette(donnees.palettes.batiments);
-    this.palettesFacades = (donnees.palettes.facades || [[]]).map((v) => A.fonctionPalette([...v, ...donnees.palettes.batiments]));
+    this.palettesFacades = (donnees.palettes.facades || [[]]).map((v) => A.fonctionPalette([...v, ...donnees.palettes.batiments])).map((f, i) => {
+      // Les murs des modèles sont un dégradé de gris lavande : on garde le dégradé, dans la couleur du bâtiment.
+      const m = (donnees.palettes.murs || [])[i]; if (!m) return f; const M = A.hex(m);
+      return (r, g, b) => (r > 200 && r < 250 && Math.abs(r - g) < 8 && b - r > 2 && b - r < 24 ? M.map((c) => Math.min(255, Math.round(c * r / 228))) : f(r, g, b));
+    });
     this.paletteRoute = A.fonctionPalette(donnees.palettes.routes);
   }
 
   construire() {
     this.sol();
+    this.alentours = new Alentours(this);
     this.quartiersOuverts = new Set();
     this.plaques();
     this.routes();
@@ -63,8 +73,11 @@ export class Ville {
     this.reperes();
     this.terrasse();
     habiller(this);
+    this.amenagements = this.v.amenagements ? new Amenagements(this, this.v.amenagements) : null; // réserve ses places avant les arbres
+    const n0 = this.occupe.length;
     this.projets = new Projets(this);
     this.embellie = new Embellie(this); // réserve ses emplacements avant les arbres
+    for (const r of this.occupe.slice(n0)) r.friche = true; // en attendant le projet, un pré fleuri y pousse (voir semis)
     this.decor();
     this.lampadaires();
     this.drapeaux = [];
@@ -73,7 +86,7 @@ export class Ville {
     this.chantiers = new Map();
   }
 
-  // ---------- Sol : diorama arrondi posé sur une table, rivière creusée ----------
+  // ---------- Sol de la ville, rivière creusée (la campagne autour : alentours.js) ----------
   berge(z) {
     const r = this.v.riviere;
     const pont = this.v.routes.pont[1] * this.v.tuile;
@@ -116,22 +129,8 @@ export class Ville {
       mesh.receiveShadow = true;
       this.groupe.add(mesh);
     }
-    // Socle de terre sous tout le diorama.
-    const socle = new THREE.Shape();
-    socle.moveTo(-H + R, -H); socle.lineTo(H - R, -H); socle.quadraticCurveTo(H, -H, H, -H + R); socle.lineTo(H, H - R);
-    socle.quadraticCurveTo(H, H, H - R, H); socle.lineTo(-H + R, H); socle.quadraticCurveTo(-H, H, -H, H - R); socle.lineTo(-H, -H + R); socle.quadraticCurveTo(-H, -H, -H + R, -H);
-    const gs = new THREE.ExtrudeGeometry(socle, { depth: 6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2 });
-    gs.rotateX(-Math.PI / 2); gs.translate(0, -epaisseurHerbe - 6.2, 0);
-    const lit = new THREE.MeshStandardMaterial({ color: '#8a7a5e', roughness: 1 });
-    const mSocle = new THREE.Mesh(gs, [lit, matTerre()]);
-    mSocle.receiveShadow = true;
-    this.groupe.add(mSocle);
-    // Ombre douce du diorama sur la « table ».
-    const table = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.ShadowMaterial({ opacity: 0.18 }));
-    table.rotation.x = -Math.PI / 2; table.position.y = -8.2; table.receiveShadow = true;
-    this.groupe.add(table);
     // Rivière.
-    this.eau = creerEau(this, H, epaisseurHerbe);
+    this.eau = creerEau(this, PORTEE, epaisseurHerbe);
     this.groupe.add(this.eau);
     this.occupe.push({ x0: r.x - demi - r.ondulation - 2, x1: r.x + demi + r.ondulation + 2, z0: -H, z1: H, riviere: true });
   }
@@ -160,13 +159,9 @@ export class Ville {
       const gH = new THREE.ExtrudeGeometry(forme(), { depth: ep - 0.35, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelSegments: 3, curveSegments: 6 });
       gH.rotateX(-Math.PI / 2); gH.translate(0, -ep, 0);
       const sol = new THREE.Mesh(gH, [herbe, terre]); sol.receiveShadow = true; this.groupe.add(sol);
-      const gS = new THREE.ExtrudeGeometry(forme(), { depth: 6, bevelEnabled: true, bevelThickness: 0.5, bevelSize: 0.3, bevelSegments: 2 });
-      gS.rotateX(-Math.PI / 2); gS.translate(0, -ep - 6.2, 0);
-      const socle = new THREE.Mesh(gS, [new THREE.MeshStandardMaterial({ color: '#8a7a5e', roughness: 1 }), matTerre()]);
-      socle.receiveShadow = true; this.groupe.add(socle);
       // Brume : nuages ronds posés sur le terrain fermé, et un panneau « BIENTÔT ».
       const brume = new THREE.Group(); this.groupe.add(brume);
-      const matN = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#cfdcf0', emissiveIntensity: 0.45, roughness: 0.95, transparent: true, opacity: 0.96 }); // 1.3 : nuages doux et lumineux, plus des rochers à facettes
+      const matN = new THREE.MeshStandardMaterial({ color: '#dfe9fa', emissive: '#a9c4f5', emissiveIntensity: 0.22, roughness: 0.95, transparent: true, opacity: 0.96 }); // 1.3 : nuages doux et lumineux, plus des rochers à facettes
       const alea2 = alea(q.id.length * 977);
       const n = Math.round((x1 - x0) * (z1 - z0) / 70), boules = [], mN = new THREE.Matrix4(), bN = new THREE.Matrix4(), droit = new THREE.Quaternion();
       for (let k = 0; k < n; k++) {
@@ -245,6 +240,13 @@ export class Ville {
   }
 
   animerChantiers(dt, t) {
+    this.alentours.animer(dt);
+    if (this.vie) this.vie.animer(dt, t);
+    if (this.empire) this.empire.animer(dt, t);
+    // Vue intérieure : tout ce qu'on a ajouté au-dessus de l'agence s'efface.
+    const dehors = !this.dedans, E = this.empire;
+    for (const o of [this.decorAgence, E && E.tour, E && E.helico]) if (o) o.visible = dehors;
+    if (this.amenagements) this.amenagements.animer(dt, t);
     for (const ch of this.chantiers.values()) {
       ch.fleche.rotation.y = Math.sin(t * 0.35) * 1.1;
       const x = -ch.portee * (0.45 + 0.35 * Math.sin(t * 0.6)), y = 2 + (Math.sin(t * 0.9) * 0.5 + 0.5) * (ch.hM - 4);
@@ -359,6 +361,8 @@ export class Ville {
     for (const b of this.batiments.values()) if (b.def.local) b.objet.visible = n >= o.indexOf(b.def.local);
   }
 
+  majAgence(points) { majAgence(this, points); }
+
   // 1.3 : enseigne d'un client typique de la région.
   renommerEnseigne(id, texte) {
     const b = this.batiments.get(id); if (!b) return; const ancienne = b.objet.userData.enseigne; if (!ancienne || ancienne.userData.texte === texte) return;
@@ -403,6 +407,9 @@ export class Ville {
     }
   }
 
+  // Clients fidèles : leurs abords s'embellissent (niveaux : { idBâtiment: étoiles }).
+  majEtoiles(niveaux) { for (const [id, b] of this.batiments) if (b.def.modele && !b.def.terrain && id !== 'agence' && !b.def.equipe) embellirClient(b, niveaux[id] || 0); }
+
   // ---------- Bâtiments ----------
   poser(def, modele, echelle) {
     const [p, n] = modele.split('/'), auto = p === 'cars' && estVehicule(n);
@@ -412,8 +419,8 @@ export class Ville {
       // 1.3 : une façade pastel par bâtiment (hors voitures), choisie d'après son identifiant : la ville a des couleurs.
       const F = this.palettesFacades, cle = def.id || (def.x + ',' + def.z);
       let h = 0; for (const ch of String(cle)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-      const k = !F || F.length < 2 ? 0 : h % F.length;
-      A.retexturer(o, 'bat' + (k ? '-f' + k : ''), k ? F[k] : this.paletteBat);
+      const k = { bleus: 3, jaunes: 5 }[def.equipe] ?? h % Math.max(1, F.length);
+      A.retexturer(o, /building/.test(n) && F[k] ? 'bat-f' + k : 'bat', /building/.test(n) && F[k] ? F[k] : this.paletteBat);
       if (p === 'suburban' && /building/.test(n)) { const T = this.v.toits || TOITS, c = T[h % T.length]; A.retexturer(o, 'toit-' + c, toitFn(A.hex(c))); }
     }
     o.scale.setScalar(echelle);
@@ -446,7 +453,7 @@ export class Ville {
       const e = enseigne(b.enseigne, b.equipe ? COULEURS_EQUIPES[b.equipe] : teinteEnseigne(b.id), taille);
       // enseigneRot : direction (en degrés, repère du monde) vers laquelle l'enseigne regarde.
       if (b.enseigneRot != null) e.rotation.y = (b.enseigneRot - (b.rot || 0)) * RAD;
-      pivot.add(e); pivot.userData.enseigne = e;
+      e.userData.texte = b.enseigne; pivot.add(e); pivot.userData.enseigne = e;
     }
     if (b.fumee) for (const f of b.fumee) {
       const p = new THREE.Vector3(...f); p.applyAxisAngle(new THREE.Vector3(0, 1, 0), (b.rot || 0) * RAD);
@@ -584,8 +591,42 @@ export class Ville {
   }
   planter(parType, parent) { (this.plantations || (this.plantations = [])).push(new Plantation(parType, parent, TEINTES.feuilles)); }
 
+  // 1.11 : plus de grands terrains vides. Bosquets, buissons, fleurs et rochers poussent partout où rien n'est prévu.
+  semis(ajoute, ech) {
+    const H = this.v.taille / 2 - 3, E = this.v.embellie || {}, r = alea(5077), bruit = (x, z) => Math.sin(x * 0.17 + 1.3) * Math.cos(z * 0.14 - 0.6) + 0.5 * Math.sin(x * 0.31 - z * 0.27);
+    const reserves = Object.values(E).filter((p) => Array.isArray(p) && p.length === 2), friche = new Map(), pre = ['plant_bush', 'grass_large', 'flower_redA', 'flower_yellowA', 'flower_purpleA', 'plant_bushSmall'];
+    const enFriche = (x, z) => { const L = this.occupe.filter((o) => x > o.x0 - 0.4 && x < o.x1 + 0.4 && z > o.z0 - 0.4 && z < o.z1 + 0.4); return L.length > 0 && L.every((o) => o.friche); };
+    const feuillus = ['tree_oak', 'tree_default', 'tree_fat', 'tree_detailed', 'tree_small'], pins = ['tree_pineRoundA', 'tree_pineRoundC'], bas = ['plant_bush', 'plant_bushSmall', 'grass_large', 'flower_redA', 'flower_yellowA', 'flower_purpleA', 'rock_smallA'];
+    for (let x = -H; x <= H; x += 3.4) for (let z = -H; z <= H; z += 3.4) {
+      const px = x + (r() - 0.5) * 2.8, pz = z + (r() - 0.5) * 2.8, b = bruit(px, pz), k = r(), t = r(), a = r() * 6.28, e = r();
+      if (k > 0.2 && enFriche(px, pz)) {
+        const T = pre[Math.floor(t * pre.length)]; if (!friche.has(T)) friche.set(T, []);
+        for (let i = 0; i < 3; i++) { const qx = px + (r() - 0.5) * 2.4 * (i > 0), qz = pz + (r() - 0.5) * 2.4 * (i > 0); if (enFriche(qx, qz)) friche.get(T).push({ x: qx, z: qz, s: ech * (0.6 + r() * 0.5), r: r() * 6.28 }); }
+        continue;
+      }
+      if (reserves.some((p) => Math.hypot(p[0] - px, p[1] - pz) < 5)) continue;
+      if (b > 0.35 && k < 0.6 && this.libre(px, pz, 2)) {
+        const L = bruit(px * 0.5 + 9, pz * 0.5) > 0.15 ? pins : feuillus; ajoute(L[Math.floor(t * L.length)], px, pz, ech * (0.7 + e * 0.6), a); this.occupe.push({ x0: px - 1.4, x1: px + 1.4, z0: pz - 1.4, z1: pz + 1.4 });
+      } else if (k > (b > 0 ? 0.35 : 0.6) && this.libre(px, pz, 0.5)) {
+        const T = bas[Math.floor(t * bas.length)]; ajoute(T, px, pz, ech * (0.7 + e * 0.5), a);
+        if (/flower|grass/.test(T)) for (let i = 0; i < 2; i++) { const qx = px + (r() - 0.5) * 2, qz = pz + (r() - 0.5) * 2; if (this.libre(qx, qz, 0.3)) ajoute(T, qx, qz, ech * (0.6 + r() * 0.4), r() * 6.28); }
+      }
+    }
+    if (friche.size) { this.planter(friche, this.groupe); this.friche = this.plantations[this.plantations.length - 1]; }
+  }
+
+  // Là où un projet vient de se construire, le pré s'efface.
+  nettoyerFriche() {
+    const G = [this.projets && this.projets.g, this.embellie && this.embellie.g].filter(Boolean); let n = 0; for (const g of G) g.traverse(() => n++);
+    if (!this.friche || n === this._nFriche) return; this._nFriche = n; const B = [], b = new THREE.Box3();
+    for (const g of G) { g.updateMatrixWorld(true); g.traverse((o) => { if (!o.isMesh || o.isInstancedMesh) return; b.setFromObject(o); if (b.max.x - b.min.x < 24 && b.max.z - b.min.z < 24) B.push([b.min.x - 0.8, b.max.x + 0.8, b.min.z - 0.8, b.max.z + 0.8]); }); }
+    this.friche.degager((x, z) => B.some((r) => x > r[0] && x < r[1] && z > r[2] && z < r[3]));
+  }
+
   decor() {
+    for (const q of this.v.quartiers || []) decorQuartier(this, q.id, this.quartiers.get(q.id).groupe);
     for (const q of this.v.quartiers || []) this.foretsQuartier(q);
+    this.vie = new Vie(this);
     for (const o of this.v.decor.objets) { const p = this.poser(o, o.modele, o.echelle); p.position.y += 0.2 + (o.y || 0); this.groupe.add(p); }
     const parType = new Map();
     const ajoute = (type, x, z, s, r) => { if (!parType.has(type)) parType.set(type, []); parType.get(type).push({ x, z, s, r }); };
@@ -603,6 +644,7 @@ export class Ville {
         n++;
       }
     }
+    this.semis(ajoute, ech);
     for (const al of this.v.decor.alignements) {
       const [x0, z0] = al.de, [x1, z1] = al.a; const L = Math.hypot(x1 - x0, z1 - z0); const n = Math.floor(L / al.pas);
       for (let k = 0; k <= n; k++) {
@@ -670,10 +712,11 @@ export class Ville {
   // La saison du jeu habille la ville : herbe, feuillages, neige selon la région (regions.json, neige).
   saison(nom) {
     if (this._saison === nom) return; this._saison = nom;
-    const H = { printemps: ['#83bd58', '#acd46f', '#63a54b'], ete: ['#7fb45a', '#a3c96c', '#5f9a4c'], automne: ['#93a857', '#b5b766', '#78924a'], hiver: ['#87a05f', '#a7b07a', '#728b52'] }[nom] || ['#7fb45a', '#a3c96c', '#5f9a4c'];
+    const H = { printemps: ['#83bd58', '#acd46f', '#63a54b'], ete: ['#8cbf6c', '#b3d488', '#6aa75f'], automne: ['#a9b365', '#cdbb6c', '#8a9a55'], hiver: ['#8fb583', '#b3cb9a', '#74a071'] }[nom] || ['#7fb45a', '#a3c96c', '#5f9a4c'];
     SAISON.herbeA.value.set(H[0]); SAISON.herbeB.value.set(H[1]); SAISON.herbeC.value.set(H[2]);
     const n = nom === 'hiver' ? (this.v.neige ?? 0.6) : 0; SAISON.neige.value = n;
     for (const p of this.plantations || []) p.saison(nom);
+    this.alentours.saison(nom);
     if (n >= 0.5 && !this.flocons) { this.flocons = creerFlocons(); this.groupe.add(this.flocons); }
     if (this.flocons) this.flocons.visible = this.meteo ? this.meteo === 'neige' : n >= 0.5;
   }
@@ -711,6 +754,7 @@ export class Ville {
     const y = +Object.keys(n).sort((u, v) => n[v] - n[u])[0]; if (!Number.isFinite(y)) return;
     const plat = pts.filter((q) => q[2] === y), xs = plat.map((q) => q[0]), zs = plat.map((q) => q[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+    this.toitAgence = { x0, x1, z0, z1, y };
     const t = construireTerrasse(this.v.terrasse, { cx: (x0 + x1) / 2, cz: (z0 + z1) / 2, hx: (x1 - x0) / 2 - 1.4, hz: (z1 - z0) / 2 - 1.4, y });
     this.groupe.add(t); this.objetTerrasse = t;
   }
@@ -836,7 +880,7 @@ export class Ville {
       if (o.userData.tourne) o.userData.tourne.rotation.y += dt * 3;
       if (o.userData.phare) o.userData.phare.material.emissiveIntensity = Math.sin(t * 6 + o.position.z) > 0.2 ? 2.2 : 0.15;
     }
-    this.animerRebonds(dt); if (this.embellie) this.embellie.animer(dt, t);
+    this.animerRebonds(dt); if (this.embellie) this.embellie.animer(dt, t); if ((this._tFriche = (this._tFriche || 0) + dt) > 1) { this._tFriche = 0; this.nettoyerFriche(); }
     for (const f of this.animReperes || []) f(dt);
     this.animerChantiers(dt, t);
     for (const d of this.drapeaux) {

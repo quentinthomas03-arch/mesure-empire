@@ -212,7 +212,7 @@ h4::before { display: none !important; }
 .lexique .rangee small { font-size: 13px; line-height: 1.4; white-space: normal; }
 
 /* 0.65 : coup d'accélérateur, pilotage, cap du jour, choix du technicien */
-.elan { position: absolute; top: calc(var(--haut) + 66px); right: 8px; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: var(--verre); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff; font: 600 11.5px/1 inherit; font-family: inherit; box-shadow: 0 4px 18px rgba(10,20,40,.16); white-space: nowrap; }
+.elan { position: absolute; top: calc(var(--haut) + 66px); right: 8px; height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: var(--verre); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1; font-family: inherit; box-shadow: 0 4px 18px rgba(10,20,40,.16); white-space: nowrap; }
 .elan i { font-style: normal; font-size: 12px; } .elan b { font-weight: 700; font-variant-numeric: tabular-nums; }
 .elan span { opacity: .8; } .elan.cache, .en-recit > .elan { opacity: 0; pointer-events: none; }
 .elan.actif { background: #2563eb; border-color: rgba(255,255,255,.3); } .elan.actif span { opacity: 1; }
@@ -489,7 +489,7 @@ button.carte-vie { width: 100%; border: 0; text-align: left; font: inherit; } .c
 /* Choix étalés sur plusieurs lignes, plus de rangées à faire glisser. */
 .l-rang { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; overflow: visible; margin: 0; padding: 4px 0; } .l-dessin { width: auto; height: auto; aspect-ratio: 1; padding: 0; } .l-dessin .logo-societe { width: 80%; height: 80%; } .l-rang[data-cle="fond"] { grid-template-columns: repeat(6, 1fr); } .l-rang[data-cle="encre"] { grid-template-columns: repeat(8, 1fr); } .l-couleur { width: min(34px, 100%); height: auto; aspect-ratio: 1; padding: 0; justify-self: center; } .logo-apercu { padding: 8px; } .logo-apercu .logo-societe { width: 58px; height: 58px; }
 .puces.defile { flex-wrap: wrap; overflow: visible; margin: 4px 0 0; padding: 0; gap: 5px; } .puces.defile button { padding: 7px 10px; font-size: 13px; } .nuancier { flex-wrap: wrap; overflow: visible; }
-.ga-scene { height: clamp(120px, 23dvh, 210px); }
+.ga-scene { height: clamp(96px, 18dvh, 200px); }
 /* La Gazette se tourne comme un journal. */
 .modale.gazette { max-height: none; overflow: visible; } .gazette section + section { display: none; } .gazette.p2 section { display: none; } .gazette.p2 section + section { display: block; } .gazette .gz-fin, .gazette .vi-tard { display: none; } .gazette.p2 .gz-fin { display: block; } .gazette.p2 .vi-tard { display: block; } .gazette.p2 .gz-tourner { display: none; } .gazette section + section > h4:first-child { border-top: 0; }
 /* Ordinateur : barre du haut resserrée, feuille rangée à droite, la ville reste visible. */

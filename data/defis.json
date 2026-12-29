@@ -42,18 +42,11 @@
       "texte": "Signer 4 devis"
     },
     {
-      "id": "poses4",
-      "type": "poses",
-      "n": 4,
-      "prime": 400,
-      "texte": "Poser toi-même 4 fois le matériel"
-    },
-    {
       "id": "soignes2",
       "type": "soignes",
       "n": 2,
       "prime": 700,
-      "texte": "Envoyer 2 rapports soignés"
+      "texte": "Envoyer 2 rapports au style « Soigné »"
     },
     {
       "id": "relus1",

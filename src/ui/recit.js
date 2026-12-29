@@ -83,7 +83,7 @@ export class Recit {
       boite.style.setProperty('--c', P.couleur);
       if (this._dernier !== m[1]) { boite.classList.remove('entre'); void boite.offsetWidth; boite.classList.add('entre'); this._dernier = m[1]; }
     } else { this._dernier = null; }
-    const texte = P ? m[2] : l, p = f.querySelector('.r-texte');
+    const texte = this.jeu.nomLocal(P ? m[2] : l), p = f.querySelector('.r-texte');
     // Texte qui s'écrit ; un toucher l'affiche d'un coup, le suivant passe à la réplique d'après.
     f.querySelector('.r-suite').classList.remove('vu');
     let fini = false; const finir = () => { fini = true; p.textContent = texte; };
