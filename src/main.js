@@ -20,6 +20,7 @@ import { genererIcones } from './ui/icones.js';
 import { Recit } from './ui/recit.js';
 import { Interface } from './ui/interface.js';
 import { installerEnAttente, suivreMises } from './maj.js';
+import { Son, brancher } from './son.js';
 
 // Android : le navigateur propose l'installation ; on garde l'offre pour notre propre bouton.
 let offre = null;
@@ -142,6 +143,12 @@ async function demarrer() {
   const interieur = new Interieur({ moteur, ville, donnees: D.interieurs, echelles: v.echelles, jeu, D });
   interieur.surParole = (p, texte) => ui.parler(p, texte);
   ui.interieur = interieur;
+  const son = options.son = new Son(); son.ecouter(); brancher(son, jeu, ui); window.__son = son;
+  const monde = () => {
+    let camionnette = 0, chantier = 0; const pres = Math.max(0, Math.min(1, (moteur.zoom - 0.9) / 1.2));
+    for (const E of scenario.equipes.values()) { const d = Math.hypot(E.o.position.x - moteur.cible.x, E.o.position.z - moteur.cible.z), k = Math.max(0, 1 - d / 18) * pres; if (E.etat === 'site') chantier = Math.max(chantier, k); else camionnette = Math.max(camionnette, k); }
+    return { nuit: ambiance.nuit || 0, saison: jeu.date().saison, meteo: ville.meteo, zoom: moteur.zoom, dedans: !!interieur.id, feuille: ui.feuille.classList.contains('ouverte'), camionnette, chantier };
+  };
   // Campagne (1.2) : chapitres de data/histoire.ink.
   ui.recit = new Recit({ jeu, D, icones, racine: document.getElementById('ui'), source: () => fetch('data/histoire.ink', { cache: 'no-cache' }).then((r) => r.text()) });
   ui.embellir = ui_embellie;
@@ -208,7 +215,7 @@ async function demarrer() {
     ctrl.animer(); ctrl.animerVisee(dt); moteur.animerVue(dt);
     ville.animer(dt, t); foule.animer(dt); trafic.animer(dt); fumee.animer(dt); scenario.animer(dt); interieur.animer(dt, t); scenario.cacherPres(interieur.id ? interieur.bat.def : null); ville.terrains.animer(t); ambiance.animer(dt);
     if ((depuisAmbiance += dt) > 0.5) { depuisAmbiance = 0; const d = jeu.date(); ambiance.voulu = ui.majMeteo(); ambiance.regler(d.heure + d.minute / 60, d.saison); ville.saison(d.saison); foule.habiller(d.saison, ville.meteo); ville.eclairer(ambiance.nuit || 0); moteur.nuit(ambiance.nuit || 0); }
-    ui.animer(dt);
+    ui.animer(dt); son.animer(dt, monde);
     if ((depuisChantiers += dt) > 0.2) { depuisChantiers = 0; majChantiers(); }
     if ((depuisSauvegarde += dt) > 5) { depuisSauvegarde = 0; if (!document.hidden) jeu.debutVisite(); enregistrer(); }
   });

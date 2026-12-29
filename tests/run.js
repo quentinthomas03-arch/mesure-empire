@@ -1611,6 +1611,11 @@ test('1.11 : chaque achat du garage donne un bonus qui reste', () => {
   const b = jeu.bonusGarage(); vrai(b.prix > 20 && b.vitesse >= 10 && b.moral > 10, JSON.stringify(b)); vrai(jeu.prixDevis(c, D.reglages.devis.niveaux[0].id) > p0 * 1.2, 'mieux payé'); vrai(jeu.reposMoral() >= m0, 'moral');
 });
 
+{ const S = await import('../src/son.js'), { readdirSync } = await import('node:fs');
+  test('1.16 : chaque son est relié à un événement qui existe', () => {
+    const code = readdirSync(new URL('../src/logic/', import.meta.url)).map((f) => readFileSync(new URL('../src/logic/' + f, import.meta.url), 'utf8')).join('');
+    for (const [e, n] of Object.entries(S.SUR)) { vrai(S.EFFETS[n], n); vrai(code.includes(`emettre('${e}'`), e); }
+  }); }
 { const P = await import('../outils/precharger.mjs'), html = readFileSync(new URL('../index.html', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   test('précharge : la liste dans index.html est à jour (sinon : node outils/precharger.mjs)', () => { vrai(html.includes(P.bloc()), 'liste périmée'); });
   test('hors ligne : version et liste de sw.js à jour (sinon : node outils/precharger.mjs)', () => { egal(readFileSync(new URL('../sw.js', import.meta.url), 'utf8') === P.sw(), true); }); }

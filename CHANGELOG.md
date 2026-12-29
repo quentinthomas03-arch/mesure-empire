@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.16.0 — Du son
+
+- `src/son.js` : effets (pièces, appel, devis, camionnette, rapport, achats, fêtes…) et ambiance de ville selon l'heure, la saison, la météo, le zoom et l'intérieur. Tout est synthétisé, aucun fichier à télécharger.
+- Réglages › Son : Coupé, Doux (par défaut), Normal ; « Bruits de la ville » à part. Le bouton silence de l'iPhone est respecté, la musique de l'utilisateur continue.
+
 ## 1.15.0 — De vrais choix, et une ville bien visible
 
 Réunit deux travaux menés en parallèle : celui publié jusqu'à la 1.14.0, et celui préparé à part sous les numéros provisoires 1.7.0, 1.8.0 et 1.8.1 (voir les commits).

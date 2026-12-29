@@ -1882,7 +1882,10 @@ if (!j.tutoriel && j.attentions('clients').length) {
   ouvrirReglages() {
     const U = this.U.reglages, e = this.jeu.e, R = this.D.reglages;
     const corps = h('div');
+    const son = this.options.son;
     corps.innerHTML = `
+      ${son ? `<h4>${U.son}</h4><div class="segment s-son">${Object.entries(U.sons).map(([k, n]) => `<button data-v="${k}" class="${son.niveau === k ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div>
+      <div class="rangee lisib"><div class="large"><b>${esc(U.sonVille)}</b><small>${esc(U.sonVilleAide)}</small></div><div class="segment s-ville">${['1', '0'].map((v) => `<button data-v="${v}" class="${(son.ville ? '1' : '0') === v ? 'choisi' : ''}">${v === '1' ? U.oui : U.non}</button>`).join('')}</div></div>` : ''}
       <h4>${U.difficulte}</h4><div class="segment s-diff">${Object.entries(R.difficulte).map(([k, d]) => `<button data-v="${k}" class="${e.difficulte === k ? 'choisi' : ''}">${esc(d.nom)}</button>`).join('')}</div>
       <p class="petit">${esc(R.difficulte[e.difficulte].texte)}</p>
       <h4>${U.qualite}</h4><div class="segment s-qual">${Object.entries(U.qualites).map(([k, n]) => `<button data-v="${k}" class="${this.options.qualite === k ? 'choisi' : ''}">${esc(n)}</button>`).join('')}</div>
@@ -1899,6 +1902,9 @@ if (!j.tutoriel && j.attentions('clients').length) {
       <button class="b-ligne b-bug">🐞 ${this.U.signaler.bouton}</button>
       <button class="b-ligne b-reco">↺ ${U.recommencer}</button></div><div class="zone-import"></div>
       <p class="version">${U.version} ${esc(this.version)}${this.options.chargement ? ` · ouverture en ${String(this.options.chargement).replace('.', ',')} s` : ''}</p>`;
+    const choisir = (b) => b.parentNode.querySelectorAll('button').forEach((x) => x.classList.toggle('choisi', x === b));
+    corps.querySelectorAll('.s-son button').forEach((b) => b.onclick = () => { son.regler(b.dataset.v); choisir(b); setTimeout(() => son.jouer('piece'), 120); });
+    corps.querySelectorAll('.s-ville button').forEach((b) => b.onclick = () => { son.reglerVille(b.dataset.v === '1'); choisir(b); });
     corps.querySelectorAll('.s-diff button').forEach((b) => b.onclick = () => { e.difficulte = b.dataset.v; this.ouvrirReglages(); });
     corps.querySelectorAll('.s-lisib button').forEach((b) => b.onclick = () => {
       localStorage.setItem(b.parentNode.dataset.cle, b.dataset.v);

@@ -5,6 +5,13 @@
   "disponible": "Une mise à jour est prête. Touche pour l’installer.",
   "versions": [
     {
+      "version": "1.16.0",
+      "points": [
+        "Le jeu a du son : pièces, appels, camionnette, pluie, oiseaux, chantiers.",
+        "Dans Réglages, tu choisis Coupé, Doux ou Normal, et tu peux couper seulement les bruits de la ville."
+      ]
+    },
+    {
       "version": "1.15.0",
       "points": [
         "Le client dit avec ses mots quel rapport il veut. Tombe juste plusieurs fois de suite : jusqu’à 20 % de plus.",
