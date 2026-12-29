@@ -500,7 +500,7 @@ export class Interface {
       const cp = this.jeu.coup(); if (cp && cp.affaire === a.id) ajoute(this.lieuAffaire(a), { cle: 'coup', type: 'coup' });
       else ajoute(this.lieuAffaire(a), { cle: a.id, type: 'affaire', affaire: a });
     }
-    for (const q of this.D.ville.quartiers || []) if (this.jeu.quartierOuvrable(q.id) && this.ville.batiments.has('q_' + q.id)) ajoute('q_' + q.id, { cle: 'q' + q.id, type: 'quartier', q });
+    for (const q of this.D.ville.quartiers || []) if (this.jeu.quartierOuvrable(q.id) && q.prix <= this.jeu.e.argent && this.ville.batiments.has('q_' + q.id)) ajoute('q_' + q.id, { cle: 'q' + q.id, type: 'quartier', q });
     if (this.jeu.rachatPossible('jaunes') && this.ville.batiments.has('jaunes')) ajoute('jaunes', { cle: 'rachat', type: 'rachat' });
     const ao = this.jeu.aoActuel();
     if (ao) { const lot = this.jeu.lotAO(ao.lot), c = this.jeu.client(lot.client); ajoute(c.batiment && this.ville.batiments.has(c.batiment) ? c.batiment : 'agence', { cle: 'ao', type: 'ao', ao }); }
@@ -578,7 +578,7 @@ export class Interface {
     else if (b.type === 'invit') { html = `${this.img({ drone: 'cible', medaille: 'trophee', enquete: 'cible', vie: 'perso', chantier: 'batiment', duel: 'trophee', fete: 'cadeau', mascotte: 'cadeau', saynete: 'gerard', alerte: 'evenement', finale: 'trophee', poussiere: 'cible', defi: 'trophee', gazette: 'livre', impossible: 'evenement' }[b.iv.type])}<span>${esc(U.vie.bulles[b.iv.type])}</span>`; cls += ' invit secoue'; }
     else if (b.type === 'atelier') { html = `${this.img('client')}<span>${esc(this.D.ateliers.ui.bulle)}</span>`; cls += ' decisif secoue'; }
     else if (b.type === 'coup') { html = `${this.img('cible')}<span>${esc(U.coup.bulle)}</span>`; cls += ' decisif secoue'; }
-    else if (b.type === 'quartier') { html = `${this.img('carte')}<span>${U.quartier.bulle}</span>`; cls += ' action'; }
+    else if (b.type === 'quartier') { html = this.img('carte'); cls += ' q-pastille'; b.el.setAttribute('aria-label', U.quartier.bulle); }
     else if (b.type === 'ao') { if (b.ao.etat === 'depose') { html = `<i class="anneau"></i>${this.img('missions')}`; cls += ' attente'; enCours = true; } else { html = `${this.img('missions')}<span>${b.ao.etat === 'resultat' ? (b.ao.gagne ? this.img('trophee', 'in') : '✗') : U.ao.bulle}</span>`; cls += ' action ao secoue'; } }
     else if (b.type === 'colis') { html = `${this.img('cadeau')}<span>${esc(this.U.colis.bulle)}</span>`; cls += ' or secoue'; }
     else if (b.type === 'caisse') { html = `${this.img('piece')}<span>+${formatArgent(this.jeu.e.caisseAgence)}</span>`; cls += ' vertb'; }
@@ -657,8 +657,10 @@ export class Interface {
       // Plusieurs bulles au même endroit : elles s'empilent vers le haut.
       const x = Math.max(demi + 6, Math.min(innerWidth - demi - 76, p.x));
       const y = Math.max((this._hautBulles || 156) + b.decal * 54, p.y - b.decal * 54); // sous la jauge des parts
-      b.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-      b.el.style.visibility = p.visible ? 'visible' : 'hidden';
+      // La pastille d'un quartier reste sur son panneau : elle sort de l'écran avec lui au lieu de coller au bord.
+      const fixe = b.type === 'quartier', dedans = p.x > 0 && p.x < innerWidth && p.y > (this._hautBulles || 156) && p.y < innerHeight - 96;
+      b.el.style.transform = `translate(${fixe ? p.x : x}px, ${fixe ? p.y : y}px) translate(-50%, -100%)`;
+      b.el.style.visibility = (fixe ? dedans : p.visible) ? 'visible' : 'hidden';
       if (b.enCours && b.type === 'ao' && b.ao.etat === 'depose') { const k = Math.max(0, Math.min(1, 1 - (b.ao.fin - t) / this.D.appelsOffres.ouvertureSecondes)); const an = b.el.querySelector('.anneau'); if (an) an.style.setProperty('--k', (k * 360).toFixed(0) + 'deg'); }
       if (b.enCours && b.affaire && b.affaire.fin != null) {
         const k = Math.max(0, Math.min(1, 1 - (b.affaire.fin - t) / (b.affaire.duree || 1)));

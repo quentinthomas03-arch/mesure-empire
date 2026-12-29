@@ -192,3 +192,6 @@ b, strong, .rangee b, .b-acheter, .b-petit, .b-ligne, .b-choix, .bulle, .segment
 .cle-c { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border: 0; border-radius: 18px; background: #fff; text-align: left; color: #1c2350; box-shadow: 0 3px 0 rgba(50, 60, 140, .1), 0 5px 14px rgba(50, 60, 140, .07); }
 .cle-c b { display: block; font: 800 17px/1.2 var(--rond); } .cle-c small { font: 700 13px/1.3 var(--rond); color: #5a6390; } .cle-c strong { max-width: 108px; text-align: right; font: 800 14px/1.2 var(--rond); color: #14703c; }
 .cle-c.choisi { background: #e4efff; box-shadow: inset 0 0 0 3px #1f7bf0, 0 4px 0 #155fc8; }
+
+/* ---------- 1.8 : pastille d'un quartier à ouvrir ---------- */
+.bulle.q-pastille { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; background: #ffc93c; color: #4a2600; animation: none; } .bulle.q-pastille .picto { width: 21px; height: 21px; margin: 0; } .bulle.q-pastille::after { border-top-color: #ffc93c; }
